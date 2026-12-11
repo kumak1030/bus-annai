@@ -254,6 +254,9 @@
   /* Denmae/Campus name is long: keep it compact inside the 2-col Den-en-toshi line group */
   #stopFilters .stop-group-grid.cols-2 .plat-tab[data-stop="denmae"] .plat-main{font-size:clamp(11px,3.1vw,13px);line-height:1.3}
   #stopFilters .stop-group-grid.cols-2 .plat-tab[data-stop="denmae"] .plat-sub{font-size:clamp(8.5px,2.4vw,9.5px);line-height:1.3}
+  /* Yonetti note under the long Denmae name: own line, tight enough
+     to stay inside the narrow half-box button (user request 2026-12-11) */
+  #stopFilters .plat-tab[data-stop="denmae"] .stop-note{display:block;margin-left:0;font-size:.56em;letter-spacing:-.03em}
   /* Den-en-toshi line group is a half-width box holding TWO stops side by side
      (Denmae + Utsukushigaoka-nishi): the half-box 1-col override must not win. */
   #stopFilters .stop-group.half .stop-group-grid.cols-2{grid-template-columns:repeat(2,1fr)}
@@ -1556,8 +1559,6 @@
   .pmap-title{font-size:13.5px;font-weight:900;letter-spacing:.03em;line-height:1.25;flex:1 1 auto}
   .pmap-note{font-size:12px;font-weight:700;color:var(--muted);line-height:1.5;margin:7px 0 0}
   .pmap-form{display:flex;gap:6px;margin-top:8px}
-  .pmap-near-btn{appearance:none;width:100%;margin-top:8px;border:1px solid #8a6d00;background:#241b02;color:#ffd23e;border-radius:10px;padding:10px 12px;font-size:14px;font-weight:900;cursor:pointer;min-height:44px;font-family:inherit;line-height:1.3}
-  .pmap-near-btn:active{transform:scale(.98)}
   #poleMapView{display:none}
   html.pmap-on #poleMapView{display:block}
   html.pmap-on #stopBar,
@@ -1812,6 +1813,14 @@
   .rmap-dirtab.active{background:#3aa7e8;border-color:#3aa7e8;color:#06283d}
   .rmap-gmap-btn{appearance:none;display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:12px;border:1.5px solid #e60012;background:#2a0508;color:#ffb3b8;border-radius:10px;padding:11px 14px;font-size:15px;font-weight:900;cursor:pointer;min-height:48px;font-family:inherit;line-height:1.3}
   .rmap-gmap-btn:active{transform:scale(.99)}
+  /* Transfer-chip visibility toggle (user request 2026-12-11):
+     show / hide the 乗換 chips (other routes calling at the same
+     stop) under each stop name in the route diagram. */
+  .rmap-chiptoggle{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:8px}
+  .rmap-chiptoggle-label{font-size:11px;font-weight:700;color:var(--faint);line-height:1.3}
+  .rmap-chiptoggle-btn{appearance:none;border:1px solid var(--line2);background:transparent;color:var(--muted);border-radius:999px;padding:2px 8px;font-size:11px;font-weight:700;cursor:pointer;min-height:0;font-family:inherit;line-height:1.4}
+  .rmap-chiptoggle-btn:active{transform:scale(.97)}
+  .rmap-chiptoggle-btn.active{background:#2a2a2a;border-color:#555;color:var(--text)}
   .rmap-dirinfo{margin-top:10px;font-size:13px;font-weight:700;color:var(--muted);line-height:1.45}
   .rmap-rtnote{margin-top:8px;font-size:12.5px;font-weight:700;line-height:1.5;color:var(--muted)}
   .rmap-rtnote.ok{color:#4c9a2a}
@@ -2279,7 +2288,7 @@
       <div class="stop-group half" role="group" aria-label="田園都市線方面">
         <div class="stop-group-label">田園都市線方面</div>
         <div class="stop-group-grid cols-2">
-          <button class="plat-tab" data-stop="denmae" type="button"><span class="plat-main">田園調布学園大学前</span></button>
+          <button class="plat-tab" data-stop="denmae" type="button"><span class="plat-main">田園調布学園大学前<span class="stop-note">ヨネッティー王禅寺前</span></span></button>
           <button class="plat-tab" data-stop="utsukushi" type="button"><span class="plat-main">美しが丘西</span></button>
         </div>
       </div>
@@ -2333,7 +2342,6 @@
       <input class="ai-input" id="pmapInput" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="バス停名・読み（例：王禅寺 / おうぜんじ）" aria-label="地図で見たいバス停名を入力">
       <button class="ai-btn" type="submit">地図で見る</button>
     </form>
-    <button class="pmap-near-btn" id="pmapNearBtn" type="button">新百合ヶ丘駅の近くのバス停を地図で見る</button>
     <button class="pmap-gps-btn" id="pmapGpsBtn" type="button">現在地から近くのバス停を探す</button>
   </div>
 
@@ -23519,6 +23527,10 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
        Elementary School — same small-note treatment as Haramise. */
     if(c === "餅坂" || c === "餅井坂") return ' <span class="stop-note">長沢小学校前</span>';
     if(c === "弘法の松" || c === "王禅寺五差路") return ' <span class="stop-note">南百合丘小学校入口</span>';
+    /* Den-en Chofu Gakuen University stops also serve Yonetti
+       Ozenji (user request 2026-12-11): same small-note treatment.
+       The キャンパス stop is a different pole and gets no note. */
+    if(c === "田園調布学園大学" || c === "田園調布学園大学前") return ' <span class="stop-note">ヨネッティー王禅寺前</span>';
     return "";
   }
   function tfDispName(svc, name){
@@ -24849,6 +24861,11 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
   var rmapCatalog = null;
   var rmapRoute = null;
   var rmapDir = 0;
+  /* Whether the 乗換 chips (other routes calling at the same stop)
+     are shown under each stop name in the route diagram — the
+     表示する / 表示しない toggle at the top of the diagram flips
+     this (user request 2026-12-11). Session-only, starts shown. */
+  var rmapShowChips = true;
   var rmapHlName = null;
   var RMAP_RAIL = { odakyu:"#e60012", city:"#3aa7e8", tokyu:"#ff5c9e", toei:"#a3d426", brt:"#00a0e9", yokocity:"#00a0e9", sotetsu:"#1b6ac9", tobu:"#f39800", kbus:"#2e9e5b", kanachu:"#f6a21c", kokusai:"#2dd4bf", keikyu:"#5b9bd5", keio:"#e60012", airport:"#b5822e", jrbus:"#0068b7", hitachi:"#009b77", rinko:"#0068b7", enoden:"#e8760c", default:"#e60012" };
   function rmapNorm(s){
@@ -25925,6 +25942,11 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     if(toeiRtIsToeiRoute(R.route)) h += '<div class="rmap-rtnote" id="rmapRtNote" style="display:none"></div>';
     var gMatch = rmapGmapMatch(R, dr);
     if(gMatch) h += '<button type="button" class="rmap-gmap-btn" data-rmapgmap="' + esc(gMatch[0]) + '">この系統を地図で見る（マップ型路線図）›</button>';
+    h += '<div class="rmap-chiptoggle" role="group" aria-label="乗換の表示">' +
+      '<span class="rmap-chiptoggle-label">乗換</span>' +
+      '<button type="button" class="rmap-chiptoggle-btn' + (rmapShowChips ? ' active' : '') + '" data-rmapchips="show" aria-pressed="' + (rmapShowChips ? 'true' : 'false') + '">表示する</button>' +
+      '<button type="button" class="rmap-chiptoggle-btn' + (!rmapShowChips ? ' active' : '') + '" data-rmapchips="hide" aria-pressed="' + (!rmapShowChips ? 'true' : 'false') + '">表示しない</button>' +
+      '</div>';
     if(R.dirs.length > 1){
       var pairSeen = {}, pairTabs = [];
       if(R.route === "黒09"){
@@ -26047,7 +26069,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
           chipList.push({ key: k, stop: stopNm, walk: stopNm !== nm });
         });
       }
-      if(cat){
+      if(cat && rmapShowChips){
         addChipsFor(nm);
         tfWalkPairsFor(nm).forEach(function(wp){
           Object.keys(cat.stopRoutes).forEach(function(otherNm){
@@ -26149,7 +26171,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         '<span class="rmap-loopfoot-label">終点ではありません。線は下を通って右側を上がり、始発の<strong>' + esc(dr.from) + '</strong>へ戻る循環です。</span></div>';
     }
     h += '</div>';
-    h += '<p class="rmap-note">' + (merged ? 'バス停名の両側の線が、このページにまとめた方向の通り道です。左の線が一方の方向、右の線が反対方向で、両側に線がある区間は上下両方向が通る区間、片側だけの区間はその方向だけが通る区間です。線の色は左右とも同じで、進む方向は線の上の矢印（左の線は上向き、右の線は下向き）で示しています。' + (merged.kan7 ? '環七の連結路線図では、新代田駅前で事業者が都営バスから東急バスに変わるため、線の色もそこで切り替わります。' : '') + '丸印（○）が付いた側はその方向のバスが停まり、✕印が付いた側はその方向のバスは止まりません（線が通っていても通過します）。' : (isLoop ? '循環系統なので終点はなく、線は一番下を通って右側を上がり、始発へ戻ります。' : '')) + 'バス停名（›付き）をタップすると、そのバス停の発車標を開きます。停留所名の下のチップは、そのバス停に停まる他の系統と、徒歩で乗り換えられるバス停の系統です（タップでその系統の路線図を表示）。' + (toeiRtIsToeiRoute(R.route) ? esc(R.route) + 'のバスは都営バスのリアルタイム情報による位置（最後に通過した停留所）で、同じ区間を走る他の系統のバスは時刻表からの推定位置です' : '黄色いバスは表示中の系統、白いバスは同じ区間を走る他の系統で、どちらも時刻表からの推定位置です') + '' + (merged ? '（合体路線図では上下両方向のバスを、それぞれの方向の線の上に表示します）' : '（反対方向のバスは表示しません）') + '。バスをタップすると、バスのそばに小さいカードで詳細（系統・行き先・始発の発車時刻・今いる区間や次の停留所）が出ます。</p>';
+    h += '<p class="rmap-note">' + (merged ? 'バス停名の両側の線が、このページにまとめた方向の通り道です。左の線が一方の方向、右の線が反対方向で、両側に線がある区間は上下両方向が通る区間、片側だけの区間はその方向だけが通る区間です。線の色は左右とも同じで、進む方向は線の上の矢印（左の線は上向き、右の線は下向き）で示しています。' + (merged.kan7 ? '環七の連結路線図では、新代田駅前で事業者が都営バスから東急バスに変わるため、線の色もそこで切り替わります。' : '') + '丸印（○）が付いた側はその方向のバスが停まり、✕印が付いた側はその方向のバスは止まりません（線が通っていても通過します）。' : (isLoop ? '循環系統なので終点はなく、線は一番下を通って右側を上がり、始発へ戻ります。' : '')) + 'バス停名（›付き）をタップすると、そのバス停の発車標を開きます。' + (rmapShowChips ? '停留所名の下のチップは、そのバス停に停まる他の系統と、徒歩で乗り換えられるバス停の系統です（タップでその系統の路線図を表示）。' : '乗換は表示していません（上の「表示する」で出せます）。') + (toeiRtIsToeiRoute(R.route) ? esc(R.route) + 'のバスは都営バスのリアルタイム情報による位置（最後に通過した停留所）で、同じ区間を走る他の系統のバスは時刻表からの推定位置です' : '黄色いバスは表示中の系統、白いバスは同じ区間を走る他の系統で、どちらも時刻表からの推定位置です') + '' + (merged ? '（合体路線図では上下両方向のバスを、それぞれの方向の線の上に表示します）' : '（反対方向のバスは表示しません）') + '。バスをタップすると、バスのそばに小さいカードで詳細（系統・行き先・始発の発車時刻・今いる区間や次の停留所）が出ます。</p>';
     body.innerHTML = h;
     if(toeiRtIsToeiRoute(R.route)){ toeiRtFetch(); rmapRenderRtNote(); }
     if(window.requestAnimationFrame) requestAnimationFrame(function(){ rmapPlaceBuses(); });
@@ -27371,6 +27393,17 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         rmapRoute = null;
         if(v.indexOf("id:") === 0) aiOpenStop(v.slice(3));
         else aiOpenCustomStop(v.slice(5));
+        return;
+      }
+      var chipsBtn = t.closest("[data-rmapchips]");
+      if(chipsBtn){
+        var showChips = chipsBtn.getAttribute("data-rmapchips") === "show";
+        if(showChips !== rmapShowChips){
+          rmapShowChips = showChips;
+          var keepY = window.scrollY || 0;
+          rmapRenderView();
+          window.scrollTo(0, keepY);
+        }
         return;
       }
       var dirBtn = t.closest("[data-rmapdir]");
@@ -32416,7 +32449,6 @@ var MapHelpers = (() => {
   gateForm("aiForm", "data");
   gateForm("tfForm", "data");
   gateForm("rmapForm", "data");
-  gateButton("pmapNearBtn", "map");
   gateButton("pmapGpsBtn", "map");
   gateButton("gmapShinBtn", "map");
   gateButton("amapOpenBtn", "map");
