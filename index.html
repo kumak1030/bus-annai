@@ -933,13 +933,8 @@
      wrapped to 3-4 lines and the bar ate a big slice of the
      monitor's main area; now its height is fixed at one line no
      matter how long the message is (the full text stays in the
-     DOM, so aria-live still announces it whole). Right padding
-     still reserves the column the floating とまります button
-     perches in (top-right, ~84px wide incl. its offset), so the
-     message is ellipsised BEFORE reaching it and is never hidden
-     underneath (user report 2026-12-09). */
-  .rm-voice{flex:none;display:flex;align-items:center;gap:8px;padding:4px 96px 4px 10px;background:#101216;border-bottom:1px solid #333;min-height:38px}
-  @media (max-width:480px){.rm-voice{padding-right:88px}}
+     DOM, so aria-live still announces it whole). */
+  .rm-voice{flex:none;display:flex;align-items:center;gap:8px;padding:4px 10px;background:#101216;border-bottom:1px solid #333;min-height:38px}
   .rm-voice-btn{flex:none;border:1px solid #555;background:#1a1a1a;color:#fff;border-radius:999px;padding:4px 10px;font-size:11.5px;font-weight:900;cursor:pointer;min-height:30px;white-space:nowrap;line-height:1.2}
   .rm-voice.on .rm-voice-btn{border-color:#f6c90e;background:#2a2305;color:#ffe27a}
   .rm-voice-msg{flex:1 1 auto;min-width:0;font-size:11px;line-height:1.35;color:#cfd3da;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -1166,13 +1161,6 @@
   .pin.rm-pin-board{background:#2e9e5b}
   .pin.rm-pin-term{background:var(--amber);color:#111}
   .pin.rm-pin-next{box-shadow:0 0 0 4px rgba(255,210,26,.65),0 1px 5px rgba(0,0,0,.55)}
-  /* ===== Stop-request button: SMALL, perched at the monitor's top-right
-     corner (user request 2026-12-06 — the earlier full-height side rail
-     was far too big). It is just a little yellow button floating over
-     the top-right of the screen, and the ONLY text on it is
-     「とまります」: no 「お降りの方は…」, no STOP, no screws. Pressing
-     it lights it RED for 10 seconds and shows the red round
-     「つぎ止まります」 sign on the monitor, then it returns on its own. ===== */
   .rm-screen{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;height:100%;width:100%}
   /* Manual view-switch button, bottom-right of the monitor (user
      request 2026-12-06). Floats above both views; automatic
@@ -1192,8 +1180,7 @@
      steps the 「つぎは」 pointer one stop back — including from
      the arrived-at-terminus state, where the timetable / realtime
      / voice pointers only ever move forward — and 「進む」 undoes
-     a step. Clear of the view-switch button (bottom-right) and
-     the stop-request button (top-right). */
+     a step. Clear of the view-switch button (bottom-right). */
   .rm-stepctl{
     position:absolute;left:10px;bottom:calc(10px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));z-index:30;
     display:flex;gap:8px;
@@ -1209,42 +1196,6 @@
   .rm-stepctl.above-bar{bottom:calc(106px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
   .rm-stepback:active,.rm-stepfwd:active{transform:scale(.95)}
   .rm-stepback:focus-visible,.rm-stepfwd:focus-visible{outline:3px solid #fff;outline-offset:3px}
-  .stop-device{
-    position:absolute;top:calc(64px + env(safe-area-inset-top,0px));right:10px;z-index:30;
-    width:74px;min-height:52px;padding:5px;
-    appearance:none;border:none;cursor:pointer;-webkit-tap-highlight-color:transparent;
-    background:linear-gradient(180deg,#ffe92e 0%,#ffd91a 55%,#f5c400 100%);
-    border-radius:16px;
-    display:flex;
-    box-shadow:0 4px 12px rgba(0,0,0,.55),inset 0 2px 3px rgba(255,255,255,.65),inset 0 -3px 5px rgba(120,85,0,.35);
-  }
-  .stop-device:active{transform:scale(.95)}
-  .stop-device:focus-visible{outline:3px solid #fff;outline-offset:3px}
-  .sd-lamp{
-    flex:1 1 auto;border-radius:11px;
-    background:linear-gradient(180deg,#2b0a4e 0%,#1d0536 70%,#17032b 100%);
-    box-shadow:inset 0 3px 10px rgba(0,0,0,.85),inset 0 -1px 0 rgba(255,255,255,.08);
-    display:flex;align-items:center;justify-content:center;padding:7px 2px;
-  }
-  .sd-lamp span{font-size:11px;font-weight:900;letter-spacing:.02em;color:rgba(255,255,255,.10);line-height:1.35;text-align:center}
-  .stop-device.is-on .sd-lamp{
-    background:linear-gradient(180deg,#ff3b26 0%,#e60012 60%,#b0000e 100%);
-    box-shadow:0 0 16px 4px rgba(255,45,25,.75),inset 0 2px 6px rgba(255,255,255,.35),inset 0 -3px 8px rgba(0,0,0,.35);
-  }
-  .stop-device.is-on .sd-lamp span{color:#fff;text-shadow:0 0 8px rgba(255,255,255,.9)}
-  /* Red round 「つぎ止まります」 sign shown ON the monitor while the
-     stop button is lit (user photo 2026-12-06): white disc, thick red
-     ring, BUS on top, a red band with つぎ止まります across the
-     middle, STOP at the bottom. */
-  .rm-stop-sign{
-    width:min(270px,80%);aspect-ratio:1/1;margin:2px auto 20px;border-radius:50%;
-    background:#fff;border:9px solid #e60012;overflow:hidden;
-    display:flex;flex-direction:column;align-items:stretch;justify-content:center;text-align:center;
-    box-shadow:0 6px 22px rgba(230,0,18,.35);
-  }
-  .rss-top{color:#111;font-size:clamp(30px,9vw,42px);font-weight:500;letter-spacing:.32em;text-indent:.32em;line-height:1.15;padding-top:6px}
-  .rss-mid{background:#e60012;color:#fff;font-size:clamp(19px,5.8vw,27px);font-weight:900;letter-spacing:.04em;line-height:1.3;padding:9px 2px;margin:8px 0}
-  .rss-bot{color:#111;font-size:clamp(32px,9.5vw,44px);font-weight:500;letter-spacing:.14em;text-indent:.14em;line-height:1.15;padding-bottom:6px}
   .past-strip-wrap{margin-top:14px}
   .past-strip-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 2px 6px}
   .past-strip-title{font-size:11px;font-weight:900;letter-spacing:.16em;color:var(--faint)}
@@ -16604,7 +16555,6 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     return '<button type="button" class="rmap-view-btn" data-rmapview="' + esc(depKey(d)) + '">路線図を見る</button>';
   }
   var rideState = null;       /* { dep, seq, bi } while riding */
-  var rideStopTimer = null;   /* auto-off timer for the stop request */
   function startRide(key){
     var d = rideRegistry[key];
     if(!d) return;
@@ -16614,17 +16564,18 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     if(bi < 0) return;
     var snap = {};
     for(var k in d) snap[k] = d[k];
-    if(rideStopTimer){ clearTimeout(rideStopTimer); rideStopTimer = null; }
     voiceStop();
     vtestStop();
     gpsStop();
-    rideState = { dep: snap, seq: seq, bi: bi, startedAt: Date.now(), stopReq: false, voiceOn: false, voiceIdx: null, voiceName: "", voiceErr: "", departUntil: 0, voiceAt: 0, voiceHeard: "", voiceHeardAt: 0, voiceLastAt: 0, voiceRetry: 0, voiceLastErr: "", voiceSince: 0, voiceSpawnAt: 0, voiceGot: false, voiceFastEnds: 0, voiceLive: false, manBack: 0, manAt: 0, voiceDelay: 0, voiceBackAt: 0, gpsOn: false, gpsIdx: null, gpsFrac: null, gpsAt: 0, gpsErr: "", gpsLat: null, gpsLng: null, gpsAcc: null, gpsDist: null, gpsDelay: 0 };
+    rideState = { dep: snap, seq: seq, bi: bi, startedAt: Date.now(), voiceOn: false, voiceIdx: null, voiceName: "", voiceErr: "", departUntil: 0, voiceAt: 0, voiceHeard: "", voiceHeardAt: 0, voiceLastAt: 0, voiceRetry: 0, voiceLastErr: "", voiceSince: 0, voiceSpawnAt: 0, voiceGot: false, voiceFastEnds: 0, voiceLive: false, manBack: 0, manAt: 0, voiceDelay: 0, voiceBackAt: 0, gpsOn: false, gpsIdx: null, gpsFrac: null, gpsAt: 0, gpsErr: "", gpsLat: null, gpsLng: null, gpsAcc: null, gpsDist: null, gpsDelay: 0 };
     document.documentElement.classList.add("ride-on");
     gpsStart();
+    if(window.__ensureMap) window.__ensureMap(function(){
+      if(rideState){ rideState._rmMapData = null; renderRideMonitor(true); }
+    });
     renderRideMonitor(true);
   }
   function endRide(){
-    if(rideStopTimer){ clearTimeout(rideStopTimer); rideStopTimer = null; }
     voiceStop();
     gpsStop();
     rideState = null;
@@ -18229,24 +18180,6 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     }
     return "ONで現在地に合わせて「つぎは」を進めます";
   }
-  /* Stop request （つぎ止まります）: pressing the side button lights the
-     lamp RED and shows the sign for 10 seconds, then everything
-     returns to normal on its own (user request 2026-12-06 — not a
-     toggle that stays on, and the sign has no animation). Pressing
-     again while lit cancels it immediately. */
-  var STOP_REQ_MS = 10000;
-  function setStopReq(on){
-    if(!rideState) return;
-    rideState.stopReq = !!on;
-    if(rideStopTimer){ clearTimeout(rideStopTimer); rideStopTimer = null; }
-    if(on){
-      rideStopTimer = setTimeout(function(){
-        rideStopTimer = null;
-        if(rideState){ rideState.stopReq = false; renderRideMonitor(true); }
-      }, STOP_REQ_MS);
-    }
-    renderRideMonitor(true);
-  }
   /* Manual-scroll guard for the route diagram (bug fix 2026-12-07):
      the position-delta check inside renderRideMonitor only notices a
      manual scroll AFTER .rm-main's scrollTop has moved, but on touch
@@ -18763,18 +18696,8 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       '<div class="rm-head"><span class="rm-head-route">' + esc(d.route) + '</span>' +
       '<span class="rm-head-dest">' + esc(dispDest(d)) + ' ゆき<small>' + esc(opName) + ' ・ ' + esc(d.time) + '発</small></span>' +
       '<button type="button" class="rm-end" data-ride-end="1">終了 ✕</button></div>';
-    /* Stop-request button + the 「つぎ止まります」 sign (user requests
-       2026-12-06): the button is now SMALL and perched at the monitor's
-       top-right corner only, and its only visible text is
-       「とまります」. Pressing it lights it RED (is-on) and shows the
-       red round sign at the top of the monitor's main area for
-       10 seconds, then it returns to normal on its own (see setStopReq).
-       Pressing again while lit cancels. */
-    var signHtml = rideState.stopReq ?
-      '<div class="rm-stop-sign" role="status" aria-label="つぎ止まります"><div class="rss-top">BUS</div><div class="rss-mid">つぎ止まります</div><div class="rss-bot">STOP</div></div>' : "";
-    var sideHtml =
-      '<button type="button" class="stop-device' + (rideState.stopReq ? ' is-on' : '') + '" data-stop-btn="1" aria-pressed="' + (rideState.stopReq ? 'true' : 'false') + '" aria-label="降車ボタン。押すと赤く光り、モニターにつぎ止まりますと表示されます。もう一度押すと取り消します">' +
-      '<span class="sd-lamp" aria-hidden="true"><span>とまります</span></span></button>';
+    var signHtml = "";
+    var sideHtml = "";
     /* Alternating monitor views (user request 2026-12-06, modelled on
        the two reference photos): view 0 = 「つぎは | NEXT STOP」with the
        next stop's name large inside a red frame between double rules;
@@ -19203,7 +19126,9 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       }
     }
     var data = { coords: coords, shape: shape, lineCoords: lineCoords, opKey: opKey };
-    if(rideState) rideState._rmMapData = data;
+    var resolvedCount = 0;
+    coords.forEach(function(c){ if(c) resolvedCount++; });
+    if(rideState && resolvedCount >= 2) rideState._rmMapData = data;
     return data;
   }
   /* gpos (fractional stop index) -> [lat, lng]: along the road
@@ -19496,6 +19421,17 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     data.coords.forEach(function(c){ if(c) resolved++; });
     var fb = rmMap.dock.querySelector(".rm-mapdock-fb");
     if(resolved < 2){
+      var mapDataMissing = !window.POLE_DATA && !window.CATALOG_GTFS_ROUTES &&
+        !window.ODAKYU_GTFS_ROUTES && !window.TOEI_GTFS_ROUTES;
+      if(mapDataMissing && window.__ensureMap && !rmMap._ensureTried){
+        rmMap._ensureTried = true;
+        window.__ensureMap(function(){
+          if(rideState){ rideState._rmMapData = null; renderRideMonitor(true); }
+        });
+        rmMap.dock.classList.add("nomap");
+        if(fb) fb.textContent = "現在位置：" + info.text + "。地図データを読み込み中…";
+        return;
+      }
       rmMap.dock.classList.add("nomap");
       if(fb) fb.textContent = "現在位置：" + info.text + "。この区間は停留所の位置データがないため、地図は表示できません。";
       return;
@@ -19551,7 +19487,17 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       var f2 = rmMap.dock.querySelector(".rm-mapdock-fb");
       if(f2) f2.innerHTML = "現在位置：" + esc(info.text) + "<br>この環境では地図コントロールを表示できないため、文章で表示しています。<br><a href=\"https://www.facebook.com/maps/attribution_terms\" target=\"_blank\" rel=\"noopener\">© OpenStreetMap contributors, Map Data Legal Notices</a>";
     };
-    if(!window.MapHelpers || !window.HatchMaps){ onUnavailable(); return; }
+    if(!window.MapHelpers || !window.HatchMaps){
+      if(window.__ensureMap && !rmMap._ensureTried){
+        rmMap._ensureTried = true;
+        window.__ensureMap(function(){ if(rideState) renderRideMonitor(true); });
+        rmMap.dock.classList.add("nomap");
+        var f3 = rmMap.dock.querySelector(".rm-mapdock-fb");
+        if(f3) f3.textContent = "現在位置：" + info.text + "。地図データを読み込み中…";
+        return;
+      }
+      onUnavailable(); return;
+    }
     var places = [];
     data.coords.forEach(function(c, i){ if(c) places.push({ label: seq.names[i], lat: c[0], lng: c[1], stopIdx: i }); });
     /* Buses ride along as an extra place AFTER the stops, like
@@ -19669,41 +19615,6 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     rideState.viewOverrideAt = Date.now();
     renderRideMonitor(true);
   }
-  /* Pin-pon chime (user request 2026-12-06): pressing the stop
-     button (とまります) plays the same two-tone "ピンポーン" as a
-     real bus stop button. The 乗った button does NOT play it
-     (user request 2026-12-06). One shared AudioContext, created /
-     resumed inside the tap handler so iOS does not stay silent.
-     No audio file is needed — the two tones are synthesised
-     (ピン = C6, ポーン = G5). */
-  var pinPonCtx = null;
-  function playPinPon(){
-    try{
-      var AC = window.AudioContext || window.webkitAudioContext;
-      if(!AC) return;
-      if(!pinPonCtx) pinPonCtx = new AC();
-      if(pinPonCtx.state === "suspended") pinPonCtx.resume();
-      var t0 = pinPonCtx.currentTime + 0.01;
-      function tone(freq, start, dur){
-        var osc = pinPonCtx.createOscillator();
-        var osc2 = pinPonCtx.createOscillator();
-        var g2 = pinPonCtx.createGain();
-        var gain = pinPonCtx.createGain();
-        osc.type = "sine"; osc.frequency.value = freq;
-        osc2.type = "sine"; osc2.frequency.value = freq * 2;
-        g2.gain.value = 0.22;
-        osc.connect(gain); osc2.connect(g2); g2.connect(gain);
-        gain.connect(pinPonCtx.destination);
-        gain.gain.setValueAtTime(0.0001, start);
-        gain.gain.exponentialRampToValueAtTime(0.22, start + 0.012);
-        gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
-        osc.start(start); osc.stop(start + dur + 0.05);
-        osc2.start(start); osc2.stop(start + dur + 0.05);
-      }
-      tone(1046.5, t0, 0.28);
-      tone(783.99, t0 + 0.22, 0.62);
-    }catch(err){}
-  }
   document.addEventListener("click", function(e){
     var t = e.target;
     if(!t || !t.closest) return;
@@ -19718,15 +19629,6 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       e.stopPropagation();
       e.preventDefault();
       startRide(rideBtn.getAttribute("data-ride"));
-      return;
-    }
-    if(t.closest("[data-stop-btn]")){
-      e.stopPropagation();
-      e.preventDefault();
-      if(rideState){
-        if(!rideState.stopReq) playPinPon();
-        setStopReq(!rideState.stopReq);
-      }
       return;
     }
     if(t.closest("[data-voice-btn]")){
@@ -27142,13 +27044,15 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       _fromRmap: true
     };
     var seq = { names: det.seqNames.slice(), offs: offs.slice() };
-    if(rideStopTimer){ clearTimeout(rideStopTimer); rideStopTimer = null; }
     gpsStop();
-    rideState = { dep: dep, seq: seq, bi: bi, startedAt: Date.now(), stopReq: false, voiceOn: false, voiceIdx: null, voiceName: "", voiceErr: "", departUntil: 0, voiceAt: 0, voiceHeard: "", voiceHeardAt: 0, voiceLastAt: 0, voiceRetry: 0, voiceLastErr: "", voiceSince: 0, voiceSpawnAt: 0, voiceGot: false, voiceFastEnds: 0, voiceLive: false, gpsOn: false, gpsIdx: null, gpsFrac: null, gpsAt: 0, gpsErr: "", gpsLat: null, gpsLng: null, gpsAcc: null, gpsDist: null, gpsDelay: 0 };
+    rideState = { dep: dep, seq: seq, bi: bi, startedAt: Date.now(), voiceOn: false, voiceIdx: null, voiceName: "", voiceErr: "", departUntil: 0, voiceAt: 0, voiceHeard: "", voiceHeardAt: 0, voiceLastAt: 0, voiceRetry: 0, voiceLastErr: "", voiceSince: 0, voiceSpawnAt: 0, voiceGot: false, voiceFastEnds: 0, voiceLive: false, gpsOn: false, gpsIdx: null, gpsFrac: null, gpsAt: 0, gpsErr: "", gpsLat: null, gpsLng: null, gpsAcc: null, gpsDist: null, gpsDelay: 0 };
     rmapSelBusKey = null;
     rmapBusTimesOpen = false;
     document.documentElement.classList.add("ride-on");
     gpsStart();
+    if(window.__ensureMap) window.__ensureMap(function(){
+      if(rideState){ rideState._rmMapData = null; renderRideMonitor(true); }
+    });
     renderRideMonitor(true);
   }
   function rmapFmtMins(m){ return Math.floor(m / 60) + ":" + ("0" + (m % 60)).slice(-2); }
