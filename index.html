@@ -12898,10 +12898,241 @@ const SEQ_FM32_IN = S(["三ツ境駅","楽老峰","笹野台","露木","岸本",
     "tomei_mukogaoka|15:55|東京駅日本橋口": SEQ_TOMEI_U112,
     "tomei_mukogaoka|21:54|東京駅日本橋口": SEQ_TOMEI_U206,
   };
+/* ===== Per-service stop-time anchors (user report 2026-12-12:
+     the Saturday Iku01 timed 08:00 at Nagasawa JHS-shita showed
+     Miyamaedaira Sta. 07:29 in its stops panel, a departure that
+     does not exist — the bus actually leaves Miyamaedaira at
+     07:34). The collected sequences carry ONE fixed offset set
+     per pattern, but real running times vary by departure (the
+     Iku01 Miyamaedaira -> Nagasawa leg is 22 min early on a
+     weekday, 31 min in the peak, 26 min on Saturday), so timing
+     the whole run from whichever stop the rider boards at made
+     the same bus show different passing times from different
+     stops — and the back-computed origin time was wrong by
+     minutes, which also broke the Kawasaki City Bus realtime
+     match (its guard requires the scheduled origin within
+     1 minute of the feed's start time, so the board never
+     showed that bus's delay).
+     The timetable data itself knows better: many entries pair a
+     departure with the same bus's time at another stop (the
+     *Arr arrays), and the same bus often has its own departure
+     list at two board stops. seqAnchorIdx indexes those known
+     pairs; seqForDep then re-times the sequence through every
+     anchor it can chain for this exact service (boarding stop
+     + time + route + diagram + destination must all agree, and
+     the implied leg pace must be plausible against the pattern
+     offsets), interpolating between anchors and shifting
+     outside them. Every screen that derives times from the
+     sequence — stops panel, custom intermediate boards, search,
+     transfer guide, ride monitor, realtime origin — therefore
+     agrees on one set of times for one bus, whichever stop it
+     is viewed from. Services with no known pair keep the
+     pattern offsets exactly as before. ===== */
+  var seqAnchorIdx = null, seqAnchorIdxLen = -1;
+  function anchorNameKey(nm){
+    return String(nm == null ? "" : nm)
+      .replace("向ヶ丘", "向丘")
+      .replace(/〔南口〕$/, "").replace(/（南口）$/, "").replace(/\(南口\)$/, "");
+  }
+  function anchorDestOk(a, b){
+    if(!a || !b) return true;
+    var pa = anchorNameKey(a).split("・"), pb = anchorNameKey(b).split("・");
+    for(var i = 0; i < pa.length; i++) if(pb.indexOf(pa[i]) >= 0) return true;
+    return false;
+  }
+  function buildSeqAnchorIdx(){
+    var idx = {}, dias = ["weekday", "sat", "hol"];
+    function addPair(route, dia, n1, t1, n2, t2, dest, viaKey){
+      if(!n1 || !n2 || anchorNameKey(n1) === anchorNameKey(n2) || !t1 || !t2) return;
+      var rec = { dest: dest || null, viaKey: viaKey || null };
+      var k1 = route + "|" + dia + "|" + anchorNameKey(n1) + "|" + t1;
+      var k2 = route + "|" + dia + "|" + anchorNameKey(n2) + "|" + t2;
+      (idx[k1] || (idx[k1] = [])).push({ name: n2, time: t2, dest: rec.dest, viaKey: rec.viaKey });
+      (idx[k2] || (idx[k2] = [])).push({ name: n1, time: t1, dest: rec.dest, viaKey: rec.viaKey });
+    }
+    function boardNameOf(r){
+      var nm = stopNameFor(r.stop || "shinyuri");
+      return (!nm || nm === "バス停未選択") ? null : nm;
+    }
+    /* Exact pairs: a departure and the same bus's recorded time
+       at the entry's arrStop. */
+    ROUTES.forEach(function(r){
+      if(r._gtfs) return;
+      var board = boardNameOf(r);
+      if(!board || !r.arrStop) return;
+      dias.forEach(function(dia){
+        var times = r[dia] || [], arrs = r[dia + "Arr"] || [], dests = r[dia + "Dest"] || [];
+        times.forEach(function(t, i){
+          if(arrs[i]) addPair(r.route, dia, board, t, r.arrStop, arrs[i], dests[i] || r.dest, r.viaKey);
+        });
+      });
+    });
+    /* Board-to-board pairs: the same route + destination listed
+       at two board stops with the same number of departures
+       whose time differences are all one sign, within 90
+       minutes, and spread over at most 12 minutes (peak legs
+       really do stretch that far; unrelated lists that merely
+       share a count fail the sign / spread test). Paired by
+       position, they are the same physical buses. */
+    var groups = {};
+    ROUTES.forEach(function(r){
+      if(r._gtfs) return;
+      var board = boardNameOf(r);
+      if(!board) return;
+      var k = r.route + "|" + r.dest;
+      (groups[k] || (groups[k] = [])).push({ r: r, board: board });
+    });
+    Object.keys(groups).forEach(function(k){
+      var es = groups[k];
+      for(var i = 0; i < es.length; i++) for(var j = i + 1; j < es.length; j++){
+        var A = es[i], B = es[j];
+        if(anchorNameKey(A.board) === anchorNameKey(B.board)) continue;
+        dias.forEach(function(dia){
+          var ta = A.r[dia] || [], tb = B.r[dia] || [];
+          if(ta.length < 3 || ta.length !== tb.length) return;
+          var mn = Infinity, mx = -Infinity, sign = 0, ok = true;
+          for(var x = 0; x < ta.length; x++){
+            var diff = toMins(tb[x]) - toMins(ta[x]);
+            if(diff === 0 || Math.abs(diff) > 90){ ok = false; break; }
+            if(!sign) sign = diff > 0 ? 1 : -1;
+            else if((diff > 0 ? 1 : -1) !== sign){ ok = false; break; }
+            if(diff < mn) mn = diff;
+            if(diff > mx) mx = diff;
+          }
+          if(!ok || mx - mn > 12) return;
+          var destsA = A.r[dia + "Dest"] || [];
+          ta.forEach(function(t, x){
+            addPair(A.r.route, dia, A.board, t, B.board, tb[x],
+              destsA[x] || A.r.dest, A.r.viaKey || B.r.viaKey);
+          });
+        });
+      }
+    });
+    return idx;
+  }
+  function seqIndexOfName(seq, name){
+    var i = seq.names.indexOf(name);
+    if(i >= 0) return i;
+    var k = anchorNameKey(name), found = -1;
+    for(var j = 0; j < seq.names.length; j++){
+      if(anchorNameKey(seq.names[j]) === k){ if(found >= 0) return -1; found = j; }
+    }
+    return found;
+  }
+  /* A candidate anchor must run the same way as the pattern and
+     at a plausible pace for the leg: peak stretching is real
+     (22 -> 31 min on the Iku01 leg above), a same-minute
+     namesake on another working is not. */
+  function anchorPaceOk(seq, bi, bm, ci, cm){
+    if(ci === bi) return cm === bm;
+    var seqDiff = seq.offs[ci] - seq.offs[bi];
+    var actDiff = cm - bm;
+    if(seqDiff === 0) return Math.abs(actDiff) <= 2;
+    if(actDiff === 0) return Math.abs(seqDiff) <= 3;
+    if((seqDiff > 0) !== (actDiff > 0)) return false;
+    return Math.abs(actDiff - seqDiff) <= Math.max(4, Math.abs(seqDiff) * 0.45);
+  }
+  /* Every known time for this exact service, chained stop by
+     stop (Denmae -> Nagasawa -> Ikuta), as sorted
+     [{idx, mins}] including the boarding stop itself, plus the
+     via the matched pair records. Null when nothing beyond the
+     boarding stop is known. */
+  function seqAnchorsFor(d, seq, bi){
+    if(!d || !d.dia || d.mins == null || !seq || !seq.names || !seq.offs) return null;
+    if(bi < 0 || seq.offs[bi] == null) return null;
+    if(!seqAnchorIdx || seqAnchorIdxLen !== ROUTES.length){
+      seqAnchorIdx = buildSeqAnchorIdx();
+      seqAnchorIdxLen = ROUTES.length;
+    }
+    var bm = Math.round(d.mins);
+    var anchors = {}, bad = {}, viaKey = null;
+    anchors[bi] = bm;
+    var queue = [{ name: seq.names[bi], time: fmtMins(bm) }];
+    if(d.arr && d.arrStop) queue.push({ name: d.arrStop, time: d.arr, direct: true });
+    var seen = {};
+    while(queue.length){
+      var cur = queue.shift();
+      if(cur.direct){
+        var di2 = seqIndexOfName(seq, cur.name);
+        if(di2 >= 0 && seq.offs[di2] != null && anchorPaceOk(seq, bi, bm, di2, toMins(cur.time))){
+          if(anchors[di2] == null && !bad[di2]) anchors[di2] = toMins(cur.time);
+          queue.push({ name: cur.name, time: cur.time });
+        }
+        continue;
+      }
+      var k = d.route + "|" + d.dia + "|" + anchorNameKey(cur.name) + "|" + cur.time;
+      if(seen[k]) continue;
+      seen[k] = true;
+      (seqAnchorIdx[k] || []).forEach(function(c){
+        if(!anchorDestOk(c.dest, d.dest)) return;
+        var ci = seqIndexOfName(seq, c.name);
+        if(ci < 0 || seq.offs[ci] == null || bad[ci]) return;
+        var cm = toMins(c.time);
+        if(!anchorPaceOk(seq, bi, bm, ci, cm)) return;
+        if(anchors[ci] != null){
+          if(anchors[ci] !== cm){ delete anchors[ci]; bad[ci] = true; }
+          return;
+        }
+        anchors[ci] = cm;
+        if(c.viaKey && !viaKey) viaKey = c.viaKey;
+        queue.push({ name: c.name, time: c.time });
+      });
+    }
+    var list = Object.keys(anchors).map(function(i){
+      return { idx: +i, mins: anchors[i] };
+    }).sort(function(a, b){ return a.idx - b.idx; });
+    return list.length > 1 ? { list: list, viaKey: viaKey } : null;
+  }
+  /* Re-time a sequence through its anchors: linear in the
+     pattern offsets between anchors, a plain shift outside
+     them, integer minutes throughout (every consumer formats
+     d.mins + offs[i] - offs[bi]), rebased so offs[0] is the
+     origin — the realtime origin arithmetic
+     (d.mins - offs[bi]) then yields the bus's real scheduled
+     origin departure. */
+  function adjustSeqToAnchors(seq, list){
+    var offs = seq.offs, times = new Array(seq.names.length);
+    var first = list[0], last = list[list.length - 1];
+    for(var i = 0; i < seq.names.length; i++){
+      if(offs[i] == null){ times[i] = null; continue; }
+      if(i <= first.idx) times[i] = first.mins + (offs[i] - offs[first.idx]);
+      else if(i >= last.idx) times[i] = last.mins + (offs[i] - offs[last.idx]);
+      else {
+        for(var s = 0; s + 1 < list.length; s++){
+          var a = list[s], b = list[s + 1];
+          if(i < a.idx || i > b.idx) continue;
+          times[i] = offs[b.idx] === offs[a.idx] ? a.mins
+            : Math.round(a.mins + (b.mins - a.mins) * (offs[i] - offs[a.idx]) / (offs[b.idx] - offs[a.idx]));
+          break;
+        }
+      }
+    }
+    var base = times[0] != null ? times[0] : first.mins - offs[first.idx];
+    return { names: seq.names, offs: times.map(function(t){ return t == null ? null : t - base; }) };
+  }
 function seqForDep(d){
     if(!d) return null;
     if(d._seqMemoSet) return d._seqMemo;
     var r = seqForDepInner(d);
+    if(r && r.names && r.offs && d.dia && d.mins != null){
+      try {
+        var bi = boardingIndex(d, r);
+        var anch = seqAnchorsFor(d, r, bi);
+        /* Iku01 for Ikuta viewed from Nagasawa / Denmae defaults
+           to the Dobashi-jinja sequence; when the matched pair
+           says this bus actually runs via Miyamae Ward Office,
+           show that working's stops instead (the Miyamaedaira
+           platform-4 board already does). */
+        if(anch && anch.viaKey === "kuyakusho" && d.route === "生01" &&
+           (d.dest === "生田駅" || d.dest === "生田駅（南口）") &&
+           r !== SEQ_IKU01_MIYAMAE_KUYAKUSHO){
+          r = SEQ_IKU01_MIYAMAE_KUYAKUSHO;
+          bi = boardingIndex(d, r);
+          anch = seqAnchorsFor(d, r, bi);
+        }
+        if(anch) r = adjustSeqToAnchors(r, anch.list);
+      } catch(e){}
+    }
     d._seqMemo = r; d._seqMemoSet = true;
     return r;
   }
@@ -15628,7 +15859,7 @@ var TOEI88_SEQ = {
         if(en.idx === nextI) cl.push("next-min"); else if(past) cl.push("past");
         if(en.d.last) cl.push("final-min");
         var dMark = (g.mergedDests && en.d.dest !== g.baseDest) ? ttDestMark(en.d.dest) : "";
-        var inner = (g.routes.length > 1 ? '<span class="tt-mark">' + esc(en.d.route) + '</span>' : '') + mm + (dMark ? '<span class="tt-mark">' + dMark + '</span>' : '') + ((opts.showStart && (en.d.start || en.d.sekishitaOrg)) ? '<span class="tt-start">' + (en.d.sekishitaOrg ? '堰下始発' : '始発') + '</span>' : '') + (en.d.mark ? '<span class="tt-night">深夜</span>' : '') + (en.d.rinji ? '<span class="tt-rinji">臨</span>' : '') + mizo18OrgTtHtml(en.d) + miyamaeTtViaHtml(en.d) + (en.d.last ? '<span class="tt-final">最終</span>' : '');
+        var inner = (g.routes.length > 1 ? '<span class="tt-mark">' + esc(en.d.route) + '</span>' : '') + mm + (en.d._rtDelay ? '<span class="rt-delay">+' + en.d._rtDelay + '分遅れ</span>' : '') + (dMark ? '<span class="tt-mark">' + dMark + '</span>' : '') + ((opts.showStart && (en.d.start || en.d.sekishitaOrg)) ? '<span class="tt-start">' + (en.d.sekishitaOrg ? '堰下始発' : '始発') + '</span>' : '') + (en.d.mark ? '<span class="tt-night">深夜</span>' : '') + (en.d.rinji ? '<span class="tt-rinji">臨</span>' : '') + mizo18OrgTtHtml(en.d) + miyamaeTtViaHtml(en.d) + (en.d.last ? '<span class="tt-final">最終</span>' : '');
         var cs = cl.join(" ");
         var btn = ttMinBtnHtml(en.d, dia, inner, cs);
         if(btn && expandedTtKey === ttKeyFor(dia, en.d)) cardOpen = true;
@@ -15802,7 +16033,12 @@ var TOEI88_SEQ = {
     var bi = boardingIndex(d, seq);
     if(bi < 0) return "";
     var boardOff = seq.offs[bi];
-    var html = '<div class="stops-panel"><div class="stops-title">途中停留所 ・ '+esc(d.route)+' '+esc(d.dest)+'ゆき（'+d.time+(d._termArr ? '着' : '発')+'）</div>';
+    /* Realtime delay (stamped by boardRtAnnotate on every screen
+       that lists departures): the whole run's expected times
+       shift by the delay, so the panel agrees with the board's
+       発車見込み instead of showing the timetable run. */
+    var rtDelay = d._rtDelay || 0;
+    var html = '<div class="stops-panel"><div class="stops-title">途中停留所 ・ '+esc(d.route)+' '+esc(d.dest)+'ゆき（'+d.time+(d._termArr ? '着' : '発')+(rtDelay ? ' ・ <span class="rt-delay">約'+rtDelay+'分遅れ ・ 見込み時刻</span>' : '')+'）</div>';
     /* No ride （乗った） button inside the stops panel (user request
        2026-12-06): the button lives only on the next-bus hero. */
     /* Boarding at an intermediate stop: the stops BEFORE the boarding
@@ -15823,7 +16059,7 @@ var TOEI88_SEQ = {
         (isB ? '<span class="s-tag board">乗車</span>' : (isT ? '<span class="s-tag term">終点</span>' : (isBefore ? '<span class="s-tag before">乗車前</span>' : ''))) +
         /* null offset = this stop's time was never confirmed (the
            Sekishita-route Mizo11 services): show the name only. */
-        '<span class="s-time mono">'+(seq.offs[i]==null ? '' : fmtMins(d.mins + seq.offs[i] - boardOff))+'</span></div>';
+        '<span class="s-time mono">'+(seq.offs[i]==null ? '' : fmtMins(d.mins + rtDelay + seq.offs[i] - boardOff))+'</span></div>';
     }
     html += '<div class="stops-rmap">' + rmapBtnForDep(d) + '</div>';
     if(anyJump) html += '<div class="stops-note">バス停名（›付き）をタップすると、そのバス停の発車標を開きます。</div>';
@@ -20531,15 +20767,23 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
      feed carries no vehicle for a bus hours away, and matching
      the whole day's list on every render would be waste.
      _rtDelay stays 0 unless the matched bus is a minute or more
-     late AND has not reached this stop yet: a bus the feed says
+     late AND has not left this stop yet: a bus the feed says
      already passed here has departed, whatever the timetable
-     still claims. */
+     still claims. At the ORIGIN (boarding index 0) the bus
+     waiting at the pole is exactly the one whose delay must
+     show — the old passedIdx < bi test could never pass there,
+     so origin boards (Miyamaedaira Iku01, the city routes at
+     Shinyurigaoka platform 2, ...) never showed a delay at
+     all (user report 2026-12-12). GPS matches carry the
+     fractional position, so "still here" is pos just short of
+     the next stop; the Toei feed names the last passed stop,
+     so origin + passed-the-origin is the waiting bus. */
   function boardRtAnnotate(list, now){
     var nowMins = now.getHours()*60 + now.getMinutes();
     for(var i = 0; i < list.length; i++){
       var d = list[i];
       d._rtDelay = 0;
-      if(d.mins - nowMins < -45 || d.mins - nowMins > 40) continue;
+      if(d.mins - nowMins < -65 || d.mins - nowMins > 45) continue;
       var m = null;
       if(toeiRtIsToeiRoute(d.route)) m = boardRtMatch(d);
       else if(relayOpKeyForDep(d)){
@@ -20549,7 +20793,10 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
           if(rbi >= 0) m = relayMatchDep(d, rseq, rbi);
         }
       } else continue;
-      if(m && m.delay >= 1 && m.passedIdx < m.bi){
+      var notLeft = m && (m.pos != null
+        ? m.pos < m.bi + 0.35
+        : (m.passedIdx < m.bi || (m.bi === 0 && m.passedIdx === 0)));
+      if(m && m.delay >= 1 && notLeft){
         d._rtDelay = m.delay;
         d._rtPassed = m.passedName;
       }
@@ -20930,6 +21177,12 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
          times at this stop, grouped by route + destination (the
          ROUTES loop below has no cards for a custom stop). */
       var cDeps = customDeps(ttDia);
+      /* Today's timetable carries the same realtime delay stamps
+         as the board (user request 2026-12-12: every screen
+         unified). Skipped in the New Year remap window, where
+         the timetable column is a reference diagram, not the
+         service actually running. */
+      if(isToday && !nyBannerText(now)) boardRtAnnotate(cDeps, now);
       if(boardRouteFilter !== "all") cDeps = cDeps.filter(function(d){ return d.route === boardRouteFilter; });
       var cRoutes = [];
       cDeps.forEach(function(d){ if(cRoutes.indexOf(d.route) < 0) cRoutes.push(d.route); });
@@ -20999,6 +21252,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
        carries only the short via marker from miyamaeTtViaHtml. Miya04
        is search-only and gets no card here. */
     var gDeps = buildList(ttDia, ttDataStop);
+    if(isToday && !nyBannerText(now)) boardRtAnnotate(gDeps, now);
     if(VALID_STOPS.indexOf(currentStop)>=0) gDeps = gDeps.filter(function(d){ return !d.aiOnly; });
     if(currentStop==="miyamaedaira") gDeps = gDeps.filter(function(d){ return d.route!=="宮04"; });
     if(currentStop==="nagasawa" && (dirFilter==="miyamae" || dirFilter==="ikuta")) gDeps = gDeps.filter(function(d){ return d.dir===dirFilter; });
@@ -21032,6 +21286,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
        into the departure board get timetable cards too, grouped by
        destination like the intermediate-stop cards. */
     var exTt = extraSearchDeps(ttDia);
+    if(isToday && !nyBannerText(now) && exTt.length) boardRtAnnotate(exTt, now);
     if(exTt.length){
       exTt = applyFilter(exTt);
       if(boardDestFilter!=="all") exTt = exTt.filter(function(d){ return destKeyFor(d)===boardDestFilter; });
@@ -22990,7 +23245,11 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     return out;
   }
   function aiSelect(pool, p, now){
-    var upcoming = pool.filter(function(d){ return diffSecTo(d, now) > 0; });
+    var upcoming = pool.filter(function(d){
+      return diffSecTo(d, now) > 0 ||
+        ((d._rtDelay || 0) >= 1 && diffSecToMins(d.mins + d._rtDelay, now) > 0);
+    });
+    upcoming.sort(function(a, b){ return (a.mins + (a._rtDelay || 0)) - (b.mins + (b._rtDelay || 0)); });
     if(p.mode === "final") return { deps: aiPerStopEdge(pool, true), tomorrow: false };
     if(p.mode === "first") return { deps: aiPerStopEdge(pool, false), tomorrow: false };
     if(p.mode === "hour") return { deps: pool.filter(function(d){ return d.mins >= p.hour * 60 && d.mins < (p.hour + 1) * 60; }).slice(0, 10), tomorrow: false };
@@ -23020,8 +23279,8 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     var label, cls = "";
     if(isTomorrow) label = "あすの便";
     else {
-      var ds = diffSecTo(d, now);
-      if(ds > 0){ var ci = countInfo(d, now); label = ci.text; cls = ci.cls; }
+      var ds = diffSecTo(d._rtDelay ? boardRtAdjDep(d) : d, now);
+      if(ds > 0){ var ci = countInfo(d._rtDelay ? boardRtAdjDep(d) : d, now); label = ci.text; cls = ci.cls; }
       else label = pastInfo(d, now);
     }
     var dTap = hasStops(d);
@@ -23037,7 +23296,8 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     return '<div class="row'+(dTap ? ' tappable' : '')+'"'+(dTap ? ' data-aidepkey="'+esc(depKey(d))+'" role="button" tabindex="0" aria-expanded="'+(dOpen ? 'true' : 'false')+'" title="タップで途中停留所を表示"' : '')+'>' +
       '<div><div class="row-time mono">'+d.time+'</div><div class="row-count '+cls+'">'+esc(label)+'</div></div>' +
       '<div><div class="ai-row-stop">'+esc(d._aiOriginName || stopNameFor(d.stop))+' 発</div>' +
-      '<div class="row-dest">'+destYomiHtml(d.dest)+' ゆき'+(d.last ? ' <span class="final-badge">最終</span>' : '')+rinjiBadgeHtml(d)+startBadgeHtml(d)+(d.ustart ? ' <span class="univ-badge">大学始発</span>' : '')+(d.mark ? ' <span class="night-badge">深夜</span>' : '')+mizo18OrgBadgeHtml(d)+'</div>' +
+      '<div class="row-dest">'+destYomiHtml(d.dest)+' ゆき'+(!isTomorrow && d._rtDelay ? ' <span class="rt-delay">+'+d._rtDelay+'分遅れ</span>' : '')+(d.last ? ' <span class="final-badge">最終</span>' : '')+rinjiBadgeHtml(d)+startBadgeHtml(d)+(d.ustart ? ' <span class="univ-badge">大学始発</span>' : '')+(d.mark ? ' <span class="night-badge">深夜</span>' : '')+mizo18OrgBadgeHtml(d)+'</div>' +
+      (!isTomorrow && d._rtDelay ? '<div class="row-arr"><span class="rt-delay">発車見込み '+fmtMins(d.mins + d._rtDelay)+' 頃</span></div>' : '') +
       (dVia ? '<div class="row-via">'+esc(dVia)+'</div>' : '') +
       (d.route === "新13" ? '<div class="s13-alert" role="alert">このバスは田園調布学園大学前を通りません</div>' : '') +
       (d.arr ? '<div class="row-arr">'+esc(arrText(d))+'</div>' : '') +
@@ -23449,7 +23709,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         var sk = d.route + "|" + d.time;
         if(seen[sk]) return;
         seen[sk] = true;
-        var inner = (g.routes.length > 1 ? '<span style="color:var(--amber);font-weight:700">' + esc(d.route) + '</span> ' : '') + d.time + mizo18OrgTtHtml(d);
+        var inner = (g.routes.length > 1 ? '<span style="color:var(--amber);font-weight:700">' + esc(d.route) + '</span> ' : '') + d.time + (!isTomorrow && d._rtDelay ? ' <span class="rt-delay">+' + d._rtDelay + '分遅れ</span>' : '') + mizo18OrgTtHtml(d);
         var pastCls = (!isTomorrow && d.mins < nowMins ? ' past' : '');
         if(hasStops(d)){
           var isOpen = aiExpandedKey === depKey(d);
@@ -23665,6 +23925,10 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       p.origin = null; p.originPhrase = ""; p.stopOnly = null;
       pool = aiApplyParsed(aiPoolFor(dia, null), p);
     }
+    /* Same realtime delay stamps as the board, before selection
+       so a delayed bus stays in the results until its expected
+       time instead of vanishing at the scheduled minute. */
+    boardRtAnnotate(pool, now);
     var sel = aiSelect(pool, p, now);
     aiResults = sel.deps;
     aiTomorrow = sel.tomorrow;
@@ -23742,6 +24006,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
          not narrow it), rebuilt from a destination-free parse. */
       var ttP = { origin: p.origin, originPhrase: p.originPhrase, routes: p.routes, destPhrase: "", isDestSet: false, stopOnly: null, mode: "next", _dia: dia };
       var ttPool = aiApplyParsed(aiPoolFor(dia, p.origin), ttP);
+      if(ttPool.length && !sel.tomorrow) boardRtAnnotate(ttPool, now);
       if(ttPool.length) html += aiStopTimetableHtml(ttPool, now, sel.tomorrow);
     }
     var seenStops = {}, btns = "";
@@ -27307,10 +27572,14 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     return { feedTs: feedTs, vehicles: vehicles };
   }
   function toeiRtFresh(){
-    return !!(toeiRt.vehicles && (Date.now() - toeiRt.at) < 90000 &&
+    /* toeiRt / TOEI_RT_URL are assigned far below the first
+       renderBoard(); an early call must read as "not fresh /
+       not yet", never throw into the initial render. */
+    return !!(typeof toeiRt !== "undefined" && toeiRt && toeiRt.vehicles && (Date.now() - toeiRt.at) < 90000 &&
       toeiRt.feedTs && (Date.now() / 1000 - toeiRt.feedTs) < 600);
   }
   function toeiRtFetch(){
+    if(typeof toeiRt === "undefined" || !toeiRt || !TOEI_RT_URL) return;
     if(toeiRt.fetching) return;
     if(toeiRt.at && Date.now() - toeiRt.at < 25000) return;
     if(typeof fetch !== "function") return;
@@ -27662,18 +27931,29 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
   var RELAY_RT_BASE = "https://bus-relay.keigokuma1326.workers.dev";
   var relayRt = null;
   function relayState(){
+    /* The first renderBoard() runs long before this block
+       executes (the board code sits thousands of lines above),
+       and in the glance view / with a restored stop it already
+       matches departures against the relay — RELAY_RT_BASE was
+       still undefined then, so the cached URLs came out as
+       "undefined/kawasaki/vehicle" and Kawasaki (and Yokohama /
+       Seibu / Keio) realtime NEVER loaded for the whole session
+       (user report 2026-12-12: the departure board showed no
+       realtime). Fall back to the literal base so an early
+       construction is still correct. */
+    var base = RELAY_RT_BASE || "https://bus-relay.keigokuma1326.workers.dev";
     if(!relayRt) relayRt = {
       yokocity: { key: "yokocity", name: "横浜市営バス",
-        urls: [RELAY_RT_BASE + "/yokohama/vehicle", RELAY_RT_BASE + "/yokohama/trip_update"],
+        urls: [base + "/yokohama/vehicle", base + "/yokohama/trip_update"],
         at: 0, feedTs: 0, vehicles: null, err: false, fetching: false },
       city: { key: "city", name: "川崎市バス",
-        urls: [RELAY_RT_BASE + "/kawasaki/vehicle", RELAY_RT_BASE + "/kawasaki/trip_update"],
+        urls: [base + "/kawasaki/vehicle", base + "/kawasaki/trip_update"],
         at: 0, feedTs: 0, vehicles: null, err: false, fetching: false },
       seibu: { key: "seibu", name: "西武バス",
-        urls: [RELAY_RT_BASE + "/seibu/vehicle", RELAY_RT_BASE + "/seibu/trip_update"],
+        urls: [base + "/seibu/vehicle", base + "/seibu/trip_update"],
         at: 0, feedTs: 0, vehicles: null, err: false, fetching: false },
       keio: { key: "keio", name: "京王バス",
-        urls: [RELAY_RT_BASE + "/keio/vehicle", RELAY_RT_BASE + "/keio/trip_update"],
+        urls: [base + "/keio/vehicle", base + "/keio/trip_update"],
         at: 0, feedTs: 0, vehicles: null, err: false, fetching: false }
     };
     return relayRt;
@@ -27855,8 +28135,14 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     if(d.via && d.via.indexOf("京王バス") >= 0) return "keio";
     return null;
   }
+  /* Pattern identity is the stop list alone: per-service anchor
+     re-timing (seqForDep) gives neighbouring departures of one
+     pattern slightly different offsets, and keying candidates /
+     coordinates on the offsets split one pattern into
+     singletons — the assignment then had no adjacent trips to
+     tell an ambiguous vehicle from a certain one. */
   function relaySeqSig(seq){
-    return seq.names.join("\u0002") + "\u0003" + seq.offs.join(",");
+    return seq.names.join("\u0002");
   }
   var relayBaseIdx = {};
   function relayCoordLookup(opKey, name){
@@ -28077,7 +28363,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     if(!st) return {};
     var key = opKey + "|" + routeName + "|" + st.feedTs + "|" +
       Math.floor(Date.now() / 60000) + "|" +
-      candidates.map(function(c){ return c.origin + "|" + c.dest + "|" + relaySeqSig(c.seq); }).join(";");
+      candidates.map(function(c){ return c.origin + "|" + c.dest + "|" + relaySeqSig(c.seq) + "|" + (c.seq.offs || []).join(","); }).join(";");
     if(relayAssignCache[key]) return relayAssignCache[key];
     if(Object.keys(relayAssignCache).length > 200) relayAssignCache = {};
     var out = relayAssign(opKey, routeName, candidates);
