@@ -12929,8 +12929,16 @@ const SEQ_FM32_IN = S(["三ツ境駅","楽老峰","笹野台","露木","岸本",
      pattern offsets exactly as before. ===== */
   var seqAnchorIdx = null, seqAnchorIdxLen = -1;
   function anchorNameKey(nm){
+    /* Spelling variants of one stop must key alike or the anchor
+       chain silently breaks and derived times fall back to pattern
+       median offsets: 向ヶ丘/向丘, and the City feed's 新百合丘駅前 /
+       百合丘カントリー倶楽部前 against the catalogue's 新百合ヶ丘駅 /
+       百合ヶ丘カントリー倶楽部前 (Mizo11 showed 18:01 for the
+       collected 18:04 at Higashiyuri-4, user report 2026-12-12).
+       Same folds as gtfsSigName. */
     return String(nm == null ? "" : nm)
-      .replace("向ヶ丘", "向丘")
+      .replace(/[ヶケ]/g, "")
+      .replace(/駅前$/, "駅")
       .replace(/〔南口〕$/, "").replace(/（南口）$/, "").replace(/\(南口\)$/, "");
   }
   function anchorDestOk(a, b){
@@ -29331,7 +29339,15 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
      brackets, half/full-width brackets, ヶ/ケ, kanji vs digit
      丁目, full-width alphanumerics, loop markers. Without folding
      those, ~70 Tokyu feed patterns duplicated collected ones and
-     their departures doubled on boards (audit 2026-12-12). Only
+     their departures doubled on boards (audit 2026-12-12). The
+     ヶ/ケ fold DROPS the kana instead of unifying on ケ, and a
+     trailing 駅前 folds to 駅: the City feed writes 百合丘カントリー
+     倶楽部前 / 新百合丘駅前 where the catalogue has 百合ヶ丘カントリー
+     倶楽部前 / 新百合ヶ丘駅, so both Mizo11 directions escaped the
+     dedupe and re-based passing times off the pattern's median
+     offsets — the Saturday 17:32 Mizoguchi departure showed at
+     Higashiyuri-4 as 18:01 instead of the collected 18:04 (user
+     report 2026-12-12). Only
      the signature folds; displayed names keep each source's
      spelling. Two patterns of one route whose sequences differ
      only by a qualifier place still differ in the rest of the
@@ -29342,9 +29358,10 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     if(cached !== undefined) return cached;
     var s = String(nm || "");
     try { s = s.normalize("NFKC"); } catch(e){}
-    s = s.replace(/ヶ/g, "ケ").replace(/ヵ/g, "カ");
+    s = s.replace(/[ヶケ]/g, "").replace(/ヵ/g, "カ");
     s = s.replace(/[（(〔][^）)〕]*[）)〕]/g, "");
     s = s.replace(/\s+/g, "");
+    s = s.replace(/駅前$/, "駅");
     var kan = { "一":1, "二":2, "三":3, "四":4, "五":5, "六":6, "七":7, "八":8, "九":9 };
     s = s.replace(/([一二三四五六七八九])?十([一二三四五六七八九])?丁目/g, function(m, a, b){
       return ((a ? kan[a] : 1) * 10 + (b ? kan[b] : 0)) + "丁目";
