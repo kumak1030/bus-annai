@@ -174,7 +174,7 @@
        stops the board actually covers — the main script resolves
        the pole name via window.__boardJumpForName; no resolution,
        no button. */
-    var boardJump = (window.__boardJumpForName) ? window.__boardJumpForName(r[0]) : null;
+    var boardJump = (window.__boardJumpForName) ? window.__boardJumpForName(r[0], r[2], r[3]) : null;
     state.boardJump = boardJump;
     det.innerHTML =
       '<div class="pmap-detail-kana">' + kanaHtml(r[0], r[1] || "") + "</div>" +
