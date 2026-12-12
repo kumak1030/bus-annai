@@ -285,6 +285,42 @@
   #stopFilters .stop-group-label{position:absolute;top:0;left:50%;transform:translate(-50%,-50%);background:var(--panel);padding:0 9px;font-size:11.5px;font-weight:900;letter-spacing:.05em;color:var(--amber);white-space:nowrap;line-height:1.3}
   #stopFilters .stop-group-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
   #stopFilters .stop-group-grid .plat-tab{grid-column:auto}
+  /* Stop-picker display made flatter (user request 2026-12-12
+     「ここの表示もうすこし平べったくしよう」): tighter group boxes,
+     less vertical card padding, the operator/route sub-line kept on
+     ONE line (it used to wrap to two and stretch the whole row),
+     the wide single 長沢中学校下 card laid out inline like the
+     all-bus bar, and the long 田園調布学園大学前 name set smaller so
+     it wraps in two lines instead of three. */
+  #stopFilters{gap:5px}
+  #stopFilters .stop-group{padding:11px 6px 6px;margin-top:5px;border-radius:10px}
+  #stopFilters .stop-group-label{font-size:11px;padding:0 7px;line-height:1.25}
+  #stopFilters .stop-group-grid{gap:5px}
+  #stopFilters .plat-tab{border-radius:9px}
+  #stopFilters .stop-group-grid.cols-2 .plat-tab{padding:7px 5px 6px}
+  #stopFilters .stop-group-grid.cols-2 .plat-tab .plat-main{font-size:13.5px;line-height:1.2}
+  #stopFilters .stop-group-grid.cols-2 .plat-tab .plat-sub{font-size:clamp(8.5px,2.4vw,10px);line-height:1.25;margin-top:2px;white-space:nowrap}
+  #stopFilters .stop-group-grid.cols-2 .plat-tab[data-stop="shinyuri"]{padding:7px 4px 6px}
+  #stopFilters .stop-group-grid.cols-2 .plat-tab[data-stop="shinyuri"] .plat-main{font-size:13.5px}
+  #stopFilters .stop-group-grid.cols-2 .plat-tab[data-stop="shinyuri"] .plat-sub,
+  #stopFilters .stop-group-grid.cols-2 .plat-tab[data-stop="yurigaoka"] .plat-sub{font-size:clamp(8.5px,2.4vw,10px);line-height:1.25;margin-top:2px;white-space:nowrap}
+  #stopFilters .plat-tab[data-stop="haraten"],
+  #stopFilters .plat-tab[data-stop="higashiyuri"],
+  #stopFilters .plat-tab[data-stop="mochizaka"]{padding:6px 3px 5px}
+  #stopFilters .plat-tab[data-stop="haraten"] .plat-sub,
+  #stopFilters .plat-tab[data-stop="higashiyuri"] .plat-sub,
+  #stopFilters .plat-tab[data-stop="mochizaka"] .plat-sub{margin-top:1px;line-height:1.25}
+  #stopFilters .plat-tab[data-stop="nagasawa"]{display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 8px 5px;min-height:38px}
+  #stopFilters .plat-tab[data-stop="nagasawa"] .plat-main{display:inline;font-size:13.5px;line-height:1.2}
+  #stopFilters .plat-tab[data-stop="nagasawa"] .plat-sub{display:inline;margin-top:0;font-size:10px;line-height:1.2;white-space:nowrap}
+  #stopFilters .plat-tab[data-stop="mizoguchi"]{padding:7px 5px 6px}
+  #stopFilters .plat-tab[data-stop="mizoguchi"] .plat-main{font-size:13.5px;line-height:1.2}
+  #stopFilters .plat-tab[data-stop="mizoguchi"] .plat-sub{font-size:clamp(8.5px,2.4vw,10px);line-height:1.25;margin-top:2px;white-space:nowrap}
+  #stopFilters .stop-group-grid.cols-2 .plat-tab[data-stop="denmae"] .plat-main{font-size:clamp(10px,2.9vw,11.5px);line-height:1.25}
+  #stopFilters .stop-group-grid.cols-2 .plat-tab[data-stop="utsukushi"] .plat-main{font-size:clamp(11.5px,3.3vw,13px);line-height:1.25}
+  #stopFilters .stop-group.allbus-bottom{padding:9px 6px 5px;margin-top:2px}
+  #stopFilters .plat-tab[data-stop="shinyuri-all"]{padding:4px 10px 3px;min-height:34px}
+  .stop-more-note{margin:6px 8px 0;line-height:1.45}
   /* No stop selected yet: lock page scroll and make the "choose a stop" guidance big and prominent.
      The stop selector itself stays internally scrollable so every stop remains reachable on short screens. */
   html.no-scroll{overflow:hidden}
@@ -1367,14 +1403,15 @@
   .ai-btn:active{transform:scale(.97)}
   .ai-close-btn{margin-left:auto;flex:none;appearance:none;border:1px solid var(--line2);background:var(--panel2);color:var(--text);border-radius:999px;padding:6px 13px;font-size:12.5px;font-weight:900;cursor:pointer;min-height:36px;line-height:1.2}
   .ai-close-btn:active{background:#1d1800}
-  /* Coverage areas under the search box: each municipality / ward is
-     framed in its own colour (--ac per chip). */
+  /* Supported operators （対応社局） under the search box: each company /
+     bureau is framed in its own colour (--ac per chip). */
   .ai-areas{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}
   .ai-areas-label{font-size:11px;font-weight:800;color:var(--faint);letter-spacing:.06em;margin-right:2px}
   .area-chip{border:1.5px solid var(--ac);color:var(--ac);background:color-mix(in srgb,var(--ac) 10%,transparent);font-size:12px;font-weight:800;border-radius:999px;padding:3px 10px;line-height:1.5;white-space:nowrap}
   .ai-areas-note{margin:6px 2px 0;font-size:11.5px;color:var(--muted);line-height:1.5}
-  /* Coverage areas in their OWN box below the transfer guide, shown
-     only on the pick-a-stop screen (user request 2026-12-07). */
+  /* Supported operators in their OWN box below the transfer guide,
+     shown only on the pick-a-stop screen (user request 2026-12-07;
+     changed from 対応エリア areas to 対応社局 operators 2026-12-12). */
   #areasBar{display:none;margin-top:10px;border:1px solid var(--line2);background:var(--panel);border-radius:12px;padding:9px 11px 8px}
   html.stop-unselected #areasBar{display:block}
   #areasBar .ai-areas{margin-top:2px}
@@ -2546,40 +2583,36 @@
     <p class="amap-credit">線は収録している全系統の道路沿いの経路（マップ型路線図と同じデータ）で、色は事業者ごとです。線やバスの点をタップすると系統が分かります。バスの位置は時刻表からの推定です（都営バス・横浜市営バス・川崎市バス・西武バス・京王バスはリアルタイム情報の場合があります）。</p>
   </div>
 
-  <div id="areasBar" aria-label="対応エリア">
-    <div class="ai-areas">
-      <span class="ai-areas-label">対応エリア</span>
-      <span class="area-chip" style="--ac:#57b6ea">麻生区</span>
-      <span class="area-chip" style="--ac:#3ddc84">宮前区</span>
-      <span class="area-chip" style="--ac:#a3e635">多摩区</span>
-      <span class="area-chip" style="--ac:#ff7a1a">高津区</span>
-      <span class="area-chip" style="--ac:#c084fc">中原区</span>
-      <span class="area-chip" style="--ac:#14b8a6">川崎区</span>
-      <span class="area-chip" style="--ac:#38bdf8">鶴見区</span>
-      <span class="area-chip" style="--ac:#fb7185">世田谷区</span>
-      <span class="area-chip" style="--ac:#2dd4bf">目黒区</span>
-      <span class="area-chip" style="--ac:#fbbf24">足立区</span>
-      <span class="area-chip" style="--ac:#60a5fa">北区</span>
-      <span class="area-chip" style="--ac:#ff6b6b">新宿区</span>
-      <span class="area-chip" style="--ac:#f472b6">渋谷区</span>
-      <span class="area-chip" style="--ac:#facc15">稲城市</span>
-      <span class="area-chip" style="--ac:#e879f9">川口市</span>
-      <span class="area-chip" style="--ac:#fda4af">さいたま市</span>
-      <span class="area-chip" style="--ac:#fca5a5">板橋区</span>
-      <span class="area-chip" style="--ac:#93c5fd">戸田市</span>
-      <span class="area-chip" style="--ac:#6ee7b7">和光市</span>
-      <span class="area-chip" style="--ac:#38bdf8">港区</span>
-      <span class="area-chip" style="--ac:#fb7185">中央区</span>
-      <span class="area-chip" style="--ac:#34d399">江東区</span>
-      <span class="area-chip" style="--ac:#fb923c">藤沢市</span>
-      <span class="area-chip" style="--ac:#f472b6">鎌倉市</span>
-      <span class="area-chip" style="--ac:#00a0e9">西区</span>
-      <span class="area-chip" style="--ac:#0ea5e9">中区</span>
-      <span class="area-chip" style="--ac:#38bdf8">南区</span>
-      <span class="area-chip" style="--ac:#0284c7">磯子区</span>
-      <span class="area-chip" style="--ac:#60a5fa">保土ケ谷区</span>
+  <div id="areasBar" aria-label="対応社局">
+    <div class="ai-areas" id="opsChips">
+      <span class="ai-areas-label">対応社局</span>
+      <span class="area-chip" style="--ac:#ff6b6b">小田急バス</span>
+      <span class="area-chip" style="--ac:#57b6ea">川崎市バス</span>
+      <span class="area-chip" style="--ac:#c084fc">東急バス</span>
+      <span class="area-chip" style="--ac:#a3e635">都営バス</span>
+      <span class="area-chip" style="--ac:#e879f9">京王バス</span>
+      <span class="area-chip" style="--ac:#3ddc84">西武バス</span>
+      <span class="area-chip" style="--ac:#60a5fa">京急バス</span>
+      <span class="area-chip" style="--ac:#38bdf8">相鉄バス</span>
+      <span class="area-chip" style="--ac:#fbbf24">横浜市営バス</span>
+      <span class="area-chip" style="--ac:#e8e8e0">空港バス</span>
+      <span class="area-chip" style="--ac:#fb7185">あじさい号</span>
+      <span class="area-chip" style="--ac:#facc15">コミュニティバス</span>
+      <span class="area-chip" style="--ac:#fde68a">山ゆり号</span>
+      <span class="area-chip" style="--ac:#fb923c">神奈川中央交通</span>
+      <span class="area-chip" style="--ac:#2dd4bf">国際興業バス</span>
+      <span class="area-chip" style="--ac:#f97316">江ノ電バス</span>
+      <span class="area-chip" style="--ac:#7dd3fc">臨港バス</span>
+      <span class="area-chip" style="--ac:#00a0e9">東京BRT</span>
+      <span class="area-chip" style="--ac:#f59e0b">東武バス</span>
+      <span class="area-chip" style="--ac:#4ade80">Kバス</span>
+      <span class="area-chip" style="--ac:#fda4af">日の丸自動車興業</span>
+      <span class="area-chip" style="--ac:#93c5fd">JRバス関東</span>
+      <span class="area-chip" style="--ac:#fca5a5">JR東海バス</span>
+      <span class="area-chip" style="--ac:#6ee7b7">日立自動車交通</span>
+      <span class="area-chip" style="--ac:#f472b6">南観光交通</span>
     </div>
-    <p class="ai-areas-note">エリア内でも非対応の停留所･系統があります</p>
+    <p class="ai-areas-note">対応社局でも非対応の停留所･系統があります</p>
     <p style="margin:10px 2px 0;font-size:11.5px"><a href="privacy.html" style="color:var(--muted);text-decoration:underline">プライバシーポリシー</a><span style="color:var(--muted);margin-left:10px">バージョン 2026.12.12</span></p>
   </div>
 
@@ -26709,6 +26742,18 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
           return '<label class="tf-op"><input type="checkbox" data-tfop="' + esc(nm) + '"' +
             (tfOpOff.has(nm) ? "" : " checked") + '>' + esc(nm) + '</label>';
         }).join("");
+        /* 対応社局 chips (user request 2026-12-12, replacing the old
+           対応エリア area chips): exactly this same operator list, so
+           the first-screen box can never drift from the companies the
+           transfer guide actually offers. The static HTML carries the
+           same names as a no-JS fallback. */
+        var chipsEl = document.getElementById("opsChips");
+        if(chipsEl){
+          var chipPalette = ["#ff6b6b","#57b6ea","#c084fc","#a3e635","#e879f9","#3ddc84","#60a5fa","#38bdf8","#fbbf24","#e8e8e0","#fb7185","#facc15","#fde68a","#fb923c","#2dd4bf","#f97316","#7dd3fc","#00a0e9","#f59e0b","#4ade80","#fda4af","#93c5fd","#fca5a5","#6ee7b7","#f472b6"];
+          chipsEl.innerHTML = '<span class="ai-areas-label">対応社局</span>' + opNames.map(function(nm, i){
+            return '<span class="area-chip" style="--ac:' + chipPalette[i % chipPalette.length] + '">' + esc(nm) + '</span>';
+          }).join("");
+        }
         updateTfOpsSummary();
       }
       /* Selection summary on the folded toggle row, so the current
