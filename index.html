@@ -577,8 +577,11 @@
 .rGOT{background:#33691e;color:#fff;border:1px solid #558b2f}
 .ride-monitor.op-keikyu{--rm-accent:#3b82f6;--rm-accent-ink:#fff;--rm-accent-soft:rgba(59,130,246,.32);--rm-accent-dim:#0a1526}
 .ride-monitor.op-km{--rm-accent:#26a69a;--rm-accent-ink:#fff;--rm-accent-soft:rgba(38,166,154,.32);--rm-accent-dim:#041614}
+/* JR Bus Kanto （JRバス関東, incl. the JR Takeshiba hydrogen shuttle): JR green. */
+.ride-monitor.op-jrbus{--rm-accent:#008803;--rm-accent-ink:#fff;--rm-accent-soft:rgba(0,136,3,.32);--rm-accent-dim:#031403}
 .tfd-stops.op-keikyu{--tfd-rail:#3b82f6}
 .tfd-stops.op-km{--tfd-rail:#26a69a}
+.tfd-stops.op-jrbus{--tfd-rail:#008803}
 /* Yokohama City Bus （横浜市営バス） 59 badge: blue over green (city bus livery stripes). */
 .r59,.rY7,.rBAYSIDE,.rYOKO{background:linear-gradient(180deg,#fdd835 0%,#fdd835 54%,#f9a825 54%,#f9a825 100%);color:#263238;text-shadow:0 1px 1px rgba(255,255,255,.4)}
 /* Akai-kutsu (Yokohama City Bus sightseeing loop): the red retro vehicle. */
@@ -667,6 +670,9 @@
   .rKEIKYU{background:linear-gradient(180deg,#5b9bd5 0%,#5b9bd5 54%,#3b82f6 54%,#3b82f6 100%);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35)}
   /* km Odaiba Rainbow Bus badge: rainbow stripe. */
   .rKM{background:linear-gradient(180deg,#e60012 0%,#f39800 22%,#fff100 40%,#009944 58%,#0068b7 76%,#920783 100%);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.45)}
+  /* JR Takeshiba hydrogen shuttle badge: JR green into hydrogen blue. */
+  .rJRSHUTTLE{background:linear-gradient(90deg,#008803 0%,#00a19a 55%,#0068b7 100%);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.45)}
+  .op-box.op-jrbus{background:rgba(0,136,3,.24);border-color:rgba(0,168,107,.6);color:#a7e8b0}
   .op-box.op-airport,.op-box.op-default{background:rgba(255,255,255,.10);border-color:var(--line2);color:#e8e8e0}
   .row .plat-box,.row .op-box{font-size:12px;padding:4px 9px}
   .tt-head .plat-box,.tt-head .op-box{font-size:12px;padding:3px 8px}
@@ -9166,9 +9172,12 @@ ROUTES.push(
     }
     return out;
   }
-  function remarkLastByDest(list){
+  function remarkLastByDest(list, withStop){
     var lastIdx = {};
-    list.forEach(function(d, i){ d.last = false; if(!d.rinji) lastIdx[d.route + "|" + d.dest] = i; });
+    list.forEach(function(d, i){
+      d.last = false;
+      if(!d.rinji) lastIdx[d.route + "|" + d.dest + (withStop ? "|" + (d.stop || "") : "")] = i;
+    });
     Object.keys(lastIdx).forEach(function(k){ list[lastIdx[k]].last = true; });
   }
   /* Distinct routes serving a stop on its board (today's diagram),
@@ -22116,6 +22125,9 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       if(AI_ROUTE_NAMES[ym[1]] && !seen[ym[1]]){ seen[ym[1]] = true; found.push(ym[1]); }
     }
     if(q.indexOf("あかいくつ") >= 0 && AI_ROUTE_NAMES["あかいくつ"] && !seen["あかいくつ"]) found.push("あかいくつ");
+    /* Named loop shuttles (2026-12-12): searchable by their name. */
+    if((q.indexOf("水素シャトル") >= 0 || q.indexOf("竹芝水素") >= 0) && AI_ROUTE_NAMES["JR竹芝水素シャトルバス"] && !seen["JR竹芝水素シャトルバス"]) found.push("JR竹芝水素シャトルバス");
+    if(q.indexOf("レインボーバス") >= 0 && AI_ROUTE_NAMES["お台場レインボーバス"] && !seen["お台場レインボーバス"]) found.push("お台場レインボーバス");
     if(q.indexOf("ぶらり三溪園") >= 0 && AI_ROUTE_NAMES["ぶらり三溪園BUS"] && !seen["ぶらり三溪園BUS"]) found.push("ぶらり三溪園BUS");
     if(q.indexOf("ぶらり野毛山") >= 0 && AI_ROUTE_NAMES["89"] && !seen["89"]) found.push("89");
     return found;
@@ -23318,7 +23330,17 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         if(!d._aiPass) d._aiPass = aiPassingStop(d, p.destPhrase);
       });
     }
-    return wardFilt(out);
+    out = wardFilt(out);
+    /* Final-bus flag, same route|dest key as the board
+       (remarkLastByDest): one physical service split into several
+       stopping patterns (the JR Takeshiba shuttle's 東京タワー経由 /
+       通過 patterns, the km rainbow loop) otherwise flags every
+       pattern's last trip as 最終 in the search results. Only when
+       a boarding stop is named — a destination-only search mixes
+       boarding stops, where the per-entry flag stays. */
+    if(p.origin || p.originPhrase) remarkLastByDest(out);
+    else if(p.routes.length) remarkLastByDest(out, true);
+    return out;
   }
   function aiPerStopEdge(pool, last){
     var byStop = {}, order = [];
@@ -26066,7 +26088,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
      (2023-07-22 revision, Tobu Bus Group release).
      稲城市iバス (Aコース・南観光交通) 200円・現金のみ
      (Inagi City official guide). Services whose collected via
-     label says 無料 (日の丸 丸の内シャトル) cost 0円.
+     label says 無料 (日の丸 丸の内シャトル, JR竹芝水素シャトルバス) cost 0円.
      西武バス has no collected services yet; its official
      figures (Seibu release: 都区内均一 230円 from 2025-06-01,
      多摩・埼玉県内は区間制で初乗り 200円) are registered by
