@@ -2667,9 +2667,10 @@
   <div class="plat-bar" id="yuriBar" aria-label="系統の切り替え" style="display:none">
     <div class="plat-bar-label">系統で表示を切り替え（百合ヶ丘駅）</div>
     <div class="plat-tabs" id="yuriFilters" role="tablist" aria-label="系統で表示を切り替え">
-      <button class="plat-tab active" data-yuri="all" type="button"><span class="plat-main">すべて</span><span class="plat-sub">百01・百02 一緒に表示</span></button>
+      <button class="plat-tab active" data-yuri="all" type="button"><span class="plat-main">すべて</span><span class="plat-sub">百01・百02・山ゆり号 一緒に表示</span></button>
       <button class="plat-tab" data-yuri="百01" type="button"><span class="plat-main"><span class="dot" style="background:var(--cY01)"></span>百01</span><span class="plat-sub">聖マリアンナ医科大学・盛源寺ゆき ・ 2番のりば</span></button>
       <button class="plat-tab" data-yuri="百02" type="button"><span class="plat-main"><span class="dot" style="background:var(--cY02)"></span>百02</span><span class="plat-sub">新百合ヶ丘駅ゆき ・ 1番のりば</span></button>
+      <button class="plat-tab" data-yuri="山ゆり号" type="button"><span class="plat-main"><span class="dot" style="background:#f5c400"></span>山ゆり号</span><span class="plat-sub">高石団地前ゆき（循環）・ 月・火・木・金のみ運行</span></button>
     </div>
   </div>
 
@@ -6972,6 +6973,15 @@ ROUTES.push(
 { route: "錦11", dest: "亀戸駅前", via: "都営バス ・ 森下駅前 経由", cls: "rKIN11", platform: null, stop: "tsukiji", op: "toei", aiOnly: true, weekday: ["06:43","07:14","08:08","08:30","09:55","11:04","11:44","13:36","14:42"], sat: ["06:43","07:10","08:07","08:35","10:31","12:13","13:33","14:52","18:17"], hol: ["10:37","11:15","13:21","14:46","15:56","17:05"] },
 { route: "錦11", dest: "錦糸町駅前", via: "都営バス ・ 森下駅前 経由", cls: "rKIN11", platform: null, stop: "tsukiji", op: "toei", aiOnly: true, weekday: ["07:45","08:55","09:22","10:27","12:23","13:00","14:10","15:12","15:42","16:13","16:44","17:14","17:49","18:23","18:50","19:17","19:47","20:35","21:50"], sat: ["07:40","09:02","09:39","11:22","12:55","14:10","15:29","16:04","16:40","17:27","19:08","19:50","20:30","21:10","21:50"], hol: ["07:00","08:02","08:42","09:20","10:00","11:45","12:19","12:54","13:48","14:17","15:21","16:31","17:38","18:11","18:45","19:24","20:06","20:48","21:30"] },
 { route: "錦11", dest: "築地駅前", via: "都営バス ・ 錦糸町駅前 経由", cls: "rKIN11", platform: 8, stop: "kameido", op: "toei", aiOnly: true, weekday: ["07:20","07:39","07:59","09:04","09:38","10:53","12:47","14:23","15:25","16:27","17:39"], sat: ["07:27","07:51","08:55","10:34","13:21","14:39","15:55","17:33","19:08"], hol: ["08:03","09:55","11:33","12:03","13:29","14:32","15:43","16:49","18:00"] },
+/* 菊川駅前 1番のりば 錦11 亀戸駅前・錦糸町駅前方面 (user report
+   2026-12-13: 菊川駅前 showed almost no buses). Official stop times
+   (tobus.jp 菊川駅前, 2026-11-30 revision, weekday/Saturday;
+   NAVITIME 菊川駅前 亀戸駅前方面 for holidays). These anchor the
+   築地駅前発 services at 菊川駅前 (seqAnchorsFor) and, with the
+   custom-board routing in aiBoardForExactName / aiOpenStop, put
+   every 錦11 / 業10 / 業10出入 departure on the 菊川駅前 board. */
+{ route: "錦11", dest: "亀戸駅前", via: "都営バス ・ 錦糸町駅前 経由", cls: "rKIN11", platform: 1, stop: "kikukawa_eki", op: "toei", aiOnly: true, weekday: ["07:01","07:33","08:30","08:52","10:18","11:27","12:07","13:59","15:06"], sat: ["07:00","07:27","08:25","08:53","10:54","12:36","13:56","15:15","18:39"], hol: ["10:59","11:36","13:42","15:07","16:17","17:25"] },
+{ route: "錦11", dest: "錦糸町駅前", via: "都営バス ・ 江東橋 経由", cls: "rKIN11", platform: 1, stop: "kikukawa_eki", op: "toei", aiOnly: true, weekday: ["08:05","09:17","09:45","10:50","12:46","13:23","14:34","15:36","16:07","16:38","17:09","17:39","18:14","18:48","19:14","19:40","20:09","20:57","22:10"], sat: ["07:58","09:22","10:02","11:45","13:18","14:33","15:52","16:27","17:03","17:50","19:28","20:09","20:48","21:28","22:08"], hol: ["07:18","08:20","09:01","09:40","10:21","12:06","12:40","13:15","14:09","14:38","15:42","16:51","17:58","18:30","19:03","19:42","20:24","21:06","21:46"] },
 );
 
 /* ===== Added 2026-12-07: Mizoguchi gap extras + Haneda reverse ===== */
@@ -7318,7 +7328,7 @@ ROUTES.push(
   { route: "梅77甲", dest: "河辺駅北口", via: "都営バス ・ 妙光院 経由", cls: "rT88", platform: null, stop: "urajukucho", op: "toei", aiOnly: true, weekday: ["10:00","13:26","14:16"], sat: ["06:04","12:07","12:47","14:30","16:05","17:46"], hol: ["07:28","09:20","11:27","13:07","16:23","16:58"] },
   { route: "梅77甲", dest: "河辺駅北口", via: "都営バス ・ 吹上しょうぶ公園入口 経由", cls: "rT88", platform: null, stop: "ome_shako", op: "toei", aiOnly: true, weekday: ["05:57","06:32","12:25","13:12"], sat: ["09:08","09:30","10:53","15:53","17:00"], hol: ["06:08","12:10","14:24","16:05"] },
   { route: "業10", dest: "新橋", via: "都営バス ・ 塩浜二丁目 経由", cls: "rT88", platform: null, stop: "skytree_ekimae", op: "toei", aiOnly: true, weekday: ["06:40","06:52","07:03","07:14","07:24","07:35","07:46","07:57","08:03","08:16","08:28","08:42","08:57","09:14","09:25","09:43","10:02","10:16","10:29","10:42","10:55","11:15","11:30","11:45","11:59","12:13","12:26","12:38","12:50","13:02","13:15","13:28","13:43","14:00","14:15","14:31","14:52","15:05","15:18","15:33","15:48","16:02","16:17","16:32","16:47","17:01","17:15","17:30","17:45","18:00","18:17","18:34","18:51","19:08","19:25","19:42","19:59","20:13","20:27","20:50"], sat: ["06:40","07:01","07:13","07:29","07:38","07:48","07:57","08:06","08:17","08:29","08:41","08:54","09:08","09:22","09:37","09:52","10:09","10:28","10:47","11:02","11:16","11:29","11:43","11:59","12:13","12:29","12:44","13:00","13:14","13:29","13:45","14:01","14:17","14:33","14:49","15:05","15:21","15:37","15:54","16:11","16:28","16:45","17:02","17:18","17:35","17:52","18:09","18:25","18:41","18:57","19:13","19:29","19:46","20:07","20:28","20:50"], hol: ["06:40","06:59","07:17","07:35","07:55","08:16","08:32","08:50","09:07","09:21","09:35","09:51","10:06","10:21","10:36","10:51","11:08","11:25","11:41","11:57","12:13","12:28","12:42","12:56","13:11","13:26","13:42","13:59","14:16","14:33","14:50","15:07","15:24","15:41","15:58","16:15","16:32","16:49","17:06","17:23","17:40","17:58","18:18","18:38","18:57","19:16","19:35","19:56","20:14","20:50"] },
-  { route: "業10", dest: "新橋", via: "都営バス ・ 豊洲駅前 経由", cls: "rT88", platform: null, stop: "kikukawa_eki", op: "toei", aiOnly: true, weekday: ["06:50","07:03","07:14","07:24","07:34","07:45","07:57","08:08"], sat: ["07:36"], hol: [] },
+  { route: "業10", dest: "新橋", via: "都営バス ・ 豊洲駅前 経由", cls: "rT88", platform: null, stop: "kikukawa_eki", op: "toei", aiOnly: true, noAnchor: true, weekday: ["06:50","07:03","07:14","07:24","07:34","07:45","07:57","08:08"], sat: ["07:36"], hol: [] },
   { route: "業10", dest: "新橋", via: "都営バス ・ 晴海一丁目 経由", cls: "rT88", platform: null, stop: "kiba_eki", op: "toei", aiOnly: true, weekday: ["06:30","06:44"], sat: ["06:30","06:50","07:11"], hol: ["06:35"] },
   { route: "業10", dest: "木場駅前", via: "都営バス ・ 立川 経由", cls: "rT88", platform: null, stop: "skytree_ekimae", op: "toei", aiOnly: true, weekday: ["21:55"], sat: ["21:55"], hol: ["21:55"] },
   { route: "業10", dest: "とうきょうスカイツリー駅前", via: "都営バス ・ 塩浜二丁目 経由", cls: "rT88", platform: null, stop: "brt_shinbashi", op: "toei", aiOnly: true, weekday: ["06:45","06:59","07:10","07:19","07:27","07:35","07:43","07:51","08:02","08:10","08:19","08:30","08:43","08:57","09:10","09:21","09:34","09:47","10:02","10:25","10:38","10:55","11:15","11:30","11:45","11:59","12:12","12:25","12:38","12:52","13:04","13:17","13:30","13:43","13:56","14:09","14:22","14:45","15:02","15:18","15:33","15:48","16:04","16:20","16:35","16:50","17:05","17:19","17:33","17:43","17:58","18:12","18:26","18:40","18:55","19:10","19:24","19:38","19:54"], sat: ["06:45","07:00","07:15","07:29","07:42","07:56","08:10","08:24","08:37","08:50","09:02","09:15","09:26","09:37","09:49","10:00","10:14","10:28","10:42","10:56","11:12","11:29","11:43","11:57","12:10","12:23","12:36","12:50","13:04","13:20","13:36","13:52","14:08","14:25","14:47","15:03","15:19","15:36","15:53","16:11","16:28","16:46","17:02","17:17","17:33","17:49","18:05","18:21","18:36","18:52","19:12","19:32","19:53"], hol: ["06:50","07:15","07:41","08:02","08:22","08:40","08:56","09:13","09:29","09:42","09:55","10:08","10:21","10:34","10:46","10:59","11:12","11:25","11:39","11:55","12:10","12:25","12:41","12:57","13:12","13:28","13:44","14:00","14:16","14:32","14:48","15:04","15:20","15:36","15:51","16:06","16:21","16:36","16:51","17:07","17:24","17:42","18:00","18:20","18:40","19:00","19:21","19:41"] },
@@ -7555,6 +7565,24 @@ ROUTES.push(
   ROUTES.push({
     route: "山ゆり号", dest: "高石団地前", via: "コミュニティバス 高石線（便1・パークハイツ百合ヶ丘始発） ・ 月・火・木・金曜日のみ運行", cls: "rYAMA", platform: null, stop: "yamayuri_p", op: "yamayuri",
     weekday: ["08:40"], sat: [], hol: []
+  });
+  /* Yamayuri-go at Yurigaoka Sta. (timetable support 2026-12-13): the
+     loop calls at the station TWICE per run, so its departures there
+     are two entries — the first pass (+8 min from Takaishi-danchi-mae,
+     via Super Sanwa-mae / Kami-Asao 2-chome) and the second pass
+     (+23 min, via Park Heights Yurigaoka) — derived from the same
+     official PDF offsets as SEQ_YAMA_FULL / SEQ_YAMA_SHORT. The last
+     run (19:22, Takaishi-danchi-mae -> Yurigaoka Sta.) terminates at
+     the station, so it has no departure here. Weekday array only:
+     no service Wed, Sat, Sun or holidays (see the off-day banners in
+     renderBoard / renderTimetable). */
+  ROUTES.push({
+    route: "山ゆり号", dest: "高石団地前", via: "コミュニティバス 高石線（循環）スーパー三和前・上麻生二丁目 経由 ・ 月・火・木・金曜日のみ運行", cls: "rYAMA", platform: null, stop: "yurigaoka", op: "yamayuri", noLast: true,
+    weekday: ["09:04","09:52","10:54","11:42","12:30","14:23","15:11","15:59","17:11","17:59","18:47"], sat: [], hol: []
+  });
+  ROUTES.push({
+    route: "山ゆり号", dest: "高石団地前", via: "コミュニティバス 高石線（循環）パークハイツ百合ヶ丘 経由 ・ 月・火・木・金曜日のみ運行", cls: "rYAMA", platform: null, stop: "yurigaoka", op: "yamayuri",
+    weekday: ["09:19","10:07","11:09","11:57","12:45","14:38","15:26","16:14","17:26","18:14","19:02"], sat: [], hol: []
   });
 
   /* ===== Added 2026-12-07: Tokyu Bus Jo01 (Shinjo Sta.-mae <=> Tsunashima
@@ -8399,7 +8427,7 @@ ROUTES.push(
       timesArr.forEach(function(t, i){
         var nightMark = nightsArr.indexOf(t)>=0 ? "深夜" : null;
         var legacyMark = (r.lastMark && i===timesArr.length-1 && (!r.lastMarkDia || r.lastMarkDia===rDia)) ? r.lastMark : null;
-        out.push({ route:r.route, dest:dests[i]||r.dest, via:r.via, viaKey:r.viaKey||null, cls:r.cls, time:t, mins:toMins(t), dia:rDia, platform:(r.platform===undefined?7:r.platform), dir:r.dir||null, op:opsArr[i]||r.op||null, stop:want, mark:nightMark||legacyMark, last:(i===timesArr.length-1 && !r.rinjiShin07 && !r.rinjiYomi01 && !r.rinjiDaishi), arr:arrs[i]||null, arrStop:r.arrStop||null, start:(((r.startCounts && i<(r.startCounts[rDia]||0)) || ((r[rDia+"Start"]||[]).indexOf(t)>=0)) ? true : false), sekishitaOrg:((r[rDia+"Sekishita"]||[]).indexOf(t)>=0), orgShort:((r[rDia+"Short"]||[]).indexOf(t)>=0), mizo15Thru:!!r.mizo15Thru, campus:!!r.campusAll, ustart:!!r.univStart, mariannaOrg:(((r[rDia+"Marianna"]||[]).indexOf(t)>=0) || !!r.mariannaOrgAll), aiOnly:!!r.aiOnly, gtfs:!!r._gtfs, tripId:((r[rDia+"TripIds"]||[])[i]||null), rinji:!!(r.rinjiShin07 || r.rinjiYomi01 || r.rinjiDaishi) });
+        out.push({ route:r.route, dest:dests[i]||r.dest, via:r.via, viaKey:r.viaKey||null, cls:r.cls, time:t, mins:toMins(t), dia:rDia, platform:(r.platform===undefined?7:r.platform), dir:r.dir||null, op:opsArr[i]||r.op||null, stop:want, mark:nightMark||legacyMark, last:(i===timesArr.length-1 && !r.rinjiShin07 && !r.rinjiYomi01 && !r.rinjiDaishi && !r.noLast), arr:arrs[i]||null, arrStop:r.arrStop||null, start:(((r.startCounts && i<(r.startCounts[rDia]||0)) || ((r[rDia+"Start"]||[]).indexOf(t)>=0)) ? true : false), sekishitaOrg:((r[rDia+"Sekishita"]||[]).indexOf(t)>=0), orgShort:((r[rDia+"Short"]||[]).indexOf(t)>=0), mizo15Thru:!!r.mizo15Thru, campus:!!r.campusAll, ustart:!!r.univStart, mariannaOrg:(((r[rDia+"Marianna"]||[]).indexOf(t)>=0) || !!r.mariannaOrgAll), aiOnly:!!r.aiOnly, gtfs:!!r._gtfs, tripId:((r[rDia+"TripIds"]||[])[i]||null), rinji:!!(r.rinjiShin07 || r.rinjiYomi01 || r.rinjiDaishi) });
       });
     });
     out.sort(function(a,b){ return a.mins-b.mins; });
@@ -8729,6 +8757,15 @@ ROUTES.push(
     if(dow===0) return "hol";
     if(dow===6) return "sat";
     return "weekday";
+  }
+  /* Yamayuri-go (Takaishi line) operating days: Mon/Tue/Thu/Fri
+     only — no service Wed, Sat, Sun or holidays. Its times live in
+     the weekday arrays, so every surface that could present them as
+     a given date's service checks this first. */
+  function yamaRunsOn(date){
+    if(holidayName(date)) return false;
+    var dow = date.getDay();
+    return dow === 1 || dow === 2 || dow === 4 || dow === 5;
   }
   function diaLabel(dia){ return dia==="sat"?"土曜ダイヤ":(dia==="hol"?"休日ダイヤ":"平日ダイヤ"); }
   function diaShort(dia){ return dia==="sat"?"土曜":(dia==="hol"?"休日":"平日"); }
@@ -10070,7 +10107,7 @@ ROUTES.push(
     if(currentStop==="mizoguchi") return mizoFilter==="all" ? "溝11・溝18 ・ 全便まとめて表示" : (mizoFilter+" のみ表示");
     if(currentStop==="denmae") return denmaeFilter==="all" ? "全系統まとめて表示" : (denmaeFilter+" のみ表示");
     if(currentStop==="utsukushi") return utsuFilter==="all" ? "た71・あ29 まとめて表示" : (utsuFilter+" のみ表示");
-    if(currentStop==="yurigaoka") return yuriFilter==="all" ? "百01・百02 ・ 全便まとめて表示" : (yuriFilter+" のみ表示");
+    if(currentStop==="yurigaoka") return yuriFilter==="all" ? "百01・百02・山ゆり号 ・ 全便まとめて表示" : (yuriFilter+" のみ表示");
     if(currentStop==="nagasawa") return dirLabel();
     if(isCombinedStop(currentStop)) return dirLabelB()+(currentStop==="higashiyuri" ? " ・ "+opLabel()+" ・ 田園調布学園大学と合体表示" : "");
     if(currentStop==="custom") return customStopName+" ・ 途中停留所（時刻は目安）"+(boardRouteFilter!=="all" ? " ・ "+boardRouteFilter+" のみ表示" : " ・ 全系統まとめて表示");
@@ -10107,7 +10144,7 @@ ROUTES.push(
       if(utsuFilter==="あ29") return "美しが丘西（東急バス） ・ あ29 あざみ野駅・虹が丘営業所ゆき（始発便＝cのりば／キャンパス始発の通過便＝aのりば）";
       return "美しが丘西（東急バス） ・ た71 たまプラーザ駅ゆき（cのりば・平津三叉路経由）／あ29 あざみ野駅・虹が丘営業所ゆき（始発便＝cのりば／キャンパス始発の通過便＝aのりば）";
     }
-    if(currentStop==="yurigaoka") return yuriFilter==="all" ? "百合ヶ丘駅（小田急バス） ・ 百01 聖マリアンナ医科大学・盛源寺ゆき（2番のりば）／百02 新百合ヶ丘駅ゆき（1番のりば）" : ("百合ヶ丘駅（小田急バス） ・ "+yuriFilter+" のみ表示");
+    if(currentStop==="yurigaoka") return yuriFilter==="all" ? "百合ヶ丘駅 ・ 百01 聖マリアンナ医科大学・盛源寺ゆき（2番のりば）／百02 新百合ヶ丘駅ゆき（1番のりば）／山ゆり号 高石団地前ゆき（循環・月・火・木・金のみ運行）" : ("百合ヶ丘駅（小田急バス） ・ "+yuriFilter+" のみ表示");
     if(currentStop==="nagasawa") return "長沢中学校下（川崎市バス・生01） ・ "+dirLabel();
     if(isCombinedStop(currentStop)) return stopName()+" ・ "+dirLabelB()+(currentStop==="higashiyuri" ? " ・ "+opLabel()+" ・ 田園調布学園大学と合体表示" : "");
     if(currentStop==="custom") return customStopName+"（途中停留所・時刻は目安） ・ "+(boardRouteFilter!=="all" ? boardRouteFilter+" のみ表示" : "全系統まとめて表示");
@@ -12550,6 +12587,15 @@ const SEQ_KIN27_RYO = S(["錦糸町駅前","江東橋","緑三丁目","緑二丁
 const SEQ_KIN11_TSUKIJI = S(["錦糸町駅前","錦糸堀","毛利二丁目","住吉駅前","住吉一丁目","菊川三丁目","菊川駅前","菊川一丁目","森下駅前","新大橋","浜町二丁目（中央区）","浜町中の橋","水天宮前","蛎殻町","茅場町","八丁堀二丁目","桜橋（中央区）","新富町","築地二丁目","築地駅前"],[0,0,1,3,4,5,7,8,10,13,14,15,17,18,20,22,23,25,26,27]);
 const SEQ_KIN11_KAMEIDO = S(["錦糸町駅前","江東車庫前","亀戸一丁目","亀戸駅前"],[0,2,4,5]);
 const SEQ_KIN11_KAME_TSUKIJI = S(["亀戸駅前","亀戸一丁目","江東車庫前","錦糸町駅前","錦糸堀","毛利二丁目","住吉駅前","住吉一丁目","菊川三丁目","菊川駅前","菊川一丁目","森下駅前","新大橋","浜町二丁目（中央区）","浜町中の橋","水天宮前","蛎殻町","茅場町","八丁堀二丁目","桜橋（中央区）","新富町","築地二丁目","築地駅前"],[0,1,2,5,5,6,8,9,10,12,13,15,18,19,20,22,23,25,27,28,30,31,32]);
+/* 錦11 築地駅前発 (added 2026-12-13, user report: 菊川駅前 buses
+   missing). This direction was never collected, so 築地発 services
+   never expanded onto 菊川駅前 / 森下駅前 / 住吉一丁目 etc. Stop
+   list from the Toei GTFS pattern (築地駅前〜錦糸町駅前: after
+   住吉一丁目 it runs 江東橋五丁目・江東橋一丁目・江東橋, NOT
+   住吉駅前・毛利二丁目・錦糸堀); representative midday offsets,
+   re-timed per service through the 菊川駅前 / 錦糸町駅前 anchors. */
+const SEQ_KIN11_TSUKIJI_KIN = S(["築地駅前","築地二丁目","新富町","桜橋（中央区）","八丁堀二丁目","茅場町","蛎殻町","水天宮前","浜町中の橋","浜町二丁目（中央区）","新大橋","森下駅前","菊川一丁目","菊川駅前","菊川三丁目","住吉一丁目","江東橋五丁目","江東橋一丁目","江東橋","錦糸町駅前"],[0,1,3,4,6,9,10,12,13,15,17,19,20,22,23,24,25,26,28,31]);
+const SEQ_KIN11_TSUKIJI_KAME = S(SEQ_KIN11_TSUKIJI_KIN.names.concat(["江東車庫前","亀戸一丁目","亀戸駅前"]), SEQ_KIN11_TSUKIJI_KIN.offs.concat([33,35,37]));
 
 /* ===== Yokohama City Bus 59 + Zoorasia sequences (collected 2026-12-07) =====
    59 outbound offsets: the weekday 05:53 service's collected per-stop
@@ -13119,6 +13165,14 @@ const SEQ_FM32_IN = S(["三ツ境駅","楽老峰","笹野台","露木","岸本",
     var groups = {};
     ROUTES.forEach(function(r){
       if(r._gtfs) return;
+      /* noAnchor: origin short workings whose times are NOT the
+         passing times of the through services on the same route +
+         destination (業10 菊川駅前始発 新橋行 vs とうきょうスカイ
+         ツリー駅前発: pairing them by position re-timed the first
+         through buses onto the shorts' minutes and the board then
+         de-duplicated the shorts away — 8 weekday buses vanished
+         from 菊川駅前, user report 2026-12-13). */
+      if(r.noAnchor) return;
       var board = boardNameOf(r);
       if(!board) return;
       var k = r.route + "|" + r.dest;
@@ -14524,6 +14578,8 @@ var TOEI88_SEQ = {
     if(d.route==="錦11" && d.stop==="kinshicho" && d.dest==="築地駅前") return SEQ_KIN11_TSUKIJI;
     if(d.route==="錦11" && d.stop==="kinshicho" && d.dest==="亀戸駅前") return SEQ_KIN11_KAMEIDO;
     if(d.route==="錦11" && d.stop==="kameido" && d.dest==="築地駅前") return SEQ_KIN11_KAME_TSUKIJI;
+    if(d.route==="錦11" && (d.stop==="tsukiji" || d.stop==="kikukawa_eki") && d.dest==="錦糸町駅前") return SEQ_KIN11_TSUKIJI_KIN;
+    if(d.route==="錦11" && (d.stop==="tsukiji" || d.stop==="kikukawa_eki") && d.dest==="亀戸駅前") return SEQ_KIN11_TSUKIJI_KAME;
     if(d.route==="急行05" && d.stop==="kinshicho") return SEQ_KYU05_OUT;
     if(d.route==="急行05" && d.stop==="miraikan") return SEQ_KYU05_IN;
     if(d.route==="直行03" && d.stop==="kinshicho") return SEQ_CHOK03_OUT;
@@ -15407,6 +15463,10 @@ var TOEI88_SEQ = {
     if(d.route==="山ゆり号"){
       if(d.stop==="yamayuri_p") return SEQ_YAMA_P1;
       if(d.dest==="百合ヶ丘駅") return SEQ_YAMA_13;
+      /* Yurigaoka Sta. departures are timed at the station, not at
+         the origin, so the shortcut runs （便3・便9) are told apart by
+         their station times (origin +8 / +23). */
+      if(d.stop==="yurigaoka" && ["09:52","10:07","15:59","16:14"].indexOf(d.time) >= 0) return SEQ_YAMA_SHORT;
       /* Shortcut runs (便3 = 09:44, 便9 = 15:51 from Takaishi-danchi-mae)
          skip the Takaishi 5/6-chome stops — told apart by time, like Shin13. */
       if(d.time==="09:44" || d.time==="15:51") return SEQ_YAMA_SHORT;
@@ -15882,6 +15942,16 @@ var TOEI88_SEQ = {
        both the origin and the passing services are timed AT that stop,
        so boarding is Utsukushigaoka-nishi itself. */
     if(d && d.stop==="yamayuri_p") return 0;
+    /* Yamayuri-go calls at Yurigaoka Sta. twice per loop: the
+       via text tells the first pass （上麻生二丁目経由） from the
+       second （パークハイツ百合ヶ丘経由）, so the boarding index is
+       the matching occurrence in the sequence. */
+    if(d && d.route==="山ゆり号" && (d.stop||currentStop)==="yurigaoka" && seq){
+      var yFirst = seq.names.indexOf("百合ヶ丘駅");
+      if(String(d.via||"").indexOf("上麻生二丁目") >= 0) return yFirst;
+      var ySecond = seq.names.indexOf("百合ヶ丘駅", yFirst + 1);
+      return ySecond >= 0 ? ySecond : yFirst;
+    }
     if(d && d.route==="あ29"){
       if((d.stop||currentStop)==="utsukushi") return seq.names.indexOf("美しが丘西");
       return 0;
@@ -20902,10 +20972,21 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
        alert style. */
     var noRideBanner = (currentStop==="custom" && customStopName==="読売ランド前駅西口（降車専用）")
       ? '<div class="delay-banner" role="alert" style="margin-top:16px">この停留所から乗車はできません</div>' : "";
-    /* Yamayuri-go runs Mon/Tue/Thu/Fri only: on a Wednesday its
-       weekday times must never look like today's service. */
-    var yamaWedWarn = (dia === "weekday" && now.getDay() === 3 && list.some(function(d){ return d.route === "山ゆり号"; }))
-      ? '<div class="delay-banner" role="alert" style="margin-top:16px">今日は水曜日です。山ゆり号は水曜日は運休のため、表示しているのは運行日（月・火・木・金曜日）の時刻です</div>' : "";
+    /* Yamayuri-go runs Mon/Tue/Thu/Fri only (user request
+       2026-12-13: make the off days unmistakable): on Wed its
+       weekday times must never look like today's service, and on
+       Sat/Sun/holidays — when it has no times at all — the board
+       still says it is not running today. */
+    var yamaHere = list.some(function(d){ return d.route === "山ゆり号"; })
+      || currentStop === "yurigaoka" || currentStop === "yamayuri" || currentStop === "yamayuri_p"
+      || (currentStop === "custom" && SEQ_YAMA_FULL.names.indexOf(customStopName) >= 0);
+    var yamaWedWarn = "";
+    if(yamaHere && dia === "weekday" && now.getDay() === 3){
+      yamaWedWarn = '<div class="delay-banner" role="alert" style="margin-top:16px">今日は水曜日です。山ゆり号は水曜日は運休です（運行は月・火・木・金曜日のみ。土・日・休日も運休）。表示している山ゆり号の時刻は運行日の時刻です</div>';
+    } else if(yamaHere && dia !== "weekday"){
+      var yamaDayName = now.getDay() === 6 ? "土曜日" : (now.getDay() === 0 ? "日曜日" : "休日");
+      yamaWedWarn = '<div class="delay-banner" role="alert" style="margin-top:16px">今日は' + yamaDayName + 'です。山ゆり号は土・日・休日は運休です（運行は月・火・木・金曜日のみ。水曜日も運休）</div>';
+    }
     var nyBanner = nyBannerText(now) ? '<div class="delay-banner" role="alert" style="margin-top:16px">' + esc(nyBannerText(now)) + "</div>" : "";
     /* Realtime delay stamps (see boardRtAnnotate): a delayed bus
        stays "upcoming" until its EXPECTED departure, and the
@@ -21266,6 +21347,12 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       mergeMariannaGroups(ttDestGroups(cDeps)).forEach(function(g){
         cHtml += ttGroupCardHtml(g, ttDia, now, isToday, customStopName + "（途中停留所・時刻は目安）");
       });
+      if(SEQ_YAMA_FULL.names.indexOf(customStopName) >= 0 || cDeps.some(function(d){ return d.route==="山ゆり号"; })){
+        var yamaCTtNote = ttDia === "weekday"
+          ? "山ゆり号は月・火・木・金曜日のみ運行します（水・土・日・休日は運休）。平日ダイヤに表示している山ゆり号の時刻は運行日の時刻です" + (isToday && now.getDay()===3 ? "。今日は水曜日なので、山ゆり号は運休です" : "")
+          : "山ゆり号は" + (ttDia==="sat" ? "土曜日" : "日曜・休日") + "は運休です（運行は月・火・木・金曜日のみ。水曜日も運休）。そのため山ゆり号の時刻は表示されません";
+        cHtml = '<div class="tt-card wide"><div class="tt-head"><span class="dest">山ゆり号の運行日</span><span class="via">' + esc(yamaCTtNote) + '</span></div></div>' + cHtml;
+      }
       grid.innerHTML = cHtml;
       fitAllText();
       NY_OFF = prevNyOff; return;
@@ -21338,6 +21425,17 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
        (Shin17 and Y01 alike, every stop). */
     var gGroups = mergeMariannaGroups(ttDestGroups(gDeps));
     gGroups.forEach(function(g){ html += ttGroupCardHtml(g, ttDia, now, isToday, null, { showStart: currentStop==="higashiyuri" }); });
+    /* Yamayuri-go operating days in the timetable (2026-12-13): the
+       weekday tab carries its times, so it must say they run
+       Mon/Tue/Thu/Fri only; the Sat/holiday tabs carry none, so
+       they must say why instead of silently omitting the route. */
+    if(currentStop==="yurigaoka" || currentStop==="yamayuri" || currentStop==="yamayuri_p"
+       || gDeps.some(function(d){ return d.route==="山ゆり号"; })){
+      var yamaTtNote = ttDia === "weekday"
+        ? "山ゆり号は月・火・木・金曜日のみ運行します（水・土・日・休日は運休）。平日ダイヤに表示している山ゆり号の時刻は運行日の時刻です" + (isToday && now.getDay()===3 ? "。今日は水曜日なので、山ゆり号は運休です" : "")
+        : "山ゆり号は" + (ttDia==="sat" ? "土曜日" : "日曜・休日") + "は運休です（運行は月・火・木・金曜日のみ。水曜日も運休）。そのため山ゆり号の時刻は表示されません";
+      html = '<div class="tt-card wide"><div class="tt-head"><span class="dest">山ゆり号の運行日</span><span class="via">' + esc(yamaTtNote) + '</span></div></div>' + html;
+    }
     if(!html){
       html = '<div class="tt-card wide"><div class="tt-head"><span class="dest">この条件のバスはありません</span><span class="via">' + esc(stopName()) + 'には、' + diaLabel(ttDia) + 'のバスがありません。</span></div></div>';
     }
@@ -22896,6 +22994,17 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
      canonical name or one of its exact search keys), else null. */
   function aiBoardForExactName(normName){
     for(var i = 0; i < AI_STOP_IDS.length; i++){
+      /* 菊川駅前 (user report 2026-12-13: バス出て無さすぎ): its own
+         list holds only the 業10 新橋行 morning shorts (8 weekday /
+         1 Saturday / 0 holiday) plus the 錦11 亀戸方面 anchor times,
+         while almost every bus there merely passes through （錦11
+         both directions, 業10 / 業10出入 both directions). Opening
+         it as a board stop therefore showed a near-empty board.
+         It stays in AI_STOP_IDS so its own departures remain in the
+         search pool, but the board itself is the custom
+         (intermediate-stop) board, which merges every passing
+         service at its 菊川駅前 time. */
+      if(AI_STOP_IDS[i] === "kikukawa_eki") continue;
       if(aiNameCore(aiNorm(stopNameFor(AI_STOP_IDS[i]))) === normName) return AI_STOP_IDS[i];
     }
     for(var j = 0; j < AI_STOP_KEYS.length; j++){
@@ -23447,6 +23556,12 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
        old route-carrying path could leave a multi-route board
        filtered to a route with no departures and looking broken.) */
     if(VALID_STOPS.indexOf(stopId) < 0 && AI_STOP_IDS.indexOf(stopId) < 0) return;
+    /* 菊川駅前 opens as the custom board (see aiBoardForExactName):
+       every entry point that still carries its board id — route-map
+       and pole-map jumps, restored navigation, per-departure board
+       buttons — lands on the merged all-routes board, never the
+       near-empty own-list board. */
+    if(stopId === "kikukawa_eki"){ aiOpenCustomStop("菊川駅前"); return; }
     /* Search always lands on the ALL-routes board: Shinyurigaoka
        opened from search is the full "shinyuri-all" board, not the
        regular stop's platforms-2/7-only board (the user was taken
@@ -24116,7 +24231,8 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     if(sel.deps.some(function(d){ return hasStops(d); })) notes.push("行をタップすると途中停留所と時刻も見られます");
     var sayHtml = '<div class="ai-say"><strong>'+esc(heard.join(" ・ "))+'</strong> で調べました<span class="ai-say-note">'+esc(notes.join(" ・ "))+'</span></div>';
     if(!sel.deps.length){
-      if(dia !== "weekday" && p.routes.indexOf("山ゆり号") >= 0){
+      if(dia !== "weekday" && (p.routes.indexOf("山ゆり号") >= 0 || p.origin === "yamayuri" || p.origin === "yamayuri_p"
+          || (p.stopOnly && SEQ_YAMA_FULL.names.indexOf(p.stopOnly.name) >= 0))){
         box.innerHTML = aiFullBar + aiTopHtml() + sayHtml + '<div class="ai-say" style="margin-top:8px"><span class="ai-empty">山ゆり号は土・日・休日は運休です（運行は月・火・木・金曜日のみ）。</span></div>';
         return;
       }
@@ -25533,6 +25649,15 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     function withMeta(o){
       o.dia = dia; o.dateLabel = dateLabel(targetDate); o.isToday = isToday; o.nyText = nyBannerText(targetDate);
       o.holName = holidayName(targetDate);
+      /* Say so when the selected date is a Yamayuri-go off day and
+         either end of the trip is on its loop. */
+      o.yamaOff = !yamaRunsOn(targetDate)
+        && [oBase, dBase].some(function(ph){
+          return ph && SEQ_YAMA_FULL.names.some(function(nm){ return aiNameCore(aiNorm(nm)) === aiNameCore(aiNorm(ph)); });
+        });
+      o.yamaOffDay = targetDate.getDay() === 3 ? "水曜日"
+        : targetDate.getDay() === 6 ? "土曜日"
+        : targetDate.getDay() === 0 ? "日曜日" : "休日";
       return o;
     }
     /* Ward qualifiers on same-name stops （三田一丁目（目黒区）):
@@ -25576,6 +25701,11 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
        legs are drawn from destSet, which is built with the same
        rule), and it does not make a destination "known" either. */
     function opOk(svc){
+      /* Yamayuri-go runs Mon/Tue/Thu/Fri only: its times live in the
+         weekday arrays, so without this a Wednesday search would
+         route on a bus that is not running (Sat/Sun/holidays are
+         already empty). */
+      if(svc.route==="山ゆり号" && !yamaRunsOn(targetDate)) return false;
       /* Yamayuri-go is a route, not a company, but the user picks it
          in the same picker (follow-up request 2026-12-07): its
          services drop out when 山ゆり号 itself is unchecked, and
@@ -26298,7 +26428,8 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
   var tfSaved = [], tfSavedOpen = -1, tfSavedSeq = 0, tfLastQuery = null;
   function tfDiaNoteHtml(res){
     if(!res || !res.dia) return "";
-    return '<div class="tf-dia-note">' + esc(res.dateLabel || "") + " ・ " + esc(diaLabel(res.dia)) + (res.holName ? "（" + esc(res.holName) + "）" : "") + " の時刻表で案内しています</div>" + (res.nyText ? '<div class="tf-dia-note">' + esc(res.nyText) + "</div>" : "");
+    return '<div class="tf-dia-note">' + esc(res.dateLabel || "") + " ・ " + esc(diaLabel(res.dia)) + (res.holName ? "（" + esc(res.holName) + "）" : "") + " の時刻表で案内しています</div>" + (res.nyText ? '<div class="tf-dia-note">' + esc(res.nyText) + "</div>" : "")
+      + (res.yamaOff ? '<div class="tf-dia-note">山ゆり号は' + esc(res.yamaOffDay || "この日") + 'は運休です（運行は月・火・木・金曜日のみ。水・土・日・休日は運休）。山ゆり号を使わない経路で案内しています</div>' : "");
   }
   function tfRender(res, oTxt, dTxt, mode){
     var box = document.getElementById("tfResults");
