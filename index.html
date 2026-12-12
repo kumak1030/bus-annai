@@ -303,7 +303,7 @@
      its full content height — it must never be flex-shrunk, capped or clipped,
      so every stop button (incl. the bottom 新百合ヶ丘駅 全系統 / 溝口駅南口 /
      田園調布学園大学前・キャンパス) is fully shown and tappable. The page
-     itself scrolls when banner + panel + the compact AI bar below the panel
+     itself scrolls when the compact AI bar at the top + banner + panel
      exceed a short phone viewport. */
   html.no-scroll.stop-unselected{overflow-y:auto}
   html.no-scroll.stop-unselected body{overflow-y:auto}
@@ -316,7 +316,7 @@
   /* Unselected start screen: a big red "choose a stop" banner, and ONLY the stop
      selector is shown — the clock, departure board, timetable and everything else
      stay hidden until a stop is picked. */
-  .select-banner{display:none;margin-top:16px;background:#cc0000;color:#fff;font-weight:900;font-size:clamp(18px,5vw,32px);line-height:1.4;letter-spacing:.02em;text-align:center;padding:18px 10px;border-radius:12px;white-space:nowrap}
+  .select-banner{display:none;margin-top:10px;background:#cc0000;color:#fff;font-weight:900;font-size:clamp(18px,5vw,32px);line-height:1.4;letter-spacing:.02em;text-align:center;padding:18px 10px;border-radius:12px;white-space:nowrap}
   html.stop-unselected .select-banner{display:block}
   /* #rideMonitor is exempt (bug fix 2026-12-08, user report
      「路線図の『このバスに乗ってる』が無反応」): the in-vehicle
@@ -1338,10 +1338,11 @@
   .tt-stops .stops-panel{background:#0a0a0a}
 
   /* ---------- AI-style text search: type words, get times ---------- */
-  /* Compact: the AI search sits BELOW the stop selector as a small strip so
-     it never covers or pushes the stop buttons out of reach. */
+  /* The AI search sits at the very TOP of the pick-a-stop screen
+     (user request 2026-12-12), above the select banner and the
+     stop selector. */
   .ai-bar{
-    margin-top:10px;border:1px solid #5a4a00;background:#131003;border-radius:12px;padding:9px 11px 8px;
+    margin-top:14px;border:1px solid #5a4a00;background:#131003;border-radius:12px;padding:9px 11px 8px;
   }
   .ai-head{display:flex;gap:8px;align-items:center}
   .ai-spark{
@@ -1408,8 +1409,23 @@
      unchecking one removes that company's buses from the guidance.
      Kept deliberately compact (follow-up request): tiny chips packed
      side by side so the whole picker takes only a line or two. */
-  .tf-ops{display:flex;gap:5px;margin-top:6px;align-items:center;flex-wrap:wrap}
-  .tf-ops .tf-time-label{padding-top:0;font-size:11.5px}
+  /* Collapsible (user request 2026-12-12): the company chips start
+     folded away; the toggle row shows the label, how many companies
+     are selected and a 「タップで開く／閉じる」 pill + chevron that
+     flip with aria-expanded, same pattern as the route checklist. */
+  .tf-ops-wrap{margin-top:7px}
+  .tf-ops-toggle{display:flex;align-items:center;flex-wrap:wrap;gap:5px 9px;width:100%;appearance:none;background:var(--panel2);border:1px solid var(--line2);border-radius:10px;color:inherit;font:inherit;cursor:pointer;padding:8px 11px;min-height:44px;text-align:left}
+  .tf-ops-toggle:active{border-color:#22c55e}
+  .tf-ops-toggle-label{font-size:13px;font-weight:900;letter-spacing:.03em;line-height:1.3}
+  .tf-ops-summary{margin-left:auto;font-size:12px;font-weight:700;color:var(--muted);line-height:1.4;text-align:right;white-space:nowrap}
+  .tf-ops-pill{flex:none;display:inline-flex;align-items:center;gap:5px;background:#0a1f12;border:1px solid #22c55e;color:#4ade80;border-radius:999px;padding:5px 11px;font-size:12px;font-weight:900;line-height:1.2;white-space:nowrap}
+  .tf-ops-pill .top-close{display:none}
+  .tf-ops-toggle[aria-expanded="true"] .tf-ops-pill .top-open{display:none}
+  .tf-ops-toggle[aria-expanded="true"] .tf-ops-pill .top-close{display:inline}
+  .tf-ops-chevron{flex:none;font-size:12px;line-height:1;transition:transform .15s}
+  .tf-ops-toggle[aria-expanded="true"] .tf-ops-chevron{transform:rotate(180deg)}
+  @media (prefers-reduced-motion: reduce){.tf-ops-chevron{transition:none}}
+  .tf-ops{display:flex;gap:5px;margin-top:7px;align-items:center;flex-wrap:wrap}
   .tf-ops-list{display:contents}
   .tf-op{display:inline-flex;align-items:center;gap:3px;border:1px solid var(--line2);background:var(--panel2);color:var(--muted);border-radius:999px;padding:2px 7px 2px 4px;font-size:11.5px;font-weight:800;cursor:pointer;min-height:23px;line-height:1.15;white-space:nowrap}
   .tf-op input{appearance:none;width:12px;height:12px;flex:none;border:1.5px solid var(--line2);border-radius:3.5px;background:transparent;margin:0;cursor:pointer;position:relative}
@@ -1608,7 +1624,6 @@
   .pmap-ico{flex:none;width:26px;height:26px;border-radius:8px;background:#f5a623;color:#3d2706;display:flex;align-items:center;justify-content:center}
   .pmap-ico svg{width:16px;height:16px;display:block}
   .pmap-title{font-size:13.5px;font-weight:900;letter-spacing:.03em;line-height:1.25;flex:1 1 auto}
-  .pmap-note{font-size:12px;font-weight:700;color:var(--muted);line-height:1.5;margin:7px 0 0}
   .pmap-form{display:flex;gap:6px;margin-top:8px}
   #poleMapView{display:none}
   html.pmap-on #poleMapView{display:block}
@@ -1748,7 +1763,6 @@
   .amap-ico{flex:none;width:26px;height:26px;border-radius:8px;background:#3aa7e8;color:#06283d;display:flex;align-items:center;justify-content:center}
   .amap-ico svg{width:16px;height:16px;display:block}
   .amap-title{font-size:13.5px;font-weight:900;letter-spacing:.03em;line-height:1.25;flex:1 1 auto}
-  .amap-note{font-size:12px;font-weight:700;color:var(--muted);line-height:1.5;margin:7px 0 0}
   .amap-open-btn{appearance:none;width:100%;margin-top:8px;border:1px solid #1d4e66;background:#0a2233;color:#7ec8f2;border-radius:10px;padding:10px 12px;font-size:14px;font-weight:900;cursor:pointer;min-height:44px;font-family:inherit;line-height:1.3}
   .amap-open-btn:active{transform:scale(.98)}
   #allMapView{display:none}
@@ -2054,18 +2068,18 @@
   .tfd-stime{flex:none;font-size:14px;font-weight:700}
   .ai-results{margin-top:8px}
   html.stop-unselected .ai-results{max-height:30dvh;overflow-y:auto}
-  /* On the pick-a-stop screen the selector keeps the
-     flexible space and the compact AI strip stays pinned underneath it,
-     fully out of the stops' way. */
+  /* On the pick-a-stop screen the compact AI strip is the first
+     element (user request 2026-12-12); the selector below it keeps
+     its full content height. */
   html.stop-unselected #aiBar{flex:0 0 auto}
   /* NOTE: #stopBar must NOT get min-height:0 on the unselected screen — as a
      flex item that let it shrink below its content height, cutting off the
      bottom stop buttons and leaving them untappable behind the AI bar.
      It keeps min-height:auto (content height) instead. */
   html.stop-unselected #stopBar{min-height:auto}
-  /* Compact AI strip on the unselected screen: small, directly under the
-     stop panel — just the title and the search field. */
-  html.stop-unselected #aiBar{margin-top:10px;padding:8px 10px 9px}
+  /* Compact AI strip on the unselected screen: small, at the very
+     top — just the title and the search field. */
+  html.stop-unselected #aiBar{margin-top:14px;padding:8px 10px 9px}
   html.stop-unselected #aiBar .ai-form{margin-top:6px}
   .ai-say{
     background:#0a0a0a;border:1px solid var(--line2);border-radius:11px;padding:10px 13px;
@@ -2125,6 +2139,9 @@
   html.ai-full.stop-unselected #appView{height:100dvh}
   html.ai-full #appView > *:not(#aiBar):not(#backBar):not(#rideMonitor){display:none !important}
   html.ai-full #aiBar{flex:1 1 auto;display:flex;flex-direction:column;min-height:0}
+  /* #aiBar is first in the DOM (top of the picker), but in the
+     full-screen results the back bar stays on top. */
+  html.ai-full #backBar{order:-1}
   html.ai-full #aiResults{flex:1 1 auto;overflow-y:auto;min-height:0;max-height:none}
   .ai-empty{font-size:13.5px;color:var(--muted);line-height:1.65}
   .ai-empty strong{color:#e8e8e0}
@@ -2278,6 +2295,22 @@
 <div id="appView">
   <style>#publicHeader{margin:8px 2px 2px}#publicHeader h1{margin:0;line-height:0}#publicHeader img{height:38px;width:auto;display:block}html.stop-unselected #publicHeader{display:block !important}html:not(.stop-unselected) #publicHeader{display:none}</style>
   <header id="publicHeader"><h1><img src="assets/logo.webp" alt="バスナビ Byしんゆり" width="94" height="38" /></h1></header>
+  <div class="ai-bar" id="aiBar" aria-label="文字でバスを調べる">
+    <div class="ai-head">
+      <span class="ai-spark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5c.6 3.9 1.7 5.9 3.4 7.1 1.2.9 3 1.5 6.1 2.4-3.1.9-4.9 1.5-6.1 2.4C13.7 15.6 12.6 17.6 12 21.5c-.6-3.9-1.7-5.9-3.4-7.1-1.2-.9-3-1.5-6.1-2.4 3.1-.9 4.9-1.5 6.1-2.4C10.3 8.4 11.4 6.4 12 2.5Z"/><path d="M19.2 15.6c.3 1.7.8 2.6 1.6 3.2.6.4 1.3.7 2.7 1.1-1.4.4-2.1.7-2.7 1.1-.8.6-1.3 1.5-1.6 3.2-.3-1.7-.8-2.6-1.6-3.2-.6-.4-1.3-.7-2.7-1.1 1.4-.4 2.1-.7 2.7-1.1.8-.6 1.3-1.5 1.6-3.2Z" transform="translate(-1.5 -1.5) scale(.82)"/></svg></span>
+      <div>
+        <div class="ai-title">AIに聞く・バス停から時間を調べる</div>
+      </div>
+      <button class="ai-close-btn" id="aiCloseBtn" type="button" aria-label="検索を閉じて入力と結果を消す">✕ 閉じる</button>
+    </div>
+    <form class="ai-form" id="aiForm">
+      <input class="ai-input" id="aiInput" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="例：王禅寺公園から原店前 / 新17 次" aria-label="調べたい内容を文字で入力">
+      <button class="ai-btn" type="submit">調べる</button>
+    </form>
+    <div class="tf-sug" id="aiSug"></div>
+    <div class="ai-results" id="aiResults" aria-live="polite"></div>
+  </div>
+
   <div class="mode-bar" id="modeBar" role="tablist" aria-label="バスと電車の切り替え">
     <button class="mode-btn active" id="modeBusBtn" type="button" role="tab" aria-selected="true">バス発車標</button>
     <button class="mode-btn" id="modeTrainBtn" type="button" role="tab" aria-selected="false">電車発車標</button>
@@ -2348,24 +2381,8 @@
           <button class="plat-tab" data-stop="shinyuri-all" type="button"><span class="plat-main">新百合ヶ丘駅</span><span class="plat-sub">2番〜9番 全系統まとめて表示</span></button>
         </div>
       </div>
-      <p class="stop-more-note">上記以外の一部バス停も対応しています。<br>下の「AIに聞く・バス停から時間を調べる」で<br>バス停名を入力してください。</p>
+      <p class="stop-more-note">上記以外の一部バス停も対応しています。<br>上の「AIに聞く・バス停から時間を調べる」で<br>バス停名を入力してください。</p>
     </div>
-  </div>
-
-  <div class="ai-bar" id="aiBar" aria-label="文字でバスを調べる">
-    <div class="ai-head">
-      <span class="ai-spark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5c.6 3.9 1.7 5.9 3.4 7.1 1.2.9 3 1.5 6.1 2.4-3.1.9-4.9 1.5-6.1 2.4C13.7 15.6 12.6 17.6 12 21.5c-.6-3.9-1.7-5.9-3.4-7.1-1.2-.9-3-1.5-6.1-2.4 3.1-.9 4.9-1.5 6.1-2.4C10.3 8.4 11.4 6.4 12 2.5Z"/><path d="M19.2 15.6c.3 1.7.8 2.6 1.6 3.2.6.4 1.3.7 2.7 1.1-1.4.4-2.1.7-2.7 1.1-.8.6-1.3 1.5-1.6 3.2-.3-1.7-.8-2.6-1.6-3.2-.6-.4-1.3-.7-2.7-1.1 1.4-.4 2.1-.7 2.7-1.1.8-.6 1.3-1.5 1.6-3.2Z" transform="translate(-1.5 -1.5) scale(.82)"/></svg></span>
-      <div>
-        <div class="ai-title">AIに聞く・バス停から時間を調べる</div>
-      </div>
-      <button class="ai-close-btn" id="aiCloseBtn" type="button" aria-label="検索を閉じて入力と結果を消す">✕ 閉じる</button>
-    </div>
-    <form class="ai-form" id="aiForm">
-      <input class="ai-input" id="aiInput" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="例：王禅寺公園から原店前 / 新17 次" aria-label="調べたい内容を文字で入力">
-      <button class="ai-btn" type="submit">調べる</button>
-    </form>
-    <div class="tf-sug" id="aiSug"></div>
-    <div class="ai-results" id="aiResults" aria-live="polite"></div>
   </div>
 
   <div class="rmap-bar" id="routeMapBar" aria-label="路線図検索">
@@ -2387,7 +2404,6 @@
       <div class="pmap-title">バス停マップ</div>
       <button class="ai-close-btn" id="pmapCloseBtn" type="button" aria-label="バス停マップを閉じて入力と地図を消す">✕ 閉じる</button>
     </div>
-    <p class="pmap-note">バス停の場所を地図で見られます（全18,007件：ODPTのバス停ポールデータ17,516件＝西武バス・都営バス・東急バス・横浜市営バス・相鉄バス・小田急バス＋川崎市バス491停留所は路線図データの代表位置）。</p>
     <form class="pmap-form" id="pmapForm">
       <input class="ai-input" id="pmapInput" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="バス停名・読み（例：王禅寺 / おうぜんじ）" aria-label="地図で見たいバス停名を入力">
       <button class="ai-btn" type="submit">地図で見る</button>
@@ -2400,7 +2416,6 @@
       <span class="amap-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg></span>
       <div class="amap-title">全路線マップ</div>
     </div>
-    <p class="amap-note">収録している全部の路線を1つの地図に重ねて表示します。線の色は事業者ごとで、事業者ごとに表示・非表示を切り替えられます。走っているバス（推定位置）の表示も選べます。</p>
     <button class="amap-open-btn" id="amapOpenBtn" type="button">全部の路線を地図で見る</button>
   </div>
 
@@ -2435,10 +2450,16 @@
         <span class="tf-time-label" id="tfTimeLabel">出発時刻</span>
         <input class="tf-time" id="tfTime" type="time" aria-label="指定時刻">
       </div>
-      <div class="tf-ops" role="group" aria-label="使うバス会社">
-        <span class="tf-time-label">バス会社</span>
-        <div class="tf-ops-list" id="tfOpsList"></div>
-        <button class="tf-ops-clear" id="tfOpsClearBtn" type="button">全部外す</button>
+      <div class="tf-ops-wrap">
+        <button class="tf-ops-toggle" id="tfOpsToggle" type="button" aria-expanded="false" aria-controls="tfOpsPanel">
+          <span class="tf-ops-toggle-label">バス会社を選ぶ</span>
+          <span class="tf-ops-summary" id="tfOpsSummary" aria-live="polite"></span>
+          <span class="tf-ops-pill" aria-hidden="true"><span class="top-open">タップで開く</span><span class="top-close">タップで閉じる</span><span class="tf-ops-chevron">▾</span></span>
+        </button>
+        <div class="tf-ops" id="tfOpsPanel" role="group" aria-label="使うバス会社" style="display:none">
+          <div class="tf-ops-list" id="tfOpsList"></div>
+          <button class="tf-ops-clear" id="tfOpsClearBtn" type="button">全部外す</button>
+        </div>
       </div>
       <button class="tf-go" type="submit">乗換を調べる</button>
     </form>
@@ -26681,7 +26702,28 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
           return '<label class="tf-op"><input type="checkbox" data-tfop="' + esc(nm) + '"' +
             (tfOpOff.has(nm) ? "" : " checked") + '>' + esc(nm) + '</label>';
         }).join("");
+        updateTfOpsSummary();
       }
+      /* Selection summary on the folded toggle row, so the current
+         filter is visible without opening the picker. */
+      function updateTfOpsSummary(){
+        var sumEl = document.getElementById("tfOpsSummary");
+        if(!sumEl) return;
+        var boxes = opsEl.querySelectorAll("input[data-tfop]");
+        var on = 0;
+        boxes.forEach(function(cb){ if(cb.checked) on++; });
+        sumEl.textContent = boxes.length === 0 ? "" :
+          on === boxes.length ? "全" + boxes.length + "社を選択中" :
+          on + "／" + boxes.length + "社を選択中";
+      }
+      /* Fold / unfold the company chips (starts folded). */
+      var opsToggle = document.getElementById("tfOpsToggle");
+      var opsPanel = document.getElementById("tfOpsPanel");
+      if(opsToggle && opsPanel) opsToggle.addEventListener("click", function(){
+        var open = opsToggle.getAttribute("aria-expanded") !== "true";
+        opsToggle.setAttribute("aria-expanded", open ? "true" : "false");
+        opsPanel.style.display = open ? "" : "none";
+      });
       buildTfOps();
       window.addEventListener("gtfs-routes-registered", buildTfOps);
       opsEl.addEventListener("change", function(e){
@@ -26689,6 +26731,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         if(!cb || !cb.getAttribute || !cb.getAttribute("data-tfop")) return;
         if(cb.checked) tfOpOff.delete(cb.getAttribute("data-tfop"));
         else tfOpOff.add(cb.getAttribute("data-tfop"));
+        updateTfOpsSummary();
       });
       /* 「全部外す」 (user request 2026-12-08): unchecks every company
          at once — the same tfOpOff state the individual checkboxes
@@ -26700,6 +26743,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
           cb.checked = false;
           tfOpOff.add(cb.getAttribute("data-tfop"));
         });
+        updateTfOpsSummary();
       });
     }
   })();
