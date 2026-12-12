@@ -12967,12 +12967,29 @@ const SEQ_FM32_IN = S(["三ツ境駅","楽老峰","笹野台","露木","岸本",
       });
     });
     /* Board-to-board pairs: the same route + destination listed
-       at two board stops with the same number of departures
-       whose time differences are all one sign, within 90
-       minutes, and spread over at most 12 minutes (peak legs
-       really do stretch that far; unrelated lists that merely
-       share a count fail the sign / spread test). Paired by
-       position, they are the same physical buses. */
+       at two board stops whose time differences are all one sign,
+       within 90 minutes, and spread over at most 12 minutes
+       (peak legs really do stretch that far; unrelated lists
+       that merely share a count fail the sign / spread test).
+       Paired by position, they are the same physical buses.
+       The counts may differ when one board's list carries extra
+       short workings at one end that never reach the other
+       board — Mizo11 at Higashiyuri / Denmae lists the early
+       Sekishita-origin services the Mizoguchi list does not, so
+       the same-count test never paired them with their origin,
+       the sequence kept its one-service offset (29 min
+       Mizoguchi -> Higashiyuri against the Saturday evening
+       timetable's real 32), the implied origin sat 3 minutes
+       past the feed's start_time and the realtime guard
+       rejected the real bus — while a Mizo18-corridor bus
+       starting inside the guard could claim the departure
+       instead (user report 2026-12-12: no realtime for Mizo11
+       at Higashiyuri). So also try the two alignments that drop
+       the extras from either end of the longer list; both may
+       pass the sign / spread test on a periodic list, and
+       anchorPaceOk at use time (the pattern knows which way
+       the leg runs and roughly how long it takes) is what
+       tells the true pairing from the shifted namesake. */
     var groups = {};
     ROUTES.forEach(function(r){
       if(r._gtfs) return;
@@ -12988,21 +13005,33 @@ const SEQ_FM32_IN = S(["三ツ境駅","楽老峰","笹野台","露木","岸本",
         if(anchorNameKey(A.board) === anchorNameKey(B.board)) continue;
         dias.forEach(function(dia){
           var ta = A.r[dia] || [], tb = B.r[dia] || [];
-          if(ta.length < 3 || ta.length !== tb.length) return;
-          var mn = Infinity, mx = -Infinity, sign = 0, ok = true;
-          for(var x = 0; x < ta.length; x++){
-            var diff = toMins(tb[x]) - toMins(ta[x]);
-            if(diff === 0 || Math.abs(diff) > 90){ ok = false; break; }
-            if(!sign) sign = diff > 0 ? 1 : -1;
-            else if((diff > 0 ? 1 : -1) !== sign){ ok = false; break; }
-            if(diff < mn) mn = diff;
-            if(diff > mx) mx = diff;
-          }
-          if(!ok || mx - mn > 12) return;
+          var n = Math.min(ta.length, tb.length);
+          if(n < 3) return;
+          /* Alignments covering every departure of the shorter
+             list: [startA, startB]. Equal counts pair by
+             position as before; unequal counts additionally
+             drop the longer list's extras from its head (early
+             short workings) or its tail (late ones). */
+          var aligns = [[0, 0]];
+          if(ta.length > tb.length) aligns.push([ta.length - tb.length, 0]);
+          else if(tb.length > ta.length) aligns.push([0, tb.length - ta.length]);
           var destsA = A.r[dia + "Dest"] || [];
-          ta.forEach(function(t, x){
-            addPair(A.r.route, dia, A.board, t, B.board, tb[x],
-              destsA[x] || A.r.dest, A.r.viaKey || B.r.viaKey);
+          aligns.forEach(function(al){
+            var mn = Infinity, mx = -Infinity, sign = 0, ok = true;
+            for(var x = 0; x < n; x++){
+              var diff = toMins(tb[al[1] + x]) - toMins(ta[al[0] + x]);
+              if(diff === 0 || Math.abs(diff) > 90){ ok = false; break; }
+              if(!sign) sign = diff > 0 ? 1 : -1;
+              else if((diff > 0 ? 1 : -1) !== sign){ ok = false; break; }
+              if(diff < mn) mn = diff;
+              if(diff > mx) mx = diff;
+            }
+            if(!ok || mx - mn > 12) return;
+            for(var y = 0; y < n; y++){
+              addPair(A.r.route, dia, A.board, ta[al[0] + y],
+                B.board, tb[al[1] + y],
+                destsA[al[0] + y] || A.r.dest, A.r.viaKey || B.r.viaKey);
+            }
           });
         });
       }
