@@ -20609,7 +20609,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         var rseq = seqForDep(d);
         if(rseq && rseq.offs){
           var rbi = boardingIndex(d, rseq);
-          if(rbi >= 0) m = relayMatchDep(d, rseq, rbi);
+          if(rbi >= 0) m = relayMatchDep(d, rseq, rbi, true);
         }
       } else continue;
       var notLeft = m && (m.pos != null
@@ -28726,8 +28726,18 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
      passedIdx, lat, lon, opKey, opName}}. Scoring is by how well
      the GPS-implied delay agrees with the trip update's delay
      (or, without one, by delay plausibility), plus projection
-     distance; ambiguous pairs are dropped entirely. */
-  function relayAssign(opKey, routeName, candidates){
+     distance; ambiguous pairs are dropped entirely. maxPos, when
+     given, is the departure-board form: a vehicle already past the
+     boarding stop cannot be the bus the rider is waiting for, so
+     it must not claim (or ambiguate) the approaching trip — on the
+     Nagasawa corridor a Mizo11 bus already at Den-en Chofu Gakuen
+     Univ.-mae, whose scheduled origin sits within the start-time
+     guard of the Iku01 Miyamaedaira-bound trip, could outscore or
+     tie the real, delayed Iku01 bus still approaching Nagasawa
+     JHS-shita, and the board then showed no delay at all (user
+     report 2026-12-12). An exact trip_id match is exempt: that
+     bus really has passed, and no substitute may take its place. */
+  function relayAssign(opKey, routeName, candidates, maxPos){
     var st = relayState()[opKey];
     if(!st || !relayFresh(opKey) || !candidates || !candidates.length) return {};
     var now = new Date();
@@ -28773,6 +28783,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
            v.lon < cc.bbox[1] - 0.01 || v.lon > cc.bbox[3] + 0.01) return;
         var pr = relayProject(v.lat, v.lon, cc.coords);
         if(!pr || pr.dist > 220) return;
+        if(maxPos != null && !idMatch && pr.pos >= maxPos) return;
         /* A vehicle at its trip's first stops cannot be near this
            direction's terminus — that is the opposite direction's
            end (turnaround point), where both patterns meet. */
@@ -28796,7 +28807,8 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
            trip claiming this vehicle) is penalised harder than
            late, since a late bus is common and an early one is
            not. */
-        var score = (tuMin != null ? Math.abs(implied - tuMin)
+        var score = (tuMin != null ? Math.abs(implied - tuMin) +
+            (tuMin >= 0 && implied < 0 ? -implied * 1.5 : 0)
           : (implied < 0 ? -implied * 2 : implied * 0.3))
           + pr.dist / 150;
         if(v.startMin != null) score += Math.abs(relayMinDiff(c.origin, v.startMin)) * 2;
@@ -28834,15 +28846,16 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     });
     return out;
   }
-  function relayAssignCached(opKey, routeName, candidates){
+  function relayAssignCached(opKey, routeName, candidates, maxPos){
     var st = relayState()[opKey];
     if(!st) return {};
     var key = opKey + "|" + routeName + "|" + st.feedTs + "|" +
+      (maxPos == null ? "" : Math.round(maxPos * 100)) + "|" +
       Math.floor(Date.now() / 60000) + "|" +
       candidates.map(function(c){ return c.origin + "|" + c.dest + "|" + relaySeqSig(c.seq) + "|" + (c.seq.offs || []).join(","); }).join(";");
     if(relayAssignCache[key]) return relayAssignCache[key];
     if(Object.keys(relayAssignCache).length > 200) relayAssignCache = {};
-    var out = relayAssign(opKey, routeName, candidates);
+    var out = relayAssign(opKey, routeName, candidates, maxPos);
     relayAssignCache[key] = out;
     return out;
   }
@@ -28958,14 +28971,14 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     return { expMins: expMins,
              delay: Math.max(0, Math.min(59, expMins - d.mins)) };
   }
-  function relayMatchDep(d, seq, bi){
+  function relayMatchDep(d, seq, bi, boardOnly){
     var opKey = relayOpKeyForDep(d);
     if(!opKey || !seq || !seq.offs || bi < 0 || seq.offs[bi] == null) return null;
     relayFetch(opKey);
     if(!relayFresh(opKey)) return null;
     var origin = d.mins - seq.offs[bi];
     var cands = relayDepCandidates(d, seq, origin);
-    var asg = relayAssignCached(opKey, d.route, cands);
+    var asg = relayAssignCached(opKey, d.route, cands, boardOnly ? bi + 0.35 : null);
     var a = asg[cands._selfIdx];
     if(!a) return null;
     var pred = relayExpectedDep(d, bi, a);
