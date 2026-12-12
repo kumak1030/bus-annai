@@ -175,8 +175,6 @@
   .plat-tab.active .plat-sub{color:#3a3200}
   .plat-tab .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:2px}
   .plat-tab.active .dot{outline:1px solid rgba(0,0,0,.35)}
-  .plat-note{font-size:11.5px;color:var(--muted);margin:9px 2px 0;line-height:1.5}
-  .plat-note strong{color:#e6e6de;font-weight:700}
   /* Stop selector: 3-row layout — row1 wide thin bar, row2 packed trio, row3 pair */
   #stopFilters{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
   #stopFilters .plat-tab{flex:none;min-width:0}
@@ -203,11 +201,20 @@
   /* Collapsible route checklist in the Shinyurigaoka all-bus view
      (user request 2026-12-07): the toggle row (label + how many
      routes are on + chevron) is all that shows while closed. */
-  .allbus-toggle{display:flex;align-items:center;gap:8px;width:100%;appearance:none;background:none;border:none;color:inherit;font:inherit;cursor:pointer;padding:2px 0;min-height:40px;text-align:left}
-  .allbus-toggle .plat-bar-label{margin-bottom:0}
-  .allbus-toggle .ab-summary{margin-left:auto;font-size:12.5px;font-weight:700;color:var(--muted);line-height:1.4;text-align:right}
-  .allbus-chevron{flex:none;font-size:13px;color:var(--muted);transition:transform .15s}
-  .allbus-toggle[aria-expanded="true"] .allbus-chevron{transform:rotate(90deg)}
+  /* The toggle must read as tappable at a glance (user request
+     2026-12-12): a bordered button row with an amber
+     「タップで開く ▼」 pill that flips to 「タップで閉じる」 while
+     open, driven by aria-expanded so no JS text swap is needed. */
+  .allbus-toggle{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;width:100%;appearance:none;background:var(--panel2);border:1px solid var(--line2);border-radius:10px;color:inherit;font:inherit;cursor:pointer;padding:10px 12px;min-height:48px;text-align:left}
+  .allbus-toggle:active{border-color:var(--amber)}
+  .allbus-toggle .plat-bar-label{margin-bottom:0;flex:1 1 190px;font-size:13px;letter-spacing:.04em;color:var(--text);line-height:1.45}
+  .allbus-toggle .ab-summary{margin-left:auto;font-size:12.5px;font-weight:700;color:var(--muted);line-height:1.4;text-align:right;white-space:nowrap}
+  .allbus-open-pill{flex:none;display:inline-flex;align-items:center;gap:5px;background:#1d1800;border:1px solid var(--amber);color:var(--amber);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:900;line-height:1.2;white-space:nowrap}
+  .allbus-open-pill .aop-close{display:none}
+  .allbus-toggle[aria-expanded="true"] .allbus-open-pill .aop-open{display:none}
+  .allbus-toggle[aria-expanded="true"] .allbus-open-pill .aop-close{display:inline}
+  .allbus-chevron{flex:none;font-size:13px;line-height:1;transition:transform .15s}
+  .allbus-toggle[aria-expanded="true"] .allbus-chevron{transform:rotate(180deg)}
   .bus-check-filters .plat-tab{flex:1 1 84px;padding:9px 6px 8px}
   .bus-check-filters .plat-tab .plat-main{font-size:14.5px}
   .bus-check-filters .plat-tab .plat-sub{font-size:10.5px;line-height:1.3}
@@ -372,7 +379,6 @@
   .back-btn{appearance:none;display:inline-flex;align-items:center;gap:6px;background:var(--panel2);color:var(--text);border:1px solid var(--line2);border-radius:999px;padding:8px 18px;font-size:14.5px;font-weight:900;cursor:pointer;min-height:44px;line-height:1.2}
   .back-btn:active{transform:scale(.97);background:#1d1800}
   .op-label{font-size:11px;color:var(--muted);font-weight:700}
-  .footer-plat-note{font-size:12px;color:#c9c9c0;font-weight:700;margin-bottom:6px}
   #heroSlot{scroll-margin-top:84px}
   #listTitle{scroll-margin-top:84px}
   #boardSlot.flash .row.is-next{outline:2px solid var(--amber);outline-offset:2px}
@@ -803,7 +809,6 @@
     display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:22px 2px 10px;flex-wrap:wrap;
   }
   .section-head h2{font-size:17px;margin:0;font-weight:900;letter-spacing:.04em}
-  .section-head span{font-size:12.5px;color:var(--muted)}
 
   /* Departure-board view toggle （時刻順 / 行き先ごと）: sits directly
      under the つぎの発車 heading so it is obvious where the grouping
@@ -856,7 +861,13 @@
   .row-count.later{color:var(--muted)}
   .row-dest{font-size:19px;font-weight:900;line-height:1.25;min-width:0;overflow-wrap:break-word}
   .row-via{font-size:12.5px;color:var(--muted);margin-top:2px;min-width:0;overflow-wrap:break-word}
-  .row-right{grid-column:2;display:flex;flex-direction:row;align-items:center;flex-wrap:wrap;gap:6px;min-width:0;max-width:100%}
+  /* Chip strip spans the FULL row width (under the time as well as
+     the destination), so the chips spread out sideways and pack
+     several to a line at phone width instead of stacking in the
+     narrow destination column (user request 2026-12-12). */
+  .row-right{grid-column:1/-1;display:flex;flex-direction:row;align-items:center;flex-wrap:wrap;gap:5px;min-width:0;max-width:100%}
+  .row-right .route-badge{font-size:13px;padding:4px 8px}
+  .row-right .tap-hint{font-size:11px;padding:4px 8px}
   /* Expected-departure note under the scheduled time (user
      request 2026-12-12), small like the other realtime text. */
   .row-rt-est{margin-top:3px;font-size:11.5px;line-height:1.35}
@@ -875,11 +886,11 @@
   .end-box .first-tomorrow{margin-top:14px;font-size:15px;color:var(--text)}
   .end-box .first-tomorrow strong{color:var(--amber);font-size:20px}
 
-  .more-note{font-size:12.5px;color:var(--faint);text-align:center;margin-top:10px}
 
-  /* departed buses: small wide strips directly ABOVE the つぎの発車 heading
-     (between the next-bus hero and the upcoming list) — one thin horizontal
-     bar per bus: time, route badge, destination, elapsed time. */
+  /* departed buses: small wide strips BELOW the first five upcoming
+     rows (user request 2026-12-12) — one thin horizontal bar per bus:
+     time, route badge, destination, elapsed time. The remaining
+     upcoming rows follow in #boardRestSlot. */
   /* ===== Ride monitor: portrait full-screen in-bus display, modelled on the
      Odakyu bus on-board announcement screen (black ground, thin double
      rules above/below the stop name, red frame) — rotated to portrait. ===== */
@@ -1221,6 +1232,7 @@
   .rm-stepback:active,.rm-stepfwd:active{transform:scale(.95)}
   .rm-stepback:focus-visible,.rm-stepfwd:focus-visible{outline:3px solid #fff;outline-offset:3px}
   .past-strip-wrap{margin-top:14px}
+  #boardRestSlot:not(:empty){margin-top:14px}
   .past-strip-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 2px 6px}
   .past-strip-title{font-size:11px;font-weight:900;letter-spacing:.16em;color:var(--faint)}
   .past-strip-count{font-size:11px;font-weight:700;color:var(--faint)}
@@ -2560,7 +2572,6 @@
       <button class="plat-tab" data-dirb="yurigaoka" type="button"><span class="plat-main">百合ヶ丘方面</span><span class="plat-sub">百合ヶ丘駅ゆき</span></button>
       <button class="plat-tab" data-dirb="marianna" type="button"><span class="plat-main">聖マリアンナ医科大学方面</span><span class="plat-sub">聖マリアンナ医科大学・盛源寺ゆき</span></button>
     </div>
-    <p class="plat-note" id="dirNoteB"></p>
   </div>
 
   <div class="plat-bar" id="opBar" aria-label="事業者の切り替え" style="display:none">
@@ -2627,13 +2638,11 @@
   <div class="plat-bar" id="boardRouteBar" aria-label="系統の切り替え" style="display:none">
     <div class="plat-bar-label" id="boardRouteLabel">系統で表示を切り替え</div>
     <div class="plat-tabs" id="boardRouteFilters" role="tablist" aria-label="系統で表示を切り替え"></div>
-    <p class="plat-note">発車標を開いたあと、ここで系統を選ぶとその系統だけ表示します。</p>
   </div>
 
   <div class="plat-bar" id="boardDestBar" aria-label="方面の切り替え" style="display:none">
     <div class="plat-bar-label" id="boardDestLabel">方面で表示を切り替え</div>
     <div class="plat-tabs" id="boardDestFilters" role="tablist" aria-label="方面で表示を切り替え"></div>
-    <p class="plat-note">系統を選んだあと、ここで方面（行き先）を選ぶとその方面のバスだけ表示します。</p>
   </div>
 
   <div class="clock-wrap" id="clockWrap" role="button" tabindex="0" aria-label="タップで次のバス表示へ移動" title="タップで次のバス表示へ">
@@ -2658,14 +2667,13 @@
       <button class="plat-tab" data-plat="2" type="button"><span class="plat-main">2番のりば</span><span class="plat-sub">川崎市バス</span></button>
       <button class="plat-tab" data-plat="7" type="button"><span class="plat-main">7番のりば</span><span class="plat-sub">小田急バス</span></button>
     </div>
-    <p class="plat-note">この表示は<strong>2番のりば（川崎市バス）</strong>と<strong>7番のりば（小田急バス）</strong>のみです。全のりば（2番〜9番）を見るときは、バス停選択の一番下にある「新百合ヶ丘駅 全系統」を選んでください</p>
   </div>
 
   <div class="plat-bar" id="allBusBar" aria-label="系統の切り替え（新百合ヶ丘駅 全バス）" style="display:none">
     <button class="allbus-toggle" id="allBusToggle" type="button" aria-expanded="false" aria-controls="allBusFilters">
       <span class="plat-bar-label">表示する系統をチェックで選択（新百合ヶ丘駅 ・ 全バス）</span>
       <span class="ab-summary" id="allBusSummary" aria-live="polite"></span>
-      <span class="allbus-chevron" aria-hidden="true">▸</span>
+      <span class="allbus-open-pill" aria-hidden="true"><span class="aop-open">タップで開く</span><span class="aop-close">タップで閉じる</span><span class="allbus-chevron">▾</span></span>
     </button>
     <div id="allBusFilters" class="bus-check-filters" role="group" aria-label="表示する系統をチェックで選択" style="display:none">
       <div class="ab-actions"><button class="ab-action" data-abaction="all" type="button">すべてチェック</button><button class="ab-action" data-abaction="none" type="button">すべて外す</button></div>
@@ -2737,14 +2745,13 @@
         </div>
       </div>
     </div>
-    <p class="plat-note">チェックした系統だけを時刻順にまとめて表示します。乗り場名のチェックでその乗り場の全系統をまとめてON／OFFでき、「この乗り場だけ表示」でその乗り場のバスだけに絞れます。各行にのりばを表示します。2番は<strong>川崎市バス</strong>、3番〜7番・9番は<strong>小田急バス</strong>、8番は<strong>空港バス</strong>です。<span class="night-badge">深夜</span> は深夜バス（運賃倍額）です。羽田新百合線は便ごとに運行会社（小田急／京急）を表示します。</p>
   </div>
 
   <div class="plat-bar" id="tamaBusBar" aria-label="系統の切り替え（たまプラーザ駅 全バス）" style="display:none">
     <button class="allbus-toggle" id="tamaBusToggle" type="button" aria-expanded="false" aria-controls="tamaBusFilters">
       <span class="plat-bar-label">表示する系統をチェックで選択（たまプラーザ駅 ・ 全バス）</span>
       <span class="ab-summary" id="tamaBusSummary" aria-live="polite"></span>
-      <span class="allbus-chevron" aria-hidden="true">▸</span>
+      <span class="allbus-open-pill" aria-hidden="true"><span class="aop-open">タップで開く</span><span class="aop-close">タップで閉じる</span><span class="allbus-chevron">▾</span></span>
     </button>
     <div id="tamaBusFilters" class="bus-check-filters" role="group" aria-label="表示する系統をチェックで選択" style="display:none">
       <div class="ab-actions"><button class="ab-action" data-abaction="all" type="button">すべてチェック</button><button class="ab-action" data-abaction="none" type="button">すべて外す</button></div>
@@ -2815,14 +2822,13 @@
         </div>
       </div>
     </div>
-    <p class="plat-note">チェックした系統だけを時刻順にまとめて表示します。乗り場名のチェックでその乗り場の全系統をまとめてON／OFFでき、「この乗り場だけ表示」でその乗り場のバスだけに絞れます。各行にのりばを表示します。</p>
   </div>
 
   <div class="plat-bar" id="azaBusBar" aria-label="系統の切り替え（あざみ野駅 全バス）" style="display:none">
     <button class="allbus-toggle" id="azaBusToggle" type="button" aria-expanded="false" aria-controls="azaBusFilters">
       <span class="plat-bar-label">表示する系統をチェックで選択（あざみ野駅 ・ 全バス）</span>
       <span class="ab-summary" id="azaBusSummary" aria-live="polite"></span>
-      <span class="allbus-chevron" aria-hidden="true">▸</span>
+      <span class="allbus-open-pill" aria-hidden="true"><span class="aop-open">タップで開く</span><span class="aop-close">タップで閉じる</span><span class="allbus-chevron">▾</span></span>
     </button>
     <div id="azaBusFilters" class="bus-check-filters" role="group" aria-label="表示する系統をチェックで選択" style="display:none">
       <div class="ab-actions"><button class="ab-action" data-abaction="all" type="button">すべてチェック</button><button class="ab-action" data-abaction="none" type="button">すべて外す</button></div>
@@ -2865,7 +2871,6 @@
         </div>
       </div>
     </div>
-    <p class="plat-note">チェックした系統だけを時刻順にまとめて表示します。乗り場名のチェックでその乗り場の全系統をまとめてON／OFFでき、「この乗り場だけ表示」でその乗り場のバスだけに絞れます。各行にのりばを表示します。</p>
   </div>
 
   <nav class="filters" id="filters" aria-label="系統で絞り込み">
@@ -2881,11 +2886,9 @@
 
   <div id="heroSlot"></div>
   <div id="rideMonitor" class="ride-monitor" aria-live="polite"></div>
-  <div id="pastSlot"></div>
 
   <div class="section-head">
     <h2 id="listTitle">つぎの発車</h2>
-    <span id="listMeta"></span>
   </div>
   <div class="view-toggle" id="boardViewBar" role="group" aria-label="発車標の表示切替">
     <span class="view-toggle-label">表示切替</span>
@@ -2894,11 +2897,11 @@
     <div class="view-dest-pick" id="boardDestPick" style="display:none" aria-label="行き先を選ぶ"></div>
   </div>
   <div id="boardSlot"></div>
-  <p class="more-note" id="moreNote"></p>
+  <div id="pastSlot"></div>
+  <div id="boardRestSlot"></div>
 
   <div class="section-head">
     <h2 id="ttTitle">全時刻表</h2>
-    <span id="ttMeta">新百合ヶ丘駅発 ・ 2番〜9番のりば</span>
   </div>
   <div class="tt-tabs" id="ttTabs" role="tablist" aria-label="時刻表のダイヤ切替">
     <button class="tt-tab" data-dia="weekday">平日</button>
@@ -8674,9 +8677,12 @@ ROUTES.push(
   function diaShort(dia){ return dia==="sat"?"土曜":(dia==="hol"?"休日":"平日"); }
 
   var MAX_ROWS = 15;
-  /* Departed buses: shown as small wide strips above the つぎの発車
-     heading. Only the most recent PAST_PREVIEW are shown at first so the
-     strip stays small; an expander reveals up to MAX_PAST. */
+  /* Departed buses: shown as small wide strips below the first
+     PAST_AFTER_ROWS upcoming rows (user request 2026-12-12), so the
+     next buses are seen first. Only the most recent PAST_PREVIEW are
+     shown at first so the strip stays small; an expander reveals up
+     to MAX_PAST. */
+  var PAST_AFTER_ROWS = 5;
   var MAX_PAST = 15;
   var PAST_PREVIEW = 3;
   var showPastAll = false;
@@ -20591,8 +20597,8 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     }
   }, true);
 
-  /* Departed buses: small wide strips directly above the つぎの発車
-     heading (between the next-bus hero and the upcoming list). One thin
+  /* Departed buses: small wide strips below the first five upcoming
+     rows (#pastSlot sits between the two board chunks). One thin
      horizontal bar per bus — time, route badge, destination and how long
      ago it left — newest first. The first PAST_PREVIEW are always shown;
      a small expander below reveals up to MAX_PAST. Same filters as the
@@ -20827,8 +20833,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     prevBoardSig = sig;
     var heroSlot = document.getElementById("heroSlot");
     var boardSlot = document.getElementById("boardSlot");
-    var meta = document.getElementById("listMeta");
-    var moreNote = document.getElementById("moreNote");
+    var boardRestSlot = document.getElementById("boardRestSlot");
     var title = document.getElementById("listTitle");
     if(!heroSlot) { renderNextSummary(now, dia, upcoming); return; }
 
@@ -20836,8 +20841,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       title.textContent = "";
       heroSlot.innerHTML = "";
       boardSlot.innerHTML = "";
-      meta.textContent = "";
-      moreNote.textContent = "";
+      if(boardRestSlot) boardRestSlot.innerHTML = "";
       prevDisplayKeys = [];
       renderPast([], now);
       renderNextSummary(now, dia, []);
@@ -20864,15 +20868,13 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
           '<p>'+esc(stopName()+" ・ "+platScopeLabel())+'には、きょう（'+diaLabel(dia)+'）のバスがありません。方面・事業者の切り替えで確認してください。</p></div>'
         : '<div class="end-box"><div class="end-title">本日の運行は終了しました</div>' +
           firstHtml + '</div>';
-      meta.textContent = "";
-      moreNote.textContent = "";
+      if(boardRestSlot) boardRestSlot.innerHTML = "";
       prevDisplayKeys = [];
       renderPast(past, now);
       renderNextSummary(now, dia, upcoming);
       return;
     }
 
-    var next = display[0];
     /* No NEXT hero card (user request 2026-12-12): the big
        time / destination / realtime card on top repeated the
        first row of the list below it, so the list alone is the
@@ -20882,8 +20884,6 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
        the live-location button within 35 minutes, and the
        ride button within 15. Only the warning banners that
        shared the hero slot remain above the list. */
-    var heroDeps = display.filter(function(d){ return d.time === next.time; });
-    var isSameTime = heroDeps.length > 1;
     heroSlot.innerHTML = yamaWedWarn + nyBanner + noRideBanner;
 
     var show = display.slice(0, MAX_ROWS);
@@ -20959,7 +20959,19 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         (dOpen ? '<div class="row-stops">'+stopsPanelHtml(d)+'</div>' : '') +
         '</div>';
     }
-    var html = '<div class="board">';
+    /* Departed buses below the first five upcoming rows (user
+       request 2026-12-12): the board renders in two chunks with
+       #pastSlot between them in the DOM, so the next buses come
+       first and the 発車済み strips no longer push them down. With
+       no departed buses (or five or fewer upcoming rows) every row
+       stays in the first chunk, as one board. */
+    var splitAt = (past.length && show.length > PAST_AFTER_ROWS) ? PAST_AFTER_ROWS : show.length;
+    var chunkHtml = ["", ""];
+    var rowIdx = 0;
+    function pushBoardRow(d, opts){
+      chunkHtml[rowIdx < splitAt ? 0 : 1] += boardRowHtml(d, opts);
+      rowIdx++;
+    }
     if(boardViewMode==="dest"){
       /* 行き先ごとにまとめて表示: the same upcoming buses, grouped by
          destination ACROSS routes (destKeyFor also merges the
@@ -20977,18 +20989,28 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       });
       bgOrder.forEach(function(g){
         var badges = g.routes.map(function(r){ return '<span class="route-badge ' + r.cls + '">' + esc(r.route) + '</span>'; }).join("");
-        html += '<div class="board-group-head">' + badges + '<span class="bg-dest">' + esc(g.key) + ' ゆき</span><span class="bg-count">直近 ' + g.list.length + ' 本をまとめて表示</span></div>';
-        g.list.forEach(function(d){ html += boardRowHtml(d, { hideDest: true, hideRoute: g.routes.length === 1 }); });
+        function groupHeadHtml(countText){
+          return '<div class="board-group-head">' + badges + '<span class="bg-dest">' + esc(g.key) + ' ゆき</span><span class="bg-count">' + countText + '</span></div>';
+        }
+        var headChunk = rowIdx < splitAt ? 0 : 1;
+        chunkHtml[headChunk] += groupHeadHtml('直近 ' + g.list.length + ' 本をまとめて表示');
+        g.list.forEach(function(d){
+          var c = rowIdx < splitAt ? 0 : 1;
+          if(c !== headChunk){
+            /* The group continues below the departed strips: repeat
+               its head (marked つづき) so the rows there, which hide
+               their destination, still say where they go. */
+            chunkHtml[c] += groupHeadHtml('つづき');
+            headChunk = c;
+          }
+          pushBoardRow(d, { hideDest: true, hideRoute: g.routes.length === 1 });
+        });
       });
     } else {
-      show.forEach(function(d){ html += boardRowHtml(d); });
+      show.forEach(function(d){ pushBoardRow(d); });
     }
-    html += '</div>';
-    boardSlot.innerHTML = html;
-    meta.textContent = platScopeLabel()+" ・ 本日（"+diaLabel(dia)+"）あと "+upcoming.length+" 本"+(isSameTime ? " ・ 同じ時間に発車するバスがあります（"+next.time+"発 "+heroDeps.length+"本同時発車）" : "")+(boardViewMode==="dest" && boardMultiDest ? " ・ 行き先ごとにまとめて表示中（切替は上の「表示切替」）" : "");
-    moreNote.textContent = upcoming.length > MAX_ROWS
-      ? "直近 "+MAX_ROWS+" 本を表示しています。全時刻は下の時刻表で見られます。"
-      : "";
+    boardSlot.innerHTML = '<div class="board">' + chunkHtml[0] + '</div>';
+    if(boardRestSlot) boardRestSlot.innerHTML = chunkHtml[1] ? '<div class="board">' + chunkHtml[1] + '</div>' : "";
     prevDisplayKeys = show.map(function(d){ return depKey(d); });
     renderPast(past, now);
     renderNextSummary(now, dia, upcoming);
@@ -21008,8 +21030,6 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     }
     var tt=document.getElementById("ttTitle");
     if(tt) tt.textContent = currentStop==="none" ? "全時刻表（バス停未選択）" : "全時刻表（"+diaShort(ttDia)+"・"+platLabel()+"）";
-    var ttMeta=document.getElementById("ttMeta");
-    if(ttMeta) ttMeta.textContent = currentStop==="none" ? "バス停を選ぶと、そのバス停の時刻表を表示します" : stopName()+"発 ・ "+platScopeLabel()+((currentStop==="shinyuri" && platFilter!=="all") ? "のみ表示中" : "")+((currentStop==="shinyuri-all" && !allBusAllChecked()) ? "のみ表示中" : "")+" ・ 時刻を押すと途中停留所と時刻が見られます";
   }
   /* Route chips for the full timetable: shown only when the current
      stop (under the board's own filters) has 2+ routes to pick from. */
@@ -21404,43 +21424,10 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     if(miyEl) miyEl.style.display = currentStop==="miyamaedaira" ? "" : "none";
     var pb=document.getElementById("platBar");
     if(pb) pb.style.display = currentStop==="shinyuri" ? "" : "none";
-    var fn=document.getElementById("footerPlatNote");
-    if(fn){
-      if(currentStop==="none") fn.textContent = "バス停を選ぶと、そのバス停の発車時刻を表示します";
-      else if(currentStop==="nagasawa") fn.textContent = "長沢中学校下は川崎市バス（生01）・行き先で分けず全便まとめて表示";
-      else if(currentStop==="higashiyuri") fn.textContent = "東百合丘四丁目は田園調布学園大学と合体表示（新19・新20は全便が大学始発）・小田急バスと川崎市バスを一緒に表示（事業者別の切替あり）";
-      else if(currentStop==="mochizaka") fn.textContent = "餅坂は小田急バス（新17＝新百合ヶ丘方面、百01＝百合ヶ丘方面）";
-      else if(currentStop==="haraten") fn.textContent = "原店前は小田急バス（新17＝新百合ヶ丘方面、百01＝百合ヶ丘方面、新17・百01＝聖マリアンナ医科大学方面）・時刻は餅坂の時刻表から計算した目安（新百合ヶ丘・百合ヶ丘方面は餅坂の2分後、聖マリアンナ方面は餅坂の2〜3分前）";
-      else if(currentStop==="miyamaedaira") fn.textContent = "バスによりのりばが異なります";
-      else if(currentStop==="ikuta") fn.textContent = "生田駅は川崎市バス（生01＝2番のりば・宮前平駅方面、生02＝2番のりば・鷲ヶ峰営業所前ゆき、生03＝1番のりば・鷲ヶ峰営業所前ゆき）・行き先で分けず全便まとめて表示";
-      else if(currentStop==="washimine") fn.textContent = "鷲ヶ峰営業所前は川崎市バス（宮04＝宮前平駅・宮前区役所前ゆき、溝16＝溝口駅南口ゆき、生02・生03＝生田駅ゆき）";
-      else if(currentStop==="mizoguchi") fn.textContent = "溝口駅南口は川崎市バス（溝11＝4番のりば・新百合ヶ丘駅ゆき、溝18＝3番のりば・鷲ヶ峰営業所前ゆき）";
-      else if(currentStop==="denmae") fn.textContent = "田園調布学園大学前は小田急バス・東急バス・川崎市バスを一緒に表示（系統別の切替あり・あ29は全便キャンパス始発）";
-      else if(currentStop==="utsukushi") fn.textContent = "美しが丘西は東急バス（た71 たまプラーザ駅ゆき・cのりば／あ29 あざみ野駅・虹が丘営業所ゆき＝始発便はcのりば・キャンパス始発の通過便はaのりば）";
-      else if(currentStop==="yurigaoka") fn.textContent = "百合ヶ丘駅は小田急バス（百01＝2番のりば・聖マリアンナ医科大学・盛源寺ゆき、百02＝1番のりば・新百合ヶ丘駅ゆき）";
-      else if(currentStop==="shinyuri-all") fn.textContent = "新百合ヶ丘駅（全バス）は2番〜9番のりばの全系統を時刻順にまとめて表示（表示する系統はチェックで選択）";
-      else if(currentStop==="tamaplaza") fn.textContent = "たまプラーザ駅（全バス）は全のりばの全系統を時刻順にまとめて表示（表示する系統はチェックで選択）";
-      else if(currentStop==="azamino") fn.textContent = "あざみ野駅（全バス）は全のりばの全系統を時刻順にまとめて表示（表示する系統はチェックで選択）";
-      else if(currentStop==="yomiuriland") fn.textContent = "よみうりランドは小田急バス（新07＝2番のりば・新百合ヶ丘駅ゆき通常便。2026年12月は直行の臨時便も運行日のみ表示／読01＝1番のりば・読売ランド前駅方面、3番のりば・京王よみうりランド駅方面の通常便。2026年12月は臨時便も運行条件のある便のみ表示）";
-      else if(currentStop==="yomiurimae") fn.textContent = "読売ランド前駅は小田急バス 読01（2番のりば・京王よみうりランド駅／よみうりランド／矢野口駅ゆき通常便。2026年12月は臨時便も運行条件のある便のみ表示）";
-      else if(currentStop==="keioyomiuri") fn.textContent = "京王よみうりランド駅は小田急バス 読01（0番のりば・寺尾台団地／読売ランド前駅／よみうりランドゆき通常便。2026年12月は臨時便も運行条件のある便のみ表示）";
-      else if(currentStop==="teraodai") fn.textContent = "寺尾台団地は小田急バス 読01（1番のりば・京王よみうりランド駅／よみうりランド／矢野口駅ゆき）";
-      else if(currentStop==="yanokuchi") fn.textContent = "矢野口駅は小田急バス 読01（3番のりば・寺尾台団地ゆき、土曜・日祝のみ）";
-      else if(currentStop==="custom") fn.textContent = customStopName+"は途中停留所です。通過するバスの時刻（目安）を表示しています";
-      else if(VALID_STOPS.indexOf(currentStop)<0) fn.textContent = stopName()+"は"+stopRoutesLabel(currentStop)+" の発車時刻を表示";
-      else fn.textContent = "新百合ヶ丘駅は2番のりば（川崎市バス）と7番のりば（小田急バス）のみ表示（全のりばは「新百合ヶ丘駅 全系統」で表示）";
-    }
     var fw=document.getElementById("filters");
     if(fw) fw.style.display = currentStop==="shinyuri" ? "" : "none";
     var dbB=document.getElementById("dirBarB");
     if(dbB) dbB.style.display = (currentStop==="mochizaka" || currentStop==="haraten") ? "" : "none";
-    var dn=document.getElementById("dirNoteB");
-    if(dn){
-      if(currentStop==="higashiyuri") dn.textContent = "新25の吹込ゆきは新百合ヶ丘駅へ行かないため、「すべて」にだけ行き先を明記して表示します";
-      else if(currentStop==="mochizaka") dn.textContent = "新17が新百合ヶ丘方面、百01が百合ヶ丘方面、新17・百01が聖マリアンナ医科大学方面（盛源寺ゆき含む）です（百01の平日23:05は深夜バス・運賃倍額）";
-      else if(currentStop==="haraten") dn.textContent = "新17が新百合ヶ丘方面、百01が百合ヶ丘方面、新17・百01が聖マリアンナ医科大学方面（盛源寺ゆき含む）です（百01の平日23:07は深夜バス・運賃倍額）";
-      else dn.textContent = "";
-    }
     var ob=document.getElementById("opBar");
     if(ob) ob.style.display = currentStop==="higashiyuri" ? "" : "none";
     var mb=document.getElementById("mizoBar");
@@ -21896,7 +21883,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     expandedDepKey = (expandedDepKey===k) ? null : k;
     renderBoard();
   }
-  ["heroSlot","boardSlot","pastSlot"].forEach(function(id){
+  ["heroSlot","boardSlot","pastSlot","boardRestSlot"].forEach(function(id){
     var slot = document.getElementById(id);
     if(!slot) return;
     slot.addEventListener("click", toggleDepFromEvent);
