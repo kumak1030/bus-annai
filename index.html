@@ -3127,23 +3127,27 @@
     },
     {
       /* Mochizaka -> St. Marianna (Y01): Yurigaoka departures +8 min (Mochizaka
-         offset on the Y01 sequence), split out of the per-departure Dest arrays
-         of the Yurigaoka entry. */
+         offset on the Y01 sequence). Times from the Odakyu Bus GTFS feed
+         (2026-10-01 diagram, checked against the official approach page
+         2026-12-12): the previously collected list missed about half the
+         buses and its times no longer matched the operator's, so the
+         realtime predictions could never attach to these departures. */
       route: "百01", dest: "聖マリアンナ医科大学", via: "小田急バス", cls: "rY01", platform: 1, stop: "mochizaka", dir: "marianna", op: "odakyu",
-      weekday: ["06:40","06:57","07:14","07:30","07:39","08:06","08:21","08:53","09:11","09:56","10:16","11:00","11:22","12:05","12:25","13:05","13:25","14:05","14:25","15:05","15:25","16:05","16:25","17:05","17:25","18:05","18:25","19:05","19:25","20:05","20:25","21:05","21:12","21:42","22:14","22:44"],
-      sat: ["06:40","06:57","07:13","07:30","07:47","08:05","08:21","08:53","09:11","09:56","10:16","11:00","11:22","12:05","12:25","13:05","13:25","14:05","14:25","15:05","15:25","16:05","16:25","17:05","17:25","18:05","18:25","19:05","19:25","20:05","20:25","21:05","21:12","21:42","22:14","22:44"],
-      hol: ["06:40","06:57","07:13","07:30","07:47","08:05","08:21","08:53","09:11","09:56","10:16","11:00","11:22","12:05","12:25","13:05","13:25","14:05","14:25","15:05","15:25","16:05","16:25","17:05","17:25","18:05","18:25","19:05","19:25","20:05","20:25","21:05","21:12","21:42","22:14","22:44"]
+      weekday: ["06:40","06:55","07:11","07:20","07:30","07:39","07:47","07:54","08:02","08:10","08:16","08:23","08:31","08:40","08:48","08:56","09:06","09:20","09:33","09:47","10:02","10:17","10:34","10:47","11:01","11:19","11:39","11:59","12:19","12:39","12:59","13:19","13:39","13:59","14:19","14:39","14:57","15:17","15:33","15:47","16:01","16:15","16:31","16:45","17:00","17:14","17:29","17:45","17:59","18:16","18:32","18:46","18:59","19:17","19:32","19:47","20:04","20:24","20:41","20:58","21:15","21:39","22:07","22:33"],
+      sat: ["06:38","06:56","07:10","07:28","07:46","08:01","08:16","08:34","08:46","09:01","09:14","09:32","09:44","09:59","10:14","10:30","10:44","10:59","11:19","11:37","11:57","12:17","12:37","12:59","13:17","13:39","13:57","14:19","14:37","14:59","15:15","15:31","15:46","16:01","16:14","16:29","16:44","16:59","17:16","17:31","17:42","17:57","18:14","18:29","18:46","19:01","19:11","19:29","19:44","19:59","20:10","20:31","20:51","21:31","22:01","22:29"],
+      hol: ["06:38","06:56","07:10","07:31","07:52","08:10","08:28","08:46","09:01","09:14","09:29","09:44","09:59","10:14","10:29","10:44","10:59","11:17","11:37","11:57","12:17","12:38","12:55","13:17","13:37","13:57","14:17","14:37","14:55","15:15","15:31","15:45","15:59","16:14","16:29","16:44","16:59","17:14","17:29","17:42","17:59","18:14","18:29","18:44","18:59","19:15","19:29","19:48","20:11","20:31","20:51","21:31","22:01","22:29"]
     },
     {
-      /* Mochizaka -> Seigenji (Y01): same split as above. The 23:15 departure
-         (23:07 from Yurigaoka) is a late-night bus on every day type. */
+      /* Mochizaka -> Seigenji (Y01): same GTFS source as above. Only the
+         late-evening services terminate at Seigenji now; the last one each
+         day is the late-night bus (fare doubled), flagged via *Night. */
       route: "百01", dest: "盛源寺", via: "小田急バス", cls: "rY01", platform: 1, stop: "mochizaka", dir: "marianna", op: "odakyu",
-      weekday: ["07:52","08:35","09:35","10:40","11:45","12:45","13:45","14:45","15:45","16:45","17:45","18:45","19:45","20:45","23:15"],
-      weekdayNight: ["23:15"],
-      sat: ["08:35","09:35","10:40","11:45","12:45","13:45","14:45","15:45","16:45","17:45","18:45","19:45","20:45","23:15"],
-      satNight: ["23:15"],
-      hol: ["08:35","09:35","10:40","11:45","12:45","13:45","14:45","15:45","16:45","17:45","18:45","19:45","20:45","23:15"],
-      holNight: ["23:15"]
+      weekday: ["23:04","23:34"],
+      weekdayNight: ["23:34"],
+      sat: ["21:11","23:00","23:26"],
+      satNight: ["23:26"],
+      hol: ["21:11","23:00","23:26"],
+      holNight: ["23:26"]
     },
     {
       /* Miyamaedaira Sta. (Kawasaki City Bus) Iku01 for Ikuta Sta. Via Dobashi-jinja-mae = platform 1.
@@ -4147,19 +4151,23 @@
     {
       /* Yurigaoka Sta. (Odakyu Bus) Y01 for St. Marianna / Seigenji, platform 2.
          Destination varies per departure, paired 1-to-1 via *Dest arrays (default:
-         St. Marianna Medical University). The 23:07 service is a late-night bus
-         for Seigenji, flagged via *Night arrays. Haraten-mae arrivals are the
-         departure + 5 minutes, generated from arrPlus below. Supplied 2026-12-06. */
+         St. Marianna Medical University). The last service each day is a
+         late-night bus for Seigenji, flagged via *Night arrays. Haraten-mae
+         arrivals are the departure + 5 minutes, generated from arrPlus below.
+         Times from the Odakyu Bus GTFS feed (2026-10-01 diagram, checked
+         against the official approach page 2026-12-12); the previously
+         collected list was an older diagram whose times no longer matched
+         the operator's, so realtime predictions never attached. */
       route: "百01", dest: "聖マリアンナ医科大学", via: "小田急バス", cls: "rY01", platform: 2, stop: "yurigaoka", op: "odakyu", arrStop: "原店前", arrPlus: 5,
-      weekday: ["06:32","06:49","07:06","07:22","07:31","07:44","07:58","08:13","08:27","08:45","09:03","09:27","09:48","10:08","10:32","10:52","11:14","11:37","11:57","12:17","12:37","12:57","13:17","13:37","13:57","14:17","14:37","14:57","15:17","15:37","15:57","16:17","16:37","16:57","17:17","17:37","17:57","18:17","18:37","18:57","19:17","19:37","19:57","20:17","20:37","20:57","21:04","21:34","22:06","22:36","23:07"],
-      weekdayDest: ["聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","盛源寺","聖マリアンナ医科大学","聖マリアンナ医科大学","盛源寺","聖マリアンナ医科大学","聖マリアンナ医科大学","盛源寺","聖マリアンナ医科大学","聖マリアンナ医科大学","盛源寺","聖マリアンナ医科大学","聖マリアンナ医科大学","盛源寺","聖マリアンナ医科大学","聖マリアンナ医科大学","盛源寺","聖マリアンナ医科大学","聖マリアンナ医科大学","盛源寺","聖マリアンナ医科大学","聖マリアンナ医科大学","盛源寺","聖マリアンナ医科大学","聖マリアンナ医科大学","盛源寺","聖マリアンナ医科大学","聖マリアンナ医科大学","盛源寺","聖マリアンナ医科大学","聖マリアンナ医科大学","盛源寺","聖マリアンナ医科大学","聖マリアンナ医科大学","盛源寺","聖マリアンナ医科大学","聖マリアンナ医科大学","盛源寺","聖マリアンナ医科大学","聖マリアンナ医科大学","盛源寺","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","盛源寺"],
-      weekdayNight: ["23:07"],
-      sat: ["06:32","06:49","07:05","07:22","07:39","07:57","08:13","08:27","08:45","09:03","09:27","09:48","10:08","10:32","10:52","11:14","11:37","11:57","12:17","12:37","12:57","13:17","13:37","13:57","14:17","14:37","14:57","15:17","15:37","15:57","16:17","16:37","16:57","17:17","17:37","17:57","18:17","18:37","18:57","19:17","19:37","19:57","20:17","20:37","20:57","21:04","21:34","22:06","22:36","23:07"],
-      satDest: ["聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","盛源寺","聖マリアンナ医科大学","聖マリアンナ医科大学","盛源寺","聖マリアンナ医科大学","聖マリアンナ医科大学","盛源寺","聖マリアンナ医科大学","聖マリアンナ医科大学","盛源寺","聖マリアンナ医科大学","聖マリアンナ医科大学","盛源寺","聖マリアンナ医科大学","聖マリアンナ医科大学","盛源寺","聖マリアンナ医科大学","聖マリアンナ医科大学","盛源寺","聖マリアンナ医科大学","聖マリアンナ医科大学","盛源寺","聖マリアンナ医科大学","聖マリアンナ医科大学","盛源寺","聖マリアンナ医科大学","聖マリアンナ医科大学","盛源寺","聖マリアンナ医科大学","聖マリアンナ医科大学","盛源寺","聖マリアンナ医科大学","聖マリアンナ医科大学","盛源寺","聖マリアンナ医科大学","聖マリアンナ医科大学","盛源寺","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","盛源寺"],
-      satNight: ["23:07"],
-      hol: ["06:32","06:49","07:05","07:22","07:39","07:57","08:13","08:27","08:45","09:03","09:27","09:48","10:08","10:32","10:52","11:14","11:37","11:57","12:17","12:37","12:57","13:17","13:37","13:57","14:17","14:37","14:57","15:17","15:37","15:57","16:17","16:37","16:57","17:17","17:37","17:57","18:17","18:37","18:57","19:17","19:37","19:57","20:17","20:37","20:57","21:04","21:34","22:06","22:36","23:07"],
-      holDest: ["聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","盛源寺","聖マリアンナ医科大学","聖マリアンナ医科大学","盛源寺","聖マリアンナ医科大学","聖マリアンナ医科大学","盛源寺","聖マリアンナ医科大学","聖マリアンナ医科大学","盛源寺","聖マリアンナ医科大学","聖マリアンナ医科大学","盛源寺","聖マリアンナ医科大学","聖マリアンナ医科大学","盛源寺","聖マリアンナ医科大学","聖マリアンナ医科大学","盛源寺","聖マリアンナ医科大学","聖マリアンナ医科大学","盛源寺","聖マリアンナ医科大学","聖マリアンナ医科大学","盛源寺","聖マリアンナ医科大学","聖マリアンナ医科大学","盛源寺","聖マリアンナ医科大学","聖マリアンナ医科大学","盛源寺","聖マリアンナ医科大学","聖マリアンナ医科大学","盛源寺","聖マリアンナ医科大学","聖マリアンナ医科大学","盛源寺","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","盛源寺"],
-      holNight: ["23:07"]
+      weekday: ["06:32","06:47","07:03","07:12","07:22","07:31","07:39","07:46","07:54","08:02","08:08","08:15","08:23","08:32","08:40","08:48","08:58","09:12","09:25","09:39","09:54","10:09","10:26","10:39","10:53","11:11","11:31","11:51","12:11","12:31","12:51","13:11","13:31","13:51","14:11","14:31","14:49","15:09","15:25","15:39","15:53","16:07","16:23","16:37","16:52","17:06","17:21","17:37","17:51","18:08","18:24","18:38","18:51","19:09","19:24","19:39","19:56","20:16","20:33","20:50","21:07","21:31","21:59","22:25","22:55","23:25"],
+      weekdayDest: ["聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","盛源寺","盛源寺"],
+      weekdayNight: ["23:25"],
+      sat: ["06:30","06:48","07:02","07:20","07:38","07:53","08:08","08:26","08:38","08:53","09:06","09:24","09:36","09:51","10:06","10:22","10:36","10:51","11:11","11:29","11:49","12:09","12:29","12:51","13:09","13:31","13:49","14:11","14:29","14:51","15:07","15:23","15:38","15:53","16:06","16:21","16:36","16:51","17:08","17:23","17:34","17:49","18:06","18:21","18:38","18:53","19:03","19:21","19:36","19:51","20:02","20:23","20:43","21:03","21:23","21:53","22:21","22:52","23:18"],
+      satDest: ["聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","盛源寺","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","盛源寺","盛源寺"],
+      satNight: ["23:18"],
+      hol: ["06:30","06:48","07:02","07:23","07:44","08:02","08:20","08:38","08:53","09:06","09:21","09:36","09:51","10:06","10:21","10:36","10:51","11:09","11:29","11:49","12:09","12:30","12:47","13:09","13:29","13:49","14:09","14:29","14:47","15:07","15:23","15:37","15:51","16:06","16:21","16:36","16:51","17:06","17:21","17:34","17:51","18:06","18:21","18:36","18:51","19:07","19:21","19:40","20:03","20:23","20:43","21:03","21:23","21:53","22:21","22:52","23:18"],
+      holDest: ["聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","盛源寺","聖マリアンナ医科大学","聖マリアンナ医科大学","聖マリアンナ医科大学","盛源寺","盛源寺"],
+      holNight: ["23:18"]
     },
     {
       /* Yurigaoka Sta. (Odakyu Bus) Y02 for Shinyurigaoka Sta. via Otani, platform 1.
@@ -7431,19 +7439,25 @@ ROUTES.push(
   });
 
   /* Haratenmae stop (Odakyu Bus): the same two services as Mochizaka —
-     Shin17 for Shinyurigaoka and Y01 (百01) for Yurigaoka. In both
-     directions Haratenmae is 2 minutes past Mochizaka (see the
-     SEQ_SHIN17_IN / SEQ_Y01_IN stop offsets), so its departures are
-     derived here as the Mochizaka departures + 2 minutes instead of
-     duplicating the timetable arrays. */
+     Shin17 and Y01 (百01), both directions. The stop order flips with
+     the direction: Shinyurigaoka / Yurigaoka-bound buses call at
+     Mochizaka, then Nakanodai, then Haratenmae (+2 minutes, see the
+     SEQ_SHIN17_IN / SEQ_Y01_IN offsets), while St. Marianna-bound buses
+     call at Haratenmae BEFORE Mochizaka (Shin17: Haratenmae +11,
+     Mochizaka +13, so -2; Y01: Haratenmae +5, Mochizaka +8, so -3).
+     Deriving every direction as Mochizaka +2 put the Marianna-bound
+     Haratenmae times 4-5 minutes late, so the official realtime
+     predictions never matched those departures (user report
+     2026-12-12: only the Shinyurigaoka-bound Shin17 showed realtime). */
   (function(){
     var src = ROUTES.filter(function(r){ return r.stop==="mochizaka"; });
     src.forEach(function(r){
       var nr = { route:r.route, dest:r.dest, via:r.via, cls:r.cls, platform:r.platform, stop:"haraten", dir:r.dir, op:r.op };
       if(r.lastMark){ nr.lastMark = r.lastMark; nr.lastMarkDia = r.lastMarkDia; }
+      var off = r.dir === "marianna" ? (r.route === "百01" ? -3 : -2) : 2;
       ["weekday","sat","hol"].forEach(function(dia){
-        nr[dia] = (r[dia]||[]).map(function(t){ return fmtMins(toMins(t)+2); });
-        if(r[dia+"Night"]) nr[dia+"Night"] = r[dia+"Night"].map(function(t){ return fmtMins(toMins(t)+2); });
+        nr[dia] = (r[dia]||[]).map(function(t){ return fmtMins(toMins(t)+off); });
+        if(r[dia+"Night"]) nr[dia+"Night"] = r[dia+"Night"].map(function(t){ return fmtMins(toMins(t)+off); });
       });
       ROUTES.push(nr);
     });
@@ -21327,7 +21341,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       else if(currentStop==="nagasawa") fn.textContent = "長沢中学校下は川崎市バス（生01）・行き先で分けず全便まとめて表示";
       else if(currentStop==="higashiyuri") fn.textContent = "東百合丘四丁目は田園調布学園大学と合体表示（新19・新20は全便が大学始発）・小田急バスと川崎市バスを一緒に表示（事業者別の切替あり）";
       else if(currentStop==="mochizaka") fn.textContent = "餅坂は小田急バス（新17＝新百合ヶ丘方面、百01＝百合ヶ丘方面）";
-      else if(currentStop==="haraten") fn.textContent = "原店前は小田急バス（新17＝新百合ヶ丘方面、百01＝百合ヶ丘方面、新17・百01＝聖マリアンナ医科大学方面）・時刻は餅坂の時刻表＋2分で計算した目安";
+      else if(currentStop==="haraten") fn.textContent = "原店前は小田急バス（新17＝新百合ヶ丘方面、百01＝百合ヶ丘方面、新17・百01＝聖マリアンナ医科大学方面）・時刻は餅坂の時刻表から計算した目安（新百合ヶ丘・百合ヶ丘方面は餅坂の2分後、聖マリアンナ方面は餅坂の2〜3分前）";
       else if(currentStop==="miyamaedaira") fn.textContent = "バスによりのりばが異なります";
       else if(currentStop==="ikuta") fn.textContent = "生田駅は川崎市バス（生01＝2番のりば・宮前平駅方面、生02＝2番のりば・鷲ヶ峰営業所前ゆき、生03＝1番のりば・鷲ヶ峰営業所前ゆき）・行き先で分けず全便まとめて表示";
       else if(currentStop==="washimine") fn.textContent = "鷲ヶ峰営業所前は川崎市バス（宮04＝宮前平駅・宮前区役所前ゆき、溝16＝溝口駅南口ゆき、生02・生03＝生田駅ゆき）";
@@ -29006,18 +29020,30 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
      scheduled minute. An ambiguous match (two entries equally
      close with different predictions) is dropped, never
      guessed; a failed / stale fetch leaves the board exactly
-     as it was. Departure board only for now. */
+     as it was. Every direction and route at the stop is matched
+     the same way (the relay returns all poles), on the departure
+     board, the timetable and text-search results. */
+  /* Predictions are cached PER STOP: the board, the timetable, the
+     text search annotate departures from several
+     stops in one render, and a single shared slot let one stop's
+     entries overwrite another's (and matched other-stop departures
+     against whatever stop happened to be open). */
   var odakyuRt = null;
-  function odakyuRtState(){
-    if(!odakyuRt) odakyuRt = { stop: "", at: 0, entries: null, fetching: false, errAt: 0 };
-    return odakyuRt;
+  function odakyuRtState(stopNameWanted){
+    if(!odakyuRt) odakyuRt = {};
+    if(!odakyuRt[stopNameWanted]) odakyuRt[stopNameWanted] = { at: 0, entries: null, fetching: false, errAt: 0 };
+    return odakyuRt[stopNameWanted];
   }
-  /* Board stop name -> the name the official approach search
-     knows: ward qualifiers this app adds to tell same-name
-     stops apart are not part of the official name, and a few
-     collected spellings differ from the operator's. */
+  /* The stop THIS departure boards at -> the name the official
+     approach search knows. Search results carry the boarding stop
+     name (_aiOriginName); board / timetable departures
+     carry their board stop id (d.stop), which is not always the
+     stop currently open (some views show several stops at once).
+     Ward qualifiers this app adds to tell same-name stops apart
+     are not part of the official name, and a few collected
+     spellings differ from the operator's. */
   function odakyuRtStopName(d){
-    var nm = (d && d._aiOriginName) || stopName();
+    var nm = (d && d._aiOriginName) || (d && d.stop ? stopNameFor(d.stop) : stopName());
     nm = String(nm || "").replace(/[（(][^）)]*区[）)]$/, "");
     if(nm === "東百合丘四丁目") nm = "東百合ヶ丘四丁目";
     if(nm === "柿生駅前(南口)") nm = "柿生駅前";
@@ -29031,11 +29057,12 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     return !!(d.via && d.via.indexOf("小田急バス") >= 0);
   }
   function odakyuRtFetch(stopNameWanted){
-    var st = odakyuRtState();
-    if(!stopNameWanted || st.fetching) return;
+    if(!stopNameWanted) return;
+    var st = odakyuRtState(stopNameWanted);
+    if(st.fetching) return;
     var nowMs = Date.now();
-    if(st.stop === stopNameWanted && nowMs - st.at < 30000) return;
-    if(st.stop === stopNameWanted && st.errAt && nowMs - st.errAt < 60000) return;
+    if(nowMs - st.at < 30000) return;
+    if(st.errAt && nowMs - st.errAt < 60000) return;
     st.fetching = true;
     var base = RELAY_RT_BASE || "https://bus-relay.keigokuma1326.workers.dev";
     fetch(base + "/odakyu/approach?stop=" + encodeURIComponent(stopNameWanted))
@@ -29043,18 +29070,18 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       .then(function(j){
         st.fetching = false;
         if(!j || !Array.isArray(j.entries)) throw new Error("bad json");
-        st.stop = stopNameWanted;
         st.at = Date.now();
         st.errAt = 0;
         st.entries = j.entries;
         /* Repaint so the predictions land without waiting for
            the next tick; annotate() then reads the cache and
-           does not fetch again for 30 s. */
-        if(odakyuRtStopName(null) === stopNameWanted) renderBoard();
+           does not fetch again for 30 s. Views that annotate
+           several stops, so any arrival repaints there. */
+        if(document.documentElement.getAttribute("data-hatch-view") !== "app" ||
+           odakyuRtStopName(null) === stopNameWanted) renderBoard();
       })
       .catch(function(){
         st.fetching = false;
-        st.stop = stopNameWanted;
         st.errAt = Date.now();
       });
   }
@@ -29064,11 +29091,22 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     return t.replace(/ヶ/g, "ケ").replace(/[\s・／/]/g, "");
   }
   function odakyuRtDestEq(a, b){
-    var x = odakyuRtNorm(a), y = odakyuRtNorm(b);
+    /* Parenthetical qualifiers (via / ward / gate) are not part of
+       the destination name the approach page prints. */
+    var x = odakyuRtNorm(String(a || "").replace(/[（(][^）)]*[）)]/g, ""));
+    var y = odakyuRtNorm(String(b || "").replace(/[（(][^）)]*[）)]/g, ""));
     if(!x || !y) return false;
     if(x === y) return true;
     /* 田園調布学園大学 (official) vs 田園調布学園大学前 (board) */
     return x.indexOf(y) === 0 || y.indexOf(x) === 0;
+  }
+  function odakyuRtRouteEq(entryRoute, depRoute){
+    var x = odakyuRtNorm(entryRoute), y = odakyuRtNorm(depRoute);
+    if(x === y) return true;
+    /* Depot workings carry no route number on the approach page;
+       the board labels them （系統なし）. */
+    if(!x && y.indexOf("系統なし") >= 0) return true;
+    return false;
   }
   /* Match one board departure to an official approach entry.
      Route and destination must agree; the scheduled minute
@@ -29080,13 +29118,13 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     if(!odakyuRtIsOdakyu(d)) return null;
     var stopWanted = odakyuRtStopName(d);
     odakyuRtFetch(stopWanted);
-    var st = odakyuRtState();
-    if(st.stop !== stopWanted || !st.entries) return null;
+    var st = odakyuRtState(stopWanted);
+    if(!st.entries) return null;
     if(Date.now() - st.at > 120000) return null;
     var best = null, bestDiff = 99, ambiguous = false;
     for(var i = 0; i < st.entries.length; i++){
       var e = st.entries[i];
-      if(odakyuRtNorm(e.route) !== odakyuRtNorm(d.route)) continue;
+      if(!odakyuRtRouteEq(e.route, d.route)) continue;
       if(!odakyuRtDestEq(e.dest, d.dest)) continue;
       var schedMins = toMins(e.sched);
       var diff = Math.abs(schedMins - d.mins);
