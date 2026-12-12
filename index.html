@@ -2709,8 +2709,6 @@
     </div>
   </div>
 
-  <div class="delay-banner" id="delayBanner" role="alert" style="display:none">新百合ヶ丘駅発のバスは道路状況により大幅に遅延して発車します</div>
-
   <div class="delay-banner" id="miyamaeBanner" role="alert" style="display:none">バスによりのりばが異なります</div>
 
   <div class="plat-bar" id="platBar" aria-label="のりばの切り替え">
@@ -21538,8 +21536,6 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       else if(VALID_STOPS.indexOf(currentStop)<0) chip.innerHTML = esc(stopName())+' <small>'+esc(stopRoutesLabel(currentStop))+'</small>';
       else chip.innerHTML = '2番〜9番のりば <small>全系統</small>';
     }
-    var delayEl=document.getElementById("delayBanner");
-    if(delayEl) delayEl.style.display = isShinyuriFamily(currentStop) ? "" : "none";
     var miyEl=document.getElementById("miyamaeBanner");
     if(miyEl) miyEl.style.display = currentStop==="miyamaedaira" ? "" : "none";
     var pb=document.getElementById("platBar");
