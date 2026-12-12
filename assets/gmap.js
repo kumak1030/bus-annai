@@ -67,6 +67,7 @@
     if(op.indexOf("横浜市営") >= 0) return "#f9a825"; /* yellow: blue is Kawasaki */
     if(op.indexOf("臨港") >= 0) return "#0068b7";
     if(op.indexOf("京急") >= 0) return "#5b9bd5";
+    if(op.indexOf("km") >= 0) return "#26a69a";
     if(op.indexOf("神奈川中央交通") >= 0) return "#f6a21c";
     if(op.indexOf("京王") >= 0) return "#7b1fa2"; /* Keio violet: red/pink stay Odakyu / Tokyu */
     if(op.indexOf("西武") >= 0) return "#009944";
