@@ -20600,9 +20600,11 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       d._rtDelay = 0;
       d._rtLive = false;
       d._rtExp = null;
+      d._rtNote = null;
       if(d.mins - nowMins < -65 || d.mins - nowMins > 45) continue;
       var m = null;
       if(toeiRtIsToeiRoute(d.route)) m = boardRtMatch(d);
+      else if(odakyuRtIsOdakyu(d)) m = odakyuRtMatchDep(d);
       else if(relayOpKeyForDep(d)){
         var rseq = seqForDep(d);
         if(rseq && rseq.offs){
@@ -20625,6 +20627,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
            board can show 発車見込み for a punctual bus too. */
         if(m.expMins != null) d._rtExp = m.expMins;
         d._rtPassed = m.passedName;
+        d._rtNote = m.note || null;
       }
     }
   }
@@ -20798,7 +20801,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       (currentStop==="yurigaoka" && dep.route==="百02" ? '<div class="s13-alert s13-alert-hero" role="alert">このバスは原店前･東百合丘4丁目には行きません</div>' : '') +
       (currentStop==="yurigaoka" && dep.route==="百01" ? '<div class="y01-note y01-note-hero">このバスは原店前を通ります</div>' : '') +
       (dep.arr ? '<div class="hero-arr">'+esc(arrText(dep))+'</div>' : '') +
-      (dRt ? '<div class="hero-delay">約'+dRt+'分遅れています ・ 発車見込み '+fmtMins(dep._rtExp != null ? dep._rtExp : dep.mins + dRt)+' 頃'+(dep._rtPassed ? ' （'+esc(dep._rtPassed)+'を通過したところ）' : '')+'</div>' : (dep._rtLive ? '<div class="hero-delay rt-live">リアルタイム（定刻運行中）'+(dep._rtExp != null ? ' ・ 発車見込み '+fmtMins(dep._rtExp)+' 頃' : '')+(dep._rtPassed ? ' （'+esc(dep._rtPassed)+'を通過したところ）' : '')+'</div>' : '')) +
+      (dRt ? '<div class="hero-delay">約'+dRt+'分遅れています ・ 発車見込み '+fmtMins(dep._rtExp != null ? dep._rtExp : dep.mins + dRt)+' 頃'+(dep._rtNote ? ' （'+esc(dep._rtNote)+'）' : (dep._rtPassed ? ' （'+esc(dep._rtPassed)+'を通過したところ）' : ''))+'</div>' : (dep._rtLive ? '<div class="hero-delay rt-live">リアルタイム（定刻運行中）'+(dep._rtExp != null ? ' ・ 発車見込み '+fmtMins(dep._rtExp)+' 頃' : '')+(dep._rtNote ? ' （'+esc(dep._rtNote)+'）' : (dep._rtPassed ? ' （'+esc(dep._rtPassed)+'を通過したところ）' : ''))+'</div>' : '')) +
       '<div class="hero-meta"><span class="route-badge '+dep.cls+'">'+esc(dep.route)+'</span>' +
       (isMiyamae && dep.route==="生01" ? '' : platHtml(dep))+'<span class="count-pill'+(dCi.cls==="soon"?' soon':'')+(dUrgent?' urgent-final':'')+'">'+esc(dCi.text)+'</span>'+(isSameTime?'<span class="same-time-pill">'+esc(dep.time)+' 同時発車 ・ '+heroDeps.length+'本</span>':'')+(dep.last?'<span class="final-badge '+(dUrgent?'huge':'big')+'">最終バス</span>':'')+(dep.sekishitaOrg?'<span class="start-badge">堰下始発</span>':(dep.start?'<span class="start-badge">始発</span>':''))+(dep.ustart?'<span class="univ-badge big">大学始発</span>':'')+(dep._diffPole?'<span class="pole-badge">のりばが異なります（田園調布学園大学キャンパス発）</span>':'')+(dep.campus?'<span class="campus-badge">キャンパス始発</span>':'')+mizo18OrgBadgeHtml(dep)+(dep.mark?'<span class="night-badge">深夜バス（運賃倍額）</span>':'')+(dep.rinji?'<span class="rinji-badge">臨</span>':'')+locBtnForDep(dep, now, true)+rmapBtnForDep(dep)+(dTap?'<span class="tap-hint">'+(dOpen?'停留所を閉じる':'タップで途中停留所')+'</span>':'')+'</div></div>' +
       ((dTap && rideBtnVisible(dep, now)) ? (function(){ rideRegistry[depKey(dep)] = dep; return '<button type="button" class="ride-btn ride-btn-hero" data-ride="'+esc(depKey(dep))+'">▶ このバスに乗った</button>'; })() : '') +
@@ -28972,6 +28975,123 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       passedIdx: a.passedIdx,
       passedName: seq.names[Math.min(a.passedIdx, seq.names.length - 1)],
       bi: bi, pos: a.pos, veh: a.veh, ts: a.ts, opKey: opKey, opName: a.opName
+    };
+  }
+  /* ===== Odakyu Bus REALTIME via the official approach page
+     (user request 2026-12-12: 「小田急バスも調べといて」) =====
+     ODPT carries no Odakyu GTFS-RT (static GTFS only — checked
+     the ODPT catalogue 2026-12-12); Ekispert / NAVITIME show
+     Odakyu predictions from data received directly from the
+     operator in a proprietary format. The operator's own
+     approach page (odakyu.bus-navigation.jp, the same system
+     the 走行位置 buttons link to) does publish per-pole
+     発車予測 with the scheduled time, route, destination and
+     how many stops away the bus is — but without CORS, so the
+     bus-relay Worker fetches and parses it
+     (/odakyu/approach?stop=<name>, 25 s cache) and the board
+     matches entries to departures by route + destination +
+     scheduled minute. An ambiguous match (two entries equally
+     close with different predictions) is dropped, never
+     guessed; a failed / stale fetch leaves the board exactly
+     as it was. Departure board only for now. */
+  var odakyuRt = null;
+  function odakyuRtState(){
+    if(!odakyuRt) odakyuRt = { stop: "", at: 0, entries: null, fetching: false, errAt: 0 };
+    return odakyuRt;
+  }
+  /* Board stop name -> the name the official approach search
+     knows: ward qualifiers this app adds to tell same-name
+     stops apart are not part of the official name, and a few
+     collected spellings differ from the operator's. */
+  function odakyuRtStopName(d){
+    var nm = (d && d._aiOriginName) || stopName();
+    nm = String(nm || "").replace(/[（(][^）)]*区[）)]$/, "");
+    if(nm === "東百合丘四丁目") nm = "東百合ヶ丘四丁目";
+    if(nm === "柿生駅前(南口)") nm = "柿生駅前";
+    return nm;
+  }
+  function odakyuRtIsOdakyu(d){
+    if(!d || d._termArr) return false;
+    var oi = null;
+    try { oi = opInfoForDep(d); } catch(e){}
+    if(oi && oi.key === "odakyu") return true;
+    return !!(d.via && d.via.indexOf("小田急バス") >= 0);
+  }
+  function odakyuRtFetch(stopNameWanted){
+    var st = odakyuRtState();
+    if(!stopNameWanted || st.fetching) return;
+    var nowMs = Date.now();
+    if(st.stop === stopNameWanted && nowMs - st.at < 30000) return;
+    if(st.stop === stopNameWanted && st.errAt && nowMs - st.errAt < 60000) return;
+    st.fetching = true;
+    var base = RELAY_RT_BASE || "https://bus-relay.keigokuma1326.workers.dev";
+    fetch(base + "/odakyu/approach?stop=" + encodeURIComponent(stopNameWanted))
+      .then(function(r){ if(!r.ok) throw new Error("relay " + r.status); return r.json(); })
+      .then(function(j){
+        st.fetching = false;
+        if(!j || !Array.isArray(j.entries)) throw new Error("bad json");
+        st.stop = stopNameWanted;
+        st.at = Date.now();
+        st.errAt = 0;
+        st.entries = j.entries;
+        /* Repaint so the predictions land without waiting for
+           the next tick; annotate() then reads the cache and
+           does not fetch again for 30 s. */
+        if(odakyuRtStopName(null) === stopNameWanted) renderBoard();
+      })
+      .catch(function(){
+        st.fetching = false;
+        st.stop = stopNameWanted;
+        st.errAt = Date.now();
+      });
+  }
+  function odakyuRtNorm(s){
+    var t = String(s || "");
+    try { t = t.normalize("NFKC"); } catch(e){}
+    return t.replace(/ヶ/g, "ケ").replace(/[\s・／/]/g, "");
+  }
+  function odakyuRtDestEq(a, b){
+    var x = odakyuRtNorm(a), y = odakyuRtNorm(b);
+    if(!x || !y) return false;
+    if(x === y) return true;
+    /* 田園調布学園大学 (official) vs 田園調布学園大学前 (board) */
+    return x.indexOf(y) === 0 || y.indexOf(x) === 0;
+  }
+  /* Match one board departure to an official approach entry.
+     Route and destination must agree; the scheduled minute
+     must be exact, or within 2 minutes when this board's time
+     is an estimated passing time (intermediate-stop boards)
+     and the closest entry is unambiguous. Returns the same
+     shape boardRtAnnotate stamps for the other operators. */
+  function odakyuRtMatchDep(d){
+    if(!odakyuRtIsOdakyu(d)) return null;
+    var stopWanted = odakyuRtStopName(d);
+    odakyuRtFetch(stopWanted);
+    var st = odakyuRtState();
+    if(st.stop !== stopWanted || !st.entries) return null;
+    if(Date.now() - st.at > 120000) return null;
+    var best = null, bestDiff = 99, ambiguous = false;
+    for(var i = 0; i < st.entries.length; i++){
+      var e = st.entries[i];
+      if(odakyuRtNorm(e.route) !== odakyuRtNorm(d.route)) continue;
+      if(!odakyuRtDestEq(e.dest, d.dest)) continue;
+      var schedMins = toMins(e.sched);
+      var diff = Math.abs(schedMins - d.mins);
+      if(diff > 2) continue;
+      if(diff < bestDiff){ best = e; bestDiff = diff; ambiguous = false; }
+      else if(diff === bestDiff && best && e.pred !== best.pred) ambiguous = true;
+    }
+    if(!best || ambiguous) return null;
+    var expMins = toMins(best.pred);
+    /* A prediction far from the scheduled minute is some other
+       working's entry, not this bus. */
+    if(expMins - d.mins < -5 || expMins - d.mins > 60) return null;
+    return {
+      delay: Math.max(0, Math.min(59, expMins - d.mins)),
+      expMins: expMins,
+      bi: 0, pos: null, passedIdx: 0,
+      passedName: best.away != null ? (best.away + "個前の停留所") : null,
+      note: best.origin ? "始発停留所で発車待ち" : null
     };
   }
   /* One assigned vehicle as a pseudo en-route record in
