@@ -1129,7 +1129,12 @@
   /* Delay line on the board's (dark) next-bus hero: the bright
      red of .rm-delay, since .rt-delay's red is tuned for light
      surfaces. */
-  .hero-delay{font-size:14px;font-weight:800;color:#ff5147;margin-top:5px}
+  /* Hero realtime/delay line must WRAP inside the card (user report
+     2026-12-12): the live variant also carries .rt-live, whose
+     white-space:nowrap (meant for the short inline chip in rows)
+     made the whole long line one unbreakable run that spilled past
+     the card's right edge. Override it here so the line folds. */
+  .hero-delay{font-size:14px;font-weight:800;color:#ff5147;margin-top:5px;line-height:1.45;white-space:normal;overflow-wrap:anywhere;max-width:100%}
   /* ===== Bus-position map UNDER the monitor (user requests
      2026-12-09): NOT a persistent dock pinned to the bottom of
      the screen — it lives at the END of the monitor's scrollable
@@ -20788,7 +20793,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       (currentStop==="yurigaoka" && dep.route==="百02" ? '<div class="s13-alert s13-alert-hero" role="alert">このバスは原店前･東百合丘4丁目には行きません</div>' : '') +
       (currentStop==="yurigaoka" && dep.route==="百01" ? '<div class="y01-note y01-note-hero">このバスは原店前を通ります</div>' : '') +
       (dep.arr ? '<div class="hero-arr">'+esc(arrText(dep))+'</div>' : '') +
-      (dRt ? '<div class="hero-delay">約'+dRt+'分遅れています ・ 発車見込み '+fmtMins(dep.mins + dRt)+' 頃'+(dep._rtPassed ? '（'+esc(dep._rtPassed)+'を通過したところ）' : '')+'</div>' : (dep._rtLive ? '<div class="hero-delay rt-live">リアルタイム（定刻運行中）'+(dep._rtPassed ? '（'+esc(dep._rtPassed)+'を通過したところ）' : '')+'</div>' : '')) +
+      (dRt ? '<div class="hero-delay">約'+dRt+'分遅れています ・ 発車見込み '+fmtMins(dep.mins + dRt)+' 頃'+(dep._rtPassed ? ' （'+esc(dep._rtPassed)+'を通過したところ）' : '')+'</div>' : (dep._rtLive ? '<div class="hero-delay rt-live">リアルタイム（定刻運行中）'+(dep._rtPassed ? ' （'+esc(dep._rtPassed)+'を通過したところ）' : '')+'</div>' : '')) +
       '<div class="hero-meta"><span class="route-badge '+dep.cls+'">'+esc(dep.route)+'</span>' +
       (isMiyamae && dep.route==="生01" ? '' : platHtml(dep))+'<span class="count-pill'+(dCi.cls==="soon"?' soon':'')+(dUrgent?' urgent-final':'')+'">'+esc(dCi.text)+'</span>'+(isSameTime?'<span class="same-time-pill">'+esc(dep.time)+' 同時発車 ・ '+heroDeps.length+'本</span>':'')+(dep.last?'<span class="final-badge '+(dUrgent?'huge':'big')+'">最終バス</span>':'')+(dep.sekishitaOrg?'<span class="start-badge">堰下始発</span>':(dep.start?'<span class="start-badge">始発</span>':''))+(dep.ustart?'<span class="univ-badge big">大学始発</span>':'')+(dep._diffPole?'<span class="pole-badge">のりばが異なります（田園調布学園大学キャンパス発）</span>':'')+(dep.campus?'<span class="campus-badge">キャンパス始発</span>':'')+mizo18OrgBadgeHtml(dep)+(dep.mark?'<span class="night-badge">深夜バス（運賃倍額）</span>':'')+(dep.rinji?'<span class="rinji-badge">臨</span>':'')+locBtnForDep(dep, now, true)+rmapBtnForDep(dep)+(dTap?'<span class="tap-hint">'+(dOpen?'停留所を閉じる':'タップで途中停留所')+'</span>':'')+'</div></div>' +
       ((dTap && rideBtnVisible(dep, now)) ? (function(){ rideRegistry[depKey(dep)] = dep; return '<button type="button" class="ride-btn ride-btn-hero" data-ride="'+esc(depKey(dep))+'">▶ このバスに乗った</button>'; })() : '') +
