@@ -1293,6 +1293,7 @@
   .past-more:active{background:#171204;color:#e8e8e0}
   .past-strip .ps-via{font-size:11px;font-weight:500;color:#7c7c74}
   .past-strip .ps-final{flex:none;font-size:10.5px;font-weight:900;color:#ff8a8a;border:1px solid #6e2b2b;border-radius:5px;padding:2px 6px;letter-spacing:.05em}
+  .past-strip .ps-delay{flex:none;font-size:10.5px;font-weight:900;color:#ff8a8a;white-space:nowrap}
   .past-strip .ps-elapsed{flex:none;font-size:11.5px;font-weight:700;color:var(--faint);white-space:nowrap}
   .past-stops{margin-top:6px}
   .row-count.departed{color:var(--faint)}
@@ -8749,6 +8750,11 @@ ROUTES.push(
   var prevDisplayKeys = null;
   var prevBoardSig = null;
   var leavingTimer = null;
+  /* Expected-departure epoch (ms) of the soonest delayed bus on the
+     board, set by renderBoard: the per-second refresh uses it to
+     re-render around that minute even when the next SCHEDULED bus
+     is still far away, so a delayed bus moves to 発車済み on time. */
+  var boardDelayedExpMs = 0;
   function boardSig(dia){
     return [currentStop, customStopName, dia, dirFilter, dirFilterB, opFilter, mizoFilter, denmaeFilter, yuriFilter, utsuFilter, washiFilter, platFilter, filter, boardRouteFilter, boardDestFilter, JSON.stringify(allBusChecked), JSON.stringify(stationCheck.tamaplaza.checked), JSON.stringify(stationCheck.azamino.checked)].join("|");
   }
@@ -10403,7 +10409,11 @@ ROUTES.push(
      departure definition as diffSecTo). Under a minute it just says
      発車したばかり so the label never looks stale between re-renders. */
   function pastInfo(dep, now){
-    var elapsed = -diffSecTo(dep, now);
+    /* A delayed bus that has just been confirmed departed counts
+       from its actual (expected) departure minute, not the
+       scheduled one — otherwise it lands in 発車済み already
+       labelled 「○分前に発車」 by the full delay. */
+    var elapsed = -diffSecToMins(boardRtDepMins(dep), now);
     if(elapsed < 60) return "発車したばかり";
     var m = Math.floor(elapsed/60);
     if(m < 60) return m+" 分前に発車";
@@ -15955,7 +15965,7 @@ var TOEI88_SEQ = {
     opts = opts || {};
     var byH = {}, nextI = -1;
     g.list.forEach(function(d, di){
-      if(isToday && nextI < 0 && diffSecTo(d, now) > 0) nextI = di;
+      if(isToday && nextI < 0 && boardRtIsUpcoming(d, now)) nextI = di;
       var hh = d.time.split(":")[0];
       (byH[hh] = byH[hh] || []).push({ d: d, idx: di });
     });
@@ -20662,7 +20672,10 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     var slot = document.getElementById("pastSlot");
     if(!slot) return;
     if(!past || past.length===0){ slot.innerHTML = ""; return; }
-    var rev = past.slice().reverse();
+    /* Newest ACTUAL departure first: a delayed bus confirmed
+       departed just now belongs at the top of 発車済み, not buried
+       under every bus whose scheduled minute was after its own. */
+    var rev = past.slice().sort(function(a, b){ return (boardRtDepMins(b) - boardRtDepMins(a)) || (b.mins - a.mins); });
     var show = showPastAll ? rev.slice(0, MAX_PAST) : rev.slice(0, PAST_PREVIEW);
     var capped = Math.min(rev.length, MAX_PAST);
     var hidden = capped - show.length;
@@ -20680,6 +20693,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         '<span class="ps-dest">'+esc(d.dest)+' ゆき'+(d.via?' <span class="ps-via">'+esc(d.via)+'</span>':'')+'</span>' +
         (d.last?'<span class="ps-final">最終</span>':'') +
         (d.rinji?'<span class="ps-rinji">臨</span>':'') +
+        (d._rtDelay?'<span class="ps-delay">+'+d._rtDelay+'分遅れ</span>':'') +
         '<span class="ps-elapsed">'+esc(pastInfo(d, now))+'</span>' +
         (dRide ? (function(){ rideRegistry[depKey(d)] = d; return '<button type="button" class="ride-btn ride-btn-past" data-ride="'+esc(depKey(d))+'" aria-label="このバスに乗った">▶ 乗った</button>'; })() : '') +
         (dTap?'<span class="ps-arrow" aria-hidden="true">'+(dOpen?'&#9650;':'&#9660;')+'</span>':'') + '</div>' +
@@ -20739,10 +20753,15 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
      enough to be running (or about to run) are matched — the
      feed carries no vehicle for a bus hours away, and matching
      the whole day's list on every render would be waste.
-     _rtDelay stays 0 unless the matched bus is a minute or more
-     late AND has not left this stop yet: a bus the feed says
-     already passed here has departed, whatever the timetable
-     still claims. At the ORIGIN (boarding index 0) the bus
+     A bus the feed says already passed here has departed,
+     whatever the timetable still claims: it is stamped
+     _rtDeparted (with its delay and actual-departure minute)
+     so every board moves it to 発車済み at once — even when it
+     left before its scheduled minute, and even while its
+     delayed expected minute is still in the future (user
+     request 2026-12-12: 「遅れているバスは、発車が確認できたら
+     発車済みに移動」). _rtDelay on a not-yet-departed bus still
+     requires a minute or more of delay. At the ORIGIN (boarding index 0) the bus
      waiting at the pole is exactly the one whose delay must
      show — the old passedIdx < bi test could never pass there,
      so origin boards (Miyamaedaira Iku01, the city routes at
@@ -20759,6 +20778,8 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       d._rtLive = false;
       d._rtExp = null;
       d._rtNote = null;
+      d._rtDeparted = false;
+      d._rtDepMins = null;
       if(d.mins - nowMins < -65 || d.mins - nowMins > 45) continue;
       var m = null;
       if(toeiRtIsToeiRoute(d.route)) m = boardRtMatch(d);
@@ -20777,7 +20798,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
          stamp _rtLive so boards can say リアルタイム (on time)
          instead of looking like a bare timetable entry (user
          request 2026-12-12). */
-      if(m && notLeft){
+      if(m){
         d._rtLive = true;
         if(m.delay >= 1) d._rtDelay = m.delay;
         /* Feed-predicted departure minute at this stop
@@ -20786,6 +20807,24 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         if(m.expMins != null) d._rtExp = m.expMins;
         d._rtPassed = m.passedName;
         d._rtNote = m.note || null;
+        if(!notLeft){
+          /* Departure confirmed by the feed (Toei: last passed
+             stop is this stop or beyond; GPS relay: the vehicle
+             is past this stop — an exact trip_id match, since a
+             heuristic match past the stop is excluded in
+             relayAssign). Odakyu's approach list only carries
+             buses that have not left yet, so it never confirms
+             a departure this way; there the entry vanishing
+             after the scheduled minute already drops the delay
+             stamp and the bus falls to 発車済み. The actual
+             departure minute is the expected minute capped at
+             now (confirmation can lag the real departure, and
+             an early departure has no expected minute yet). */
+          d._rtDeparted = true;
+          var nowFloat = nowMins + now.getSeconds() / 60;
+          var depEst = d._rtExp != null ? d._rtExp : d.mins + (d._rtDelay || 0);
+          d._rtDepMins = Math.min(nowFloat, depEst);
+        }
       }
     }
   }
@@ -20797,6 +20836,25 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     for(var k in d) o[k] = d[k];
     o.mins = d.mins + (d._rtDelay || 0);
     return o;
+  }
+  /* Is this departure still to come? A realtime-confirmed
+     departure never is — it belongs in 発車済み however the
+     scheduled / expected minutes compare to now. A delayed bus
+     not yet confirmed stays until its expected minute. */
+  function boardRtIsUpcoming(d, now){
+    if(d._rtDeparted) return false;
+    if(diffSecTo(d, now) > 0) return true;
+    return (d._rtDelay || 0) >= 1 && diffSecToMins(d.mins + d._rtDelay, now) > 0;
+  }
+  /* The minute this bus actually left (or is expected to leave)
+     this stop, for 発車済み ordering and its elapsed label: the
+     confirmed-departure stamp when there is one, else the
+     delayed expected minute, else the scheduled minute. */
+  function boardRtDepMins(d){
+    if(!d) return 0;
+    if(d._rtDepMins != null) return d._rtDepMins;
+    if((d._rtDelay || 0) >= 1) return d.mins + d._rtDelay;
+    return d.mins;
   }
 
   function renderBoard(){
@@ -20847,13 +20905,19 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
        upcoming order follows expected times, so a late bus never
        hides the on-time bus that actually leaves before it. */
     boardRtAnnotate(list, now);
-    function boardUpcoming(d){
-      if(diffSecTo(d, now) > 0) return true;
-      return (d._rtDelay || 0) >= 1 && diffSecToMins(d.mins + d._rtDelay, now) > 0;
-    }
-    var upcoming = list.filter(boardUpcoming);
+    var upcoming = list.filter(function(d){ return boardRtIsUpcoming(d, now); });
+    /* Soonest delayed expected departure on this board, for the
+       per-second refresh (see boardDelayedExpMs). */
+    boardDelayedExpMs = 0;
+    upcoming.forEach(function(d){
+      if((d._rtDelay || 0) >= 1){
+        var expMs = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime() +
+          (d._rtExp != null ? d._rtExp : d.mins + d._rtDelay) * 60000;
+        if(!boardDelayedExpMs || expMs < boardDelayedExpMs) boardDelayedExpMs = expMs;
+      }
+    });
     upcoming.sort(function(a, b){ return (a.mins + (a._rtDelay || 0)) - (b.mins + (b._rtDelay || 0)); });
-    var past = list.filter(function(d){ return !boardUpcoming(d); });
+    var past = list.filter(function(d){ return !boardRtIsUpcoming(d, now); });
     /* Departure slide-out: a bus that was on the board last render and has
        since departed (same stop/filters, within the last 30 seconds) is
        kept as a ghost for LEAVE_MS so it slides away instead of popping
@@ -20870,7 +20934,11 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         var dep = null;
         for(var li=0; li<list.length; li++){ if(depKey(list[li])===k){ dep = list[li]; break; } }
         if(dep){
-          var ds = diffSecTo(dep, now);
+          /* Recency is judged by the ACTUAL departure minute, so a
+             delayed bus leaving at its expected minute (or one
+             confirmed departed just now) slides out the same way
+             an on-time bus does, then settles in 発車済み. */
+          var ds = diffSecToMins(boardRtDepMins(dep), now);
           if(ds <= 0 && ds > -30){ leavingMap[k] = { dep: dep, until: nowMs + LEAVE_MS }; animatedLeft[aKey] = true; }
         }
       });
@@ -21000,7 +21068,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         ? (dBadges ? '<div class="row-dest row-badges-only">'+dBadges+'</div>' : '')
         : '<div class="row-dest">'+destYomiHtml(dispDest(d))+' ゆき'+dBadges+'</div>';
       return '<div class="row'+(dNext?' is-next':'')+(dSame?' is-same-time':'')+(d.last?' is-final':'')+(urg?' is-final-urgent':'')+(dTap?' tappable':'')+(dLeaving?' is-leaving':'')+'"'+(dLeaving?' data-leaving="1"':'')+(dTap?' data-depkey="'+esc(depKey(d))+'" role="button" tabindex="0" aria-expanded="'+(dOpen?'true':'false')+'" title="タップで途中停留所を表示"':'')+'>' +
-        '<div><div class="row-time mono">'+d.time+'</div><div class="row-count '+c.cls+'">'+esc(c.text)+'</div>'+(dRtR ? '<div class="row-rt-est"><span class="rt-delay">発車見込み '+fmtMins(d._rtExp != null ? d._rtExp : d.mins + dRtR)+' 頃</span></div>' : (d._rtLive && d._rtExp != null ? '<div class="row-rt-est"><span class="rt-live">発車見込み '+fmtMins(d._rtExp)+' 頃</span></div>' : ''))+'</div>' +
+        '<div><div class="row-time mono">'+d.time+'</div><div class="row-count '+c.cls+'">'+esc(c.text)+'</div>'+(!dLeaving && dRtR ? '<div class="row-rt-est"><span class="rt-delay">発車見込み '+fmtMins(d._rtExp != null ? d._rtExp : d.mins + dRtR)+' 頃</span></div>' : (!dLeaving && d._rtLive && d._rtExp != null ? '<div class="row-rt-est"><span class="rt-live">発車見込み '+fmtMins(d._rtExp)+' 頃</span></div>' : ''))+'</div>' +
         '<div>'+dDestLine +
         (isMiyamaeRow ? '<div class="row-via-strong">'+viaStrongHtml(d,false)+'</div>' : (dVia ? '<div class="row-via">'+esc(dVia)+'</div>' : '')) +
         (d.route==="新13" ? '<div class="s13-alert" role="alert">このバスは田園調布学園大学前を通りません</div>' : '') +
@@ -23268,10 +23336,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     return out;
   }
   function aiSelect(pool, p, now){
-    var upcoming = pool.filter(function(d){
-      return diffSecTo(d, now) > 0 ||
-        ((d._rtDelay || 0) >= 1 && diffSecToMins(d.mins + d._rtDelay, now) > 0);
-    });
+    var upcoming = pool.filter(function(d){ return boardRtIsUpcoming(d, now); });
     upcoming.sort(function(a, b){ return (a.mins + (a._rtDelay || 0)) - (b.mins + (b._rtDelay || 0)); });
     if(p.mode === "final") return { deps: aiPerStopEdge(pool, true), tomorrow: false };
     if(p.mode === "first") return { deps: aiPerStopEdge(pool, false), tomorrow: false };
@@ -23301,7 +23366,9 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
   function aiRowHtml(d, now, isTomorrow){
     var label, cls = "";
     if(isTomorrow) label = "あすの便";
-    else {
+    else if(d._rtDeparted){
+      label = pastInfo(d, now);
+    } else {
       var ds = diffSecTo(d._rtDelay ? boardRtAdjDep(d) : d, now);
       if(ds > 0){ var ci = countInfo(d._rtDelay ? boardRtAdjDep(d) : d, now); label = ci.text; cls = ci.cls; }
       else label = pastInfo(d, now);
@@ -23317,7 +23384,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       passHtml = '<div class="row-arr">'+esc(d._aiPass.name)+(d._aiPass.mins != null ? ' '+fmtMins(d._aiPass.mins)+'着' : ' を通ります')+'（途中停留所）</div>';
     }
     return '<div class="row'+(dTap ? ' tappable' : '')+'"'+(dTap ? ' data-aidepkey="'+esc(depKey(d))+'" role="button" tabindex="0" aria-expanded="'+(dOpen ? 'true' : 'false')+'" title="タップで途中停留所を表示"' : '')+'>' +
-      '<div><div class="row-time mono">'+d.time+'</div><div class="row-count '+cls+'">'+esc(label)+'</div>'+(!isTomorrow && d._rtDelay ? '<div class="row-rt-est"><span class="rt-delay">発車見込み '+fmtMins(d._rtExp != null ? d._rtExp : d.mins + d._rtDelay)+' 頃</span></div>' : (!isTomorrow && d._rtLive && d._rtExp != null ? '<div class="row-rt-est"><span class="rt-live">発車見込み '+fmtMins(d._rtExp)+' 頃</span></div>' : ''))+'</div>' +
+      '<div><div class="row-time mono">'+d.time+'</div><div class="row-count '+cls+'">'+esc(label)+'</div>'+(!isTomorrow && !d._rtDeparted && d._rtDelay ? '<div class="row-rt-est"><span class="rt-delay">発車見込み '+fmtMins(d._rtExp != null ? d._rtExp : d.mins + d._rtDelay)+' 頃</span></div>' : (!isTomorrow && !d._rtDeparted && d._rtLive && d._rtExp != null ? '<div class="row-rt-est"><span class="rt-live">発車見込み '+fmtMins(d._rtExp)+' 頃</span></div>' : ''))+'</div>' +
       '<div><div class="ai-row-stop">'+esc(d._aiOriginName || stopNameFor(d.stop))+' 発</div>' +
       '<div class="row-dest">'+destYomiHtml(d.dest)+' ゆき'+(!isTomorrow && d._rtDelay ? ' <span class="rt-delay">+'+d._rtDelay+'分遅れ</span>' : (!isTomorrow && d._rtLive ? ' <span class="rt-live">リアルタイム</span>' : ''))+(d.last ? ' <span class="final-badge">最終</span>' : '')+rinjiBadgeHtml(d)+startBadgeHtml(d)+(d.ustart ? ' <span class="univ-badge">大学始発</span>' : '')+(d.mark ? ' <span class="night-badge">深夜</span>' : '')+mizo18OrgBadgeHtml(d)+'</div>' +
       (dVia ? '<div class="row-via">'+esc(dVia)+'</div>' : '') +
@@ -24219,13 +24286,19 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     if(leaveAnimActive(now.getTime())) return;
     var all = applyFilter(buildList(dayType(now)));
     var up = all.filter(function(d){ return diffSecTo(d, now) > 0; });
-    if(up.length && diffSecTo(up[0], now) < 305) renderBoard();
+    /* A delayed bus whose expected minute is near counts the same
+       as a next bus under five minutes: re-render every second so
+       it moves to 発車済み at its expected minute (or the moment a
+       feed confirms it left) instead of lingering to the 30 s tick
+       when the next scheduled bus is far away. */
+    var delayedSoon = boardDelayedExpMs && Math.abs(now.getTime() - boardDelayedExpMs) < 305000;
+    if((up.length && diffSecTo(up[0], now) < 305) || delayedSoon) renderBoard();
     /* Also re-render right after a bus departs (at :58) even when the
        next bus is far away, so the departed bus never lingers. */
     else if(all.some(function(d){ var ds = diffSecTo(d, now); return ds <= 0 && ds > -5; })) renderBoard();
     /* Keep the text-search answer's countdown live on the same cadence. */
     if(aiLastQuery && aiResults.length && !aiTomorrow){
-      var aiSoon = aiResults.some(function(d){ var ds2 = diffSecTo(d, now); return ds2 > 0 && ds2 < 305; });
+      var aiSoon = aiResults.some(function(d){ var ds2 = diffSecTo(d._rtDelay ? boardRtAdjDep(d) : d, now); return ds2 > 0 && ds2 < 305; });
       if(aiSoon) aiRun(aiLastQuery, true);
     }
   }, 1000);
