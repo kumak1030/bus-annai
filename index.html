@@ -20599,6 +20599,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       var d = list[i];
       d._rtDelay = 0;
       d._rtLive = false;
+      d._rtExp = null;
       if(d.mins - nowMins < -65 || d.mins - nowMins > 45) continue;
       var m = null;
       if(toeiRtIsToeiRoute(d.route)) m = boardRtMatch(d);
@@ -20619,6 +20620,10 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       if(m && notLeft){
         d._rtLive = true;
         if(m.delay >= 1) d._rtDelay = m.delay;
+        /* Feed-predicted departure minute at this stop
+           (relayExpectedDep), stamped even when on time so the
+           board can show 発車見込み for a punctual bus too. */
+        if(m.expMins != null) d._rtExp = m.expMins;
         d._rtPassed = m.passedName;
       }
     }
@@ -20793,7 +20798,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       (currentStop==="yurigaoka" && dep.route==="百02" ? '<div class="s13-alert s13-alert-hero" role="alert">このバスは原店前･東百合丘4丁目には行きません</div>' : '') +
       (currentStop==="yurigaoka" && dep.route==="百01" ? '<div class="y01-note y01-note-hero">このバスは原店前を通ります</div>' : '') +
       (dep.arr ? '<div class="hero-arr">'+esc(arrText(dep))+'</div>' : '') +
-      (dRt ? '<div class="hero-delay">約'+dRt+'分遅れています ・ 発車見込み '+fmtMins(dep.mins + dRt)+' 頃'+(dep._rtPassed ? ' （'+esc(dep._rtPassed)+'を通過したところ）' : '')+'</div>' : (dep._rtLive ? '<div class="hero-delay rt-live">リアルタイム（定刻運行中）'+(dep._rtPassed ? ' （'+esc(dep._rtPassed)+'を通過したところ）' : '')+'</div>' : '')) +
+      (dRt ? '<div class="hero-delay">約'+dRt+'分遅れています ・ 発車見込み '+fmtMins(dep._rtExp != null ? dep._rtExp : dep.mins + dRt)+' 頃'+(dep._rtPassed ? ' （'+esc(dep._rtPassed)+'を通過したところ）' : '')+'</div>' : (dep._rtLive ? '<div class="hero-delay rt-live">リアルタイム（定刻運行中）'+(dep._rtExp != null ? ' ・ 発車見込み '+fmtMins(dep._rtExp)+' 頃' : '')+(dep._rtPassed ? ' （'+esc(dep._rtPassed)+'を通過したところ）' : '')+'</div>' : '')) +
       '<div class="hero-meta"><span class="route-badge '+dep.cls+'">'+esc(dep.route)+'</span>' +
       (isMiyamae && dep.route==="生01" ? '' : platHtml(dep))+'<span class="count-pill'+(dCi.cls==="soon"?' soon':'')+(dUrgent?' urgent-final':'')+'">'+esc(dCi.text)+'</span>'+(isSameTime?'<span class="same-time-pill">'+esc(dep.time)+' 同時発車 ・ '+heroDeps.length+'本</span>':'')+(dep.last?'<span class="final-badge '+(dUrgent?'huge':'big')+'">最終バス</span>':'')+(dep.sekishitaOrg?'<span class="start-badge">堰下始発</span>':(dep.start?'<span class="start-badge">始発</span>':''))+(dep.ustart?'<span class="univ-badge big">大学始発</span>':'')+(dep._diffPole?'<span class="pole-badge">のりばが異なります（田園調布学園大学キャンパス発）</span>':'')+(dep.campus?'<span class="campus-badge">キャンパス始発</span>':'')+mizo18OrgBadgeHtml(dep)+(dep.mark?'<span class="night-badge">深夜バス（運賃倍額）</span>':'')+(dep.rinji?'<span class="rinji-badge">臨</span>':'')+locBtnForDep(dep, now, true)+rmapBtnForDep(dep)+(dTap?'<span class="tap-hint">'+(dOpen?'停留所を閉じる':'タップで途中停留所')+'</span>':'')+'</div></div>' +
       ((dTap && rideBtnVisible(dep, now)) ? (function(){ rideRegistry[depKey(dep)] = dep; return '<button type="button" class="ride-btn ride-btn-hero" data-ride="'+esc(depKey(dep))+'">▶ このバスに乗った</button>'; })() : '') +
@@ -20862,7 +20867,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         (currentStop==="yurigaoka" && d.route==="百02" ? '<div class="s13-alert" role="alert">このバスは原店前･東百合丘4丁目には行きません</div>' : '') +
         (currentStop==="yurigaoka" && d.route==="百01" ? '<div class="y01-note">このバスは原店前を通ります</div>' : '') +
         (d.arr ? '<div class="row-arr">'+esc(arrText(d))+'</div>' : '') +
-        (dRtR ? '<div class="row-arr"><span class="rt-delay">発車見込み '+fmtMins(d.mins + dRtR)+' 頃</span></div>' : '') +
+        (dRtR ? '<div class="row-arr"><span class="rt-delay">発車見込み '+fmtMins(d._rtExp != null ? d._rtExp : d.mins + dRtR)+' 頃</span></div>' : (d._rtLive && d._rtExp != null ? '<div class="row-arr"><span class="rt-live">発車見込み '+fmtMins(d._rtExp)+' 頃</span></div>' : '')) +
         (dTap ? '<div style="margin-top:6px"><span class="tap-hint">'+(dOpen?'停留所を閉じる':'タップで途中停留所')+'</span></div>' : '') + '</div>' +
         '<div class="row-right"><span class="route-badge '+d.cls+'">'+esc(d.route)+'</span>'+(isMiyamaeRow ? '' : platHtml(d))+locBtnForDep(d, now, false)+((dTap && rideBtnVisible(d, now, true)) ? (function(){ rideRegistry[depKey(d)] = d; return '<button type="button" class="ride-btn ride-btn-past" data-ride="'+esc(depKey(d))+'" aria-label="このバスに乗った">▶ 乗った</button>'; })() : '')+'</div>' +
         (dOpen ? '<div class="row-stops">'+stopsPanelHtml(d)+'</div>' : '') +
@@ -23160,7 +23165,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       '<div><div class="row-time mono">'+d.time+'</div><div class="row-count '+cls+'">'+esc(label)+'</div></div>' +
       '<div><div class="ai-row-stop">'+esc(d._aiOriginName || stopNameFor(d.stop))+' 発</div>' +
       '<div class="row-dest">'+destYomiHtml(d.dest)+' ゆき'+(!isTomorrow && d._rtDelay ? ' <span class="rt-delay">+'+d._rtDelay+'分遅れ</span>' : (!isTomorrow && d._rtLive ? ' <span class="rt-live">リアルタイム</span>' : ''))+(d.last ? ' <span class="final-badge">最終</span>' : '')+rinjiBadgeHtml(d)+startBadgeHtml(d)+(d.ustart ? ' <span class="univ-badge">大学始発</span>' : '')+(d.mark ? ' <span class="night-badge">深夜</span>' : '')+mizo18OrgBadgeHtml(d)+'</div>' +
-      (!isTomorrow && d._rtDelay ? '<div class="row-arr"><span class="rt-delay">発車見込み '+fmtMins(d.mins + d._rtDelay)+' 頃</span></div>' : '') +
+      (!isTomorrow && d._rtDelay ? '<div class="row-arr"><span class="rt-delay">発車見込み '+fmtMins(d._rtExp != null ? d._rtExp : d.mins + d._rtDelay)+' 頃</span></div>' : (!isTomorrow && d._rtLive && d._rtExp != null ? '<div class="row-arr"><span class="rt-live">発車見込み '+fmtMins(d._rtExp)+' 頃</span></div>' : '')) +
       (dVia ? '<div class="row-via">'+esc(dVia)+'</div>' : '') +
       (d.route === "新13" ? '<div class="s13-alert" role="alert">このバスは田園調布学園大学前を通りません</div>' : '') +
       (d.arr ? '<div class="row-arr">'+esc(arrText(d))+'</div>' : '') +
@@ -28390,7 +28395,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
      trip_update endpoints currently return the same mixed feed,
      so both entity kinds are read from every response and merged
      by the caller). */
-  function relayParseFeed(buf){
+  function relayParseFeed(buf, stuFilter){
     var u8 = new Uint8Array(buf);
     var feed = pbFields(u8, 0, u8.length);
     var feedTs = 0, hdr = pbGet(feed, 1);
@@ -28437,24 +28442,45 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         if(!tTripF || tTripF.t !== 2) return;
         var tTripId = pbStr(pbGet(pbFields(tTripF.v, 0, tTripF.v.length), 1));
         if(!tTripId) return;
-        var delaySec = null;
-        for(var i = 0; i < tu.length && delaySec == null; i++){
+        var tVehF = pbGet(tu, 3), tVeh = "";
+        if(tVehF && tVehF.t === 2) tVeh = pbStr(pbGet(pbFields(tVehF.v, 0, tVehF.v.length), 1));
+        /* stuFilter (relayFetch) drops trip updates whose vehicle
+           is not in the vehicle feed: they can never be assigned,
+           and Yokohama's trip_update carries the whole day
+           (4,700+ trips, verified 2026-12-12), so materialising
+           every stop_time_update would be pure waste. */
+        if(stuFilter && !stuFilter(tTripId, tVeh)) return;
+        /* Per-stop predictions (stop_time_update): Kawasaki and
+           Seibu send departure delay + predicted time for each
+           remaining stop, Yokohama predicted time (delay only
+           when late), Keio per-stop delay only — all verified
+           against the live feeds 2026-12-12. relayExpectedDep
+           picks the boarding stop's entry for the 発車見込み.
+           delaySec keeps its old meaning (first stop's delay)
+           for assignment scoring. */
+        var delaySec = null, stus = [];
+        for(var i = 0; i < tu.length; i++){
           if(tu[i].n !== 2 || tu[i].t !== 2) continue;
           var sf = pbFields(tu[i].v, 0, tu[i].v.length);
           var evF = pbGet(sf, 3) || pbGet(sf, 2);
-          if(evF && evF.t === 2){
-            var dF = pbGet(pbFields(evF.v, 0, evF.v.length), 1);
-            if(dF) delaySec = pbSigned(dF);
+          if(!evF || evF.t !== 2) continue;
+          var ev = pbFields(evF.v, 0, evF.v.length);
+          var dF = pbGet(ev, 1), tmF = pbGet(ev, 2);
+          var dSec = dF ? pbSigned(dF) : null;
+          if(delaySec == null && dSec != null) delaySec = dSec;
+          var seqF2 = pbGet(sf, 1);
+          if(seqF2 && (dSec != null || tmF) && stus.length < 120){
+            stus.push({ seq: seqF2.v, delaySec: dSec,
+                        timeSec: tmF ? tmF.v : null });
           }
         }
         if(delaySec == null){
           var topD = pbGet(tu, 5);
           if(topD) delaySec = pbSigned(topD);
         }
-        var tVehF = pbGet(tu, 3), tVeh = "";
-        if(tVehF && tVehF.t === 2) tVeh = pbStr(pbGet(pbFields(tVehF.v, 0, tVehF.v.length), 1));
         var tTsF = pbGet(tu, 4);
-        tus.push({ trip: tTripId, veh: tVeh, delaySec: delaySec, ts: tTsF ? tTsF.v : 0 });
+        tus.push({ trip: tTripId, veh: tVeh, delaySec: delaySec,
+                   stus: stus, ts: tTsF ? tTsF.v : 0 });
       }
     });
     return { feedTs: feedTs, vehicles: vehicles, tus: tus };
@@ -28474,10 +28500,37 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       return fetch(u).then(function(r){
         if(!r.ok) throw new Error("http " + r.status);
         return r.arrayBuffer();
-      }).then(relayParseFeed).catch(function(){ return null; });
+      }).catch(function(){ return null; });
     });
-    Promise.all(jobs).then(function(parts){
-      var ok = parts.filter(function(p){ return !!p; });
+    Promise.all(jobs).then(function(bufs){
+      /* Parse the vehicle feed first so the trip_update parse can
+         keep only trips that actually have a vehicle (see
+         stuFilter in relayParseFeed). Kawasaki's two endpoints
+         return the same mixed feed, so when its vehicle fetch
+         fails the trip_update response alone still rescues the
+         vehicles; for the others a trip_update without vehicles
+         is unusable and its stops are not materialised. */
+      var parts = [];
+      var first = bufs[0] ? relayParseFeed(bufs[0]) : null;
+      if(first) parts.push(first);
+      var stuFilter;
+      if(first){
+        var tripIds = {}, vehIds = {};
+        first.vehicles.forEach(function(v){
+          tripIds[v.trip] = true;
+          if(v.veh) vehIds[v.veh] = true;
+        });
+        stuFilter = function(trip, veh){
+          return !!(tripIds[trip] || (veh && vehIds[veh]));
+        };
+      } else {
+        stuFilter = (opKey === "city") ? null
+          : function(){ return false; };
+      }
+      for(var bj = 1; bj < bufs.length; bj++){
+        if(bufs[bj]) parts.push(relayParseFeed(bufs[bj], stuFilter));
+      }
+      var ok = parts;
       if(!ok.length) throw new Error("relay unreachable");
       var vehByKey = {}, tuByTrip = {}, tuByVeh = {}, feedTs = 0;
       ok.forEach(function(p){
@@ -28494,7 +28547,11 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       var vehicles = Object.keys(vehByKey).map(function(k){
         var v = vehByKey[k];
         var tu = tuByTrip[v.trip] || (v.veh ? tuByVeh[v.veh] : null);
-        if(tu && tu.delaySec != null){ v.tuDelaySec = tu.delaySec; v.tuTs = tu.ts; }
+        if(tu){
+          if(tu.delaySec != null) v.tuDelaySec = tu.delaySec;
+          v.tuTs = tu.ts;
+          if(tu.stus && tu.stus.length) v.stus = tu.stus;
+        }
         return v;
       });
       st.vehicles = vehicles;
@@ -28767,6 +28824,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       if(delay > 59) delay = 59;
       out[p.ci] = {
         veh: p.v.veh, ts: p.v.ts, pos: p.pos, dist: p.dist, delay: delay,
+        stus: p.v.stus || null, tuTs: p.v.tuTs || 0,
         passedIdx: Math.max(0, Math.floor(p.pos + 0.05)),
         lat: p.v.lat, lon: p.v.lon, opKey: opKey, opName: st.name
       };
@@ -28829,6 +28887,74 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
      boardRtMatch's shape plus the GPS position. Kicks the fetch;
      returns null (timetable behaviour) until fresh data assigns
      a vehicle to this exact trip. */
+  /* Predicted departure at the boarding stop from the trip
+     update's per-stop stop_time_updates (user request
+     2026-12-12: 「発車見込みもODPTに出てこないの？ 川崎市バスは
+     多分出てる あと小田急バスも」 — checked against the live
+     feeds that day: Kawasaki / Seibu carry departure delay and
+     predicted time per remaining stop, Yokohama predicted time,
+     Keio per-stop delay only. Odakyu Bus publishes no GTFS-RT
+     on ODPT at all — its catalogue entry is static GTFS only —
+     so Odakyu departures stay timetable-only.) The boarding
+     stop's entry is stop_sequence bi+1; an exact-sequence pick
+     is validated against its own scheduled time (predicted
+     minus delay) so a pattern offset by a stop cannot borrow
+     the neighbouring stop's prediction, and when that fails the
+     entry whose scheduled time matches this departure (within
+     a few stops) is used instead. Returns {expMins, delay} in
+     whole minutes, or null when the feed has no usable
+     prediction for this stop — the caller then keeps the
+     position-based delay exactly as before. */
+  function relayExpectedDep(d, bi, a){
+    if(!a || !a.stus || !a.stus.length) return null;
+    if(a.tuTs && Date.now() / 1000 - a.tuTs > 420) return null;
+    function expOf(s){
+      if(s.timeSec){
+        var m = ((s.timeSec + 9 * 3600) % 86400) / 60;
+        while(m < d.mins - 720) m += 1440;
+        while(m > d.mins + 720) m -= 1440;
+        return m;
+      }
+      if(s.delaySec != null) return d.mins + s.delaySec / 60;
+      return null;
+    }
+    var targetSeq = bi + 1, pick = null, i, s;
+    for(i = 0; i < a.stus.length; i++){
+      if(a.stus[i].seq === targetSeq){ pick = a.stus[i]; break; }
+    }
+    if(pick && pick.timeSec && pick.delaySec != null &&
+       Math.abs((expOf(pick) - pick.delaySec / 60) - d.mins) > 2.5){
+      pick = null;
+    }
+    if(!pick){
+      var best = null, bestDiff = 2.5;
+      for(i = 0; i < a.stus.length; i++){
+        s = a.stus[i];
+        if(Math.abs(s.seq - targetSeq) > 3) continue;
+        if(!s.timeSec || s.delaySec == null) continue;
+        var diff = Math.abs((expOf(s) - s.delaySec / 60) - d.mins);
+        if(diff < bestDiff){ bestDiff = diff; best = s; }
+      }
+      pick = best;
+    }
+    if(!pick) return null;
+    var exp = expOf(pick);
+    if(exp == null) return null;
+    /* A time with no delay field is the operator saying "on
+       schedule" (Yokohama): far from this departure's scheduled
+       minute it is some other stop's time, not a prediction. */
+    if(pick.timeSec && pick.delaySec == null &&
+       Math.abs(exp - d.mins) > 3) return null;
+    /* Delay-only entries (Keio) cannot be schedule-validated;
+       keep them within a plausible distance of the delay the
+       assignment already accepted for this vehicle. */
+    if(!pick.timeSec && pick.delaySec != null &&
+       Math.abs(pick.delaySec / 60 - a.delay) > 25) return null;
+    if(exp - d.mins < -5 || exp - d.mins > 60) return null;
+    var expMins = Math.round(exp);
+    return { expMins: expMins,
+             delay: Math.max(0, Math.min(59, expMins - d.mins)) };
+  }
   function relayMatchDep(d, seq, bi){
     var opKey = relayOpKeyForDep(d);
     if(!opKey || !seq || !seq.offs || bi < 0 || seq.offs[bi] == null) return null;
@@ -28839,8 +28965,11 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     var asg = relayAssignCached(opKey, d.route, cands);
     var a = asg[cands._selfIdx];
     if(!a) return null;
+    var pred = relayExpectedDep(d, bi, a);
     return {
-      delay: a.delay, passedIdx: a.passedIdx,
+      delay: pred ? pred.delay : a.delay,
+      expMins: pred ? pred.expMins : null,
+      passedIdx: a.passedIdx,
       passedName: seq.names[Math.min(a.passedIdx, seq.names.length - 1)],
       bi: bi, pos: a.pos, veh: a.veh, ts: a.ts, opKey: opKey, opName: a.opName
     };
