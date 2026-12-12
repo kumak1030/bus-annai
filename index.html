@@ -374,6 +374,8 @@
   .op-label{font-size:11px;color:var(--muted);font-weight:700}
   .footer-plat-note{font-size:12px;color:#c9c9c0;font-weight:700;margin-bottom:6px}
   #heroSlot{scroll-margin-top:84px}
+  #listTitle{scroll-margin-top:84px}
+  #boardSlot.flash .row.is-next{outline:2px solid var(--amber);outline-offset:2px}
   #dirBarB{scroll-margin-top:12px}
   #allBusBar{scroll-margin-top:12px}
   #tamaBusBar,#azaBusBar{scroll-margin-top:12px}
@@ -763,6 +765,8 @@
   .plat{font-size:13px;color:var(--muted);font-weight:700;border:1px solid var(--line2);border-radius:999px;padding:5px 10px;white-space:nowrap}
   .loc-btn{display:inline-flex;align-items:center;gap:4px;background:#10231a;color:#7be495;border:1px solid #2f5d3f;border-radius:999px;padding:6px 11px;font-size:12.5px;font-weight:900;text-decoration:none;white-space:nowrap;line-height:1.2;min-height:32px}
   .rmap-view-btn{display:inline-flex;align-items:center;gap:4px;background:#0d1b2e;color:#7cc4ff;border:1px solid #2f4d75;border-radius:999px;padding:6px 11px;font-size:12.5px;font-weight:900;white-space:nowrap;line-height:1.2;min-height:32px;cursor:pointer}
+  .row .rmap-view-btn,.row .loc-btn{font-size:11.5px;font-weight:700;padding:5px 9px;min-height:30px}
+  .row-dest.row-badges-only{font-size:13px}
   .rmap-view-btn:active{background:#16324f}
   .next-hero .rmap-view-btn{font-size:13.5px;padding:7px 13px;min-height:36px}
   .stops-rmap{margin-top:8px}
@@ -828,8 +832,13 @@
 
   /* departure rows */
   .board{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#0b0b0b}
+  /* Two columns at every width: time | destination, with the
+     chip strip (route / platform / operator / buttons) packed
+     horizontally under the destination instead of stacked in a
+     vertical column at the right (user request 2026-12-12 —
+     the vertical stack made each row many lines tall). */
   .row{
-    display:grid;grid-template-columns:104px minmax(0,1fr) auto;gap:6px 14px;align-items:center;
+    display:grid;grid-template-columns:104px minmax(0,1fr);gap:6px 14px;align-items:center;
     padding:13px 16px;border-bottom:1px solid #1e1e1e;min-width:0;max-width:100%;
   }
   /* Grid children must be allowed to shrink below their min-content size:
@@ -847,18 +856,15 @@
   .row-count.later{color:var(--muted)}
   .row-dest{font-size:19px;font-weight:900;line-height:1.25;min-width:0;overflow-wrap:break-word}
   .row-via{font-size:12.5px;color:var(--muted);margin-top:2px;min-width:0;overflow-wrap:break-word}
-  .row-right{display:flex;flex-direction:column;align-items:flex-end;gap:7px;min-width:0;max-width:100%}
+  .row-right{grid-column:2;display:flex;flex-direction:row;align-items:center;flex-wrap:wrap;gap:6px;min-width:0;max-width:100%}
+  /* Expected-departure note under the scheduled time (user
+     request 2026-12-12), small like the other realtime text. */
+  .row-rt-est{margin-top:3px;font-size:11.5px;line-height:1.35}
   .row-plat{font-size:12px;color:var(--muted);font-weight:700;white-space:nowrap}
   @media (max-width:520px){
     .row{grid-template-columns:88px minmax(0,1fr);grid-template-rows:auto auto}
     .row-time{font-size:26px}
     .row-dest{font-size:17px}
-    /* On phones .row-right becomes a horizontal strip in the 1fr column.
-       It MUST wrap: badge + platform label + location button side by side
-       (~300px) are wider than that column (~230px), and unwrapped they
-       inflated the row past the board width, clipping the expanded
-       stops panel's right edge (the stop times) off-screen. */
-    .row-right{grid-column:2;flex-direction:row;align-items:center;flex-wrap:wrap;row-gap:6px}
   }
 
   .end-box{
@@ -1124,8 +1130,10 @@
      route-diagram surfaces. */
   .rm-delay{flex:none;white-space:nowrap;color:#ff5147;font-weight:900}
   .rm-nextbar .rm-delay{font-size:clamp(15px,4.4vw,20px)}
-  .rt-delay{white-space:nowrap;color:#e5484d;font-weight:900}
-  .rt-live{white-space:nowrap;color:#1d9e75;font-weight:900}
+  /* Small and subdued (user request 2026-12-12): the realtime
+     note is a footnote to the time, not a headline. */
+  .rt-delay{white-space:nowrap;color:#d64550;font-weight:700;font-size:.82em}
+  .rt-live{white-space:nowrap;color:#2f9e77;font-weight:700;font-size:.82em}
   /* Delay line on the board's (dark) next-bus hero: the bright
      red of .rm-delay, since .rt-delay's red is tuned for light
      surfaces. */
@@ -8468,7 +8476,10 @@ ROUTES.push(
      every 30 s, so the button appears on its own once its window
      opens. */
   var RIDE_BTN_WINDOW_SEC = 15*60;
-  var RIDE_ROW_ORIGIN_WINDOW_SEC = 10*60;
+  /* Rows are the only ride-button host since the hero card was
+     removed (2026-12-12), so origin rows keep the hero's full
+     15-minute window instead of the old 10. */
+  var RIDE_ROW_ORIGIN_WINDOW_SEC = 15*60;
   function rideBtnVisible(dep, now, forRow){
     if(!dep || !now || dep._termArr) return false;
     var ds = diffSecTo(dep, now);
@@ -8483,7 +8494,7 @@ ROUTES.push(
       var originMins = dep.mins - (seq.offs[bi] - seq.offs[0]);
       if(diffSecToMins(originMins, now) <= 0) return true;
     }
-    return !forRow && ds <= RIDE_BTN_WINDOW_SEC;
+    return ds <= RIDE_BTN_WINDOW_SEC;
   }
   /* Departed buses （発車済み strips) also get the ride button — the
      rider may have caught a bus that left this stop a few minutes ago
@@ -9934,7 +9945,19 @@ ROUTES.push(
     if(v.indexOf(combined) >= 0 && (contextStr.indexOf(combined) >= 0 || contextStr.indexOf("小田急バス") >= 0 || contextStr.indexOf("京急バス") >= 0 || contextStr.indexOf("空港バス") >= 0)){
       v = cleanupViaText(v.split(combined).join(""));
     }
-    ["小田急バス", "川崎市バス", "東急バス", "京急バス", "空港バス", "臨港バス", "川崎鶴見臨港バス"].forEach(function(op){
+    /* Every operator the platform label can name (user report
+       2026-12-12: the company badge and the via text showed the
+       same company twice — this list used to cover only seven
+       operators, so Kokusai Kogyo / Toei / Yokohama City and the
+       rest always duplicated). Longest names first so a name
+       contained in another is never half-stripped. */
+    ["神奈川中央交通", "kmモビリティサービス", "日立自動車交通", "日の丸自動車興業",
+     "川崎鶴見臨港バス", "国際興業バス", "横浜市営バス", "東京空港交通",
+     "フジエクスプレス", "コミュニティバス", "小田急バス", "川崎市バス",
+     "東急バス", "京急バス", "空港バス", "臨港バス", "都営バス", "西武バス",
+     "京王バス", "相鉄バス", "江ノ電バス", "東武バス", "京成バス", "関東バス",
+     "JRバス関東", "JR東海バス", "南観光交通", "東京BRT", "あじさい号",
+     "Kバス", "上田バス"].forEach(function(op){
       if(!v) return;
       if(contextStr.indexOf(op) < 0) return;
       if(v === op){ v = ""; return; }
@@ -9943,10 +9966,22 @@ ROUTES.push(
       if(v.slice(-(op.length + 3)) === " ・ " + op){ v = v.slice(0, -(op.length + 3)); return; }
       if(v.indexOf(op) >= 0){ v = cleanupViaText(v.split(op).join("")); }
     });
-    return v.trim();
+    return cleanupViaText(v);
   }
   function boardVia(d){
-    return stripOpFromVia(d.via, platText(d));
+    var v = stripOpFromVia(d.via, platText(d));
+    /* The destination is already the row's headline: a via that
+       only repeats it (alone, or as a trailing segment) adds
+       nothing and is dropped. Vias that merely mention the
+       destination as a through point (○○ 経由 / ○○方面) stay. */
+    var dest = dispDest(d);
+    if(v && dest){
+      if(v === dest || v === dest + "ゆき") return "";
+      [" ・ " + dest + "ゆき", " ・ " + dest].forEach(function(tail){
+        if(v.slice(-tail.length) === tail) v = v.slice(0, -tail.length);
+      });
+    }
+    return cleanupViaText(v);
   }
   function destSuffix(){
     return (boardDestFilter!=="all" && selectedRouteForDest()) ? (" ・ " + boardDestFilter + "ゆきのみ表示") : "";
@@ -10338,11 +10373,19 @@ ROUTES.push(
 
   /* ===== Tap navigation: clock -> next-bus board ===== */
   function goToNextBus(){
-    var hero = document.getElementById("heroSlot");
-    if(!hero) return;
-    hero.scrollIntoView({behavior:"smooth", block:"start"});
-    hero.classList.add("flash");
-    setTimeout(function(){ hero.classList.remove("flash"); }, 1600);
+    /* The big NEXT hero card was removed (user request
+       2026-12-12): the departure list itself is the board, so
+       the clock tap lands on the list and flashes its first
+       (next) row. */
+    var board = document.getElementById("boardSlot");
+    var title = document.getElementById("listTitle");
+    var target = title || board;
+    if(!target) return;
+    target.scrollIntoView({behavior:"smooth", block:"start"});
+    if(board){
+      board.classList.add("flash");
+      setTimeout(function(){ board.classList.remove("flash"); }, 1600);
+    }
   }
   /* ===== Board ===== */
   function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
@@ -20830,43 +20873,18 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     }
 
     var next = display[0];
-    var isMiyamae = currentStop==="miyamaedaira";
-    /* Same-time group: EVERY bus departing at the next bus's exact time
-       is shown on top as its own hero card (not just the first one), with
-       a big banner emphasising that several buses leave at the same time. */
+    /* No NEXT hero card (user request 2026-12-12): the big
+       time / destination / realtime card on top repeated the
+       first row of the list below it, so the list alone is the
+       board now. Everything the hero offered lives on the rows:
+       tap a row for its intermediate stops (with the route-map
+       button inside that panel, and on the next row itself),
+       the live-location button within 35 minutes, and the
+       ride button within 15. Only the warning banners that
+       shared the hero slot remain above the list. */
     var heroDeps = display.filter(function(d){ return d.time === next.time; });
     var isSameTime = heroDeps.length > 1;
-    function heroCardHtml(dep, idx){
-      var dRt = dep._rtDelay || 0;
-      var dCi = countInfo(dRt ? boardRtAdjDep(dep) : dep, now);
-      var dLeaving = isLeavingDep(dep);
-      if(dLeaving) dCi = { text:"発車しました", cls:"soon", short:"発車" };
-      var dUrgent = isFinalUrgent(dep, now);
-      var dTap = hasStops(dep);
-      var dOpen = dTap && expandedDepKey===depKey(dep);
-      var dVia = boardVia(dep);
-      var label = dUrgent ? '最終バス あとわずか' : (dep.last ? 'NEXT ・ 次のバスは最終便です' : 'NEXT ・ 次のバス');
-      if(dep._termArr) label = 'NEXT ・ 次に到着するバス';
-      if(isSameTime) label += '（同時発車 '+(idx+1)+'/'+heroDeps.length+'）';
-      return '<div class="next-hero'+(dep.last?' is-final':'')+(dUrgent?' is-final-urgent':'')+(isSameTime?' is-same-time':'')+(dTap?' tappable':'')+(dLeaving?' is-leaving':'')+'"'+(dLeaving?' data-leaving="1"':'')+(dTap?' data-depkey="'+esc(depKey(dep))+'" role="button" tabindex="0" aria-expanded="'+(dOpen?'true':'false')+'" title="タップで途中停留所を表示"':'')+'>' +
-      (dUrgent ? '<div class="final-urgent-banner">最終バスまで '+esc(dCi.text)+' ― 乗り遅れ注意！</div>' : '') +
-      '<div><div class="label">'+label+'（'+esc(diaLabel(dia))+'）</div>' +
-      '<div class="hero-time mono">'+dep.time+'</div></div>' +
-      '<div class="hero-main"><div class="hero-dest">'+destYomiHtml(dispDest(dep))+' ゆき'+(dep._termArr ? '（終点・到着）' : '')+'</div>' +
-      (isMiyamae && dep.route==="生01" ? '<div class="hero-via-strong">'+viaStrongHtml(dep,true)+'</div>' : (dVia ? '<div class="hero-via">'+esc(dVia)+'</div>' : '')) +
-      (dep.route==="新13" ? '<div class="s13-alert s13-alert-hero" role="alert">このバスは田園調布学園大学前を通りません</div>' : '') +
-      (currentStop==="yurigaoka" && dep.route==="百02" ? '<div class="s13-alert s13-alert-hero" role="alert">このバスは原店前･東百合丘4丁目には行きません</div>' : '') +
-      (currentStop==="yurigaoka" && dep.route==="百01" ? '<div class="y01-note y01-note-hero">このバスは原店前を通ります</div>' : '') +
-      (dep.arr ? '<div class="hero-arr">'+esc(arrText(dep))+'</div>' : '') +
-      (dRt ? '<div class="hero-delay">約'+dRt+'分遅れています ・ 発車見込み '+fmtMins(dep._rtExp != null ? dep._rtExp : dep.mins + dRt)+' 頃'+(dep._rtNote ? ' （'+esc(dep._rtNote)+'）' : (dep._rtPassed ? ' （'+esc(dep._rtPassed)+'を通過したところ）' : ''))+'</div>' : (dep._rtLive ? '<div class="hero-delay rt-live">リアルタイム（定刻運行中）'+(dep._rtExp != null ? ' ・ 発車見込み '+fmtMins(dep._rtExp)+' 頃' : '')+(dep._rtNote ? ' （'+esc(dep._rtNote)+'）' : (dep._rtPassed ? ' （'+esc(dep._rtPassed)+'を通過したところ）' : ''))+'</div>' : '')) +
-      '<div class="hero-meta"><span class="route-badge '+dep.cls+'">'+esc(dep.route)+'</span>' +
-      (isMiyamae && dep.route==="生01" ? '' : platHtml(dep))+'<span class="count-pill'+(dCi.cls==="soon"?' soon':'')+(dUrgent?' urgent-final':'')+'">'+esc(dCi.text)+'</span>'+(isSameTime?'<span class="same-time-pill">'+esc(dep.time)+' 同時発車 ・ '+heroDeps.length+'本</span>':'')+(dep.last?'<span class="final-badge '+(dUrgent?'huge':'big')+'">最終バス</span>':'')+(dep.sekishitaOrg?'<span class="start-badge">堰下始発</span>':(dep.start?'<span class="start-badge">始発</span>':''))+(dep.ustart?'<span class="univ-badge big">大学始発</span>':'')+(dep._diffPole?'<span class="pole-badge">のりばが異なります（田園調布学園大学キャンパス発）</span>':'')+(dep.campus?'<span class="campus-badge">キャンパス始発</span>':'')+mizo18OrgBadgeHtml(dep)+(dep.mark?'<span class="night-badge">深夜バス（運賃倍額）</span>':'')+(dep.rinji?'<span class="rinji-badge">臨</span>':'')+locBtnForDep(dep, now, true)+rmapBtnForDep(dep)+(dTap?'<span class="tap-hint">'+(dOpen?'停留所を閉じる':'タップで途中停留所')+'</span>':'')+'</div></div>' +
-      ((dTap && rideBtnVisible(dep, now)) ? (function(){ rideRegistry[depKey(dep)] = dep; return '<button type="button" class="ride-btn ride-btn-hero" data-ride="'+esc(depKey(dep))+'">▶ このバスに乗った</button>'; })() : '') +
-      (dOpen ? '<div class="hero-stops">'+stopsPanelHtml(dep)+'</div>' : '') + '</div>';
-    }
-    heroSlot.innerHTML = yamaWedWarn + nyBanner + noRideBanner +
-      (isSameTime ? '<div class="same-time-banner" role="alert"><span class="st-main">同じ時間に発車するバスがあります</span><span class="st-sub"><strong class="mono">'+esc(next.time)+' 発 ・ '+heroDeps.length+'本同時発車</strong> ― 行き先・系統・のりばが違うバスが同じ時刻に出ます。乗り間違いに注意してください</span></div>' : '') +
-      heroDeps.map(function(dep, idx){ return heroCardHtml(dep, idx); }).join("");
+    heroSlot.innerHTML = yamaWedWarn + nyBanner + noRideBanner;
 
     var show = display.slice(0, MAX_ROWS);
     /* 行き先ごと view: frequent-destination chips. Counts come from
@@ -20907,7 +20925,13 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     var timeCounts = {};
     show.forEach(function(d){ timeCounts[d.time] = (timeCounts[d.time]||0) + 1; });
     var firstTime = show.length ? show[0].time : null;
-    function boardRowHtml(d){
+    /* opts.hideDest / opts.hideRoute: in the 行き先ごと view the
+       group head already names the destination (and, for a
+       single-route group, the route), so rows there do not
+       repeat them (user request 2026-12-12: no double display).
+       Badges that belong to the individual bus stay. */
+    function boardRowHtml(d, opts){
+      opts = opts || {};
       var dRtR = d._rtDelay || 0;
       var c = countInfo(dRtR ? boardRtAdjDep(d) : d, now);
       var dLeaving = isLeavingDep(d);
@@ -20919,17 +20943,19 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       var dOpen = dTap && expandedDepKey===depKey(d);
       var dSame = (timeCounts[d.time]||0) > 1;
       var dNext = d.time === firstTime;
+      var dBadges = (d._termArr?' <span class="start-badge">終点・到着</span>':'')+(dRtR?' <span class="rt-delay">+'+dRtR+'分遅れ</span>':(d._rtLive?' <span class="rt-live">リアルタイム</span>':''))+(dSame?'<span class="same-time-badge">同時発車 '+timeCounts[d.time]+'本</span>':'')+(d.mark?' <span class="night-badge">深夜</span>':'')+rinjiBadgeHtml(d)+startBadgeHtml(d)+(d.ustart?' <span class="univ-badge">大学始発</span>':'')+(d._diffPole?' <span class="pole-badge">のりばが異なります</span>':'')+(d.campus?' <span class="campus-badge">キャンパス始発</span>':'')+mizo18OrgBadgeHtml(d)+(d.last?' <span class="final-badge'+(urg?' huge':'')+'">最終</span>':'');
+      var dDestLine = opts.hideDest
+        ? (dBadges ? '<div class="row-dest row-badges-only">'+dBadges+'</div>' : '')
+        : '<div class="row-dest">'+destYomiHtml(dispDest(d))+' ゆき'+dBadges+'</div>';
       return '<div class="row'+(dNext?' is-next':'')+(dSame?' is-same-time':'')+(d.last?' is-final':'')+(urg?' is-final-urgent':'')+(dTap?' tappable':'')+(dLeaving?' is-leaving':'')+'"'+(dLeaving?' data-leaving="1"':'')+(dTap?' data-depkey="'+esc(depKey(d))+'" role="button" tabindex="0" aria-expanded="'+(dOpen?'true':'false')+'" title="タップで途中停留所を表示"':'')+'>' +
-        '<div><div class="row-time mono">'+d.time+'</div><div class="row-count '+c.cls+'">'+esc(c.text)+'</div></div>' +
-        '<div><div class="row-dest">'+destYomiHtml(dispDest(d))+' ゆき'+(d._termArr?' <span class="start-badge">終点・到着</span>':'')+(dRtR?' <span class="rt-delay">+'+dRtR+'分遅れ</span>':(d._rtLive?' <span class="rt-live">リアルタイム</span>':''))+(dSame?'<span class="same-time-badge">同時発車 '+timeCounts[d.time]+'本</span>':'')+(d.mark?' <span class="night-badge">深夜</span>':'')+rinjiBadgeHtml(d)+startBadgeHtml(d)+(d.ustart?' <span class="univ-badge">大学始発</span>':'')+(d._diffPole?' <span class="pole-badge">のりばが異なります</span>':'')+(d.campus?' <span class="campus-badge">キャンパス始発</span>':'')+mizo18OrgBadgeHtml(d)+(d.last?' <span class="final-badge'+(urg?' huge':'')+'">最終</span>':'')+'</div>' +
+        '<div><div class="row-time mono">'+d.time+'</div><div class="row-count '+c.cls+'">'+esc(c.text)+'</div>'+(dRtR ? '<div class="row-rt-est"><span class="rt-delay">発車見込み '+fmtMins(d._rtExp != null ? d._rtExp : d.mins + dRtR)+' 頃</span></div>' : (d._rtLive && d._rtExp != null ? '<div class="row-rt-est"><span class="rt-live">発車見込み '+fmtMins(d._rtExp)+' 頃</span></div>' : ''))+'</div>' +
+        '<div>'+dDestLine +
         (isMiyamaeRow ? '<div class="row-via-strong">'+viaStrongHtml(d,false)+'</div>' : (dVia ? '<div class="row-via">'+esc(dVia)+'</div>' : '')) +
         (d.route==="新13" ? '<div class="s13-alert" role="alert">このバスは田園調布学園大学前を通りません</div>' : '') +
         (currentStop==="yurigaoka" && d.route==="百02" ? '<div class="s13-alert" role="alert">このバスは原店前･東百合丘4丁目には行きません</div>' : '') +
         (currentStop==="yurigaoka" && d.route==="百01" ? '<div class="y01-note">このバスは原店前を通ります</div>' : '') +
-        (d.arr ? '<div class="row-arr">'+esc(arrText(d))+'</div>' : '') +
-        (dRtR ? '<div class="row-arr"><span class="rt-delay">発車見込み '+fmtMins(d._rtExp != null ? d._rtExp : d.mins + dRtR)+' 頃</span></div>' : (d._rtLive && d._rtExp != null ? '<div class="row-arr"><span class="rt-live">発車見込み '+fmtMins(d._rtExp)+' 頃</span></div>' : '')) +
-        (dTap ? '<div style="margin-top:6px"><span class="tap-hint">'+(dOpen?'停留所を閉じる':'タップで途中停留所')+'</span></div>' : '') + '</div>' +
-        '<div class="row-right"><span class="route-badge '+d.cls+'">'+esc(d.route)+'</span>'+(isMiyamaeRow ? '' : platHtml(d))+locBtnForDep(d, now, false)+((dTap && rideBtnVisible(d, now, true)) ? (function(){ rideRegistry[depKey(d)] = d; return '<button type="button" class="ride-btn ride-btn-past" data-ride="'+esc(depKey(d))+'" aria-label="このバスに乗った">▶ 乗った</button>'; })() : '')+'</div>' +
+        (d.arr ? '<div class="row-arr">'+esc(arrText(d))+'</div>' : '') + '</div>' +
+        '<div class="row-right">'+(opts.hideRoute ? '' : '<span class="route-badge '+d.cls+'">'+esc(d.route)+'</span>')+(isMiyamaeRow ? '' : platHtml(d))+(dNext ? rmapBtnForDep(d) : '')+(dTap ? '<span class="tap-hint">'+(dOpen?'停留所を閉じる':'タップで途中停留所')+'</span>' : '')+((dTap && rideBtnVisible(d, now, true)) ? (function(){ rideRegistry[depKey(d)] = d; return '<button type="button" class="ride-btn ride-btn-past" data-ride="'+esc(depKey(d))+'" aria-label="このバスに乗った">▶ 乗った</button>'; })() : '')+'</div>' +
         (dOpen ? '<div class="row-stops">'+stopsPanelHtml(d)+'</div>' : '') +
         '</div>';
     }
@@ -20952,7 +20978,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       bgOrder.forEach(function(g){
         var badges = g.routes.map(function(r){ return '<span class="route-badge ' + r.cls + '">' + esc(r.route) + '</span>'; }).join("");
         html += '<div class="board-group-head">' + badges + '<span class="bg-dest">' + esc(g.key) + ' ゆき</span><span class="bg-count">直近 ' + g.list.length + ' 本をまとめて表示</span></div>';
-        g.list.forEach(function(d){ html += boardRowHtml(d); });
+        g.list.forEach(function(d){ html += boardRowHtml(d, { hideDest: true, hideRoute: g.routes.length === 1 }); });
       });
     } else {
       show.forEach(function(d){ html += boardRowHtml(d); });
@@ -23252,16 +23278,15 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       passHtml = '<div class="row-arr">'+esc(d._aiPass.name)+(d._aiPass.mins != null ? ' '+fmtMins(d._aiPass.mins)+'着' : ' を通ります')+'（途中停留所）</div>';
     }
     return '<div class="row'+(dTap ? ' tappable' : '')+'"'+(dTap ? ' data-aidepkey="'+esc(depKey(d))+'" role="button" tabindex="0" aria-expanded="'+(dOpen ? 'true' : 'false')+'" title="タップで途中停留所を表示"' : '')+'>' +
-      '<div><div class="row-time mono">'+d.time+'</div><div class="row-count '+cls+'">'+esc(label)+'</div></div>' +
+      '<div><div class="row-time mono">'+d.time+'</div><div class="row-count '+cls+'">'+esc(label)+'</div>'+(!isTomorrow && d._rtDelay ? '<div class="row-rt-est"><span class="rt-delay">発車見込み '+fmtMins(d._rtExp != null ? d._rtExp : d.mins + d._rtDelay)+' 頃</span></div>' : (!isTomorrow && d._rtLive && d._rtExp != null ? '<div class="row-rt-est"><span class="rt-live">発車見込み '+fmtMins(d._rtExp)+' 頃</span></div>' : ''))+'</div>' +
       '<div><div class="ai-row-stop">'+esc(d._aiOriginName || stopNameFor(d.stop))+' 発</div>' +
       '<div class="row-dest">'+destYomiHtml(d.dest)+' ゆき'+(!isTomorrow && d._rtDelay ? ' <span class="rt-delay">+'+d._rtDelay+'分遅れ</span>' : (!isTomorrow && d._rtLive ? ' <span class="rt-live">リアルタイム</span>' : ''))+(d.last ? ' <span class="final-badge">最終</span>' : '')+rinjiBadgeHtml(d)+startBadgeHtml(d)+(d.ustart ? ' <span class="univ-badge">大学始発</span>' : '')+(d.mark ? ' <span class="night-badge">深夜</span>' : '')+mizo18OrgBadgeHtml(d)+'</div>' +
-      (!isTomorrow && d._rtDelay ? '<div class="row-arr"><span class="rt-delay">発車見込み '+fmtMins(d._rtExp != null ? d._rtExp : d.mins + d._rtDelay)+' 頃</span></div>' : (!isTomorrow && d._rtLive && d._rtExp != null ? '<div class="row-arr"><span class="rt-live">発車見込み '+fmtMins(d._rtExp)+' 頃</span></div>' : '')) +
       (dVia ? '<div class="row-via">'+esc(dVia)+'</div>' : '') +
       (d.route === "新13" ? '<div class="s13-alert" role="alert">このバスは田園調布学園大学前を通りません</div>' : '') +
       (d.arr ? '<div class="row-arr">'+esc(arrText(d))+'</div>' : '') +
       passHtml +
-      (dTap ? '<div style="margin-top:6px"><span class="tap-hint">'+(dOpen ? '停留所を閉じる' : 'タップで途中停留所')+'</span></div>' : '') + '</div>' +
-      '<div class="row-right"><span class="route-badge '+d.cls+'">'+esc(d.route)+'</span>'+platHtml(d)+locBtnForDep(d, now, false)+'</div>' +
+      '</div>' +
+      '<div class="row-right"><span class="route-badge '+d.cls+'">'+esc(d.route)+'</span>'+platHtml(d)+(dTap ? '<span class="tap-hint">'+(dOpen ? '停留所を閉じる' : 'タップで途中停留所')+'</span>' : '')+'</div>' +
       (dOpen ? '<div class="row-stops">'+stopsPanelHtml(d)+'</div>' : '') +
       '</div>';
   }
@@ -27067,7 +27092,9 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       var ends = R.dirs.slice(0, 2).map(function(dr){ return esc(dr.from) + "〜" + esc(dr.to); }).join(" / ");
       return '<button type="button" class="rmap-sug-btn" data-rmaproute="' + R.id + '">' +
         '<span class="route-badge ' + esc(R.cls) + '">' + esc(R.label || R.route) + '</span>' +
-        '<span class="rmap-sug-main"><span class="rmap-sug-route">' + esc(R.label || R.route) + (R.opName ? ' <span class="rmap-sug-op">' + esc(R.opName) + '</span>' : '') + '</span>' +
+        /* Route name once: the badge already says it, so the
+           text line carries only the operator (2026-12-12). */
+        '<span class="rmap-sug-main">' + (R.opName ? '<span class="rmap-sug-route"><span class="rmap-sug-op">' + esc(R.opName) + '</span></span>' : '') +
         '<span class="rmap-sug-sub">' + ends + (R.dirs.length > 2 ? ' ・ ほか' + (R.dirs.length - 2) + '方向' : '') + '</span></span>' +
         '<span class="rmap-sug-arrow" aria-hidden="true">›</span></button>';
     }).join("");
