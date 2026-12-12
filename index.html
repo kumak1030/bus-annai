@@ -1413,6 +1413,12 @@
   .tf-results{margin-top:7px}
   .tf-results:empty{display:none}
   .tf-msg{font-size:13.5px;line-height:1.55;color:var(--text);background:var(--panel2);border:1px solid var(--line2);border-radius:9px;padding:8px 11px}
+  /* Maintenance display (user request 2026-12-12): when a fatal
+     transfer-guide bug is known, the guide says so plainly and
+     stops offering searches instead of failing on every query. */
+  .tf-maintenance{margin-top:7px;border:1px solid var(--amber);background:#2a1f00;color:#fde68a;border-radius:9px;padding:9px 11px;font-size:13.5px;font-weight:800;line-height:1.55}
+  .tf-maintenance[hidden]{display:none}
+  .tf-go:disabled{opacity:.55;cursor:default}
   .tf-ambig{display:flex;flex-wrap:wrap;gap:7px;margin-top:7px}
   .tf-ambig-btn{appearance:none;border:1px solid var(--line2);background:var(--panel2);color:var(--text);border-radius:999px;padding:7px 14px;font-size:13.5px;font-weight:900;cursor:pointer;min-height:38px;font-family:inherit;line-height:1.2}
   .tf-ambig-btn:active{transform:scale(.97)}
@@ -2378,6 +2384,7 @@
       <div class="tf-title">バス乗換案内</div>
       <button class="ai-close-btn" id="tfCloseBtn" type="button" aria-label="乗換案内を閉じて入力と結果を消す">✕ 閉じる</button>
     </div>
+    <div class="tf-maintenance" id="tfMaintenance" role="alert" hidden>乗換案内は現在メンテナンス中です。直るまで少し待ってね。</div>
     <form id="tfForm">
       <div class="tf-row">
         <input class="ai-input" id="tfFrom" type="text" autocomplete="off" placeholder="出発のバス停（例：宮前平駅）" aria-label="出発のバス停">
@@ -8305,7 +8312,7 @@ ROUTES.push(
       timesArr.forEach(function(t, i){
         var nightMark = nightsArr.indexOf(t)>=0 ? "深夜" : null;
         var legacyMark = (r.lastMark && i===timesArr.length-1 && (!r.lastMarkDia || r.lastMarkDia===rDia)) ? r.lastMark : null;
-        out.push({ route:r.route, dest:dests[i]||r.dest, via:r.via, viaKey:r.viaKey||null, cls:r.cls, time:t, mins:toMins(t), dia:rDia, platform:(r.platform===undefined?7:r.platform), dir:r.dir||null, op:opsArr[i]||r.op||null, stop:want, mark:nightMark||legacyMark, last:(i===timesArr.length-1 && !r.rinjiShin07 && !r.rinjiYomi01 && !r.rinjiDaishi), arr:arrs[i]||null, arrStop:r.arrStop||null, start:(((r.startCounts && i<(r.startCounts[rDia]||0)) || ((r[rDia+"Start"]||[]).indexOf(t)>=0)) ? true : false), sekishitaOrg:((r[rDia+"Sekishita"]||[]).indexOf(t)>=0), orgShort:((r[rDia+"Short"]||[]).indexOf(t)>=0), mizo15Thru:!!r.mizo15Thru, campus:!!r.campusAll, ustart:!!r.univStart, mariannaOrg:(((r[rDia+"Marianna"]||[]).indexOf(t)>=0) || !!r.mariannaOrgAll), aiOnly:!!r.aiOnly, tripId:((r[rDia+"TripIds"]||[])[i]||null), rinji:!!(r.rinjiShin07 || r.rinjiYomi01 || r.rinjiDaishi) });
+        out.push({ route:r.route, dest:dests[i]||r.dest, via:r.via, viaKey:r.viaKey||null, cls:r.cls, time:t, mins:toMins(t), dia:rDia, platform:(r.platform===undefined?7:r.platform), dir:r.dir||null, op:opsArr[i]||r.op||null, stop:want, mark:nightMark||legacyMark, last:(i===timesArr.length-1 && !r.rinjiShin07 && !r.rinjiYomi01 && !r.rinjiDaishi), arr:arrs[i]||null, arrStop:r.arrStop||null, start:(((r.startCounts && i<(r.startCounts[rDia]||0)) || ((r[rDia+"Start"]||[]).indexOf(t)>=0)) ? true : false), sekishitaOrg:((r[rDia+"Sekishita"]||[]).indexOf(t)>=0), orgShort:((r[rDia+"Short"]||[]).indexOf(t)>=0), mizo15Thru:!!r.mizo15Thru, campus:!!r.campusAll, ustart:!!r.univStart, mariannaOrg:(((r[rDia+"Marianna"]||[]).indexOf(t)>=0) || !!r.mariannaOrgAll), aiOnly:!!r.aiOnly, gtfs:!!r._gtfs, tripId:((r[rDia+"TripIds"]||[])[i]||null), rinji:!!(r.rinjiShin07 || r.rinjiYomi01 || r.rinjiDaishi) });
       });
     });
     out.sort(function(a,b){ return a.mins-b.mins; });
@@ -24849,12 +24856,24 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     }
     return null;
   }
-  function tfServices(dia){
+  function tfServices(dia, win){
     /* Keyed by the reference date as well as the diagram: the
        network is built from buildList, whose date-limited extras
-       （臨時便） belong to the selected date only. */
-    var tfKey = dia + "|" + rinjiRefKey();
+       （臨時便） belong to the selected date only.
+       win (optional) bounds the network to services overlapping
+       [win.from, win.to] minutes, and win.skipGtfs drops the
+       GTFS-registered services entirely. The full-day network is
+       ~73k services / 1.3M stop calls; building it for every
+       first search is what killed the guide on a real phone
+       (every query failed, user report 2026-12-12), so searches
+       run on a windowed network first and only widen when the
+       window cannot answer (see tfSearch). */
+    var tfKey = dia + "|" + rinjiRefKey() + "|" + (win ? win.from + "-" + win.to + (win.skipGtfs ? "-nogtfs" : "") : "full");
     if(tfCache[tfKey]) return tfCache[tfKey];
+    /* Widening to the full network (or falling back to the
+       collected-only one) first drops the cached windowed
+       network, so the build's memory peak never carries both. */
+    if(!win || win.skipGtfs) tfCache = {};
     var svcs = [], byStop = {}, coreKeys = {}, nameKeys = {};
     /* Index-slot cache (user report 2026-12-12: the first
        transfer search never returned on a phone). Resolving
@@ -24871,6 +24890,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     var seqSlotCache = new Map();
     AI_STOP_IDS.forEach(function(sid){
       buildList(dia, sid).forEach(function(d){
+        if(win && win.skipGtfs && d.gtfs) return;
         /* Same Mizo11 single-source rule as the text search: through
            buses come from their origin timetable only, so one
            physical bus never appears twice in the network. */
@@ -24937,13 +24957,23 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
           }
         }
         if(times[0] == null) return;
+        if(win){
+          var firstT = null, lastT = null;
+          for(var ti2 = 0; ti2 < times.length; ti2++){
+            if(times[ti2] == null) continue;
+            if(firstT == null) firstT = times[ti2];
+            lastT = times[ti2];
+          }
+          if(lastT == null || lastT < win.from || firstT > win.to) return;
+        }
         /* Detail-view facts, all from the collected data: the
            operator name, the board this service was listed by (its
            platform number is only valid AT that board stop), and
            whether the service originates at its board. */
         var platM = /^(\d+)番のりば/.exec(platOnlyText(d));
+        var opInfo = opInfoForDep(d);
         var svc = { route: d.route, dest: d.dest, cls: d.cls, names: seq.names, times: times, org: times[0],
-          opName: opInfoForDep(d).name, opKey: opInfoForDep(d).key, boardName: stopNameFor(d.stop || sid),
+          opName: opInfo.name, opKey: opInfo.key, boardName: stopNameFor(d.stop || sid),
           /* Airport / highway services lose their 空港バス identity
              in opName: their per-departure operator is a joint
              operator (Odakyu / Keikyu / Tokyu …), so the operator
@@ -25007,10 +25037,13 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       });
     });
     var net = { svcs: svcs, byStop: byStop, coreKeys: coreKeys, nameKeys: nameKeys };
-    /* Keep only the newest network: holding one per diagram /
-       date multiplied the memory that made long searches die. */
-    tfCache = {};
+    /* Keep at most the two newest networks (the windowed one a
+       search just used and, when a search had to widen, the full
+       one): holding one per diagram / date / window multiplied
+       the memory that made long searches die. */
     tfCache[tfKey] = net;
+    var cacheKeys = Object.keys(tfCache);
+    while(cacheKeys.length > 2) delete tfCache[cacheKeys.shift()];
     return net;
   }
   /* Pattern-group helpers for the lightweight index above. */
@@ -25176,11 +25209,61 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
      Empty (the initial state) = every company is used. Session-only
      UI state, never persisted. */
   var tfOpOff = new Set();
+  /* Windowed-first search (user report 2026-12-12: every transfer
+     query failed on a real phone). The full-day network build is
+     the memory peak of the whole app, so a search first runs on
+     the services overlapping a generous window around the
+     requested time. The window is wide enough that any itinerary
+     it returns is the same one the full network would return
+     (a competing itinerary would have to ride services inside
+     the window); only when the window cannot answer at all —
+     origin / destination / no-route errors, or a result that
+     reaches past the window's edge — does the search widen to
+     the full network. If even that throws (the phone ran out of
+     memory), it retries on a narrower window and then on the
+     collected timetable alone, so a normal search still answers
+     instead of failing every time. */
   function tfSearch(oPhrase, dPhrase, isDestSet, mode, tMins, targetDate){
+    var dia = dayType(targetDate);
+    function hourFloor(m){ return Math.floor(m / 60) * 60; }
+    var win = null;
+    if(mode === "dep") win = { from: hourFloor(tMins - 60), to: hourFloor(tMins + 660) + 60 };
+    else if(mode === "arr") win = { from: hourFloor(tMins - 660), to: hourFloor(tMins + 60) + 60 };
+    else win = { from: 720, to: 9999 };
+    var res = null, winErr = null;
+    try {
+      res = tfSearchWithNet(oPhrase, dPhrase, isDestSet, mode, tMins, targetDate, tfServices(dia, win));
+    } catch(e){ winErr = e; }
+    if(res && !res.error){
+      var pastEdge = mode === "dep" ? res.list[0].arr > tMins + 600
+        : mode === "arr" ? res.list[0].dep < tMins - 600
+        : res.list.some(function(it){ return it.dep < 780; });
+      if(!pastEdge) return res;
+    }
+    if(res && res.error === "ambig") return res;
+    try {
+      var full = tfSearchWithNet(oPhrase, dPhrase, isDestSet, mode, tMins, targetDate, tfServices(dia, null));
+      return full;
+    } catch(e2){
+      if(res && !res.error) return res;
+      /* Lighter retries: a narrower window, then the collected
+         timetable without the GTFS-registered services. */
+      var narrow = mode === "arr"
+        ? { from: hourFloor(tMins - 600), to: hourFloor(tMins + 60) + 60 }
+        : mode === "last" ? { from: 900, to: 9999 }
+        : { from: hourFloor(tMins - 60), to: hourFloor(tMins + 600) + 60 };
+      try {
+        return tfSearchWithNet(oPhrase, dPhrase, isDestSet, mode, tMins, targetDate, tfServices(dia, narrow));
+      } catch(e3){
+        return tfSearchWithNet(oPhrase, dPhrase, isDestSet, mode, tMins, targetDate,
+          tfServices(dia, { from: narrow.from, to: narrow.to, skipGtfs: true }));
+      }
+    }
+  }
+  function tfSearchWithNet(oPhrase, dPhrase, isDestSet, mode, tMins, targetDate, net){
     /* The diagram is the SELECTED date's (user request 2026-12-07),
        not necessarily today's. */
     var dia = dayType(targetDate);
-    var net = tfServices(dia);
     var isToday = tfIsTodayDate(targetDate);
     function withMeta(o){
       o.dia = dia; o.dateLabel = dateLabel(targetDate); o.isToday = isToday; o.nyText = nyBannerText(targetDate);
@@ -26105,7 +26188,31 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
      a search is running is not lost: it re-runs once with the
      latest inputs. */
   var tfSearching = false, tfRunAgain = false;
+  /* Maintenance display (user request 2026-12-12): set
+     TF_MAINTENANCE to true when a fatal transfer-guide bug is
+     known, and the guide shows the maintenance notice and stops
+     offering searches until it is fixed. A search that still
+     fails after every lighter retry (see tfSearch) switches the
+     display on by itself instead of telling the user to press
+     the button again into the same failure. */
+  var TF_MAINTENANCE = false;
+  var tfMaintenanceOn = false;
+  function tfSetMaintenance(on){
+    tfMaintenanceOn = !!on;
+    var banner = document.getElementById("tfMaintenance");
+    if(banner) banner.hidden = !tfMaintenanceOn;
+    var goBtn = document.querySelector("#tfForm .tf-go");
+    if(goBtn){
+      goBtn.disabled = tfMaintenanceOn;
+      goBtn.textContent = tfMaintenanceOn ? "メンテナンス中" : "乗換を調べる";
+    }
+  }
   function tfRun(){
+    if(tfMaintenanceOn){
+      var mBox = document.getElementById("tfResults");
+      if(mBox) mBox.innerHTML = '<div class="tf-msg">乗換案内は現在メンテナンス中です。直るまで少し待ってね。</div>';
+      return;
+    }
     var fromEl = document.getElementById("tfFrom"), toEl = document.getElementById("tfTo"), timeEl = document.getElementById("tfTime");
     var box = document.getElementById("tfResults");
     var oTxt = fromEl ? fromEl.value.trim() : "", dTxt = toEl ? toEl.value.trim() : "";
@@ -26138,19 +26245,35 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
        their service dates. */
     var prevRef = RINJI_REF_DATE;
     RINJI_REF_DATE = targetDate;
-    var res = null;
+    var res = null, failed = false;
     try {
       res = tfSearch(aiDisp(oTxt), isDestSet ? "" : aiDisp(dTxt), isDestSet, tfMode, tMins, targetDate);
     } catch(e){
-      /* Never leave the searching message up forever: a failed
-         search says so and the button comes back. */
-      var box2 = document.getElementById("tfResults");
-      if(box2) box2.innerHTML = '<div class="tf-msg">調べられませんでした。もう一度「乗換を調べる」を押してみてください。</div>';
+      /* Every lighter retry inside tfSearch failed too: this is
+         a fatal failure, so the guide switches to its
+         maintenance display (user request 2026-12-12) instead
+         of asking for another press into the same failure. */
+      failed = true;
     }
     RINJI_REF_DATE = prevRef;
-    if(res) tfRender(res, oTxt, dTxt, tfMode);
     tfSearching = false;
-    if(goBtn){ goBtn.disabled = false; goBtn.textContent = "乗換を調べる"; }
+    if(failed){
+      tfRunAgain = false;
+      tfSetMaintenance(true);
+      var box2 = document.getElementById("tfResults");
+      if(box2) box2.innerHTML = '<div class="tf-msg">乗換案内は現在メンテナンス中です。直るまで少し待ってね。</div>';
+      return;
+    }
+    try {
+      if(res) tfRender(res, oTxt, dTxt, tfMode);
+    } catch(e2){
+      tfRunAgain = false;
+      tfSetMaintenance(true);
+      var box3 = document.getElementById("tfResults");
+      if(box3) box3.innerHTML = '<div class="tf-msg">乗換案内は現在メンテナンス中です。直るまで少し待ってね。</div>';
+      return;
+    }
+    if(goBtn && !tfMaintenanceOn){ goBtn.disabled = false; goBtn.textContent = "乗換を調べる"; }
     if(tfRunAgain){ tfRunAgain = false; tfRun(); }
   }
   (function(){
@@ -26236,6 +26359,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     });
     var form = document.getElementById("tfForm");
     if(!form) return;
+    if(TF_MAINTENANCE) tfSetMaintenance(true);
     var timeEl = document.getElementById("tfTime");
     var now0 = new Date();
     if(timeEl) timeEl.value = pad(now0.getHours()) + ":" + pad(now0.getMinutes());
@@ -28780,7 +28904,10 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
      spelling. Two patterns of one route whose sequences differ
      only by a qualifier place still differ in the rest of the
      sequence, so this cannot merge different workings. */
+  var gtfsSigNameCache = {};
   function gtfsSigName(nm){
+    var cached = gtfsSigNameCache[nm];
+    if(cached !== undefined) return cached;
     var s = String(nm || "");
     try { s = s.normalize("NFKC"); } catch(e){}
     s = s.replace(/ヶ/g, "ケ").replace(/ヵ/g, "カ");
@@ -28791,6 +28918,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       return ((a ? kan[a] : 1) * 10 + (b ? kan[b] : 0)) + "丁目";
     });
     s = s.replace(/([一二三四五六七八九])丁目/g, function(m, a){ return kan[a] + "丁目"; });
+    gtfsSigNameCache[nm] = s;
     return s;
   }
   function gtfsSig(op, route, names){
@@ -28976,13 +29104,13 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         });
         /* Map-diagram pattern pool (gmap / allmap / monitor map):
            append in catalogue row shape when that asset is in. */
-        if(window.CATALOG_GTFS_ROUTES){
-          window.CATALOG_GTFS_ROUTES.push([
-            viaKey, route, originName + "〜" + dest, 0, 1,
-            idxs.map(function(ix){ return [stops[ix][0], stops[ix][1], stops[ix][2]]; }),
-            feed.name
-          ]);
-        }
+        var catalogRow = [
+          viaKey, route, originName + "〜" + dest, 0, 1,
+          idxs.map(function(ix){ return [stops[ix][0], stops[ix][1], stops[ix][2]]; }),
+          feed.name
+        ];
+        if(window.CATALOG_GTFS_ROUTES) window.CATALOG_GTFS_ROUTES.push(catalogRow);
+        else (window.__catalogGtfsPending = window.__catalogGtfsPending || []).push(catalogRow);
       });
     });
     if(addedPatterns || mergedTripIds || addedReadings){
@@ -30034,6 +30162,18 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
   var pill = document.getElementById("bgLoading");
   if(pill) pill.style.display = "none";
   var GROUPS = {
+    /* Text search + transfer guide need only the GTFS departure
+       data. Loading the pole database and map-pattern catalogues
+       (~3 MB of JS) before a transfer search wasted the phone
+       memory the search itself needs (user report 2026-12-12:
+       every transfer query failed on a real device), so those
+       load only for the route-map / map features. */
+    search: {
+      label: "検索データを読み込み中…もう少し待ってね",
+      files: [
+        "assets/gtfs-routes.js"
+      ]
+    },
     data: {
       label: "検索データを読み込み中…もう少し待ってね",
       files: [
@@ -30087,6 +30227,12 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     sc.src = src;
     sc.onload = sc.onerror = function(){
       fileDone[src] = true;
+      /* GTFS catalog rows registered before the catalogue asset
+         loaded (search group first) join it now. */
+      if(src === "assets/catalog-patterns.js" && window.CATALOG_GTFS_ROUTES && window.__catalogGtfsPending){
+        window.__catalogGtfsPending.forEach(function(row){ window.CATALOG_GTFS_ROUTES.push(row); });
+        window.__catalogGtfsPending = null;
+      }
       /* Yield between files so a tap or scroll can paint. */
       setTimeout(function(){ loadFiles(files, i + 1, done); }, 0);
     };
@@ -30112,7 +30258,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     loadFiles(GROUPS[group].files, 0, function(){
       groupState[group] = "done";
       loadingCount--;
-      if(group === "map" || group === "data") window.__bgDataLoaded = true;
+      if(group === "map" || group === "data" || group === "search") window.__bgDataLoaded = true;
       hidePillIfIdle();
       var q = groupQueue[group] || [];
       groupQueue[group] = [];
@@ -30120,6 +30266,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     });
   }
   window.__ensureData = function(cb){ ensure("data", cb); };
+  window.__ensureSearch = function(cb){ ensure("search", cb); };
   window.__ensureMap = function(cb){ ensure("map", cb); };
   window.__ensureTrain = function(cb){ ensure("train", cb); };
   /* Stubs for entry points other scripts call before the map
@@ -30172,8 +30319,8 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
   }
   gateForm("pmapForm", "map");
   gateForm("gmapForm", "map");
-  gateForm("aiForm", "data");
-  gateForm("tfForm", "data");
+  gateForm("aiForm", "search");
+  gateForm("tfForm", "search");
   gateForm("rmapForm", "data");
   gateButton("pmapGpsBtn", "map");
   gateButton("gmapShinBtn", "map");
@@ -30181,12 +30328,12 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
   gateButton("modeTrainBtn", "train");
   /* Start loading a group as soon as the user reaches for its
      inputs, so by submit time the data is usually ready. */
-  [["aiInput","data"],["rmapInput","data"],["pmapInput","map"]].forEach(function(pair){
+  [["aiInput","search"],["rmapInput","data"],["pmapInput","map"]].forEach(function(pair){
     var el = document.getElementById(pair[0]);
     if(el) el.addEventListener("focus", function(){ ensure(pair[1]); });
   });
   var tfBar = document.getElementById("tfBar");
-  if(tfBar) tfBar.addEventListener("focusin", function(){ ensure("data"); });
+  if(tfBar) tfBar.addEventListener("focusin", function(){ ensure("search"); });
 })();
 </script>
 
