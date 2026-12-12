@@ -21862,10 +21862,22 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
      so the periodic re-renders do not reopen it until a new search. */
   var aiFullClosedQuery = "";
 
+  /* Memoised: the same stop names are normalised millions of
+     times while the transfer network is built and searched
+     (user report 2026-12-12: the first transfer search froze
+     for tens of seconds on a phone). Pure string -> string,
+     so the cache cannot change any result. */
+  var aiNormCache = new Map();
   function aiNorm(s){
     var t = String(s == null ? "" : s);
-    try{ t = t.normalize("NFKC"); }catch(e){}
-    return t.replace(/\s+/g, "").replace(/ヶ/g, "ケ").replace(/ヵ/g, "カ").replace(/ケ丘/g, "丘").replace(/が丘/g, "丘");
+    var hit = aiNormCache.get(t);
+    if(hit !== undefined) return hit;
+    var u = t;
+    try{ u = u.normalize("NFKC"); }catch(e){}
+    u = u.replace(/\s+/g, "").replace(/ヶ/g, "ケ").replace(/ヵ/g, "カ").replace(/ケ丘/g, "丘").replace(/が丘/g, "丘");
+    if(aiNormCache.size > 60000) aiNormCache.clear();
+    aiNormCache.set(t, u);
+    return u;
   }
   function aiDisp(s){ return String(s || "").replace(/新百合ケ丘/g, "新百合ヶ丘").replace(/百合ケ丘/g, "百合ヶ丘"); }
 
@@ -22122,10 +22134,31 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
      names, abbreviations (原店 → 原店前, 長沢 → 長沢中学校下), names with
      or without 駅／前 suffixes, and bracketed variants in the stop
      sequences (新百合ヶ丘駅〔南口〕). */
+  var aiCoreCache = new Map();
   function aiNameCore(nn){
-    return String(nn || "").replace(/〔[^〕]*〕/g, "").replace(/\([^)]*\)/g, "").replace(/（[^）]*）/g, "").replace(/【[^】]*】/g, "");
+    var t = String(nn || "");
+    var hit = aiCoreCache.get(t);
+    if(hit !== undefined) return hit;
+    var u = t.replace(/〔[^〕]*〕/g, "").replace(/\([^)]*\)/g, "").replace(/（[^）]*）/g, "").replace(/【[^】]*】/g, "");
+    if(aiCoreCache.size > 60000) aiCoreCache.clear();
+    aiCoreCache.set(t, u);
+    return u;
   }
+  /* Memoised wrapper: a loose-phrase transfer search asks this
+     for every stop call of every service (millions of calls,
+     ~10k distinct names), which alone took seconds. */
+  var aiPhraseMatchCache = new Map();
   function aiPhraseMatchesName(phrase, name){
+    if(!phrase || !name) return false;
+    var key = phrase + "\u0000" + name;
+    var hit = aiPhraseMatchCache.get(key);
+    if(hit !== undefined) return hit;
+    var r = aiPhraseMatchesNameInner(phrase, name);
+    if(aiPhraseMatchCache.size > 120000) aiPhraseMatchCache.clear();
+    aiPhraseMatchCache.set(key, r);
+    return r;
+  }
+  function aiPhraseMatchesNameInner(phrase, name){
     if(!phrase || !name) return false;
     var parts = String(name).split("・");
     for(var k = 0; k < parts.length; k++){
@@ -24709,8 +24742,24 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
        (the same physical bus family) share it. Ward-resolved
        same-stop joins and the verified TF_WALK_PAIRS walking
        transfers are unaffected. */
-    if(!w && (TF_PLACE_SPLIT[tfKeyOf(name)] || TF_AMBIG_WARDS[tfKeyOf(name)])) return tfKeyOf(name) + "|?route:" + (svc && svc.route ? svc.route : "");
-    return tfKeyOf(name) + "|" + w;
+    if(!w && (TF_PLACE_SPLIT[core] || TF_AMBIG_WARDS[core])) return core + "|?route:" + (svc && svc.route ? svc.route : "");
+    return core + "|" + w;
+  }
+  /* Per-service stop-key memo for the search hot loops: a deep
+     search asks for the key of every stop of every service it
+     expands, and the same departure is expanded again and
+     again. The key depends only on the service's route /
+     operator and the stop name, both fixed for a network
+     service, so caching per service object cannot change a
+     result. WeakMap: keys die with the network that owns the
+     services. */
+  var tfSvcKeyCache = new WeakMap();
+  function tfSvcStopKey(svc, ix){
+    var arr = tfSvcKeyCache.get(svc);
+    if(!arr){ arr = new Array(svc.names.length); tfSvcKeyCache.set(svc, arr); }
+    var k = arr[ix];
+    if(k === undefined){ k = tfStopKey(svc, svc.names[ix]); arr[ix] = k; }
+    return k;
   }
   /* Small station-entrance note appended after a stop name where
      the collected data supports it (user request 2026-12-07):
@@ -24807,6 +24856,19 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     var tfKey = dia + "|" + rinjiRefKey();
     if(tfCache[tfKey]) return tfCache[tfKey];
     var svcs = [], byStop = {}, coreKeys = {}, nameKeys = {};
+    /* Index-slot cache (user report 2026-12-12: the first
+       transfer search never returned on a phone). Resolving
+       every stop call of every departure through tfStopKey +
+       the group scan cost ~12 s of the ~14 s network build in
+       desktop profiling — most of it recomputing the same
+       (sequence, route, operator, stop index) slot tens of
+       thousands of times. A slot is resolved lazily on its
+       first real use, in the same iteration order as before,
+       so byStop / coreKeys / nameKeys creation order and every
+       group list are exactly what the uncached build produced;
+       later departures of the same pattern just push their
+       code into the resolved group. */
+    var seqSlotCache = new Map();
     AI_STOP_IDS.forEach(function(sid){
       buildList(dia, sid).forEach(function(d){
         /* Same Mizo11 single-source rule as the text search: through
@@ -24908,23 +24970,31 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
            scanning every departure of the day at every stop.
            coreKeys / nameKeys only map a name to the few
            byStop keys that carry it. */
+        var slotKey = svc.route + "|" + svc.opName;
+        var slotsByRoute = seqSlotCache.get(seq);
+        if(!slotsByRoute){ slotsByRoute = new Map(); seqSlotCache.set(seq, slotsByRoute); }
+        var slots = slotsByRoute.get(slotKey);
+        if(!slots){ slots = new Array(seq.names.length); slotsByRoute.set(slotKey, slots); }
         seq.names.forEach(function(nm, ix){
           if(times[ix] == null || ix >= 512) return;
-          var k = tfStopKey(svc, nm);
-          var groups = byStop[k];
-          if(!groups){
-            groups = byStop[k] = [];
-            var core = tfKeyOf(nm);
-            (coreKeys[core] = coreKeys[core] || []).push(k);
+          var g = slots[ix];
+          if(!g){
+            var k = tfStopKey(svc, nm);
+            var groups = byStop[k];
+            if(!groups){
+              groups = byStop[k] = [];
+              var core = tfKeyOf(nm);
+              (coreKeys[core] = coreKeys[core] || []).push(k);
+            }
+            var nn = aiNorm(nm);
+            var nk = nameKeys[nn] || (nameKeys[nn] = []);
+            if(nk.indexOf(k) < 0) nk.push(k);
+            for(var gi = 0; gi < groups.length; gi++){
+              if(groups[gi].names === seq.names && groups[gi].idx === ix){ g = groups[gi]; break; }
+            }
+            if(!g){ g = { names: seq.names, idx: ix, list: [] }; groups.push(g); }
+            slots[ix] = g;
           }
-          var nn = aiNorm(nm);
-          var nk = nameKeys[nn] || (nameKeys[nn] = []);
-          if(nk.indexOf(k) < 0) nk.push(k);
-          var g = null;
-          for(var gi = 0; gi < groups.length; gi++){
-            if(groups[gi].names === seq.names && groups[gi].idx === ix){ g = groups[gi]; break; }
-          }
-          if(!g){ g = { names: seq.names, idx: ix, list: [] }; groups.push(g); }
           g.list.push(svcId * 512 + ix);
         });
       });
@@ -25252,14 +25322,20 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         if(mode === "arr") return depT <= tMins && depT >= tMins - 720 && catchable(depT);
         return depT >= lastDep1 - 720;
       });
+      /* Hard time budget as well as the count cap: whatever has
+         been found by then is used, and the deep search below
+         still covers a join this budget cut short. A search
+         must always come back (user report 2026-12-12). */
+      var joinStart = Date.now();
       for(var li1 = 0; li1 < legs1Win.length && xfers.length < 3000; li1++){
+        if((li1 & 63) === 0 && li1 > 0 && Date.now() - joinStart > 3500) break;
         var L = legs1Win[li1];
         for(var xi = L.oi + 1; xi < L.svc.names.length; xi++){
           if(L.svc.times[xi] == null) continue;
           var arrT = L.svc.times[xi];
           if(mode === "dep" && arrT > bestArr + 180) continue;
           if(mode === "arr" && arrT >= tMins) continue;
-          var groups = [{ groups: net.byStop[tfStopKey(L.svc, L.svc.names[xi])] || [], walk: 0 }];
+          var groups = [{ groups: net.byStop[tfSvcStopKey(L.svc, xi)] || [], walk: 0 }];
           tfWalkPairsFor(L.svc.names[xi]).forEach(function(wp){
             /* A pair whose target core is the alighting stop's own
                core links qualifier variants of one name; those are
@@ -25432,7 +25508,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       var legsAt = {}, costAt = {};
       var heap = mkHeap(function(a, b){ return a[0] !== b[0] ? a[0] < b[0] : (a[1] !== b[1] ? a[1] < b[1] : a[2] < b[2]); });
       legs1.forEach(function(L){
-        var k0 = tfStopKey(L.svc, L.svc.names[L.oi]);
+        var k0 = tfSvcStopKey(L.svc, L.oi);
         originKeys[k0] = true; nodeName[k0] = L.svc.names[L.oi];
         if(dist[k0] == null){ dist[k0] = tMins; legsAt[k0] = 0; costAt[k0] = tMins; heap.push([tMins, tMins, 0, k0]); }
       });
@@ -25461,7 +25537,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
           for(var j = en.idx + 1; j < svc.names.length; j++){
             if(svc.times[j] == null) continue;
             if(svc.times[j] > horizonF) break;
-            var yk = tfStopKey(svc, svc.names[j]);
+            var yk = tfSvcStopKey(svc, j);
             var nl = legsAt[key] + 1;
             var nc = svc.times[j] + nl * TF_LEG_PEN;
             if(costAt[yk] != null && (costAt[yk] < nc || (costAt[yk] === nc && (dist[yk] < svc.times[j] || (dist[yk] === svc.times[j] && legsAt[yk] <= nl))))) continue;
@@ -25498,7 +25574,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       svc.names.forEach(function(nm, ix){
         if(svc.times[ix] == null) return;
         if(nameIsDest(nm, svc)){
-          var k = tfStopKey(svc, nm);
+          var k = tfSvcStopKey(svc, ix);
           destKeys[k] = true; nodeNameR[k] = nm;
           if(lim[k] == null){ lim[k] = L0; legsR[k] = 0; costRAt[k] = -L0; heapR.push([-L0, L0, 0, k]); }
         }
@@ -25538,7 +25614,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         for(var i2 = 0; i2 < c.idx; i2++){
           if(svc.times[i2] == null) continue;
           if(svc.times[i2] < horizonR) continue;
-          var xk = tfStopKey(svc, svc.names[i2]);
+          var xk = tfSvcStopKey(svc, i2);
           var nlR = legsR[lk] + 1;
           var ncR = nlR * TF_LEG_PEN - svc.times[i2];
           if(costRAt[xk] != null && (costRAt[xk] < ncR || (costRAt[xk] === ncR && (lim[xk] > svc.times[i2] || (lim[xk] === svc.times[i2] && legsR[xk] <= nlR))))) continue;
@@ -26020,12 +26096,31 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     });
     tfLastRes = null; tfOpenIdx = -1; tfOpenLeg = -1; tfSortMode = null;
   }
+  /* Searching state (user report 2026-12-12: the transfer guide
+     gave no sign of life for seconds — the search itself is
+     synchronous, so without yielding first the browser never
+     painted anything and the tap looked dead). tfRun paints
+     the searching message and disables the button, then runs
+     the search on the next frame. A submit that arrives while
+     a search is running is not lost: it re-runs once with the
+     latest inputs. */
+  var tfSearching = false, tfRunAgain = false;
   function tfRun(){
     var fromEl = document.getElementById("tfFrom"), toEl = document.getElementById("tfTo"), timeEl = document.getElementById("tfTime");
     var box = document.getElementById("tfResults");
     var oTxt = fromEl ? fromEl.value.trim() : "", dTxt = toEl ? toEl.value.trim() : "";
     ["tfFromSug", "tfToSug"].forEach(function(id){ var s = document.getElementById(id); if(s) s.innerHTML = ""; });
     if(!oTxt || !dTxt){ if(box) box.innerHTML = '<div class="tf-msg">出発のバス停と目的地の両方を入力してください。</div>'; return; }
+    if(tfSearching){ tfRunAgain = true; return; }
+    tfSearching = true;
+    var goBtn = document.querySelector("#tfForm .tf-go");
+    if(goBtn){ goBtn.disabled = true; goBtn.textContent = "調べています…"; }
+    if(box) box.innerHTML = '<div class="tf-msg" role="status">乗換を調べています…</div>';
+    var bar0 = document.getElementById("tfBar");
+    if(bar0) bar0.scrollIntoView({ behavior: "smooth", block: "start" });
+    setTimeout(function(){ tfRunSearch(oTxt, dTxt, timeEl, goBtn); }, 30);
+  }
+  function tfRunSearch(oTxt, dTxt, timeEl, goBtn){
     var now = new Date();
     var targetDate = tfSelectedDate();
     var targetIsToday = tfIsTodayDate(targetDate);
@@ -26043,11 +26138,20 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
        their service dates. */
     var prevRef = RINJI_REF_DATE;
     RINJI_REF_DATE = targetDate;
-    var res = tfSearch(aiDisp(oTxt), isDestSet ? "" : aiDisp(dTxt), isDestSet, tfMode, tMins, targetDate);
+    var res = null;
+    try {
+      res = tfSearch(aiDisp(oTxt), isDestSet ? "" : aiDisp(dTxt), isDestSet, tfMode, tMins, targetDate);
+    } catch(e){
+      /* Never leave the searching message up forever: a failed
+         search says so and the button comes back. */
+      var box2 = document.getElementById("tfResults");
+      if(box2) box2.innerHTML = '<div class="tf-msg">調べられませんでした。もう一度「乗換を調べる」を押してみてください。</div>';
+    }
     RINJI_REF_DATE = prevRef;
-    tfRender(res, oTxt, dTxt, tfMode);
-    var bar = document.getElementById("tfBar");
-    if(bar) bar.scrollIntoView({ behavior: "smooth", block: "start" });
+    if(res) tfRender(res, oTxt, dTxt, tfMode);
+    tfSearching = false;
+    if(goBtn){ goBtn.disabled = false; goBtn.textContent = "乗換を調べる"; }
+    if(tfRunAgain){ tfRunAgain = false; tfRun(); }
   }
   (function(){
     var resEl = document.getElementById("tfResults");
@@ -28810,8 +28914,26 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         var viaKey = "gtfs-" + feed.op + "-" + pi;
         GTFS_SEQ[viaKey] = { names: names, offs: offs };
         var originName = names[0];
-        var stopId = "gtfs-" + feed.op + "-" + idxs[0];
-        if(!GTFS_STOP_NAMES[stopId]){
+        /* Same-place collected-board alias (user report 2026-12-12:
+           the Shin-Tsunashima board showed only the Yokohama City
+           59). A collected board stop keeps its own id, so GTFS
+           origin patterns at the same place registered under a
+           separate gtfs-* id and never reached that board: at
+           Shin-Tsunashima the Tokyu Nichi81 / Nichi92 / Nichi93
+           and the Yokohama City 13 were missing, and at Tsunashima
+           the Tokyu Tsuna47-50 / 71-74 / 79 likewise. Both are
+           verified same-place aliases (Shin-Tsunashima origin
+           coordinates agree across the feeds: Yokohama City
+           35.53612,139.63623 / Tokyu 35.53610,139.63617; Tsunashima
+           patterns are Tokyu-only, the collected board's operator,
+           and its collected Jo01 / Tsuna44 / Tsuna45 patterns still
+           signature-dedup above, so nothing doubles). Only stops
+           verified this way are aliased — a general name match
+           would re-merge same-name stops at different places. */
+        var GTFS_BOARD_ALIAS = { "新綱島駅": "shintsunashima", "綱島駅": "tsunashima" };
+        var aliasId = GTFS_BOARD_ALIAS[originName] || null;
+        var stopId = aliasId || ("gtfs-" + feed.op + "-" + idxs[0]);
+        if(!aliasId && !GTFS_STOP_NAMES[stopId]){
           GTFS_STOP_NAMES[stopId] = originName;
           AI_STOP_IDS.push(stopId);
           addedStops++;
