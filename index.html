@@ -321,7 +321,7 @@
      The monitor is position:fixed and only ever shown while a
      ride is active, so exempting it changes nothing on the
      unselected start screen itself. */
-  html.stop-unselected #appView > *:not(#publicHeader):not(#stopBar):not(#selectBanner):not(#aiBar):not(#tfBar):not(#vtestBar):not(#areasBar):not(#routeMapBar):not(#routeMapView):not(#poleMapBar):not(#poleMapView):not(#gmapBar):not(#gmapView):not(#allMapBar):not(#allMapView):not(#backBar):not(#rideMonitor){display:none !important}
+  html.stop-unselected #appView > *:not(#publicHeader):not(#stopBar):not(#selectBanner):not(#aiBar):not(#tfBar):not(#areasBar):not(#routeMapBar):not(#routeMapView):not(#poleMapBar):not(#poleMapView):not(#gmapBar):not(#gmapView):not(#allMapBar):not(#allMapView):not(#backBar):not(#rideMonitor){display:none !important}
   /* The stop selector, the text search and the transfer guide live
      ONLY on the first (pick-a-stop) screen — same treatment as the
      coverage areas (user request 2026-12-07). Once a departure board
@@ -330,34 +330,10 @@
   html:not(.stop-unselected) #stopBar,
   html:not(.stop-unselected) #aiBar,
   html:not(.stop-unselected) #tfBar,
-  html:not(.stop-unselected) #vtestBar,
   html:not(.stop-unselected) #routeMapBar,
   html:not(.stop-unselected) #poleMapBar,
   html:not(.stop-unselected) #allMapBar,
   html:not(.stop-unselected) #gmapBar{display:none}
-  /* Voice-recognition TEST mode (user request 2026-12-09): a bar
-     on the pick-a-stop screen that runs the SAME stop-name
-     matching as the ride monitor's voice control against every
-     stop the app knows, so stop names can be said aloud
-     and see what the recogniser heard and whether it matched —
-     no ride, no monitor needed. */
-  .vtest-bar{margin-top:10px;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:10px 12px 11px}
-  html.stop-unselected #vtestBar{flex:0 0 auto}
-  .vtest-head{display:flex;gap:8px;align-items:center}
-  .vtest-title{font-size:13.5px;font-weight:900;letter-spacing:.03em;line-height:1.25;flex:1 1 auto}
-  .vtest-note{font-size:12px;font-weight:700;color:var(--muted);line-height:1.55;margin:7px 0 0}
-  .vtest-btn{appearance:none;width:100%;margin-top:9px;border:1px solid #8a6d00;background:#241b02;color:#ffd23e;border-radius:10px;padding:10px 12px;font-size:14.5px;font-weight:900;cursor:pointer;min-height:44px;font-family:inherit;line-height:1.3}
-  .vtest-btn.on{border-color:#7a2020;background:#2b0d0d;color:#ffc9c9}
-  .vtest-btn:active{transform:scale(.98)}
-  .vtest-status{font-size:12.5px;font-weight:700;color:var(--muted);line-height:1.55;margin-top:8px}
-  .vtest-status.live{color:#a9e8c3}
-  .vtest-log{margin-top:8px;display:flex;flex-direction:column;gap:6px}
-  .vtest-entry{border:1px solid var(--line2);background:var(--panel2);border-radius:9px;padding:8px 11px;font-size:13px;line-height:1.55}
-  .vtest-entry .vt-heard{color:var(--text);font-weight:700;overflow-wrap:break-word}
-  .vtest-entry .vt-kana{color:var(--muted);font-size:12px;overflow-wrap:break-word}
-  .vtest-entry .vt-hit{color:#3ddc84;font-weight:900}
-  .vtest-entry .vt-miss{color:#ff9d9d;font-weight:900}
-  .vtest-entry .vt-dep{color:var(--amber);font-weight:900}
   .back-bar{margin-top:12px}
   #backBar{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
   /* Universal "1つ前に戻る" button (user request 2026-12-07, revised
@@ -1583,7 +1559,6 @@
   html.rmap-on #stopBar,
   html.rmap-on #aiBar,
   html.rmap-on #tfBar,
-  html.rmap-on #vtestBar,
   html.rmap-on #areasBar,
   html.rmap-on #routeMapBar,
   html.rmap-on #poleMapBar,
@@ -1609,7 +1584,6 @@
   html.pmap-on #stopBar,
   html.pmap-on #aiBar,
   html.pmap-on #tfBar,
-  html.pmap-on #vtestBar,
   html.pmap-on #areasBar,
   html.pmap-on #routeMapBar,
   html.pmap-on #poleMapBar,
@@ -1696,7 +1670,6 @@
   html.gmap-on #stopBar,
   html.gmap-on #aiBar,
   html.gmap-on #tfBar,
-  html.gmap-on #vtestBar,
   html.gmap-on #areasBar,
   html.gmap-on #routeMapBar,
   html.gmap-on #poleMapBar,
@@ -1752,7 +1725,6 @@
   html.amap-on #stopBar,
   html.amap-on #aiBar,
   html.amap-on #tfBar,
-  html.amap-on #vtestBar,
   html.amap-on #areasBar,
   html.amap-on #routeMapBar,
   html.amap-on #poleMapBar,
@@ -2215,7 +2187,7 @@
       var(--bg);
   }
   /* Glass panels with a neon edge on the main cards */
-  .plat-bar,.tt-card,.vtest-bar,#areasBar,.rmap-diagram{
+  .plat-bar,.tt-card,#areasBar,.rmap-diagram{
     background:linear-gradient(165deg, rgba(79,227,255,.055), rgba(79,227,255,0) 46%), var(--panel);
     border-color:rgba(96,165,250,.34);
     box-shadow:0 0 0 1px rgba(79,227,255,.05), 0 10px 30px rgba(0,0,0,.5);
@@ -2440,16 +2412,6 @@
     </form>
     <div class="tf-results" id="tfResults" aria-live="polite"></div>
     <div class="tf-saved" id="tfSavedBox" aria-live="polite"></div>
-  </div>
-
-  <div class="vtest-bar" id="vtestBar" aria-label="音声認識テスト">
-    <div class="vtest-head">
-      <div class="vtest-title">音声認識テスト</div>
-    </div>
-    <p class="vtest-note">バスに乗っていなくても、停留所名を声に出して音声認識の一致を試せます。車内モニターと同じ判定で、聞き取れた言葉と、一致した停留所（または一致なし）を表示します。「発車します」の検出も試せます。</p>
-    <button class="vtest-btn" id="vtestBtn" type="button" aria-pressed="false">テスト開始（マイクON）</button>
-    <div class="vtest-status" id="vtestStatus" aria-live="polite"></div>
-    <div class="vtest-log" id="vtestLog" aria-live="polite"></div>
   </div>
 
   <div id="routeMapView" aria-label="路線図">
@@ -16028,9 +15990,18 @@ var TOEI88_SEQ = {
        customDeps keeps that board to the same spelling's
        services. */
     var jname = nm, jdisp = null;
-    if(d && (TF_AMBIG_WARDS[aiNameCore(aiNorm(nm))] || TF_PLACE_CLUSTERS[aiNameCore(aiNorm(nm))])){
-      var jw = aiWardOfDep(d, nm);
-      if(jw){ jname = aiNameCore(nm) + "（" + jw + "）"; jdisp = jname; }
+    var jCore = aiNameCore(aiNorm(nm));
+    var jAmbig = (typeof TF_AMBIG_WARDS !== "undefined" && TF_AMBIG_WARDS[jCore]) ||
+      (typeof TF_PLACE_CLUSTERS !== "undefined" && TF_PLACE_CLUSTERS[jCore]);
+    if(jAmbig && !tfPlaceQualOf(nm)){
+      /* A same-name stop in different places （税務署前 = Tokyu in
+         Ota vs Keio in Hino) must only ever open ITS place's
+         board. When this bus's place cannot be pinned, offer no
+         jump at all — a bare-name jump opened the merged board
+         with both operators' buses (user report 2026-12-12). */
+      var jw = d ? aiWardOfDep(d, nm) : "";
+      if(!jw) return null;
+      jname = aiNameCore(nm) + "（" + jw + "）"; jdisp = jname;
     }
     if(currentStop === "custom" && aiNameExactEq(customStopName, jname)){
       var oq = aiWardQualifier(customStopName), jq = aiWardQualifier(jname);
@@ -16060,9 +16031,22 @@ var TOEI88_SEQ = {
       var isB = i===bi && !d._termArr, isT = i===seq.names.length-1, isBefore = i<bi && !d._termArr;
       var jt = stopJumpFor(seq.names[i], d);
       if(jt) anyJump = true;
+      var sDisp = seq.names[i];
+      if(!jt){
+        /* Boarding / terminus rows have no jump, but a same-name
+           stop still carries its place label （税務署前（京王バス）)
+           so the panel never shows the bare merged name. */
+        var sCore = aiNameCore(aiNorm(sDisp));
+        if(((typeof TF_AMBIG_WARDS !== "undefined" && TF_AMBIG_WARDS[sCore]) ||
+            (typeof TF_PLACE_CLUSTERS !== "undefined" && TF_PLACE_CLUSTERS[sCore])) &&
+           !(typeof tfPlaceQualOf === "function" && tfPlaceQualOf(sDisp))){
+          var sw = aiWardOfDep(d, sDisp);
+          if(sw) sDisp = aiNameCore(sDisp) + "（" + sw + "）";
+        }
+      }
       var nameHtml = jt
         ? '<button type="button" class="s-name s-jump" '+(jt.id ? 'data-sjump-id="'+esc(jt.id)+'"' : 'data-sjump-name="'+esc(jt.name)+'"')+' title="'+esc(jt.disp || seq.names[i])+'の発車標を開く">'+esc(jt.disp || seq.names[i])+'<span class="s-jump-mark" aria-hidden="true">›</span></button>'
-        : '<span class="s-name">'+esc(seq.names[i])+'</span>';
+        : '<span class="s-name">'+esc(sDisp)+'</span>';
       nameHtml += stopNoteHtml(seq.names[i]);
       html += '<div class="stop-item'+(isB?' is-board':'')+(isT?' is-term':'')+(isBefore?' is-before':'')+'">' +
         '<span class="s-dot" aria-hidden="true"></span>' +
@@ -17543,7 +17527,6 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     var snap = {};
     for(var k in d) snap[k] = d[k];
     voiceStop();
-    vtestStop();
     gpsStop();
     rideState = { dep: snap, seq: seq, bi: bi, startedAt: Date.now(), voiceOn: false, voiceIdx: null, voiceName: "", voiceErr: "", departUntil: 0, voiceAt: 0, voiceHeard: "", voiceHeardAt: 0, voiceLastAt: 0, voiceRetry: 0, voiceLastErr: "", voiceSince: 0, voiceSpawnAt: 0, voiceGot: false, voiceFastEnds: 0, voiceLive: false, manBack: 0, manAt: 0, voiceDelay: 0, voiceBackAt: 0, gpsOn: false, gpsIdx: null, gpsFrac: null, gpsAt: 0, gpsErr: "", gpsLat: null, gpsLng: null, gpsAcc: null, gpsDist: null, gpsDelay: 0 };
     document.documentElement.classList.add("ride-on");
@@ -18773,197 +18756,6 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     }
     if(rideState) rideState.voiceOn = false;
   }
-  /* ===== Voice-recognition TEST mode (user request 2026-12-09) =====
-     A standalone recogniser on the pick-a-stop screen: the user
-     says a stop name aloud and sees (1) what the recogniser
-     heard, (2) its reading conversion, and (3) whether the SAME
-     matching the ride monitor uses (voiceCandsFor candidates over
-     voiceNormTxt / voiceToKana, short-core uniqueness included)
-     matches a stop — here against every stop name in STOP_YOMI,
-     since there is no ride sequence. 「発車します」 detection is
-     reported too. Nothing here touches rideState; starting a
-     ride stops the test (see startRide), and the test's own
-     recogniser never runs while a ride is on. In-memory only. */
-  var vtestOn = false, vtestRec = null, vtestSession = 0, vtestPool = null;
-  function vtestBuildPool(){
-    if(vtestPool) return vtestPool;
-    var names = Object.keys(STOP_YOMI || {});
-    var pool = names.map(function(nm){ return { name: nm, cands: voiceCandsFor(nm) }; });
-    /* A short (< 3 chars) core may only fire when no OTHER stop's
-       candidate contains it — the same uniqueness rule as
-       voiceMatchStop's shortCoreOk, over the whole pool. */
-    pool.forEach(function(p, pi){
-      p.cands.forEach(function(c){
-        if(!c.core || c.t.length >= 3){ c.ok = true; return; }
-        c.ok = true;
-        for(var k = 0; k < pool.length && c.ok; k++){
-          if(k === pi) continue;
-          for(var m = 0; m < pool[k].cands.length; m++){
-            if(pool[k].cands[m].t.indexOf(c.t) >= 0){ c.ok = false; break; }
-          }
-        }
-      });
-    });
-    vtestPool = pool;
-    return pool;
-  }
-  function vtestMatch(text){
-    if(!text) return null;
-    var hay = voiceNormTxt(text);
-    if(!hay) return null;
-    var hayK = voiceFoldKana(voiceToKana(text));
-    var pool = vtestBuildPool();
-    var best = null, bestPos = Infinity, bestLen = -1;
-    for(var i = 0; i < pool.length; i++){
-      var cands = pool[i].cands;
-      for(var ci = 0; ci < cands.length; ci++){
-        var cand = cands[ci];
-        if(cand.core && cand.t.length < 3 && !cand.ok) continue;
-        var pos = hay.indexOf(cand.t), len = cand.t.length;
-        if(pos < 0 && !/[一-龯]/.test(cand.t)){
-          var fk = voiceFoldKana(cand.t);
-          pos = hayK.indexOf(fk); len = fk.length;
-        }
-        if(pos >= 0 && (pos < bestPos || (pos === bestPos && len > bestLen))){
-          bestPos = pos; bestLen = len; best = pool[i].name;
-        }
-      }
-    }
-    /* Heard-phrase aliases, same rule as the ride monitor
-       (see VOICE_HEARD_ALIAS). */
-    if(!best){
-      var aliasName = voiceAliasTarget(hay, hayK);
-      if(aliasName){
-        for(var ai = 0; ai < pool.length; ai++)
-          if(pool[ai].name === aliasName){ best = aliasName; break; }
-        if(!best){
-          for(var ai6 = 0; ai6 < pool.length; ai6++)
-            if(voiceAliasStopEq(pool[ai6].name, aliasName)){ best = pool[ai6].name; break; }
-        }
-      }
-    }
-    /* Fuzzy last resort, same rule as the ride monitor
-       (see voiceFuzzyKana / voiceFuzzyKanji). */
-    if(!best){
-      var fzItems = pool.map(function(p){ return { key: p.name, cands: p.cands }; });
-      best = voiceFuzzyKana(fzItems, hayK);
-      if(!best) best = voiceFuzzyKanji(fzItems, hay);
-      if(!best) best = voiceFuzzyMixed(fzItems, hayK);
-      if(!best) best = voiceOkuriScan(fzItems, hay);
-    }
-    return best;
-  }
-  function vtestEls(){
-    return {
-      btn: document.getElementById("vtestBtn"),
-      status: document.getElementById("vtestStatus"),
-      log: document.getElementById("vtestLog")
-    };
-  }
-  function vtestSetStatus(txt, live){
-    var el = vtestEls().status;
-    if(!el) return;
-    el.textContent = txt || "";
-    el.className = "vtest-status" + (live ? " live" : "");
-  }
-  function vtestAddEntry(heard, kana, hitName, isDep){
-    var log = vtestEls().log;
-    if(!log) return;
-    var div = document.createElement("div");
-    div.className = "vtest-entry";
-    var h = '<div class="vt-heard">聞き取り：「' + esc(heard) + '」</div>';
-    if(kana && kana !== heard) h += '<div class="vt-kana">読み変換：' + esc(kana) + '</div>';
-    if(isDep) h += '<div class="vt-dep">「発車します」を検出しました（モニターでは発車画面になります）</div>';
-    if(hitName) h += '<div class="vt-hit">一致：' + esc(hitName) + '</div>';
-    else if(!isDep) h += '<div class="vt-miss">一致する停留所はありませんでした</div>';
-    div.innerHTML = h;
-    log.insertBefore(div, log.firstChild);
-    while(log.children.length > 8) log.removeChild(log.lastChild);
-  }
-  function vtestHandleResult(e){
-    var texts = [], joined = "";
-    for(var i = e.resultIndex; i < e.results.length; i++){
-      var res = e.results[i];
-      if(!res.isFinal) continue;
-      for(var j = 0; j < res.length; j++){
-        var tr = res[j] && res[j].transcript ? String(res[j].transcript) : "";
-        if(tr) texts.push(tr);
-      }
-      if(res[0] && res[0].transcript) joined += res[0].transcript;
-    }
-    if(joined) texts.push(joined);
-    if(!texts.length) return;
-    var heardDisp = String(joined || texts[0]).replace(/\s+/g, "");
-    var isDep = false, hit = null;
-    for(var t = 0; t < texts.length; t++){
-      if(voiceIsDeparture(texts[t])){ isDep = true; break; }
-    }
-    if(!isDep){
-      for(var u = 0; u < texts.length; u++){
-        hit = vtestMatch(texts[u]);
-        if(hit) break;
-      }
-    }
-    vtestAddEntry(heardDisp, voiceToKana(heardDisp), hit, isDep);
-    vtestSetStatus("聞き取り中です。停留所名を声に出してみてください", true);
-  }
-  function vtestSpawn(sess){
-    if(!vtestOn || sess !== vtestSession) return;
-    if(vtestRec){ var old = vtestRec; vtestRec = null; try{ old.onresult = null; old.onend = null; old.onerror = null; old.abort(); }catch(e){} }
-    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if(!SR){ vtestStop("この環境では音声認識（Web Speech API）が使えません"); return; }
-    var rec;
-    try{ rec = new SR(); }catch(e){ vtestStop("音声認識を開始できませんでした"); return; }
-    rec.lang = "ja-JP";
-    rec.continuous = true;
-    rec.interimResults = false;
-    try{ rec.maxAlternatives = 3; }catch(e){}
-    rec.onresult = function(ev){ if(sess === vtestSession) vtestHandleResult(ev); };
-    rec.onerror = function(ev){
-      if(sess !== vtestSession) return;
-      var err = ev && ev.error ? String(ev.error) : "";
-      if(err === "not-allowed" || err === "service-not-allowed"){
-        vtestStop("マイクの使用が許可されませんでした。ブラウザの設定でマイクを許可してから、もう一度テスト開始を押してください");
-      } else if(err && err !== "no-speech" && err !== "aborted"){
-        vtestSetStatus("聞き取り中です（エラー：" + err + " が出ましたが続けています）", true);
-      }
-    };
-    rec.onend = function(){
-      if(sess !== vtestSession || !vtestOn) return;
-      setTimeout(function(){ vtestSpawn(sess); }, 350);
-    };
-    vtestRec = rec;
-    try{ rec.start(); }catch(e){
-      setTimeout(function(){ vtestSpawn(sess); }, 350);
-    }
-  }
-  function vtestStart(){
-    if(!voiceSupported()){
-      vtestSetStatus("この環境では音声認識（Web Speech API）が使えないため、テストできません", false);
-      return;
-    }
-    if(rideState){ vtestSetStatus("乗車モニター表示中はテストできません", false); return; }
-    vtestOn = true;
-    vtestSession++;
-    var btn = vtestEls().btn;
-    if(btn){ btn.textContent = "テスト終了（マイクOFF）"; btn.classList.add("on"); btn.setAttribute("aria-pressed", "true"); }
-    vtestSetStatus("聞き取り中です。停留所名を声に出してみてください", true);
-    vtestSpawn(vtestSession);
-  }
-  function vtestStop(msg){
-    vtestOn = false;
-    vtestSession++;
-    if(vtestRec){ var r = vtestRec; vtestRec = null; try{ r.onresult = null; r.onend = null; r.onerror = null; r.stop(); }catch(e){} }
-    var btn = vtestEls().btn;
-    if(btn){ btn.textContent = "テスト開始（マイクON）"; btn.classList.remove("on"); btn.setAttribute("aria-pressed", "false"); }
-    if(msg) vtestSetStatus(msg, false);
-    else if(vtestEls().status) vtestSetStatus("", false);
-  }
-  (function(){
-    var btn = document.getElementById("vtestBtn");
-    if(btn) btn.addEventListener("click", function(){ if(vtestOn) vtestStop(); else vtestStart(); });
-    if(!voiceSupported()) vtestSetStatus("この環境では音声認識（Web Speech API）が使えないため、テストできません", false);
-  })();
   /* Background recovery: on iOS, locking the screen or switching
      apps suspends the recogniser, and its onend may never fire —
      the rider comes back to voiceOn=true with a dead microphone
@@ -23413,6 +23205,25 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
      and the timetable all work exactly like any other stop's. */
   function aiOpenCustomStop(name){
     if(!name) return;
+    /* Never open a merged board for a bare same-name stop
+       （税務署前 without its operator): send the user to the AI
+       search picker, which offers each place separately. This
+       also covers restored navigation state from before the
+       places were split. */
+    var bareCore = aiNameCore(aiNorm(name));
+    if(!aiWardQualifier(name) &&
+       ((typeof TF_AMBIG_WARDS !== "undefined" && TF_AMBIG_WARDS[bareCore]) ||
+        (typeof TF_PLACE_CLUSTERS !== "undefined" && TF_PLACE_CLUSTERS[bareCore])) &&
+       aiNameCore(name) === bareCore){
+      var aiInp0 = document.getElementById("aiInput");
+      if(aiInp0) aiInp0.value = name;
+      currentStop = "none";
+      syncStopUI();
+      aiRun(name);
+      var aiBar0 = document.getElementById("aiBar");
+      if(aiBar0) aiBar0.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
     currentStop = "custom";
     boardFromSearch = true;
     boardDestFilter = "all";
@@ -23459,7 +23270,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
        board that opens is this pole's place only — never the
        merged namesake board (full same-name audit 2026-12-12). */
     var clCore = aiNameCore(aiNorm(nm));
-    var cls = TF_PLACE_CLUSTERS[clCore];
+    var cls = (typeof TF_PLACE_CLUSTERS !== "undefined") ? TF_PLACE_CLUSTERS[clCore] : null;
     if(cls && typeof lat === "number" && typeof lon === "number"){
       var best = null, bestD = Infinity;
       cls.forEach(function(c){
@@ -23470,7 +23281,12 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       });
       if(best && bestD <= 1500 * 1500)
         return { name: aiNameCore(nm) + "（" + best[2] + "）" };
+      /* A same-name pole far from every known cluster is a
+         different place again: no board rather than the merged
+         namesake board. */
+      return null;
     }
+    if(cls) return null;
     if(ex.board){
       /* Same place guard as stopJumpFor: a core-resolved board id
          whose spelling carries a different municipality qualifier
@@ -24990,7 +24806,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
        （臨時便） belong to the selected date only. */
     var tfKey = dia + "|" + rinjiRefKey();
     if(tfCache[tfKey]) return tfCache[tfKey];
-    var svcs = [], byStop = {}, byCore = {}, byName = {};
+    var svcs = [], byStop = {}, coreKeys = {}, nameKeys = {};
     AI_STOP_IDS.forEach(function(sid){
       buildList(dia, sid).forEach(function(d){
         /* Same Mizo11 single-source rule as the text search: through
@@ -25078,19 +24894,110 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
              and its late-night mark (深夜バスは運賃倍額). */
           via: d.via || "", night: !!d.mark,
           platNum: platM ? platM[1] : null, startHere: !!(d.start || d.sekishitaOrg || d.campus || d.ustart) };
+        var svcId = svcs.length;
         svcs.push(svc);
+        /* Lightweight index (user report 2026-12-12: a long
+           transfer search froze / reloaded the page). The old
+           index stored three {svc, idx} objects per stop call
+           (byStop + byCore + byName) — millions of objects for
+           the whole network. Now each call is one small integer
+           code (svcId * 512 + stop index) in ONE list, grouped
+           by pattern (same stop sequence + boarding index) and
+           sorted by time, so a search can binary-search the
+           first / last departure of each pattern instead of
+           scanning every departure of the day at every stop.
+           coreKeys / nameKeys only map a name to the few
+           byStop keys that carry it. */
         seq.names.forEach(function(nm, ix){
-          if(times[ix] == null) return;
+          if(times[ix] == null || ix >= 512) return;
           var k = tfStopKey(svc, nm);
-          (byStop[k] = byStop[k] || []).push({ svc: svc, idx: ix });
-          (byCore[tfKeyOf(nm)] = byCore[tfKeyOf(nm)] || []).push({ svc: svc, idx: ix });
-          (byName[aiNorm(nm)] = byName[aiNorm(nm)] || []).push({ svc: svc, idx: ix });
+          var groups = byStop[k];
+          if(!groups){
+            groups = byStop[k] = [];
+            var core = tfKeyOf(nm);
+            (coreKeys[core] = coreKeys[core] || []).push(k);
+          }
+          var nn = aiNorm(nm);
+          var nk = nameKeys[nn] || (nameKeys[nn] = []);
+          if(nk.indexOf(k) < 0) nk.push(k);
+          var g = null;
+          for(var gi = 0; gi < groups.length; gi++){
+            if(groups[gi].names === seq.names && groups[gi].idx === ix){ g = groups[gi]; break; }
+          }
+          if(!g){ g = { names: seq.names, idx: ix, list: [] }; groups.push(g); }
+          g.list.push(svcId * 512 + ix);
         });
       });
     });
-    var net = { svcs: svcs, byStop: byStop, byCore: byCore, byName: byName };
+    Object.keys(byStop).forEach(function(k){
+      byStop[k].forEach(function(g){
+        g.list.sort(function(a, b){
+          return svcs[Math.floor(a / 512)].times[g.idx] - svcs[Math.floor(b / 512)].times[g.idx];
+        });
+      });
+    });
+    var net = { svcs: svcs, byStop: byStop, coreKeys: coreKeys, nameKeys: nameKeys };
+    /* Keep only the newest network: holding one per diagram /
+       date multiplied the memory that made long searches die. */
+    tfCache = {};
     tfCache[tfKey] = net;
     return net;
+  }
+  /* Pattern-group helpers for the lightweight index above. */
+  function tfCodeSvc(net, code){ return net.svcs[Math.floor(code / 512)]; }
+  function tfGroupsForKeys(net, keys){
+    var out = [];
+    (keys || []).forEach(function(k){
+      var gs = net.byStop[k];
+      if(gs) for(var i = 0; i < gs.length; i++) out.push(gs[i]);
+    });
+    return out;
+  }
+  function tfGroupsForCore(net, core){ return tfGroupsForKeys(net, net.coreKeys[core]); }
+  function tfGroupsForName(net, name){ return tfGroupsForKeys(net, net.nameKeys[aiNorm(name)]); }
+  /* First position in a time-sorted pattern group departing at
+     or after minT (binary search; the group list is sorted). */
+  function tfGroupFirst(net, g, minT){
+    var lo = 0, hi = g.list.length;
+    while(lo < hi){
+      var mid = (lo + hi) >> 1;
+      if(tfCodeSvc(net, g.list[mid]).times[g.idx] < minT) lo = mid + 1; else hi = mid;
+    }
+    return lo;
+  }
+  /* Last position departing at or before maxT, or -1. */
+  function tfGroupLast(net, g, maxT){
+    var lo = 0, hi = g.list.length;
+    while(lo < hi){
+      var mid = (lo + hi) >> 1;
+      if(tfCodeSvc(net, g.list[mid]).times[g.idx] <= maxT) lo = mid + 1; else hi = mid;
+    }
+    return lo - 1;
+  }
+  /* Services calling at any of these name cores / full names —
+     the candidate set for an exact origin / destination, so a
+     search never scans every service's every stop name. */
+  function tfCandSvcs(net, cores, fullNames){
+    var seen = new Set(), out = [];
+    function take(groups){
+      groups.forEach(function(g){
+        g.list.forEach(function(code){
+          var svc = tfCodeSvc(net, code);
+          if(!seen.has(svc)){ seen.add(svc); out.push(svc); }
+        });
+      });
+    }
+    cores.forEach(function(c){ take(tfGroupsForCore(net, c)); });
+    (fullNames || []).forEach(function(n){ take(tfGroupsForName(net, n)); });
+    return out;
+  }
+  function tfPhraseCores(phrase){
+    var cores = [tfKeyOf(phrase)];
+    tfWalkPairsFor(phrase).forEach(function(wp){ if(cores.indexOf(wp.core) < 0) cores.push(wp.core); });
+    return cores;
+  }
+  function tfPhraseFulls(phrase){
+    return tfWalkPairsFullFor(phrase).map(function(wp){ return wp.name; });
   }
   /* Exact stop-name equality for the transfer guide. aiNameExactEq
      compares aiNameCore values, which STRIP a bracketed suffix, so
@@ -25267,7 +25174,11 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
        boards a couple of minutes apart) merged like the text search
        does. */
     var legs1 = [];
-    net.svcs.forEach(function(svc){
+    /* Exact origin: only services calling at that stop (or its
+       walk-paired pole) can be first legs — no full-network
+       name scan. A loose phrase keeps the old full scan. */
+    var oCand = oExact ? tfCandSvcs(net, tfPhraseCores(oBase), tfPhraseFulls(oBase)) : net.svcs;
+    oCand.forEach(function(svc){
       if(!opOk(svc)) return;
       var oi = tfMatchIdxAny(svc, oBase, oExact, 0, oWard);
       if(oi < 0) return;
@@ -25283,10 +25194,12 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     });
     if(!legs1.length) return withMeta({ error: "origin" });
     legs1.sort(function(a, b){ return a.svc.times[a.oi] - b.svc.times[b.oi]; });
-    var ded = [];
+    var ded = [], dedSeen = new Set();
     legs1.forEach(function(L){
-      var dup = ded.some(function(m){ return m.svc.route === L.svc.route && m.svc.dest === L.svc.dest && Math.abs(m.svc.times[m.oi] - L.svc.times[L.oi]) <= 2; });
-      if(!dup) ded.push(L);
+      var t = L.svc.times[L.oi], dup = false;
+      for(var dt = -2; dt <= 2 && !dup; dt++)
+        if(dedSeen.has(L.svc.route + "|" + L.svc.dest + "|" + (t + dt))) dup = true;
+      if(!dup){ ded.push(L); dedSeen.add(L.svc.route + "|" + L.svc.dest + "|" + t); }
     });
     legs1 = ded;
     /* Does anything in the data reach the destination at all? The
@@ -25294,8 +25207,11 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
        are only considered from services that reach the destination
        somewhere. */
     var destSet = new Set();
-    net.svcs.forEach(function(svc){ if(opOk(svc) && tfDestIdx(svc, -1, dBase, dExact, isDestSet, dWard) >= 0) destSet.add(svc); });
-    var destKnown = isDestSet || net.svcs.some(function(svc){ return opOk(svc) && (tfDestIdx(svc, 0, dBase, dExact, false, dWard) >= 0 || tfMatchIdx(svc, dBase, dExact, 0, dWard) >= 0); });
+    var dCand = isDestSet
+      ? tfCandSvcs(net, AI_DEST_SET_STOPS.map(function(s){ return tfKeyOf(s); }), [])
+      : (dExact ? tfCandSvcs(net, tfPhraseCores(dBase), tfPhraseFulls(dBase)) : net.svcs);
+    dCand.forEach(function(svc){ if(opOk(svc) && tfDestIdx(svc, -1, dBase, dExact, isDestSet, dWard) >= 0) destSet.add(svc); });
+    var destKnown = isDestSet || dCand.some(function(svc){ return opOk(svc) && (tfDestIdx(svc, 0, dBase, dExact, false, dWard) >= 0 || tfMatchIdx(svc, dBase, dExact, 0, dWard) >= 0); });
     if(!destKnown) return withMeta({ error: "dest" });
     function mkItin(legs, xferName, wait){
       var it = { legs: legs, dep: legs[0].svc.times[legs[0].fi], arr: legs[legs.length-1].svc.times[legs[legs.length-1].ti], xfer: xferName, wait: wait || 0 };
@@ -25322,12 +25238,28 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
          by another board is not a transfer. Stops paired in
          TF_WALK_PAIRS (same station, different stop name) also
          connect, with the walking minutes as the minimum gap. */
-      var xfers = [];
-      legs1.forEach(function(L){
+      var xfers = [], bestArr = Infinity;
+      /* Bounded join (2026-12-12 freeze fix): only first legs in
+         a window around the requested time, and per pattern only
+         the first departures that can connect — the old join
+         crossed every departure of the day with every departure
+         at every intermediate stop. Anything this window misses
+         is still found by the deep search below. */
+      var lastDep1 = legs1.length ? legs1[legs1.length - 1].svc.times[legs1[legs1.length - 1].oi] : 0;
+      var legs1Win = legs1.filter(function(L){
+        var depT = L.svc.times[L.oi];
+        if(mode === "dep") return depT >= tMins && depT <= tMins + 420 && catchable(depT);
+        if(mode === "arr") return depT <= tMins && depT >= tMins - 720 && catchable(depT);
+        return depT >= lastDep1 - 720;
+      });
+      for(var li1 = 0; li1 < legs1Win.length && xfers.length < 3000; li1++){
+        var L = legs1Win[li1];
         for(var xi = L.oi + 1; xi < L.svc.names.length; xi++){
           if(L.svc.times[xi] == null) continue;
           var arrT = L.svc.times[xi];
-          var groups = [{ list: net.byStop[tfStopKey(L.svc, L.svc.names[xi])] || [], walk: 0 }];
+          if(mode === "dep" && arrT > bestArr + 180) continue;
+          if(mode === "arr" && arrT >= tMins) continue;
+          var groups = [{ groups: net.byStop[tfStopKey(L.svc, L.svc.names[xi])] || [], walk: 0 }];
           tfWalkPairsFor(L.svc.names[xi]).forEach(function(wp){
             /* A pair whose target core is the alighting stop's own
                core links qualifier variants of one name; those are
@@ -25335,36 +25267,46 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
                never by a core shortcut (it would bypass the
                Ikebukuro East 5-minute walk). */
             if(wp.core === tfKeyOf(L.svc.names[xi])) return;
-            groups.push({ list: net.byCore[wp.core] || [], walk: wp.mins });
+            groups.push({ groups: tfGroupsForCore(net, wp.core), walk: wp.mins });
           });
           tfWalkPairsFullFor(L.svc.names[xi]).forEach(function(wp){
-            groups.push({ list: net.byName[aiNorm(wp.name)] || [], walk: wp.mins });
+            groups.push({ groups: tfGroupsForName(net, wp.name), walk: wp.mins });
           });
-          groups.forEach(function(g){
-            var seen2 = [];
-            g.list.forEach(function(c){
-              if(c.svc === L.svc) return;
-              /* A walk pair joins by core name: when both calls are
-                 pinned to coordinate clusters over 1.5 km apart,
-                 this is a distant namesake of the paired stop,
-                 not the verified same-station pole. */
-              if(g.walk && tfPlaceFar(L.svc, L.svc.names[xi], c.svc, c.svc.names[c.idx])) return;
-              if(!destSet.has(c.svc)) return;
-              if(c.svc.route === L.svc.route && c.svc.dest === L.svc.dest && Math.abs(c.svc.org - L.svc.org) <= 2) return;
-              var t2 = c.svc.times[c.idx];
-              if(t2 - arrT < (g.walk || 1)) return;
-              var dup2 = seen2.some(function(m){ return m.svc.route === c.svc.route && m.svc.dest === c.svc.dest && Math.abs(m.svc.times[m.idx] - t2) <= 2; });
-              if(dup2) return;
-              var di2 = tfDestIdx(c.svc, c.idx, dBase, dExact, isDestSet, dWard);
-              if(di2 < 0) return;
-              seen2.push(c);
-              var it2 = mkItin([{ svc: L.svc, fi: L.oi, ti: xi }, { svc: c.svc, fi: c.idx, ti: di2 }], L.svc.names[xi], t2 - arrT);
-              if(g.walk){ it2.xfers[0].walk = g.walk; it2.xfers[0].walkTo = c.svc.names[c.idx]; it2.xfers[0].wait = (t2 - arrT) - g.walk; it2.wait = it2.xfers[0].wait; it2.walk = g.walk; it2.walkTo = c.svc.names[c.idx]; }
-              xfers.push(it2);
+          var seen2 = new Set();
+          groups.forEach(function(gg){
+            gg.groups.forEach(function(g){
+              var pos = tfGroupFirst(net, g, arrT + (gg.walk || 1));
+              var taken = 0;
+              for(var pi = pos; pi < g.list.length && taken < 2 && pi < pos + 8; pi++){
+                var cSvc = tfCodeSvc(net, g.list[pi]), cIdx = g.idx;
+                if(cSvc === L.svc) continue;
+                /* A walk pair joins by core name: when both calls are
+                   pinned to coordinate clusters over 1.5 km apart,
+                   this is a distant namesake of the paired stop,
+                   not the verified same-station pole. */
+                if(gg.walk && tfPlaceFar(L.svc, L.svc.names[xi], cSvc, cSvc.names[cIdx])) continue;
+                if(!destSet.has(cSvc)) continue;
+                if(cSvc.route === L.svc.route && cSvc.dest === L.svc.dest && Math.abs(cSvc.org - L.svc.org) <= 2) continue;
+                var t2 = cSvc.times[cIdx];
+                if(t2 - arrT > 300) break;
+                if(mode === "arr" && t2 > tMins) break;
+                var dup2 = false;
+                for(var dt2 = -2; dt2 <= 2 && !dup2; dt2++)
+                  if(seen2.has(cSvc.route + "|" + cSvc.dest + "|" + (t2 + dt2))) dup2 = true;
+                if(dup2) continue;
+                var di2 = tfDestIdx(cSvc, cIdx, dBase, dExact, isDestSet, dWard);
+                if(di2 < 0) continue;
+                seen2.add(cSvc.route + "|" + cSvc.dest + "|" + t2);
+                var it2 = mkItin([{ svc: L.svc, fi: L.oi, ti: xi }, { svc: cSvc, fi: cIdx, ti: di2 }], L.svc.names[xi], t2 - arrT);
+                if(gg.walk){ it2.xfers[0].walk = gg.walk; it2.xfers[0].walkTo = cSvc.names[cIdx]; it2.xfers[0].wait = (t2 - arrT) - gg.walk; it2.wait = it2.xfers[0].wait; it2.walk = gg.walk; it2.walkTo = cSvc.names[cIdx]; }
+                xfers.push(it2);
+                if(it2.arr < bestArr) bestArr = it2.arr;
+                taken++;
+              }
             });
           });
         }
-      });
+      }
       pool = xfers.filter(modeOk);
       isXfer = pool.length > 0;
     }
@@ -25399,25 +25341,42 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
          pair counts as the origin （三軒茶屋駅 ⇔ 三軒茶屋). */
       return tfDestNameEq(oBase, oExact, nm);
     }
-    function entriesAt(key, name, refSvc){
-      var out = (net.byStop[key] || []).map(function(c){ return { c: c, walk: 0 }; });
-      /* Walk-pair entries join by core name: a candidate whose
-         call is pinned to a far coordinate cluster (or cannot be
-         pinned at all) is a distant namesake of the paired stop,
-         never the verified same-station pole. The one-transfer
-         search always had this guard; the deep search did not. */
-      function walkOk(c){
-        return !refSvc || !tfPlaceFar(refSvc, name, c.svc, c.svc.names[c.idx]);
-      }
+    /* Boarding candidates at a node: ONE departure per pattern
+       (the first catchable one going forward, the last feasible
+       one going backward). A later bus on the same stop sequence
+       is dominated by the earliest one, so expanding every
+       departure of the day at every node — the old behaviour —
+       only burned time and memory until the page was killed
+       and reloaded (user report 2026-12-12, 長沢中学校下 →
+       安行出羽). Walk-pair groups keep the far-namesake guard. */
+    function patternCands(key, name, refSvc, forward, tt, isOrg, excludeSvc){
+      var groups = [{ groups: net.byStop[key] || [], walk: 0 }];
       tfWalkPairsFor(name).forEach(function(wp){
         if(wp.core === tfKeyOf(name)) return;
-        (net.byCore[wp.core] || []).forEach(function(c){ if(walkOk(c)) out.push({ c: c, walk: wp.mins }); });
+        groups.push({ groups: tfGroupsForCore(net, wp.core), walk: wp.mins });
       });
       tfWalkPairsFullFor(name).forEach(function(wp){
-        (net.byName[aiNorm(wp.name)] || []).forEach(function(c){ if(walkOk(c)) out.push({ c: c, walk: wp.mins }); });
+        groups.push({ groups: tfGroupsForName(net, wp.name), walk: wp.mins });
+      });
+      var out = [];
+      groups.forEach(function(gg){
+        var gap = gg.walk ? gg.walk : (forward && !isOrg ? 1 : 0);
+        gg.groups.forEach(function(g){
+          var pos = forward ? tfGroupFirst(net, g, tt + gap) : tfGroupLast(net, g, tt - gg.walk);
+          var step = forward ? 1 : -1;
+          for(var pi = pos, tries = 0; pi >= 0 && pi < g.list.length && tries < 8; pi += step, tries++){
+            var svc = tfCodeSvc(net, g.list[pi]);
+            if(svc === excludeSvc) continue;
+            if(!opOk(svc)) continue;
+            if(gg.walk && refSvc && tfPlaceFar(refSvc, name, svc, svc.names[g.idx])) continue;
+            out.push({ svc: svc, idx: g.idx, walk: gg.walk });
+            break;
+          }
+        });
       });
       return out;
     }
+    var TF_BUDGET_MS = 5000, TF_MAX_LEGS = 14;
     function buildItin(edges){
       var legs = [], xfers = [];
       edges.forEach(function(e){
@@ -25480,44 +25439,34 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       function destHit(key){
         var pp = parent[key];
         if(!pp) return false;
-        if(nameIsDest(nodeName[key], pp.svc)) return true;
-        var hit = false;
-        tfWalkPairsFor(nodeName[key]).forEach(function(wp){
-          (net.byCore[wp.core] || []).forEach(function(c){
-            if(!tfPlaceFar(pp.svc, nodeName[key], c.svc, c.svc.names[c.idx]) && nameIsDest(c.svc.names[c.idx], c.svc)) hit = true;
-          });
-        });
-        tfWalkPairsFullFor(nodeName[key]).forEach(function(wp){
-          (net.byName[aiNorm(wp.name)] || []).forEach(function(c){
-            if(!tfPlaceFar(pp.svc, nodeName[key], c.svc, c.svc.names[c.idx]) && nameIsDest(c.svc.names[c.idx], c.svc)) hit = true;
-          });
-        });
-        return hit;
+        /* nameIsDest already covers walk-paired poles of the
+           destination (tfDestNameEq); the old version also
+           scanned every departure at every paired stop on
+           every node pop. */
+        return nameIsDest(nodeName[key], pp.svc);
       }
-      var destKey = null, guard = 0;
-      while(heap.size() && guard++ < 500000){
+      var destKey = null, guard = 0, tStartF = Date.now(), horizonF = tMins + 900;
+      while(heap.size() && guard++ < 80000){
+        if((guard & 511) === 0 && Date.now() - tStartF > TF_BUDGET_MS) break;
         var cur = heap.pop(), tt = cur[1], key = cur[3];
         if(done[key]) continue;
         if(cur[0] !== costAt[key] || tt !== dist[key] || cur[2] !== legsAt[key]) continue; /* stale heap entry */
         done[key] = true;
         if(!originKeys[key] && destHit(key)){ destKey = key; break; }
+        if(legsAt[key] >= TF_MAX_LEGS) continue;
         var isOrg = !!originKeys[key];
-        entriesAt(key, nodeName[key], parent[key] ? parent[key].svc : (legs1[0] ? legs1[0].svc : null)).forEach(function(en){
-          var c = en.c, svc = c.svc;
-          if(!opOk(svc)) return;
-          if(parent[key] && parent[key].svc === svc) return;
-          var depT = svc.times[c.idx];
-          if(depT == null) return;
-          var gap = en.walk ? en.walk : (isOrg ? 0 : 1);
-          if(depT < tt + gap) return;
-          for(var j = c.idx + 1; j < svc.names.length; j++){
+        patternCands(key, nodeName[key], parent[key] ? parent[key].svc : (legs1[0] ? legs1[0].svc : null),
+          true, tt, isOrg, parent[key] ? parent[key].svc : null).forEach(function(en){
+          var svc = en.svc;
+          for(var j = en.idx + 1; j < svc.names.length; j++){
             if(svc.times[j] == null) continue;
+            if(svc.times[j] > horizonF) break;
             var yk = tfStopKey(svc, svc.names[j]);
             var nl = legsAt[key] + 1;
             var nc = svc.times[j] + nl * TF_LEG_PEN;
             if(costAt[yk] != null && (costAt[yk] < nc || (costAt[yk] === nc && (dist[yk] < svc.times[j] || (dist[yk] === svc.times[j] && legsAt[yk] <= nl))))) continue;
             dist[yk] = svc.times[j]; legsAt[yk] = nl; costAt[yk] = nc; nodeName[yk] = svc.names[j];
-            parent[yk] = { svc: svc, fi: c.idx, ti: j, from: key, walk: en.walk, walkTo: svc.names[c.idx] };
+            parent[yk] = { svc: svc, fi: en.idx, ti: j, from: key, walk: en.walk, walkTo: svc.names[en.idx] };
             delete done[yk]; /* a cheaper-cost path may still improve its onward legs */
             heap.push([nc, svc.times[j], nl, yk]);
           }
@@ -25541,7 +25490,10 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
        by less than the penalty per extra boarding. */
     var legsR = {}, costRAt = {};
     var heapR = mkHeap(function(a, b){ return a[0] !== b[0] ? a[0] < b[0] : (a[1] !== b[1] ? a[1] > b[1] : a[2] < b[2]); });
-    net.svcs.forEach(function(svc){
+    var seedSvcs = isDestSet
+      ? tfCandSvcs(net, AI_DEST_SET_STOPS.map(function(s){ return tfKeyOf(s); }), [])
+      : (dExact ? tfCandSvcs(net, tfPhraseCores(dBase), tfPhraseFulls(dBase)) : net.svcs);
+    seedSvcs.forEach(function(svc){
       if(!opOk(svc)) return;
       svc.names.forEach(function(nm, ix){
         if(svc.times[ix] == null) return;
@@ -25555,31 +25507,22 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     function originHit(key){
       var pr = parR[key];
       if(!pr) return false;
-      if(nameIsOrigin(nodeNameR[key], pr.svc)) return true;
-      var hit = false;
-      tfWalkPairsFor(nodeNameR[key]).forEach(function(wp){
-        (net.byCore[wp.core] || []).forEach(function(c){
-          if(!tfPlaceFar(pr.svc, nodeNameR[key], c.svc, c.svc.names[c.idx]) && nameIsOrigin(c.svc.names[c.idx], c.svc)) hit = true;
-        });
-      });
-      tfWalkPairsFullFor(nodeNameR[key]).forEach(function(wp){
-        (net.byName[aiNorm(wp.name)] || []).forEach(function(c){
-          if(!tfPlaceFar(pr.svc, nodeNameR[key], c.svc, c.svc.names[c.idx]) && nameIsOrigin(c.svc.names[c.idx], c.svc)) hit = true;
-        });
-      });
-      return hit;
+      return nameIsOrigin(nodeNameR[key], pr.svc);
     }
     var orgKey = null; guard = 0;
-    while(heapR.size() && guard++ < 500000){
+    var tStartR = Date.now(), horizonR = mode === "arr" ? tMins - 900 : -9999;
+    while(heapR.size() && guard++ < 80000){
+      if((guard & 511) === 0 && Date.now() - tStartR > TF_BUDGET_MS) break;
       var curR = heapR.pop(), lk = curR[3];
       if(doneR[lk]) continue;
       if(curR[0] !== costRAt[lk] || curR[1] !== lim[lk] || curR[2] !== legsR[lk]) continue; /* stale heap entry */
       doneR[lk] = true;
       if(originHit(lk)){ orgKey = lk; break; }
       var limY = lim[lk];
-      entriesAt(lk, nodeNameR[lk], parR[lk] ? parR[lk].svc : null).forEach(function(en){
-        var c = en.c, svc = c.svc;
-        if(!opOk(svc)) return;
+      if(legsR[lk] >= TF_MAX_LEGS) continue;
+      patternCands(lk, nodeNameR[lk], parR[lk] ? parR[lk].svc : null,
+        false, limY, false, parR[lk] ? parR[lk].svc : null).forEach(function(en){
+        var svc = en.svc, c = en;
         /* Never board the same physical departure twice in one
            itinerary (the forward search above has the same rule):
            without it, the backward search chains a departure
@@ -25590,12 +25533,11 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
            黒09 loop departure chained through its 目黒駅前 terminus
            (arrive on the loop's last stop, "continue" on the same
            departure from its first stop) was presented as one
-           direct ride spanning Meguro. */
-        if(parR[lk] && parR[lk].svc === svc) return;
-        var ty = svc.times[c.idx];
-        if(ty == null || ty > limY - en.walk) return;
+           direct ride spanning Meguro. (patternCands excludes
+           the already-ridden departure.) */
         for(var i2 = 0; i2 < c.idx; i2++){
           if(svc.times[i2] == null) continue;
+          if(svc.times[i2] < horizonR) continue;
           var xk = tfStopKey(svc, svc.names[i2]);
           var nlR = legsR[lk] + 1;
           var ncR = nlR * TF_LEG_PEN - svc.times[i2];
@@ -28923,15 +28865,14 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     });
     if(addedPatterns || mergedTripIds || addedReadings){
       /* Caches built from the pre-registration catalogue. The
-         English hyphenation components and the voice-test pool are
-         derived from STOP_YOMI, so they rebuild with the readings
-         this registration added. */
+         English hyphenation components are derived from
+         STOP_YOMI, so they rebuild with the readings this
+         registration added. */
       rmapCatalog = null;
       relayDepCandCache = {};
       relayAssignCache = {};
       if(typeof tfCache !== "undefined") tfCache = {};
       try { EN_COMP = null; } catch(e){}
-      try { vtestPool = null; } catch(e){}
       try { window.dispatchEvent(new CustomEvent("gtfs-routes-registered")); } catch(e){}
     }
     return { addedStops: addedStops, addedPatterns: addedPatterns, mergedTripIds: mergedTripIds, addedReadings: addedReadings };
