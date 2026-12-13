@@ -9100,7 +9100,7 @@ ROUTES.push(
          only its place's terminus calls, a bare-spelling board of
          an unregistered pair only its own spelling's. */
       var twq = aiWardQualifier(customStopName);
-      if(twq){ if(aiWardOfDep(d, twq.name) !== twq.ward) return; }
+      if(twq){ if(aiWardOfDep(d, twq.name, twq.ward) !== twq.ward) return; }
       else if(typeof AI_STOP_VARIANTS !== "undefined"){
         var tv = AI_STOP_VARIANTS[customStopCoreV];
         if(tv && Object.keys(tv).length > 1 && tv[customStopName] &&
@@ -16216,7 +16216,7 @@ var TOEI88_SEQ = {
       var boardOk = true;
       if(!samePlaceSpelling){
         if(boardQ && boardQ !== nmQ){
-          var jw0 = d ? aiWardOfDep(d, nm) : "";
+          var jw0 = d ? aiWardOfDep(d, nm, boardQ) : "";
           if(jw0 !== boardQ) boardOk = false;
         }
         if(nmQ && boardQ !== nmQ) boardOk = false;
@@ -20014,7 +20014,8 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
        (no catalogue patterns / pole database yet) must not stick
        for the whole ride: recompute once the data is in. */
     if(rideState && rideState._rmMapData &&
-       !(rideState._rmMapData._partial && window.CATALOG_GTFS_ROUTES))
+       !(rideState._rmMapData._partial && window.CATALOG_GTFS_ROUTES &&
+         (window.CATALOG_SHAPES || window.__roadShapeForStops)))
       return rideState._rmMapData;
     var coords = seq.names.map(function(){ return null; });
     var shape = null, lineCoords = null, opKey = "default", opName = "";
@@ -20195,7 +20196,12 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       }
     }
     var data = { coords: coords, shape: shape, lineCoords: lineCoords, opKey: opKey, cls: dep.cls || "",
-      _partial: !window.CATALOG_GTFS_ROUTES };
+      /* Partial until the road shapes are in too, not just the
+         catalogue: a snapshot taken with patterns but no shape
+         assets drew straight stop-to-stop hops for the whole
+         ride (expressway rides most visibly). */
+      _partial: !(window.CATALOG_GTFS_ROUTES &&
+        (window.CATALOG_SHAPES || window.__roadShapeForStops)) };
     if(rideState) rideState._rmMapData = data;
     return data;
   }
@@ -23112,7 +23118,13 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
        one re-runs the search with the qualified name, whose ward
        filter keeps the board to that place's services. */
     if(TF_AMBIG_WARDS[ph]){
-      var ambDisp = AI_CANON_KEYS[ph] || ph;
+      /* Core name only, like the cluster branch below: the canonical
+         spelling may already carry its qualifier （蔵敷（宮前区）), and
+         appending the ward doubled it — 蔵敷（宮前区）（宮前区） /
+         蔵敷（宮前区）（東大和市）, the second of which then resolved
+         back to 宮前区, so both picks opened the Miyamae board
+         (user report 2026-12-13). */
+      var ambDisp = aiNameCore(AI_CANON_KEYS[ph] || ph);
       return TF_AMBIG_WARDS[ph].map(function(w){ return ambDisp + "（" + w + "）"; });
     }
     /* Coordinate-audited same-name places (TF_PLACE_CLUSTERS):
@@ -23362,7 +23374,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
        ward-blind (brackets are stripped by the core matcher). */
     function wardFilt(list){
       if(!p.wardFilter) return list;
-      return list.filter(function(d){ return aiWardOfDep(d, p.wardFilter.name) === p.wardFilter.ward; });
+      return list.filter(function(d){ return aiWardOfDep(d, p.wardFilter.name, p.wardFilter.ward) === p.wardFilter.ward; });
     }
     var out = pool;
     if(p.routes.length) out = out.filter(function(d){ return p.routes.indexOf(d.route) >= 0; });
@@ -24068,7 +24080,9 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         if(oCands.length >= 2){
           var destPart = p.isDestSet ? "" : (p.destPhrase || (p.destStop ? stopNameFor(p.destStop) : ""));
           document.documentElement.classList.remove("ai-full");
-          box.innerHTML = aiPickHtml(oPickPhrase, oCands, function(nm){
+          var oPickDisp = (!p.wardFilter && (TF_AMBIG_WARDS[aiNameCore(aiNorm(oPickPhrase))] || TF_PLACE_CLUSTERS[aiNameCore(aiNorm(oPickPhrase))]))
+            ? aiNameCore(oPickPhrase) : oPickPhrase;
+          box.innerHTML = aiPickHtml(oPickDisp, oCands, function(nm){
             if(p.stopOnly && !destPart) return nm;
             return nm + (destPart ? "から" + destPart : "") + (p.isDestSet ? (p.routes.length ? " " + p.routes.join(" ") : "") : pickSuffix);
           });
@@ -24080,7 +24094,9 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         if(dCands.length >= 2){
           var originPart = p.origin ? stopNameFor(p.origin) : (p.originPhrase || "");
           document.documentElement.classList.remove("ai-full");
-          box.innerHTML = aiPickHtml(p.destPhrase, dCands, function(nm){
+          var dPickDisp = (!p.wardFilter && (TF_AMBIG_WARDS[aiNameCore(aiNorm(p.destPhrase))] || TF_PLACE_CLUSTERS[aiNameCore(aiNorm(p.destPhrase))]))
+            ? aiNameCore(p.destPhrase) : p.destPhrase;
+          box.innerHTML = aiPickHtml(dPickDisp, dCands, function(nm){
             return (originPart ? originPart + "から" : "") + nm + pickSuffix;
           });
           return;
@@ -24126,7 +24142,11 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     var aiSearchOnlyOrigin = !!p.stopOnly ||
       (p.origin && VALID_STOPS.indexOf(p.origin) < 0) ||
       (!p.origin && !!p.originPhrase);
-    var aiFullTitle = p.stopOnly ? aiDisp(p.stopOnly.name) : (p.origin ? stopNameFor(p.origin) : aiDisp(p.originPhrase));
+    var stopOnlyDisp = p.stopOnly
+      ? ((p.wardFilter && aiNameCore(aiNorm(p.stopOnly.name)) === p.wardFilter.name)
+          ? p.wardFilter.name + "（" + p.wardFilter.ward + "）" : p.stopOnly.name)
+      : null;
+    var aiFullTitle = p.stopOnly ? aiDisp(stopOnlyDisp) : (p.origin ? stopNameFor(p.origin) : aiDisp(p.originPhrase));
     var aiFullOn = false;
     /* Never resurrect the full-screen search over a board that is
        waiting for a stop / direction pick (Nagasawa's direction
@@ -24205,7 +24225,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     if(p.routes.length) heard.push(p.routes.join("・"));
     if(p.destPhrase) heard.push(aiDisp(p.destPhrase) + "まで");
     heard.push(aiModeLabel(p));
-    if(p.stopOnly) heard = [aiDisp(p.stopOnly.name) + " の時刻表"];
+    if(p.stopOnly) heard = [aiDisp(stopOnlyDisp) + " の時刻表"];
     var notes = [];
     notes.push(diaLabel(dia));
     /* Yamayuri-go: different operator / fare from Odakyu & City bus,
@@ -24771,7 +24791,19 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
        stop carries （さいたま市） in its sequence name and is read
        from the name itself — the 北浦 entries are only the fallback
        for lookups with no sequence to read. */
-    "大久保": { "新07": "川崎市", "読01": "川崎市", "読06": "川崎市", "北浦10": "さいたま市", "北浦11": "さいたま市", "北浦15": "さいたま市", "北浦15深夜": "さいたま市" }
+    "大久保": { "新07": "川崎市", "読01": "川崎市", "読06": "川崎市", "北浦10": "さいたま市", "北浦11": "さいたま市", "北浦15": "さいたま市", "北浦15深夜": "さいたま市" },
+    /* 蔵敷 (user report 2026-12-13): the Miyamae Ward stop and the
+       Higashiyamato City stop. Collected sequences carry the
+       qualifier （蔵敷（宮前区） / 蔵敷（東大和市）), but the GTFS
+       feeds write both bare, so every bare-spelling service is
+       keyed here by route — the Kawasaki City / Odakyu / Tokyu
+       routes on the Miyamae side, Toei 梅70 and the Seibu routes
+       on the Higashiyamato side (proven by the coordinate
+       clusters: 35.5952,139.5551 vs 35.7545,139.4184). The two
+       destination names are the unnumbered Odakyu
+       登戸営業所〜あざみ野駅 pattern, whose registered route
+       falls back to its destination. */
+    "蔵敷": { "宮05": "宮前区", "溝11": "宮前区", "溝16": "宮前区", "溝17": "宮前区", "溝18": "宮前区", "生01": "宮前区", "登05": "宮前区", "登06": "宮前区", "鷺31": "宮前区", "鷺32": "宮前区", "向11": "宮前区", "専02": "宮前区", "あざみ野駅": "宮前区", "登戸営業所": "宮前区", "梅70": "東大和市", "東大和37": "東大和市", "立37": "東大和市", "立37-1": "東大和市" }
   };
   function aiWardOfRoute(route, name){
     var m = TF_AMBIG_ROUTE_WARD[aiNameCore(aiNorm(name))];
@@ -24842,43 +24874,90 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     }
     return tfWardOfSvc(svc, name);
   }
+  /* Ward label <-> coordinate-cluster label for the same place.
+     蔵敷 is registered in BOTH tables: the picker offers the ward
+     forms 蔵敷（宮前区） / 蔵敷（東大和市）, while the coordinate
+     clusters label the same two places by operator
+     （川崎市バス・小田急バス at 35.5952,139.5551 in Miyamae Ward,
+     都営バス・西武バス at 35.7545,139.4184 in Higashiyamato City).
+     aiWardOfDep used to answer with the cluster label first, so a
+     ward filter compared 宮前区 against 川崎市バス・小田急バス,
+     matched nothing, and both 蔵敷 boards showed no times at all
+     (user report 2026-12-13). The alias lets a filter written in
+     either vocabulary keep exactly that place's services. */
+  var TF_WARD_CLUSTER_ALIAS = {
+    "蔵敷": { "宮前区": "川崎市バス・小田急バス", "東大和市": "都営バス・西武バス" }
+  };
   /* Departure-aware ward for the text search / stop jumps: read
      the qualifier off the departure's OWN sequence (its stop
      names carry it), falling back to the route table. This is
      what keeps the Rinko 川25 at 貝塚（川崎区）: by route number
-     alone it used to resolve to 川口市. */
-  function aiWardOfDep(d, name){
-    if(d){
-      var pCore = aiNameCore(aiNorm(name));
-      if(TF_PLACE_CLUSTERS[pCore]){
-        var oi = null;
-        try { oi = opInfoForDep(d); } catch(e){}
-        var pIdx = tfPlaceIdxOfAny(d.opName || (oi ? oi.name : ""), d.route, name);
-        if(pIdx != null) return TF_PLACE_CLUSTERS[pCore][pIdx][2];
-      }
-      var core = aiNameCore(aiNorm(name));
-      var wards = TF_AMBIG_WARDS[core];
-      var seq = seqForDep(d);
-      if(seq && seq.names){
-        for(var i = 0; i < seq.names.length; i++){
-          var nm2 = seq.names[i];
-          if(aiNameCore(aiNorm(nm2)) !== core) continue;
-          if(wards){
-            for(var wi = 0; wi < wards.length; wi++){
-              if(nm2.indexOf("（" + wards[wi] + "）") >= 0) return wards[wi];
-            }
-          } else if(!TF_QUAL_SAME_PLACE[core]){
-            /* Unregistered namesake: the sequence's own municipality
-               qualifier is this departure's place (see
-               tfWardResolved), so a ward filter for that qualifier
-               keeps exactly these services. */
-            var q = tfPlaceQualOf(nm2);
-            if(q) return q;
+     alone it used to resolve to 川口市.
+     `want` is the label the caller is filtering for, when it has
+     one: a ward label （宮前区） must be answered in ward terms
+     and a cluster label （川崎市バス・小田急バス） in cluster
+     terms, or the comparison can never match for a name that is
+     registered in both tables （蔵敷 above). With no `want` (stop
+     jumps / panel labels) the cluster label still wins, as
+     before, so a bare same-name call keeps its operator label. */
+  function aiWardOfDep(d, name, want){
+    if(!d) return aiWardOfRoute("", name);
+    var core = aiNameCore(aiNorm(name));
+    var wards = TF_AMBIG_WARDS[core];
+    var clusters = TF_PLACE_CLUSTERS[core];
+    var alias = TF_WARD_CLUSTER_ALIAS[core] || null;
+    var clusterLabel = "";
+    if(clusters){
+      var oi = null;
+      try { oi = opInfoForDep(d); } catch(e){}
+      var pIdx = tfPlaceIdxOfAny(d.opName || (oi ? oi.name : ""), d.route, name);
+      if(pIdx != null) clusterLabel = clusters[pIdx][2];
+    }
+    /* The sequence's own qualifier: a registered ward form first,
+       then any municipality qualifier it carries (a third place
+       the registry has not listed still proves it is not the
+       wanted one), then — for unregistered namesakes — the same
+       qualifier rule tfWardResolved uses. */
+    var seqWard = "";
+    var seq = seqForDep(d);
+    if(seq && seq.names){
+      for(var i = 0; i < seq.names.length && !seqWard; i++){
+        var nm2 = seq.names[i];
+        if(aiNameCore(aiNorm(nm2)) !== core) continue;
+        if(wards){
+          for(var wi = 0; wi < wards.length; wi++){
+            if(nm2.indexOf("（" + wards[wi] + "）") >= 0){ seqWard = wards[wi]; break; }
           }
+          if(!seqWard) seqWard = tfPlaceQualOf(nm2);
+        } else if(!TF_QUAL_SAME_PLACE[core]){
+          seqWard = tfPlaceQualOf(nm2);
         }
       }
     }
-    return aiWardOfRoute(d ? d.route : "", name);
+    var routeWard = aiWardOfRoute(d.route, name);
+    var wantIsWard = !!(want && wards && wards.indexOf(want) >= 0);
+    var wantIsCluster = !!(want && clusters && clusters.some(function(c){ return c[2] === want; }));
+    if(wantIsCluster){
+      if(clusterLabel) return clusterLabel;
+      var w0 = seqWard || routeWard;
+      if(w0 && alias && alias[w0]) return alias[w0];
+      return w0;
+    }
+    if(wantIsWard){
+      if(seqWard) return seqWard;
+      if(routeWard) return routeWard;
+      if(clusterLabel){
+        if(wards.indexOf(clusterLabel) >= 0) return clusterLabel;
+        if(alias){
+          for(var aw in alias) if(alias[aw] === clusterLabel) return aw;
+        }
+        return clusterLabel;
+      }
+      return "";
+    }
+    if(clusterLabel) return clusterLabel;
+    if(seqWard) return seqWard;
+    return routeWard;
   }
   /* Walking transfers between differently-named stops at the same
      station (user request 2026-12-07). Only pairs verified to be a
@@ -25203,7 +25282,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     for(var nm in TF_AMBIG_WARDS){
       var wards = TF_AMBIG_WARDS[nm];
       for(var i = 0; i < wards.length; i++){
-        if(t.indexOf(nm + "（" + wards[i] + "）") >= 0) return { name: nm, ward: wards[i] };
+        if(t.indexOf(nm + "（" + wards[i] + "）") >= 0 || t.indexOf(nm + "(" + wards[i] + ")") >= 0) return { name: nm, ward: wards[i] };
       }
     }
     /* Unregistered qualified name （坂下（練馬区） typed or picked):
@@ -26891,7 +26970,9 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       cands.forEach(function(nm){
         var core = aiNameCore(aiNorm(nm));
         var wards = TF_AMBIG_WARDS[core];
-        var dispNm = AI_CANON_KEYS[core] || aiNameCore(nm);
+        /* Core only: a canonical spelling that already carries its
+           qualifier （蔵敷（宮前区）) must not gain a second one. */
+        var dispNm = aiNameCore(AI_CANON_KEYS[core] || nm);
         if(wards){
           wards.forEach(function(w){
             var v = dispNm + "（" + w + "）";
@@ -31112,6 +31193,17 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       files: [ "assets/train-board.js" ]
     }
   };
+  /* Asset version stamp (user report 2026-12-13: 「また地図
+     バグって高速バス直線になってる」 — the road-shape data and
+     the map scripts that use it were correct in the shipped
+     build, so a phone holding a previous build's cached
+     allmap.js / gmap.js / gtfs-shapes.js (plain asset URLs, no
+     version) mixed old code with new data and the expressway
+     patterns fell back to straight stop-to-stop spokes again).
+     Every on-demand asset is requested with this stamp, so a
+     new build never reuses a previous build's cached files.
+     Bump it whenever an asset file changes. */
+  var ASSET_V = "20261213a";
   var fileDone = {};   /* src -> true once loaded (or failed) */
   var groupState = {}; /* name -> "loading" | "done" */
   var groupQueue = {}; /* name -> [callbacks] */
@@ -31124,13 +31216,27 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
   function hidePillIfIdle(){
     if(pill && loadingCount === 0) pill.style.display = "none";
   }
-  function loadFiles(files, i, done){
+  function loadFiles(files, i, done, attempt){
     if(i >= files.length){ done(); return; }
     var src = files[i];
     if(fileDone[src]){ loadFiles(files, i + 1, done); return; }
     var sc = document.createElement("script");
-    sc.src = src;
-    sc.onload = sc.onerror = function(){
+    sc.src = src + "?v=" + ASSET_V + (attempt ? "&r=" + attempt : "");
+    sc.onerror = function(){
+      /* One transient failure must not stick for the session:
+         a shape asset that failed once used to be marked done,
+         and every map then drew the expressway patterns as
+         straight spokes until the page was reopened (user
+         report 2026-12-13). Retry a few times before giving
+         up on the file. */
+      if((attempt || 0) < 3){
+        setTimeout(function(){ loadFiles(files, i, done, (attempt || 0) + 1); }, 800);
+        return;
+      }
+      fileDone[src] = true;
+      setTimeout(function(){ loadFiles(files, i + 1, done); }, 0);
+    };
+    sc.onload = function(){
       fileDone[src] = true;
       /* GTFS catalog rows registered before the catalogue asset
          loaded (search group first) join it now. */
@@ -31157,7 +31263,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       fileDone[GROUPS[group].css] = true;
       var css = document.createElement("link");
       css.rel = "stylesheet";
-      css.href = GROUPS[group].css;
+      css.href = GROUPS[group].css + "?v=" + ASSET_V;
       document.head.appendChild(css);
     }
     loadFiles(GROUPS[group].files, 0, function(){
