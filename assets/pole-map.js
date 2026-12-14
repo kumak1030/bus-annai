@@ -216,7 +216,14 @@
     if(mStation) mStation.classList.toggle("active", state.mode === "near");
     if(mGps) mGps.classList.toggle("active", state.mode === "gps");
     var gMsg = document.getElementById("pmapGpsMsg");
-    if(gMsg) gMsg.textContent = state.gpsMsg || "";
+    if(gMsg){
+      /* Progress bar while the position is being fetched (user
+         request 2026-12-15); other messages stay plain text. */
+      if(state.gpsMsg === "現在地を取得中…" && window.__waitBarHtml)
+        gMsg.innerHTML = state.gpsMsg + window.__waitBarHtml();
+      else
+        gMsg.textContent = state.gpsMsg || "";
+    }
     if(count){
       count.textContent = !DATA.length ? "バス停データを読み込めませんでした" :
         total === 0 ? "見つかりませんでした" :
@@ -373,14 +380,17 @@
     }
     if(barBtn){ barBtn.disabled = true; barBtn.textContent = "現在地を取得中…"; }
     state.gpsMsg = "現在地を取得中…";
+    if(window.__waitTop) window.__waitTop.start("gps");
     if(document.documentElement.classList.contains("pmap-on")) render();
     navigator.geolocation.getCurrentPosition(function(pos){
+      if(window.__waitTop) window.__waitTop.done("gps");
       if(barBtn){ barBtn.disabled = false; barBtn.textContent = "現在地から近くのバス停を探す"; }
       state.center = { lat: pos.coords.latitude, lng: pos.coords.longitude };
       window.__pmapGps = state.center;
       state.gpsMsg = "";
       pmapOpen("gps", "", state.op);
     }, function(){
+      if(window.__waitTop) window.__waitTop.done("gps");
       if(barBtn){ barBtn.disabled = false; barBtn.textContent = "現在地から近くのバス停を探す"; }
       state.gpsMsg = "現在地を取得できませんでした（位置情報の許可が必要です）。新百合ヶ丘駅の近くのバス停を表示しています。";
       pmapOpen("near", "", state.op);

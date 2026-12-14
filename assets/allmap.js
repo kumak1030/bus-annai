@@ -274,7 +274,7 @@
 
   var state = {
     map: null, view: null, /* {lat,lng,zoom} last known */
-    showBuses: true, buses: [], busAt: 0, busNote: "", busVersion: 0,
+    showBuses: true, buses: [], busAt: 0, busVersion: 0,
     estimating: false, estGen: 0, selPat: null, tick: 0,
     lastEstCenter: null, seenCenter: null, seenAt: 0, mounted: false
   };
@@ -380,13 +380,17 @@
     ops.forEach(function(o){ if(opEnabled[o.name]) visOps++; });
     var t = visOps + "事業者・" + visPats.toLocaleString("ja-JP") + "系統を表示中（収録全" +
       pats.length.toLocaleString("ja-JP") + "系統）";
+    /* No 「バスの位置を取得中」 indicator (user request
+       2026-12-15): while positions refresh in the background
+       the previous count/time simply stays, so the status
+       line does not flicker on every update. */
     if(state.showBuses){
-      if(state.estimating) t += " ・ バスの位置を取得中…";
-      else if(state.busAt){
+      if(state.busAt){
         var d = new Date(state.busAt);
+        /* No trailing realtime-only note after the time (user
+           request 2026-12-15): just the count and the time. */
         t += " ・ バス " + state.buses.length.toLocaleString("ja-JP") + "台（" +
-          d.getHours() + ":" + ("0" + d.getMinutes()).slice(-2) + " 時点" +
-          (state.busNote ? "・" + state.busNote : "") + "）";
+          d.getHours() + ":" + ("0" + d.getMinutes()).slice(-2) + " 時点）";
       }
     }
     el.textContent = t;
@@ -535,7 +539,7 @@
       });
       state.estimating = true;
       renderStatus();
-      var found = [], seenBus = {}, anyRt = false, fallbackOps = [], i = 0;
+      var found = [], seenBus = {}, i = 0;
       (function slice(){
         if(gen !== state.estGen) return;
         var t0 = Date.now();
@@ -543,11 +547,7 @@
           var pat = targets[i++];
           var est = null;
           try { est = window.__gmapEstimateBuses(pat.r, { bulk: true }); } catch(e){ est = null; }
-          if(est && est.fallback && est.rtOpName &&
-             fallbackOps.indexOf(est.rtOpName) < 0)
-            fallbackOps.push(est.rtOpName);
           if(!est || !est.buses || !est.buses.length) continue;
-          if(est.realtime) anyRt = true;
           var geom = geomFor(pat);
           est.buses.forEach(function(b){
             var key = pat.prim + "|" + (b.key || (b.route + "|" + b.origin + "|" + b.dest));
@@ -565,17 +565,18 @@
             });
           });
         }
-        if(i < targets.length){ setTimeout(slice, 0); return; }
+        if(i < targets.length){
+          setTimeout(slice, 0); return;
+        }
         state.estimating = false;
         state.buses = found.slice(0, 3000);
         state.busVersion++;
         state.busAt = Date.now();
         /* Realtime-only operators (user requests 2026-12-14):
            their buses come from the bridge only when a realtime
-           position exists — no timetable-estimate dots. */
-        state.busNote = fallbackOps.length
-          ? fallbackOps.join("・") + "はリアルタイム取得不可のため時刻表推定を表示中（他はリアルタイムのみ）"
-          : "都営・横浜市営・川崎・西武・京王・小田急バスはリアルタイムのみ（推定は出しません）";
+           position exists — no timetable-estimate dots. That
+           policy is not spelled out in the status line anymore
+           (user request 2026-12-15). */
         /* Draw in place via the SVG overlay. This used to remount
            the whole map (tiles + ~70k line vertices) after every
            estimate: whiteout on a slight pan, jank, and the bus
