@@ -68,8 +68,40 @@
     }
     return false;
   }
+  /* Inagi City i-bus naming (user reports 2026-12-14): the Odakyu
+     GTFS rows call the B/C courses 新Bコース / 新Cコース while the
+     collected catalogue rows call the whole system iバス, so the
+     same course appeared twice under two names. Normalise every
+     i-bus row to route iバス with its course in the title
+     (Aコース / Bコース / Cコース) and keep one row per course
+     and direction, preferring the collected catalogue row. */
   function mapPatterns(rows){
-    return rows.filter(function(r){ return !isExpresswayPattern(r); });
+    var out = [], ibusAt = {};
+    rows.forEach(function(r){
+      if(isExpresswayPattern(r)) return;
+      var route = r[1], course = null;
+      var stops = r[5] || [];
+      var first = stops.length ? stops[0][0] : "";
+      var last = stops.length ? stops[stops.length - 1][0] : "";
+      if(route === "新Bコース" || route === "新Cコース") course = route.charAt(1) + "コース";
+      else if(route === "iバス"){
+        var names = stops.map(function(s){ return s[0]; });
+        course = first === last ? "Cコース"
+          : (names.indexOf("稲城・府中メモリアルパーク") >= 0 ? "Aコース" : "Bコース");
+      }
+      if(!course){ out.push(r); return; }
+      var row = r.slice();
+      row[1] = "iバス";
+      row[2] = course + " " + (course === "Cコース" ? first + "循環" : first + "〜" + last);
+      var key = course + "|" + first + "|" + last;
+      if(ibusAt[key] != null){
+        if(route === "iバス") out[ibusAt[key]] = row;
+        return;
+      }
+      ibusAt[key] = out.length;
+      out.push(row);
+    });
+    return out;
   }
   var ROUTES = mapPatterns((window.ODAKYU_GTFS_ROUTES || []).concat(window.TOEI_GTFS_ROUTES || []).concat(window.CATALOG_GTFS_ROUTES || []));
   var SHAPES = Object.assign({}, window.ROUTE_SHAPES || {}, window.CATALOG_SHAPES || {});
@@ -337,7 +369,7 @@
     if(busBtn){
       busBtn.classList.toggle("on", state.showBuses);
       busBtn.setAttribute("aria-pressed", state.showBuses ? "true" : "false");
-      busBtn.textContent = "走っているバス（推定位置）：" + (state.showBuses ? "表示中" : "非表示");
+      busBtn.textContent = "走っているバス：" + (state.showBuses ? "表示中" : "非表示");
     }
   }
   function renderStatus(){
@@ -349,11 +381,11 @@
     var t = visOps + "事業者・" + visPats.toLocaleString("ja-JP") + "系統を表示中（収録全" +
       pats.length.toLocaleString("ja-JP") + "系統）";
     if(state.showBuses){
-      if(state.estimating) t += " ・ バスの位置を推定中…";
+      if(state.estimating) t += " ・ バスの位置を取得中…";
       else if(state.busAt){
         var d = new Date(state.busAt);
         t += " ・ バス " + state.buses.length.toLocaleString("ja-JP") + "台（" +
-          d.getHours() + ":" + ("0" + d.getMinutes()).slice(-2) + " 時点の推定" +
+          d.getHours() + ":" + ("0" + d.getMinutes()).slice(-2) + " 時点" +
           (state.busNote ? "・" + state.busNote : "") + "）";
       }
     }
@@ -503,14 +535,17 @@
       });
       state.estimating = true;
       renderStatus();
-      var found = [], seenBus = {}, anyRt = false, i = 0;
+      var found = [], seenBus = {}, anyRt = false, fallbackOps = [], i = 0;
       (function slice(){
         if(gen !== state.estGen) return;
         var t0 = Date.now();
         while(i < targets.length && Date.now() - t0 < 8){
           var pat = targets[i++];
           var est = null;
-          try { est = window.__gmapEstimateBuses(pat.r); } catch(e){ est = null; }
+          try { est = window.__gmapEstimateBuses(pat.r, { bulk: true }); } catch(e){ est = null; }
+          if(est && est.fallback && est.rtOpName &&
+             fallbackOps.indexOf(est.rtOpName) < 0)
+            fallbackOps.push(est.rtOpName);
           if(!est || !est.buses || !est.buses.length) continue;
           if(est.realtime) anyRt = true;
           var geom = geomFor(pat);
@@ -535,7 +570,12 @@
         state.buses = found.slice(0, 3000);
         state.busVersion++;
         state.busAt = Date.now();
-        state.busNote = anyRt ? "都営・横浜市営・川崎・西武・京王バスはリアルタイム" : "";
+        /* Realtime-only operators (user requests 2026-12-14):
+           their buses come from the bridge only when a realtime
+           position exists — no timetable-estimate dots. */
+        state.busNote = fallbackOps.length
+          ? fallbackOps.join("・") + "はリアルタイム取得不可のため時刻表推定を表示中（他はリアルタイムのみ）"
+          : "都営・横浜市営・川崎・西武・京王・小田急バスはリアルタイムのみ（推定は出しません）";
         /* Draw in place via the SVG overlay. This used to remount
            the whole map (tiles + ~70k line vertices) after every
            estimate: whiteout on a slight pan, jank, and the bus
@@ -775,11 +815,28 @@
     }, 1000);
   }
 
-  /* Realtime fetch landed (Toei / Yokohama / Kawasaki): refresh
-     the bus pins at once instead of waiting for the 30 s tick. */
+  /* Realtime fetch landed: refresh the bus pins instead of
+     waiting for the 30 s tick. Debounced to one re-estimate
+     per 4 s: Odakyu approach answers now trickle in stop by
+     stop (bulk queue), and re-scanning every visible pattern
+     on each arrival would keep the map permanently busy. */
+  var rtUpdateTimer = null, rtUpdateLastAt = 0;
   window.addEventListener("rt-update", function(){
-    if(document.documentElement.classList.contains("amap-on") && state.showBuses && !state.estimating)
+    if(!document.documentElement.classList.contains("amap-on") || !state.showBuses) return;
+    var wait = 4000 - (Date.now() - rtUpdateLastAt);
+    if(wait <= 0 && !state.estimating){
+      rtUpdateLastAt = Date.now();
       estimateBuses();
+      return;
+    }
+    if(rtUpdateTimer) return;
+    rtUpdateTimer = setTimeout(function(){
+      rtUpdateTimer = null;
+      if(document.documentElement.classList.contains("amap-on") && state.showBuses && !state.estimating){
+        rtUpdateLastAt = Date.now();
+        estimateBuses();
+      }
+    }, Math.max(250, wait));
   });
 
   /* ---- wiring ---- */

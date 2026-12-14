@@ -191,7 +191,7 @@
       "<br>緯度 " + r[2].toFixed(5) + " / 経度 " + r[3].toFixed(5) +
       (r[6] === "rep" ? "<br>路線図データの停留所位置です。実際ののりば位置とは少しずれることがあります。" : "") + "</div>" +
       '<div class="pmap-detail-links">' +
-      (boardJump ? '<button type="button" class="pmap-link-board" data-pmapboard="1">' + esc(boardJump.name || r[0]) + " の発車標を見る</button>" : "") +
+      (boardJump ? '<button type="button" class="pmap-link-board" data-pmapboard="1">' + esc(boardJump.name || r[0]) + " の時刻表を見る</button>" : "") +
       (openUrl ? '<a class="pmap-link-open" href="' + esc(openUrl) + '" target="_blank" rel="noopener">Googleマップで開く</a>' : "") +
       (dirUrl ? '<a class="pmap-link-dir" href="' + esc(dirUrl) + '" target="_blank" rel="noopener">ここへの経路</a>' : "") +
       "</div>";

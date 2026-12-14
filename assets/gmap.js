@@ -70,8 +70,40 @@
     }
     return false;
   }
+  /* Inagi City i-bus naming (user reports 2026-12-14): the Odakyu
+     GTFS rows call the B/C courses 新Bコース / 新Cコース while the
+     collected catalogue rows call the whole system iバス, so the
+     same course appeared twice under two names. Normalise every
+     i-bus row to route iバス with its course in the title
+     (Aコース / Bコース / Cコース) and keep one row per course
+     and direction, preferring the collected catalogue row. */
   function mapPatterns(rows){
-    return rows.filter(function(r){ return !isExpresswayPattern(r); });
+    var out = [], ibusAt = {};
+    rows.forEach(function(r){
+      if(isExpresswayPattern(r)) return;
+      var route = r[1], course = null;
+      var stops = r[5] || [];
+      var first = stops.length ? stops[0][0] : "";
+      var last = stops.length ? stops[stops.length - 1][0] : "";
+      if(route === "新Bコース" || route === "新Cコース") course = route.charAt(1) + "コース";
+      else if(route === "iバス"){
+        var names = stops.map(function(s){ return s[0]; });
+        course = first === last ? "Cコース"
+          : (names.indexOf("稲城・府中メモリアルパーク") >= 0 ? "Aコース" : "Bコース");
+      }
+      if(!course){ out.push(r); return; }
+      var row = r.slice();
+      row[1] = "iバス";
+      row[2] = course + " " + (course === "Cコース" ? first + "循環" : first + "〜" + last);
+      var key = course + "|" + first + "|" + last;
+      if(ibusAt[key] != null){
+        if(route === "iバス") out[ibusAt[key]] = row;
+        return;
+      }
+      ibusAt[key] = out.length;
+      out.push(row);
+    });
+    return out;
   }
   var ROUTES = mapPatterns((window.ODAKYU_GTFS_ROUTES || []).concat(window.TOEI_GTFS_ROUTES || []).concat(window.CATALOG_GTFS_ROUTES || []));
   var SHAPES = Object.assign({}, window.ROUTE_SHAPES || {}, window.CATALOG_SHAPES || {});
@@ -297,21 +329,49 @@
         '<span class="gmap-bus-line2">' + fmtBusPos(b) + (next ? " ・ " + esc(next) : "") + "</span></span>" +
         '<span class="gmap-route-arrow">›</span></button>';
     }
-    /* Kawasaki City Bus is realtime-only on the route maps
-       (user request 2026-12-14): the bridge flags city patterns
-       cityRtOnly and returns no timetable estimates for them,
-       so the box reads as realtime even while the feed is
-       still loading / unavailable and no bus is shown. */
-    var anyRt = (est && (est.realtime || est.cityRtOnly)) || (estOpp && (estOpp.realtime || estOpp.cityRtOnly));
+    /* Realtime-only operators (Toei / Yokohama City /
+       Kawasaki City / Seibu / Keio, Odakyu Bus all routes
+       — user requests 2026-12-14): the bridge flags their
+       patterns rtOnly and returns no timetable estimates for
+       them, so the box reads as realtime even while the feed
+       is still loading / unavailable and no bus is shown.
+       Joint-operation estimates of other operators may still
+       be listed; each row is labelled 推定 / リアルタイム. */
+    /* Trouble fallback (bridge flags it): the operator's
+       realtime source is effectively down, so the buses
+       listed are timetable estimates and the box must say
+       so instead of reading as realtime. */
+    var fbName = (est && est.fallback && est.rtOpName) ||
+                 (estOpp && estOpp.fallback && estOpp.rtOpName) || null;
+    var anyRt = !fbName && ((est && (est.realtime || est.rtOnly || est.cityRtOnly)) ||
+                (estOpp && (estOpp.realtime || estOpp.rtOnly || estOpp.cityRtOnly)));
     var rtOpName = (est && est.rtOpName) || (estOpp && estOpp.rtOpName) || "都営バス";
+    var suppressedNames = [];
+    [est, estOpp].forEach(function(e){
+      (e && e.suppressedRtOpNames || []).forEach(function(nm){
+        if(suppressedNames.indexOf(nm) < 0) suppressedNames.push(nm);
+      });
+    });
     function emptyMsg(e){
-      if(e && e.cityRtOnly) return "現在、リアルタイムで位置が取れている川崎市バスはありません（時刻表からの推定のバスは表示しません）。";
+      if(e && e.fallback)
+        return "現在、時刻表の上では運行中の" + (e.rtOpName || rtOpName) + "のバスはありません。";
+      if(e && (e.rtOnly || e.cityRtOnly))
+        return "現在、リアルタイムで位置が取れている" + (e.rtOpName || rtOpName) +
+          "のバスはありません（時刻表からの推定のバスは表示しません）。";
       return e && e.realtime ? "現在、リアルタイム情報では運行中のバスはありません。" : "現在、時刻表の上では運行中のバスはありません。";
     }
     var h = '<div class="gmap-busbox-head"><span class="gmap-busbox-ico">' + GMAP_BUS_SVG + '</span><span class="gmap-busbox-title">' + (anyRt ? "今のバスの位置（リアルタイム）" : "今のバスの位置（時刻表からの推定）") + '</span></div>' +
       (anyRt
-        ? '<p class="gmap-busbox-note">' + esc(rtOpName) + 'のリアルタイム情報（公共交通オープンデータセンター）です。バスの位置は、' + (rtOpName === "都営バス" ? "最後に通過した停留所" : "GPSの実位置") + 'をもとに、道路沿いの線の上に' + (pair ? "バスで表示しています（この方向は黄色、反対方向は青色）。" : "黄色いバスで表示しています。") + (rtOpName === "都営バス" ? "" : rtOpName === "川崎市バス" ? "川崎市バスはリアルタイムで位置が取れたバスだけを表示しています（時刻表からの推定のバスは出しません）。" : "位置が特定できないバスは時刻表からの推定です。") + "</p>"
-        : '<p class="gmap-busbox-note">リアルタイムの位置情報ではありません。縦路線図と同じく、時刻表どおりに走った場合の推定位置を、道路沿いの線の上に' + (pair ? "バスで表示しています（この方向は黄色、反対方向は青色）。" : "黄色いバスで表示しています。") + "</p>");
+        ? '<p class="gmap-busbox-note">' + (rtOpName === "小田急バス"
+            ? "小田急バスの接近情報です。バスの位置は、何個前の停留所を通過したかをもとにした停留所単位の位置で、GPSの正確な位置ではありません。"
+            : esc(rtOpName) + 'のリアルタイム情報（公共交通オープンデータセンター）です。バスの位置は、' + (rtOpName === "都営バス" ? "最後に通過した停留所" : "GPSの実位置") + 'をもとに表示しています。') +
+          '道路沿いの線の上に' + (pair ? "バスで表示しています（この方向は黄色、反対方向は青色）。" : "黄色いバスで表示しています。") +
+          esc(rtOpName) + "はリアルタイムで位置が取れたバスだけを表示し、時刻表からの推定のバスは出しません（取得できないときは表示しません）。" +
+          (suppressedNames.length ? "共同運行の" + esc(suppressedNames.join("・")) + "のバスも推定では表示しません。" : "") + "</p>"
+        : '<p class="gmap-busbox-note">' + (fbName
+            ? esc(fbName) + "のリアルタイム情報が取得できないため、時刻表どおりに走った場合の推定位置を表示しています（復旧したら自動でリアルタイム表示に戻ります）。"
+            : "リアルタイムの位置情報ではありません。縦路線図と同じく、時刻表どおりに走った場合の推定位置を、道路沿いの線の上に" + (pair ? "バスで表示しています（この方向は黄色、反対方向は青色）。" : "黄色いバスで表示しています。")) +
+          (suppressedNames.length ? "共同運行の" + esc(suppressedNames.join("・")) + "のバスは、リアルタイムで位置が取れたバスだけを表示するため、ここには推定で出しません。" : "") + "</p>");
     var anyOk = (est && est.status === "ok") || (estOpp && estOpp.status === "ok");
     if(pair && anyOk){
       h += '<div class="gmap-dirtoggle" role="group" aria-label="表示する方向">' +
@@ -489,9 +549,11 @@
         h += th;
       }
     }
-    h += '<p class="rmap-bd-note">' + (b.rt ? (b.rt.gps
-      ? esc(b.rt.opName || "") + 'のリアルタイム位置情報（公共交通オープンデータセンター）です。バスの位置はGPSの実位置をもとに表示しています。次の停留所の到着時刻は時刻表による予定です。'
-      : '都営バスのリアルタイム位置情報（公共交通オープンデータセンター）です。バスの位置は、最後に通過した停留所をもとに表示しています。次の停留所の到着時刻は時刻表による予定です。') : '時刻表どおり走った場合の推定位置です。') + '</p>';
+    h += '<p class="rmap-bd-note">' + (b.rt ? (b.rt.approach
+      ? '小田急バスの接近情報による位置です。何個前の停留所を通過したかをもとにした停留所単位の位置で、GPSの正確な位置ではありません。次の停留所の到着時刻は時刻表による予定です。'
+      : (b.rt.gps
+        ? esc(b.rt.opName || "") + 'のリアルタイム位置情報（公共交通オープンデータセンター）です。バスの位置はGPSの実位置をもとに表示しています。次の停留所の到着時刻は時刻表による予定です。'
+        : '都営バスのリアルタイム位置情報（公共交通オープンデータセンター）です。バスの位置は、最後に通過した停留所をもとに表示しています。次の停留所の到着時刻は時刻表による予定です。')) : '時刻表どおり走った場合の推定位置です。') + '</p>';
     pop.className = "gmap-bus-popup" + (opp ? " is-opp" : "");
     pop.innerHTML = h;
     pop.style.visibility = "hidden";
@@ -771,18 +833,30 @@
     state.est = est;
     state.estOpp = estOpp;
     var estNote = "";
-    var anyRt = (est && (est.realtime || est.cityRtOnly)) || (estOpp && (estOpp.realtime || estOpp.cityRtOnly));
+    var fbName2 = (est && est.fallback && est.rtOpName) ||
+                  (estOpp && estOpp.fallback && estOpp.rtOpName) || null;
+    var anyRt = !fbName2 && ((est && (est.realtime || est.rtOnly || est.cityRtOnly)) ||
+                (estOpp && (estOpp.realtime || estOpp.rtOnly || estOpp.cityRtOnly)));
     if(est.status === "ok" || (estOpp && estOpp.status === "ok")){
-      if(anyRt){
+      if(fbName2){
+        estNote = " ・ " + fbName2 + "はリアルタイム取得不可のため時刻表推定を表示中" +
+          " ・ 運行中 " + ((est.buses || []).length + (estOpp ? (estOpp.buses || []).length : 0)) +
+          "台（推定" + (pair ? "・両方向" : "") + "）";
+      } else if(anyRt){
         var rtTs = (est.realtime ? est.rtTs : 0) || (estOpp ? estOpp.rtTs : 0) || 0;
         var rtHM = "";
         if(rtTs){ var rtD = new Date(rtTs * 1000); rtHM = rtD.getHours() + ":" + ("0" + rtD.getMinutes()).slice(-2); }
         var rtOpName2 = (est.rtOpName || (estOpp && estOpp.rtOpName) || "都営バス");
-        if((est.cityRtOnly || (estOpp && estOpp.cityRtOnly)) && !rtTs){
-          estNote = " ・ 川崎市バスはリアルタイムで位置が取れたバスだけ表示します（時刻表からの推定のバスは出しません）";
+        var rtCount = 0, estCount = 0;
+        (est.buses || []).concat(estOpp ? estOpp.buses || [] : []).forEach(function(b){
+          if(b.rt) rtCount++; else estCount++;
+        });
+        if(!rtTs && !rtCount){
+          estNote = " ・ " + rtOpName2 + "はリアルタイムで位置が取れたバスだけ表示します（時刻表からの推定のバスは出しません）";
         } else {
-          estNote = " ・ バスの位置は" + rtOpName2 + "のリアルタイム情報です" + (rtHM ? "（" + rtHM + " 時点）" : "") +
-            " ・ 運行中 " + (est.buses.length + (estOpp ? estOpp.buses.length : 0)) + "台（リアルタイム" + (pair ? "・両方向" : "") + "）";
+          estNote = " ・ バスの位置は" + rtOpName2 + (rtOpName2 === "小田急バス" ? "の接近情報です" : "のリアルタイム情報です") + (rtHM ? "（" + rtHM + " 時点）" : "") +
+            " ・ 運行中 " + rtCount + "台（リアルタイム" + (pair ? "・両方向" : "") + "）" +
+            (estCount ? " ・ 共同運行の他事業者 " + estCount + "台（推定）" : "");
         }
       } else {
         estNote = " ・ バスの位置は時刻表からの推定です（リアルタイムではありません）";
@@ -829,7 +903,15 @@
           spec.off = visual != null ? visual - bp.b.gpos : 0;
           if(Math.abs(spec.off) > 1.5) spec.off = 0;
         } else {
-          spec.from = (visual != null && Math.abs(visual - bp.b.gpos) <= 3) ? visual : bp.b.gpos;
+          /* Approach-information buses (Odakyu) sit ON
+             the last passed stop and switch stop to stop with the
+             data — no interpolation crawl between stops (user
+             report 2026-12-14: 「百01の路線図バスが斜めに移動
+             しててバグってる」; the vertical diagram snaps the
+             same way). Other realtime buses keep gliding along
+             the road geometry to the reported stop. */
+          var approach = !!(bp.b.rt && bp.b.rt.approach);
+          spec.from = (!approach && visual != null && Math.abs(visual - bp.b.gpos) <= 3) ? visual : bp.b.gpos;
           spec.to = bp.b.gpos;
           spec.dur = 25;
         }
@@ -1189,14 +1271,19 @@
   setInterval(function(){
     if(state.view === "route" && state.route && document.documentElement.classList.contains("gmap-on")) renderRoute();
   }, 30000);
-  /* When a realtime fetch lands (Toei / Yokohama / Kawasaki via
-     the relay), re-render at once instead of waiting for the
-     30-second tick (the fetch itself is throttled, and
+  /* When a realtime fetch lands (Toei / Yokohama / Kawasaki /
+     Seibu / Keio via the relay, Odakyu approach information,
+     all Odakyu routes), re-render at once instead of waiting for
+     the 30-second tick (the fetch itself is throttled, and
      renderRoute does not fetch synchronously, so this cannot
      loop). */
   window.addEventListener("rt-update", function(){
-    if(state.view === "route" && state.route && state.route[6] &&
-       (state.route[6].indexOf("都営") >= 0 || state.route[6].indexOf("横浜市営バス") >= 0 || state.route[6].indexOf("川崎市バス") >= 0 || state.route[6].indexOf("西武バス") >= 0 || state.route[6].indexOf("京王バス") >= 0) &&
-       document.documentElement.classList.contains("gmap-on")) renderRoute();
+    if(state.view !== "route" || !state.route ||
+       !document.documentElement.classList.contains("gmap-on")) return;
+    var op = state.route[6] || "";
+    if(op.indexOf("都営") >= 0 || op.indexOf("横浜市営バス") >= 0 ||
+       op.indexOf("川崎市バス") >= 0 || op.indexOf("西武バス") >= 0 ||
+       op.indexOf("京王バス") >= 0 ||
+       op.indexOf("小田急バス") >= 0) renderRoute();
   });
 })();
