@@ -44,7 +44,34 @@
    restores via window.__amapSig / window.__amapRestore. */
 (function(){
   "use strict";
-  var ROUTES = (window.ODAKYU_GTFS_ROUTES || []).concat(window.TOEI_GTFS_ROUTES || []).concat(window.CATALOG_GTFS_ROUTES || []);
+  /* Expressway / airport patterns deleted from the map diagrams
+     (user request 2026-12-14: 「路線図の高速バスがまたバグって
+     るからバグってるやつはもう消しちゃおう」「地図の路線図
+     ね」): a pattern whose consecutive stops sit more than
+     ~8 km apart is a highway/airport express working — its
+     stops are tens of kilometres apart, so whenever its road
+     geometry was missing, stale-cached or failed to load, the
+     line fell back to straight stop-to-stop spokes radiating
+     across the map (user reports 2026-12-12 / 12-13 / 12-14),
+     and even road-following it reads as a straight spoke at
+     city zoom. Those patterns are removed from BOTH map
+     diagrams (this all-routes map and the map route diagram in
+     assets/gmap.js, same test); the vertical route diagram,
+     timetables and search keep them. */
+  function isExpresswayPattern(r){
+    var stops = (r && r[5]) || [];
+    for(var i = 0; i + 1 < stops.length; i++){
+      var a = stops[i], b = stops[i + 1];
+      if(a[1] == null || a[2] == null || b[1] == null || b[2] == null) continue;
+      var dx = (b[2] - a[2]) * 0.81, dy = b[1] - a[1];
+      if(dx * dx + dy * dy > 0.072 * 0.072) return true;
+    }
+    return false;
+  }
+  function mapPatterns(rows){
+    return rows.filter(function(r){ return !isExpresswayPattern(r); });
+  }
+  var ROUTES = mapPatterns((window.ODAKYU_GTFS_ROUTES || []).concat(window.TOEI_GTFS_ROUTES || []).concat(window.CATALOG_GTFS_ROUTES || []));
   var SHAPES = Object.assign({}, window.ROUTE_SHAPES || {}, window.CATALOG_SHAPES || {});
   function opLabel(r){ return r[6] || "小田急バス"; }
   function opList(r){ return opLabel(r).split("・"); }
@@ -87,6 +114,16 @@
   var CELL = 0.02;
   function prepare(){
     if(prepared) return;
+    /* Re-read the pattern/shape globals at first open instead of
+       trusting the snapshot taken when this script loaded: if
+       registration or a shape asset landed after allmap.js ran,
+       the stale snapshot drew the expressway patterns as
+       straight stop-to-stop spokes (user report 2026-12-13:
+       「また地図バグって高速バス直線になってる」). */
+    var liveRoutes = mapPatterns((window.ODAKYU_GTFS_ROUTES || []).concat(window.TOEI_GTFS_ROUTES || []).concat(window.CATALOG_GTFS_ROUTES || []));
+    if(liveRoutes.length > ROUTES.length) ROUTES = liveRoutes;
+    var liveShapes = Object.assign({}, window.ROUTE_SHAPES || {}, window.CATALOG_SHAPES || {});
+    if(Object.keys(liveShapes).length > Object.keys(SHAPES).length) SHAPES = liveShapes;
     prepared = true;
     var opCount = {};
     ROUTES.forEach(function(r){
@@ -103,7 +140,15 @@
     ROUTES.forEach(function(r, idx){
       var shape = SHAPES[r[0]];
       if(!shape || shape.length < 2){
-        shape = r[5].map(function(s){ return [s[2], s[1]]; });
+        /* GTFS-registered patterns have no build-time shape of
+           their own: stitch the line from the shared segment
+           road geometry (assets/gtfs-shapes.js) instead of
+           straight stop-to-stop hops — the expressway patterns'
+           stops are tens of kilometres apart, so the straight
+           fallback drew them as radiating spokes off the roads
+           (user report 2026-12-12). */
+        shape = (window.__roadShapeForStops && window.__roadShapeForStops(r[5])) ||
+          r[5].map(function(s){ return [s[2], s[1]]; });
       }
       if(shape.length < 2) return;
       var prim = primOp(r);

@@ -44,9 +44,59 @@
    script's estimator, which accepts short-turn sequences. */
 (function(){
   "use strict";
-  var ROUTES = (window.ODAKYU_GTFS_ROUTES || []).concat(window.TOEI_GTFS_ROUTES || []).concat(window.CATALOG_GTFS_ROUTES || []);
+  /* Expressway / airport patterns deleted from the map diagrams
+     (user request 2026-12-14: 「路線図の高速バスがまたバグって
+     るからバグってるやつはもう消しちゃおう」「地図の路線図
+     ね」): a pattern whose consecutive stops sit more than
+     ~8 km apart is a highway/airport express working — its
+     stops are tens of kilometres apart, so whenever its road
+     geometry was missing, stale-cached or failed to load, the
+     line fell back to straight stop-to-stop spokes radiating
+     across the map (user reports 2026-12-12 / 12-13 / 12-14),
+     and even road-following it reads as a straight spoke at
+     city zoom. Those patterns are removed from BOTH map
+     diagrams (this map route diagram and the all-routes map in
+     assets/allmap.js, same test); the vertical route diagram,
+     timetables and search keep them, and index.html's
+     rmapGmapMatch withholds the 「この系統を地図で見る」 button
+     for them so no entrance leads to a deleted pattern. */
+  function isExpresswayPattern(r){
+    var stops = (r && r[5]) || [];
+    for(var i = 0; i + 1 < stops.length; i++){
+      var a = stops[i], b = stops[i + 1];
+      if(a[1] == null || a[2] == null || b[1] == null || b[2] == null) continue;
+      var dx = (b[2] - a[2]) * 0.81, dy = b[1] - a[1];
+      if(dx * dx + dy * dy > 0.072 * 0.072) return true;
+    }
+    return false;
+  }
+  function mapPatterns(rows){
+    return rows.filter(function(r){ return !isExpresswayPattern(r); });
+  }
+  var ROUTES = mapPatterns((window.ODAKYU_GTFS_ROUTES || []).concat(window.TOEI_GTFS_ROUTES || []).concat(window.CATALOG_GTFS_ROUTES || []));
   var SHAPES = Object.assign({}, window.ROUTE_SHAPES || {}, window.CATALOG_SHAPES || {});
   function opName(r){ return r[6] || "小田急バス"; }
+  /* 蔵敷 operator split (user requests 2026-12-13): pattern rows spell
+     the stop 蔵敷 / 蔵敷（宮前区） / 蔵敷［浄水場通り］; the list and
+     detail show 蔵敷（市バス） / 蔵敷（小田急バス） (Tokyu's 鷺31
+     joint trips included — Odakyu and Tokyu are not split) /
+     蔵敷［浄水場通り］（市バス）, the last also for the city-bus
+     鷺32, which calls at that pole. The 鷺31 joint rows in the
+     Odakyu feed name their operator in the section text （川崎）/（東急）. */
+  function dispStopName(r, nm){
+    if(nm === "蔵敷［浄水場通り］" || nm === "蔵敷［浄水場通り］（神奈川県）")
+      return "蔵敷［浄水場通り］（市バス）";
+    if(nm !== "蔵敷" && nm !== "蔵敷（宮前区）") return nm;
+    var op = opName(r), sec = String(r[2] || "");
+    if(r[1] === "鷺32" && op.indexOf("川崎市バス") >= 0)
+      return "蔵敷［浄水場通り］（市バス）";
+    if(sec.indexOf("（川崎）") >= 0) return "蔵敷（市バス）";
+    if(sec.indexOf("（東急）") >= 0) return "蔵敷（小田急バス）";
+    if(op.indexOf("川崎市バス") >= 0) return "蔵敷（市バス）";
+    if(op.indexOf("東急") >= 0) return "蔵敷（小田急バス）";
+    if(op.indexOf("都営") >= 0 || op.indexOf("西武") >= 0) return "蔵敷（東大和市）";
+    return "蔵敷（小田急バス）";
+  }
   /* Line colour per operator (extended 2026-12-10, when the map
      grew beyond Odakyu / Toei): the app's own rail colours, the
      same hues the vertical route diagram uses. */
@@ -132,7 +182,7 @@
     return best;
   }
   /* Direction label for a pattern: its terminus + 方面. */
-  function dirLabelFor(row){ return row[5][row[5].length - 1][0] + "方面"; }
+  function dirLabelFor(row){ return dispStopName(row, row[5][row[5].length - 1][0]) + "方面"; }
   function matchRoutes(){
     var nq = normQ(state.q);
     var hits = [];
@@ -193,11 +243,11 @@
     if(!det || !state.route) return;
     if(i < 0 || !state.route[5][i]){ det.style.display = "none"; det.innerHTML = ""; return; }
     var s = state.route[5][i];
-    var place = { label: s[0], lat: s[1], lng: s[2] };
+    var place = { label: dispStopName(state.route, s[0]), lat: s[1], lng: s[2] };
     var openUrl = (window.MapHelpers && MapHelpers.mapsSearchUrl) ? MapHelpers.mapsSearchUrl(place) : null;
     det.innerHTML =
       '<div class="pmap-detail-kana">' + (i + 1) + " / " + state.route[5].length + " 番目の停留所</div>" +
-      '<div class="pmap-detail-name">' + esc(s[0]) + "</div>" +
+      '<div class="pmap-detail-name">' + esc(dispStopName(state.route, s[0])) + "</div>" +
       '<div class="pmap-detail-meta">' + esc(opName(state.route)) + " " + esc(label(state.route)) + "<br>緯度 " + s[1].toFixed(5) + " / 経度 " + s[2].toFixed(5) + "</div>" +
       (openUrl ? '<div class="pmap-detail-links"><a class="pmap-link-open" href="' + esc(openUrl) + '" target="_blank" rel="noopener">Googleマップで開く</a></div>' : "");
     det.style.display = "";
@@ -247,11 +297,20 @@
         '<span class="gmap-bus-line2">' + fmtBusPos(b) + (next ? " ・ " + esc(next) : "") + "</span></span>" +
         '<span class="gmap-route-arrow">›</span></button>';
     }
-    var anyRt = (est && est.realtime) || (estOpp && estOpp.realtime);
+    /* Kawasaki City Bus is realtime-only on the route maps
+       (user request 2026-12-14): the bridge flags city patterns
+       cityRtOnly and returns no timetable estimates for them,
+       so the box reads as realtime even while the feed is
+       still loading / unavailable and no bus is shown. */
+    var anyRt = (est && (est.realtime || est.cityRtOnly)) || (estOpp && (estOpp.realtime || estOpp.cityRtOnly));
     var rtOpName = (est && est.rtOpName) || (estOpp && estOpp.rtOpName) || "都営バス";
+    function emptyMsg(e){
+      if(e && e.cityRtOnly) return "現在、リアルタイムで位置が取れている川崎市バスはありません（時刻表からの推定のバスは表示しません）。";
+      return e && e.realtime ? "現在、リアルタイム情報では運行中のバスはありません。" : "現在、時刻表の上では運行中のバスはありません。";
+    }
     var h = '<div class="gmap-busbox-head"><span class="gmap-busbox-ico">' + GMAP_BUS_SVG + '</span><span class="gmap-busbox-title">' + (anyRt ? "今のバスの位置（リアルタイム）" : "今のバスの位置（時刻表からの推定）") + '</span></div>' +
       (anyRt
-        ? '<p class="gmap-busbox-note">' + esc(rtOpName) + 'のリアルタイム情報（公共交通オープンデータセンター）です。バスの位置は、' + (rtOpName === "都営バス" ? "最後に通過した停留所" : "GPSの実位置") + 'をもとに、道路沿いの線の上に' + (pair ? "バスで表示しています（この方向は黄色、反対方向は青色）。" : "黄色いバスで表示しています。") + (rtOpName === "都営バス" ? "" : "位置が特定できないバスは時刻表からの推定です。") + "</p>"
+        ? '<p class="gmap-busbox-note">' + esc(rtOpName) + 'のリアルタイム情報（公共交通オープンデータセンター）です。バスの位置は、' + (rtOpName === "都営バス" ? "最後に通過した停留所" : "GPSの実位置") + 'をもとに、道路沿いの線の上に' + (pair ? "バスで表示しています（この方向は黄色、反対方向は青色）。" : "黄色いバスで表示しています。") + (rtOpName === "都営バス" ? "" : rtOpName === "川崎市バス" ? "川崎市バスはリアルタイムで位置が取れたバスだけを表示しています（時刻表からの推定のバスは出しません）。" : "位置が特定できないバスは時刻表からの推定です。") + "</p>"
         : '<p class="gmap-busbox-note">リアルタイムの位置情報ではありません。縦路線図と同じく、時刻表どおりに走った場合の推定位置を、道路沿いの線の上に' + (pair ? "バスで表示しています（この方向は黄色、反対方向は青色）。" : "黄色いバスで表示しています。") + "</p>");
     var anyOk = (est && est.status === "ok") || (estOpp && estOpp.status === "ok");
     if(pair && anyOk){
@@ -262,7 +321,7 @@
       h += '<p class="gmap-busbox-msg">この系統は時刻表データを収録していないため、推定位置は表示できません。</p>';
     } else if(!pair){
       if(!est.buses.length){
-        h += '<p class="gmap-busbox-msg">' + (est.realtime ? "現在、リアルタイム情報では運行中のバスはありません。" : "現在、時刻表の上では運行中のバスはありません。") + '</p>';
+        h += '<p class="gmap-busbox-msg">' + emptyMsg(est) + '</p>';
       } else {
         h += '<div class="gmap-busrows">' + est.buses.map(function(b, j){ return busRow(b, j, false); }).join("") + "</div>";
       }
@@ -280,7 +339,7 @@
           return;
         }
         if(!sec.est.buses.length){
-          h += '<p class="gmap-busbox-msg">' + (sec.est.realtime ? "現在、リアルタイム情報では運行中のバスはありません。" : "現在、時刻表の上では運行中のバスはありません。") + '</p>';
+          h += '<p class="gmap-busbox-msg">' + emptyMsg(sec.est) + '</p>';
           return;
         }
         h += '<div class="gmap-busrows">' + sec.est.buses.map(function(b){ return busRow(b, idx++, sec.opp); }).join("") + "</div>";
@@ -299,7 +358,11 @@
      straight between the stops. Used for the opened pattern and
      its opposite-direction pair alike. */
   function geomFor(row){
-    var shape = SHAPES[row[0]];
+    /* GTFS-registered patterns: stitch from the shared segment
+       road geometry (assets/gtfs-shapes.js) so the bus rides the
+       road, not a straight hop (expressway patterns especially). */
+    var shape = SHAPES[row[0]] ||
+      (window.__roadShapeForStops && window.__roadShapeForStops(row[5]));
     var stops = row[5];
     function clampPos(gpos){
       var i0 = Math.floor(gpos), f = gpos - i0;
@@ -682,7 +745,8 @@
     if(box) box.style.display = "none";
     if(det) det.style.display = "";
     if(title) title.textContent = label(r);
-    var shape = SHAPES[r[0]];
+    var shape = SHAPES[r[0]] ||
+      (window.__roadShapeForStops && window.__roadShapeForStops(r[5]));
     var hasShape = !!(shape && shape.length > 1);
     /* Estimated bus positions (timetable-based, NOT realtime):
        the main script's bridge resolves this GTFS pattern to a
@@ -707,15 +771,19 @@
     state.est = est;
     state.estOpp = estOpp;
     var estNote = "";
-    var anyRt = (est && est.realtime) || (estOpp && estOpp.realtime);
+    var anyRt = (est && (est.realtime || est.cityRtOnly)) || (estOpp && (estOpp.realtime || estOpp.cityRtOnly));
     if(est.status === "ok" || (estOpp && estOpp.status === "ok")){
       if(anyRt){
         var rtTs = (est.realtime ? est.rtTs : 0) || (estOpp ? estOpp.rtTs : 0) || 0;
         var rtHM = "";
         if(rtTs){ var rtD = new Date(rtTs * 1000); rtHM = rtD.getHours() + ":" + ("0" + rtD.getMinutes()).slice(-2); }
         var rtOpName2 = (est.rtOpName || (estOpp && estOpp.rtOpName) || "都営バス");
-        estNote = " ・ バスの位置は" + rtOpName2 + "のリアルタイム情報です" + (rtHM ? "（" + rtHM + " 時点）" : "") +
-          " ・ 運行中 " + (est.buses.length + (estOpp ? estOpp.buses.length : 0)) + "台（リアルタイム" + (pair ? "・両方向" : "") + "）";
+        if((est.cityRtOnly || (estOpp && estOpp.cityRtOnly)) && !rtTs){
+          estNote = " ・ 川崎市バスはリアルタイムで位置が取れたバスだけ表示します（時刻表からの推定のバスは出しません）";
+        } else {
+          estNote = " ・ バスの位置は" + rtOpName2 + "のリアルタイム情報です" + (rtHM ? "（" + rtHM + " 時点）" : "") +
+            " ・ 運行中 " + (est.buses.length + (estOpp ? estOpp.buses.length : 0)) + "台（リアルタイム" + (pair ? "・両方向" : "") + "）";
+        }
       } else {
         estNote = " ・ バスの位置は時刻表からの推定です（リアルタイムではありません）";
         if(pair) estNote += " ・ 運行中 " + (est.buses.length + (estOpp ? estOpp.buses.length : 0)) + "台（推定・両方向）";
@@ -784,7 +852,7 @@
       list.innerHTML = r[5].map(function(s, i){
         return '<button type="button" class="gmap-stop-row" data-gmapstop="' + i + '">' +
           '<span class="gmap-stop-num">' + (i + 1) + "</span>" +
-          '<span class="gmap-stop-name">' + esc(s[0]) + "</span>" +
+          '<span class="gmap-stop-name">' + esc(dispStopName(r, s[0])) + "</span>" +
           (i === 0 ? '<span class="gmap-stop-tag">始発</span>' : (i === r[5].length - 1 ? '<span class="gmap-stop-tag term">終点</span>' : "")) +
           "</button>";
       }).join("");
@@ -823,11 +891,11 @@
        already honour the direction toggle. */
     var busPts = state.busPts || [];
     if(!window.MapHelpers || !window.HatchMaps){ onUnavailable(); return; }
-    var places = r[5].map(function(s){ return { label: s[0], lat: s[1], lng: s[2] }; });
+    var places = r[5].map(function(s){ return { label: dispStopName(r, s[0]), lat: s[1], lng: s[2] }; });
     /* Buses ride along as extra places AFTER the stops, so the
        stop indices the list and the pins share never shift. */
     busPts.forEach(function(bp){
-      places.push({ label: bp.b.route + " " + bp.b.dest + "ゆき（推定）", lat: bp.lat, lng: bp.lng, isBus: true, opp: bp.dir === "opp" });
+      places.push({ label: bp.b.route + " " + bp.b.dest + "ゆき（" + (bp.b.rt ? "リアルタイム" : "推定") + "）", lat: bp.lat, lng: bp.lng, isBus: true, rt: !!bp.b.rt, opp: bp.dir === "opp" });
     });
     var coords = hasShape ? shape : r[5].map(function(s){ return [s[2], s[1]]; });
     /* Lines follow the direction toggle too: this direction in
@@ -843,7 +911,8 @@
       });
     }
     if(pair && dfNow !== "main"){
-      var oppShape = SHAPES[pair[0]];
+      var oppShape = SHAPES[pair[0]] ||
+        (window.__roadShapeForStops && window.__roadShapeForStops(pair[5]));
       var oppCoords = (oppShape && oppShape.length > 1) ? oppShape : pair[5].map(function(s){ return [s[2], s[1]]; });
       overlays.push({
         id: "groute-opp",
@@ -856,7 +925,7 @@
       baseStyle: "light",
       locale: "ja",
       marker: function(place, index, selected){
-        if(place && place.isBus) return '<div class="pin-bus' + (place.opp ? " opp" : "") + (selected ? " sel" : "") + '" title="バスの位置（時刻表からの推定）"><span class="pin-bus-glide">' + GMAP_BUS_SVG + "</span></div>";
+        if(place && place.isBus) return '<div class="pin-bus' + (place.opp ? " opp" : "") + (selected ? " sel" : "") + '" title="バスの位置（' + (place.rt ? "リアルタイム" : "時刻表からの推定") + '）"><span class="pin-bus-glide">' + GMAP_BUS_SVG + "</span></div>";
         return '<div class="pin' + (selected ? " pin--on" : "") + '">' + (index + 1) + "</div>";
       },
       onSelectPlace: function(index){
@@ -899,7 +968,28 @@
       onUnavailable();
     }
   }
+  /* Re-read the pattern/shape globals instead of trusting the
+     snapshot taken when this script loaded: if registration or
+     a shape asset landed after gmap.js ran, the stale snapshot
+     drew the expressway patterns as straight stop-to-stop
+     spokes (user report 2026-12-13: 「また地図バグって高速
+     バス直線になってる」). Synthesised rows registered by the
+     vertical diagram (syn_ ids) are kept across the refresh. */
+  function refreshData(){
+    var liveRoutes = mapPatterns((window.ODAKYU_GTFS_ROUTES || []).concat(window.TOEI_GTFS_ROUTES || []).concat(window.CATALOG_GTFS_ROUTES || []));
+    if(liveRoutes.length > ROUTES.length){
+      var synth = ROUTES.filter(function(r){ return String(r[0]).indexOf("syn_") === 0 && !isExpresswayPattern(r); });
+      ROUTES = liveRoutes;
+      synth.forEach(function(r){
+        for(var i = 0; i < ROUTES.length; i++) if(ROUTES[i][0] === r[0]) return;
+        ROUTES.push(r);
+      });
+    }
+    var liveShapes = Object.assign({}, window.ROUTE_SHAPES || {}, window.CATALOG_SHAPES || {});
+    if(Object.keys(liveShapes).length > Object.keys(SHAPES).length) SHAPES = liveShapes;
+  }
   function render(){
+    refreshData();
     if(state.view === "route") renderRoute();
     else renderList();
   }
@@ -914,6 +1004,7 @@
     window.scrollTo(0, 0);
   }
   function gmapOpenRoute(routeId, keepDir){
+    refreshData();
     for(var i = 0; i < ROUTES.length; i++){
       if(ROUTES[i][0] === routeId){
         state.view = "route";
@@ -936,6 +1027,9 @@
      until build-time road geometry exists for the route. */
   window.__gmapRegisterRoute = function(row){
     if(!row || !row[0]) return;
+    /* Expressway patterns stay deleted even when synthesised
+       (see isExpresswayPattern above). */
+    if(isExpresswayPattern(row)) return;
     for(var i = 0; i < ROUTES.length; i++) if(ROUTES[i][0] === row[0]) return;
     ROUTES.push(row);
   };

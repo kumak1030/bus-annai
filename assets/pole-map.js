@@ -40,8 +40,15 @@
       if(!g || !g[5] || String(g[6] || "").indexOf("川崎市バス") < 0) return;
       g[5].forEach(function(st){
         if(!st || !st[0] || typeof st[1] !== "number" || typeof st[2] !== "number") return;
-        if(!byName[st[0]]){ byName[st[0]] = []; order.push(st[0]); }
-        byName[st[0]].push(st);
+        /* 蔵敷 operator split (2026-12-13): catalogue patterns spell
+           the city stops 蔵敷（宮前区） / 蔵敷 / 蔵敷［浄水場通り］;
+           the representative rows carry the split display names. */
+        var nm = st[0];
+        if(nm === "蔵敷" || nm === "蔵敷（宮前区）") nm = "蔵敷（市バス）";
+        else if(nm === "蔵敷［浄水場通り］" || nm === "蔵敷［浄水場通り］（神奈川県）")
+          nm = "蔵敷［浄水場通り］（市バス）";
+        if(!byName[nm]){ byName[nm] = []; order.push(nm); }
+        byName[nm].push(st);
       });
     });
     if(!order.length) return;
@@ -174,7 +181,7 @@
        stops the board actually covers — the main script resolves
        the pole name via window.__boardJumpForName; no resolution,
        no button. */
-    var boardJump = (window.__boardJumpForName) ? window.__boardJumpForName(r[0], r[2], r[3]) : null;
+    var boardJump = (window.__boardJumpForName) ? window.__boardJumpForName(r[0], r[2], r[3], OPS[r[5]] || "") : null;
     state.boardJump = boardJump;
     det.innerHTML =
       '<div class="pmap-detail-kana">' + kanaHtml(r[0], r[1] || "") + "</div>" +
@@ -184,7 +191,7 @@
       "<br>緯度 " + r[2].toFixed(5) + " / 経度 " + r[3].toFixed(5) +
       (r[6] === "rep" ? "<br>路線図データの停留所位置です。実際ののりば位置とは少しずれることがあります。" : "") + "</div>" +
       '<div class="pmap-detail-links">' +
-      (boardJump ? '<button type="button" class="pmap-link-board" data-pmapboard="1">' + esc(r[0]) + " の発車標を見る</button>" : "") +
+      (boardJump ? '<button type="button" class="pmap-link-board" data-pmapboard="1">' + esc(boardJump.name || r[0]) + " の発車標を見る</button>" : "") +
       (openUrl ? '<a class="pmap-link-open" href="' + esc(openUrl) + '" target="_blank" rel="noopener">Googleマップで開く</a>' : "") +
       (dirUrl ? '<a class="pmap-link-dir" href="' + esc(dirUrl) + '" target="_blank" rel="noopener">ここへの経路</a>' : "") +
       "</div>";
