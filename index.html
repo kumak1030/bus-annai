@@ -2558,7 +2558,7 @@
       <div class="gmap-busbox" id="gmapBusBox" style="display:none"></div>
       <div class="gmap-detail" id="gmapDetail" style="display:none"></div>
       <div class="gmap-stops" id="gmapStopList"></div>
-      <p class="gmap-credit">停留所の位置と順番は、小田急バス・都営バス・横浜市営バス・川崎市バス・西武バス・京王バスは公共交通オープンデータセンター（ODPT）のGTFS（routes / trips / stop_times / stops）から、その他の事業者はこのアプリが収録した時刻表データ（停留所の順番と通過時刻）をもとに作成したものです。その他の事業者の停留所の位置は、ODPTのバス停ポールデータ等に実測の位置がある停留所はその位置を使い、位置データのない停留所は前後の停留所の間を時刻表の所要時間の割合で置いた推定位置です。線の形は、全事業者ともOSRM（OpenStreetMapの道路データ）で停留所を通る道路経路を計算したもの（都営バスはGTFSのシェイプデータも区間ごとに参照しています）で、計算できなかった区間は停留所同士の直線になっています。バスの位置は、都営バスの系統は都営バスのリアルタイム情報（公共交通オープンデータセンターのGTFS-RT、最後に通過した停留所）、横浜市営バス・川崎市バス・西武バス・京王バスの系統は各社のリアルタイム情報（同センターのGTFS-RT、GPSの実位置）をもとに表示し、位置が特定できないバスとその他の系統は縦路線図と同じ時刻表データから推定したものです。</p>
+      <p class="gmap-credit">停留所の位置と順番は、小田急バス・都営バス・横浜市営バス・川崎市バス・西武バス・京王バスは公共交通オープンデータセンター（ODPT）のGTFS（routes / trips / stop_times / stops）から、その他の事業者はこのアプリが収録した時刻表データ（停留所の順番と通過時刻）をもとに作成したものです。その他の事業者の停留所の位置は、ODPTのバス停ポールデータ等に実測の位置がある停留所はその位置を使い、位置データのない停留所は前後の停留所の間を時刻表の所要時間の割合で置いた推定位置です。線の形は、全事業者ともOSRM（OpenStreetMapの道路データ）で停留所を通る道路経路を計算したもの（都営バスはGTFSのシェイプデータも区間ごとに参照しています）で、計算できなかった区間は停留所同士の直線になっています。バスの位置は、都営バスの系統は都営バスのリアルタイム情報（公共交通オープンデータセンターのGTFS-RT、最後に通過した停留所）、横浜市営バス・川崎市バス・西武バス・京王バスの系統は各社のリアルタイム情報（同センターのGTFS-RT、GPSの実位置）をもとに表示し、位置が特定できないバスとその他の系統は縦路線図と同じ時刻表データから推定したものですが、川崎市バスだけはリアルタイムで位置が取れたバスのみを表示し、推定のバスは出しません。高速バス・空港バスの長距離系統は、地図の路線図には表示していません（縦路線図と時刻表には出ます）。</p>
     </div>
   </div>
 
@@ -2587,7 +2587,7 @@
       </div>
     </div>
     <div class="amap-panel" id="amapPanel" style="display:none"></div>
-    <p class="amap-credit">線は収録している全系統の道路沿いの経路（マップ型路線図と同じデータ）で、色は事業者ごとです。線やバスの点をタップすると系統が分かります。バスの位置は時刻表からの推定です（都営バス・横浜市営バス・川崎市バス・西武バス・京王バスはリアルタイム情報の場合があります）。</p>
+    <p class="amap-credit">線は収録している系統の道路沿いの経路（マップ型路線図と同じデータ）で、色は事業者ごとです。高速バス・空港バスの長距離系統は、地図の路線図には表示していません（縦路線図と時刻表には出ます）。線やバスの点をタップすると系統が分かります。バスの位置は時刻表からの推定です（都営バス・横浜市営バス・西武バス・京王バスはリアルタイム情報の場合があります。川崎市バスはリアルタイムで位置が取れたバスだけを表示し、推定のバスは出しません）。</p>
   </div>
 
   <div id="areasBar" aria-label="対応社局">
@@ -2620,7 +2620,7 @@
       <span class="area-chip" style="--ac:#f472b6">南観光交通</span>
     </div>
     <p class="ai-areas-note">対応社局でも非対応の停留所･系統があります</p>
-    <p style="margin:10px 2px 0;font-size:11.5px"><a href="privacy.html" style="color:var(--muted);text-decoration:underline">プライバシーポリシー</a><a href="about.html" style="color:var(--muted);text-decoration:underline;margin-left:10px">運営者情報・お問い合わせ</a><span style="color:var(--muted);margin-left:10px">バージョン 2026.12.13</span></p>
+    <p style="margin:10px 2px 0;font-size:11.5px"><a href="privacy.html" style="color:var(--muted);text-decoration:underline">プライバシーポリシー</a><a href="about.html" style="color:var(--muted);text-decoration:underline;margin-left:10px">運営者情報・お問い合わせ</a><span style="color:var(--muted);margin-left:10px">バージョン 2026.12.14</span></p>
   </div>
 
   <div class="plat-bar" id="dirBarB" aria-label="方面の切り替え" style="display:none">
@@ -8438,6 +8438,32 @@ ROUTES.push(
       });
     });
     out.sort(function(a,b){ return a.mins-b.mins; });
+    /* Identical-departure de-duplication (all-stop audit 2026-12-14):
+       the same physical bus registered twice at one stop — same
+       route, destination, via wording, operator, platform and
+       minute (e.g. every Saturday Hachiko departure at Shibuya
+       Kuyakusho from two GTFS patterns, Aka80-2 at Akabane West,
+       Iida64 at Takadanobaba, Kawa05 at Kawasaki) — showed twice
+       on the board. Collapse exact duplicates, keeping the final-bus
+       / night / arrival flags of either copy. Same-minute buses
+       that differ in via or platform (Komae community-bus north /
+       south loops, Mizo15 via Dobashi vs via the ward office) are
+       two real buses and stay. */
+    var dedupSeen = {}, dedupOut = [];
+    out.forEach(function(d){
+      var dk = d.route + "|" + d.dest + "|" + (d.via || "") + "|" + d.time + "|" +
+        String(d.platform) + "|" + (d.op || "") + "|" + (d.dir || "");
+      var kept = dedupSeen[dk];
+      if(kept){
+        if(d.last) kept.last = true;
+        if(d.mark && !kept.mark) kept.mark = d.mark;
+        if(d.arr && !kept.arr){ kept.arr = d.arr; kept.arrStop = d.arrStop; }
+        return;
+      }
+      dedupSeen[dk] = d;
+      dedupOut.push(d);
+    });
+    out = dedupOut;
     /* Iku01 services whose timetable destination reads 宮前区役所前
        are NOT loops (user instruction 2026-12-07, same treatment as
        Kuro09 / Shib32 at Nozawa-Ryuunji): the direction shown ends at
@@ -9057,20 +9083,27 @@ ROUTES.push(
     var p = { origin: null, originPhrase: aiNorm(customStopName), routes: [], unknownRoutes: [], destPhrase: "", destStop: null, isDestSet: false, stopOnly: null, mode: "next", _dia: dia };
     var cwq = aiWardQualifier(customStopName); if(cwq) p.wardFilter = cwq;
     var out = aiApplyParsed(aiPoolFor(dia, null), p);
+    /* Qualifier that is part of the stop's own name, not a ward
+       （羽田空港（第２ターミナル）, 総合体育館（稲城市）): the ward
+       filter resolves no service to that "ward" and empties the
+       board. Fall back to the spelling pin below, which keeps
+       only this exact spelling's calls. */
+    var cwqFallback = false;
+    if(cwq && !out.length){ p.wardFilter = null; out = aiApplyParsed(aiPoolFor(dia, null), p); cwqFallback = true; }
     /* Unregistered same-name pair opened by its tapped spelling
        (bare 大久保 before it was registered, 坂下 and the like):
        the core matcher above merges every spelling's services, so
        keep only departures whose boarding call is written with
        THIS board's spelling. Registered pairs are already pinned
        by the ward filter and never reach here. */
-    if(!cwq && typeof AI_STOP_VARIANTS !== "undefined"){
+    if((!cwq || cwqFallback) && typeof AI_STOP_VARIANTS !== "undefined"){
       var cCore = aiNameCore(aiNorm(customStopName));
       var variants = AI_STOP_VARIANTS[cCore];
       if(variants && Object.keys(variants).length > 1 && variants[customStopName] &&
          !(typeof TF_QUAL_SAME_PLACE !== "undefined" && TF_QUAL_SAME_PLACE[cCore])){
         /* 鷺31 / 鷺32 show at every 蔵敷 form (2026-12-13), so the
            spelling pin never drops them at the Josuijo-dori board. */
-        out = out.filter(function(d){ return !d._aiOriginName || d._aiOriginName === customStopName ||
+        out = out.filter(function(d){ return !d._aiOriginName || aiNorm(d._aiOriginName) === aiNorm(customStopName) ||
           (cCore === "蔵敷[浄水場通り]" && (d.route === "鷺31" || d.route === "鷺32")); });
       }
     }
@@ -9115,7 +9148,7 @@ ROUTES.push(
         var tv = AI_STOP_VARIANTS[customStopCoreV];
         if(tv && Object.keys(tv).length > 1 && tv[customStopName] &&
            !(typeof TF_QUAL_SAME_PLACE !== "undefined" && TF_QUAL_SAME_PLACE[customStopCoreV]) &&
-           seq.names[li] !== customStopName) return;
+           aiNorm(seq.names[li]) !== aiNorm(customStopName)) return;
       }
       var bi = boardingIndex(d, seq);
       if(bi < 0) return;
@@ -9135,42 +9168,73 @@ ROUTES.push(
     out.sort(function(a, b){ return a.mins - b.mins; });
     return out;
   }
-  /* Opposite-direction departures for a SEARCH-opened selector-stop
-     board: every bus that calls at this stop in the other direction
-     (re-based passing times from the search pool), limited to routes
-     the regular board already serves, minus the buses already on it.
-     E.g. 原店前 opened from search also shows 新17 for St. Marianna
-     and 百01 for St. Marianna / Seigenji, which pass the stop but are
-     not in its regular (inbound-only) list. */
+  /* Passing-service departures for a SEARCH-opened board: EVERY bus
+     that calls at this stop, re-based onto its passing time here
+     (from the search pool), minus the buses already in the stop's
+     own list. All-stop audit 2026-12-14 (user report: 鶯谷駅前
+     showed one 06:30 bus a day): the old rule merged only
+     opposite-direction copies of routes already on the board from
+     non-aiOnly sources, so a stop that is an intermediate call for
+     its routes — Uguisudani-ekimae （草41 both directions, 97
+     weekday buses), most GTFS-registered origin stops, Hiraodanchi
+     before its one-off exception — showed only the handful of
+     services that happen to START there. The custom
+     (intermediate-stop) board already merged every passing
+     service; a registered board opened from search now does the
+     same, with the same same-name pinning (ward qualifier /
+     spelling variant) as customDeps, so another place's same-name
+     buses never leak in. Copies of a bus already in the own list
+     (or already accepted) land within 2 minutes of it on the same
+     route + destination and are dropped — the own list's recorded
+     time is authoritative. Results are cached per diagram / stop /
+     date / catalogue size and cloned on the way out, because the
+     board, timetable, route selector and destination bar all ask
+     for them on every render and the pool scan is the expensive
+     part. */
+  var extraDepsCache = {};
   function extraSearchDeps(dia){
     if(!boardFromSearch) return [];
     if(currentStop === "custom" || currentStop === "none" || currentStop === "nagasawa") return [];
-    var base = applyFilterBase(buildList(dia, currentStop));
-    var routesSeen = {}, present = {};
-    base.forEach(function(d){ routesSeen[d.route] = true; present[d.route + "|" + iku01DestKey(d.route, d.dest) + "|" + d.time] = true; });
+    var cacheKey = dia + "|" + currentStop + "|" + rinjiRefKey() + "|" + ROUTES.length + "|" + (NY_OFF ? 1 : 0);
+    var cached = extraDepsCache[cacheKey];
+    if(cached) return cached.map(function(d){ var c = {}; for(var k in d) c[k] = d[k]; return c; });
+    var base = buildList(dia, currentStop);
+    var nearBy = {};
+    /* Destination spelling variants of one terminus （聖マリアンナ
+       医科大学 vs 同・前, ○○駅 vs ○○駅前) are the same bus for
+       near-duplicate purposes: the collected catalogue and the
+       GTFS registration spell several termini differently, and
+       without this the merged board showed those buses twice. */
+    function nearKey(route, dest){
+      var dk = iku01DestKey(route, dest).replace(/駅前$/, "駅").replace(/前$/, "");
+      return route + "|" + dk;
+    }
+    function nearDup(route, dest, mins){
+      var arr = nearBy[nearKey(route, dest)] || [];
+      for(var i = 0; i < arr.length; i++) if(Math.abs(arr[i] - mins) <= 2) return true;
+      return false;
+    }
+    function nearAdd(route, dest, mins){
+      var k = nearKey(route, dest);
+      (nearBy[k] = nearBy[k] || []).push(mins);
+    }
+    base.forEach(function(d){ nearAdd(d.route, d.dest, d.mins); });
     var p = { origin: null, originPhrase: aiNorm(stopName()), routes: [], unknownRoutes: [], destPhrase: "", destStop: null, isDestSet: false, stopOnly: null, mode: "next", _dia: dia };
+    var wq = aiWardQualifier(stopName()); if(wq) p.wardFilter = wq;
     var copies = aiApplyParsed(aiPoolFor(dia, null), p);
-    var out = [];
-    /* Hiraodanchi (user report 2026-12-07): the stop is BOTH an
-       origin (Shin01 / i-bus C / the unnumbered Kakio service in
-       its own list) AND an intermediate stop for every Shin05 /
-       Shin06 / Shin08 / Ina02 service in both directions. The
-       regular extras rule (routes already on the board, non-aiOnly
-       sources only) hid ALL of those through services, so in the
-       evening — after the i-bus ends — the board showed Shin01
-       alone. At this stop every passing service is merged in,
-       aiOnly-sourced ones included (the inbound services are
-       listed only at their Inagi / Komazawa / hospital boards);
-       copies of one physical bus re-based from two anchors
-       (e.g. Shin08 from Shinyurigaoka and from Socola-Wakabadai)
-       land within a couple of minutes of each other and are
-       de-duplicated on route + destination within 2 minutes. */
-    var hiraoAll = currentStop === "hiraodanchi";
-    copies.forEach(function(c){
-      if(!hiraoAll){
-        if(c.aiOnly) return;
-        if(!routesSeen[c.route]) return;
+    var wqFallback = false;
+    if(wq && !copies.length){ p.wardFilter = null; copies = aiApplyParsed(aiPoolFor(dia, null), p); wqFallback = true; }
+    if((!wq || wqFallback) && typeof AI_STOP_VARIANTS !== "undefined"){
+      var cCore = aiNameCore(aiNorm(stopName()));
+      var variants = AI_STOP_VARIANTS[cCore];
+      if(variants && Object.keys(variants).length > 1 && variants[stopName()] &&
+         !(typeof TF_QUAL_SAME_PLACE !== "undefined" && TF_QUAL_SAME_PLACE[cCore])){
+        copies = copies.filter(function(d){ return !d._aiOriginName || aiNorm(d._aiOriginName) === aiNorm(stopName()) ||
+          (cCore === "蔵敷[浄水場通り]" && (d.route === "鷺31" || d.route === "鷺32")); });
       }
+    }
+    var out = [];
+    copies.forEach(function(c){
       /* Origin back-projection guard (user report 2026-12-09): a copy
          re-based onto the FIRST stop of its sequence from a departure
          anchored at a LATER stop is not a departure from that origin —
@@ -9183,12 +9247,19 @@ ROUTES.push(
          way out) re-based to the station landed 4 minutes after
          every real departure — an impossible 4-minute service.
          Copies of the stop's OWN origin departures are exact
-         duplicates and fall to the present-key check below. */
-      if(c._aiSeqIdx === 0 && c.stop && c.stop !== currentStop) return;
-      var k = c.route + "|" + iku01DestKey(c.route, c.dest) + "|" + c.time;
-      if(present[k]) return;
-      if(hiraoAll && out.some(function(o){ return o.route === c.route && o.dest === c.dest && Math.abs(o.mins - c.mins) <= 2; })) return;
-      present[k] = true;
+         duplicates and fall to the near-duplicate check below. */
+      /* Same-name origin boards: one station is often registered
+         under several board ids (collected catalogue + one GTFS id
+         per operator — Kichijoji, Aobadai, Kawasaki, Shinjuku West).
+         An origin departure anchored at another id OF THE SAME
+         NAME is a real departure from this stop and merges in;
+         the near-duplicate check below keeps one copy. The guard
+         still drops back-projections from a differently-named
+         anchor stop. */
+      if(c._aiSeqIdx === 0 && c.stop && c.stop !== currentStop && !c.ustart && !c.campus &&
+         aiNameCore(aiNorm(stopNameFor(c.stop))) !== aiNameCore(aiNorm(stopName()))) return;
+      if(nearDup(c.route, c.dest, c.mins)) return;
+      nearAdd(c.route, c.dest, c.mins);
       var cc = {};
       for(var kk in c) cc[kk] = c[kk];
       cc.stop = currentStop;
@@ -9205,9 +9276,8 @@ ROUTES.push(
       buildList(dia, "higashiyuri").forEach(function(c){
         if(c.dest !== "新百合ヶ丘駅") return;
         if(c.route !== "新19" && c.route !== "新20") return;
-        var k = c.route + "|" + c.dest + "|" + c.time;
-        if(present[k]) return;
-        present[k] = true;
+        if(nearDup(c.route, c.dest, c.mins)) return;
+        nearAdd(c.route, c.dest, c.mins);
         var cc = {};
         for(var kk in c) cc[kk] = c[kk];
         cc.stop = "denmae";
@@ -9217,7 +9287,9 @@ ROUTES.push(
         out.push(cc);
       });
     }
-    return out;
+    out.sort(function(a, b){ return a.mins - b.mins; });
+    extraDepsCache[cacheKey] = out;
+    return out.map(function(d){ var c = {}; for(var k in d) c[k] = d[k]; return c; });
   }
   function remarkLastByDest(list, withStop){
     var lastIdx = {};
@@ -9240,6 +9312,11 @@ ROUTES.push(
         if(dirFilterB !== "all") list = list.filter(function(d){ return d.dir === dirFilterB; });
         if(s === "higashiyuri" && opFilter !== "all") list = list.filter(function(d){ return d.op === opFilter; });
       }
+      /* Search-opened board: the passing services merged by
+         extraSearchDeps bring their routes with them — the route
+         selector must offer every route the board can show
+         (2026-12-14 all-stop audit). */
+      if(boardFromSearch && s === currentStop) list = list.concat(extraSearchDeps(dia));
     }
     var seen = {}, routes = [];
     list.forEach(function(d){ if(!seen[d.route]){ seen[d.route] = true; routes.push(d.route); } });
@@ -10357,6 +10434,7 @@ ROUTES.push(
     var route = selectedRouteForDest();
     if(!route) return [];
     var list = applyFilterBase(buildList(dia, currentStop));
+    if(boardFromSearch) list = list.concat(applyFilterBase(extraSearchDeps(dia)));
     var seen = {}, dests = [];
     list.forEach(function(d){
       if(d.route!==route) return;
@@ -10394,7 +10472,9 @@ ROUTES.push(
     if(sig === boardDestSig) return;
     boardDestSig = sig;
     var counts = {};
-    applyFilterBase(buildList(dia, currentStop)).forEach(function(d){
+    var countList = applyFilterBase(buildList(dia, currentStop));
+    if(boardFromSearch) countList = countList.concat(applyFilterBase(extraSearchDeps(dia)));
+    countList.forEach(function(d){
       if(d.route===route) counts[destKeyFor(d)] = (counts[destKeyFor(d)]||0) + 1;
     });
     wrap.innerHTML = '<button class="plat-tab' + (boardDestFilter === "all" ? ' active' : '') + '" data-bdest="all" type="button"><span class="plat-main">すべて</span><span class="plat-sub">全方面 一緒に表示</span></button>' +
@@ -21177,8 +21257,8 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
        hiding every bus for one render cycle. */
     syncBoardDestBar();
     var list = applyFilter(buildList(dia));
-    /* Search-opened board: merge in the opposite-direction services
-       that pass this stop (they honour the same route / destination /
+    /* Search-opened board: merge in every passing service that
+       calls at this stop (they honour the same route / destination /
        platform filters via applyFilter). */
     var searchExtras = extraSearchDeps(dia);
     if(searchExtras.length){
@@ -21504,7 +21584,8 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     boardRouteSig = sig;
     var destsByRoute = {};
     var list = currentStop === "custom" ? customDeps(dia) : buildList(dia, currentStop);
-    if(currentStop === "ikuta") list = list.filter(function(d){ return !d.aiOnly; });
+    if(currentStop === "ikuta" && !boardFromSearch) list = list.filter(function(d){ return !d.aiOnly; });
+    if(boardFromSearch && currentStop !== "custom") list = list.concat(extraSearchDeps(dia));
     list.forEach(function(d){
       (destsByRoute[d.route] = destsByRoute[d.route] || []);
       var dk2 = destKeyFor(d);
@@ -21620,6 +21701,11 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       if(tArr.length===0 && !(isShinyuriFamily(currentStop) && r.route==="新17")) return;
       if(ttAvail.indexOf(r.route)<0) ttAvail.push(r.route);
     });
+    /* Passing services merged into a search-opened board get
+       timetable cards below; their routes belong in the timetable
+       route tabs too (2026-12-14 all-stop audit). */
+    var exTtDeps = boardFromSearch ? extraSearchDeps(ttDia) : [];
+    exTtDeps.forEach(function(d){ if(ttAvail.indexOf(d.route)<0) ttAvail.push(d.route); });
     if(ttRouteFilter!=="all" && ttAvail.indexOf(ttRouteFilter)<0) ttRouteFilter = "all";
     syncTtRouteTabs(ttAvail);
     var html = "";
@@ -21673,17 +21759,17 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     if(!html){
       html = '<div class="tt-card wide"><div class="tt-head"><span class="dest">この条件のバスはありません</span><span class="via">' + esc(stopName()) + 'には、' + diaLabel(ttDia) + 'のバスがありません。</span></div></div>';
     }
-    /* Search-opened board: the opposite-direction services merged
-       into the departure board get timetable cards too, grouped by
+    /* Search-opened board: the passing services merged into the
+       departure board get timetable cards too, grouped by
        destination like the intermediate-stop cards. */
-    var exTt = extraSearchDeps(ttDia);
+    var exTt = exTtDeps;
     if(isToday && !nyBannerText(now) && exTt.length) boardRtAnnotate(exTt, now);
     if(exTt.length){
       exTt = applyFilter(exTt);
       if(boardDestFilter!=="all") exTt = exTt.filter(function(d){ return destKeyFor(d)===boardDestFilter; });
       if(ttRouteFilter!=="all") exTt = exTt.filter(function(d){ return d.route===ttRouteFilter; });
       mergeMariannaGroups(ttDestGroups(exTt)).forEach(function(g){
-        html += ttGroupCardHtml(g, ttDia, now, isToday, stopName() + "（反対方向のバス・通過時刻は目安）");
+        html += ttGroupCardHtml(g, ttDia, now, isToday, stopName() + "（通過バス・通過時刻は目安）");
       });
     }
     grid.innerHTML = html;
@@ -24155,6 +24241,15 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     var raw = rmapEnrouteFor(best.R, best.dr);
     var out = [];
     raw.forEach(function(b){
+      /* Kawasaki City Bus (user request 2026-12-14: 「市バス
+         リアルタイムのバスしか路線図に出さないで」): a city-bus
+         trip is drawn ONLY from its realtime GPS position (the
+         overlay below), never as a timetable estimate. On a
+         city-bus pattern that drops every estimate; on another
+         operator's pattern it drops just the city trips mixed
+         into the joint catalogue entry — the other operators'
+         estimates stay. */
+      if(relayOp === "city" || rmapIsCityTrip(best.R, b)) return;
       var sA = b.seq.names[b.segA], sB = b.seq.names[b.segB];
       var frac = b.segB > b.segA ? (b.pos - b.segA) / (b.segB - b.segA) : 0;
       var jA = gIdx(sA), jB = gIdx(sB), gp = null;
@@ -24216,14 +24311,22 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
           rt: pseudo.rt
         });
       });
-      if(Object.keys(replaced).length){
+      if(Object.keys(replaced).length || relayOp === "city"){
         out = out.filter(function(b){
           return !!b.rt || !replaced[b.origin + "|" + b.dest];
         });
         out.sort(function(x, y){ return x.gpos - y.gpos; });
-        return { status: "ok", realtime: true, rtTs: relayState()[relayOp].feedTs,
+        return { status: "ok", realtime: true, cityRtOnly: relayOp === "city",
+                 rtTs: relayState()[relayOp].feedTs,
                  rtOpName: relayState()[relayOp].name, buses: out };
       }
+    }
+    if(relayOp === "city"){
+      /* No fresh realtime feed: show NO Kawasaki City Bus at
+         all on the map route diagram / all-routes map, rather
+         than falling back to timetable estimates. */
+      return { status: "ok", realtime: false, cityRtOnly: true,
+               rtOpName: "川崎市バス", buses: [] };
     }
     out.sort(function(x, y){ return x.gpos - y.gpos; });
     return { status: "ok", buses: out };
@@ -28362,6 +28465,28 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
      places, interpolated between neighbours when it has no
      measured point) and registered with the map view — so the
      button is never missing. */
+  /* Expressway / airport patterns deleted from the map diagrams
+     (user request 2026-12-14: 「路線図の高速バスがまたバグって
+     るからバグってるやつはもう消しちゃおう」「地図の路線図
+     ね」): a pattern whose consecutive stops sit more than
+     ~8 km apart is a highway/airport express working whose line
+     kept falling back to straight stop-to-stop spokes on the
+     maps (reports 2026-12-12 / 12-13 / 12-14), so assets/
+     gmap.js and assets/allmap.js drop those patterns (same
+     test) and this matcher withholds the 「この系統を地図で
+     見る」 button for them instead of synthesising a straight-
+     line replacement. The vertical diagram itself, timetables
+     and search are untouched. */
+  function rmapIsExpresswayPattern(g){
+    var stops = (g && g[5]) || [];
+    for(var i = 0; i + 1 < stops.length; i++){
+      var a = stops[i], b = stops[i + 1];
+      if(a[1] == null || a[2] == null || b[1] == null || b[2] == null) continue;
+      var dx = (b[2] - a[2]) * 0.81, dy = b[1] - a[1];
+      if(dx * dx + dy * dy > 0.072 * 0.072) return true;
+    }
+    return false;
+  }
   function rmapGmapOpOk(R, g){
     var a = R.opName || "", b = g[6] || "";
     if(!b) return a.indexOf("小田急") >= 0; /* GTFS Odakyu rows leave r[6] empty */
@@ -28483,6 +28608,9 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       }),
       R.opName || ""
     ];
+    /* A synthesised expressway pattern would draw exactly the
+       straight spokes deleted from the maps (2026-12-14). */
+    if(rmapIsExpresswayPattern(row)) return null;
     if(window.__gmapRegisterRoute) window.__gmapRegisterRoute(row);
     rmapGmapSynthCache[key] = row;
     return row;
@@ -28519,6 +28647,9 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     if(!best) return rmapGmapSynth(R, dr);
     /* A tiny direction (at most 3 stops) whose stops are ALL in
        an equally tiny pattern is that pattern, exactly. */
+    /* Expressway patterns are deleted from the map diagrams
+       (2026-12-14): no map-jump button, no synthesised line. */
+    if(rmapIsExpresswayPattern(best)) return null;
     if(dr.seq.names.length <= 3 && best[5].length <= 3 && bestScore === dr.seq.names.length && bestScore >= 2) return best;
     if(bestScore >= 3 && (bestScore >= best[5].length * 0.25 || bestScore >= dr.seq.names.length * 0.6)) return best;
     /* Same route number, operator-compatible, at least 2 shared
@@ -28801,7 +28932,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         '<span class="rmap-loopfoot-label">終点ではありません。線は下を通って右側を上がり、始発の<strong>' + esc(dr.from) + '</strong>へ戻る循環です。</span></div>';
     }
     h += '</div>';
-    h += '<p class="rmap-note">' + (merged ? 'バス停名の両側の線が、このページにまとめた方向の通り道です。左の線が一方の方向、右の線が反対方向で、両側に線がある区間は上下両方向が通る区間、片側だけの区間はその方向だけが通る区間です。線の色は左右とも同じで、進む方向は線の上の矢印（左の線は上向き、右の線は下向き）で示しています。' + (merged.kan7 ? '環七の連結路線図では、新代田駅前で事業者が都営バスから東急バスに変わるため、線の色もそこで切り替わります。' : '') + '丸印（○）が付いた側はその方向のバスが停まり、✕印が付いた側はその方向のバスは止まりません（線が通っていても通過します）。' : (isLoop ? '循環系統なので終点はなく、線は一番下を通って右側を上がり、始発へ戻ります。' : '')) + 'バス停名（›付き）をタップすると、そのバス停の発車標を開きます。' + (rmapShowChips ? '停留所名の下のチップは、そのバス停に停まる他の系統と、徒歩で乗り換えられるバス停の系統です（タップでその系統の路線図を表示）。' : '乗換は表示していません（上の「表示する」で出せます）。') + (toeiRtIsToeiRoute(R.route) ? esc(R.route) + 'のバスは都営バスのリアルタイム情報による位置（最後に通過した停留所）で、同じ区間を走る他の系統のバスは時刻表からの推定位置です' : (relayOpKeyForCatalog(R) ? esc(R.route) + 'のバスは' + relayState()[relayOpKeyForCatalog(R)].name + 'のリアルタイム情報（GPSの実位置）で表示し、位置が特定できないバスと、同じ区間を走る他の系統のバスは時刻表からの推定位置です' : '黄色いバスは表示中の系統、白いバスは同じ区間を走る他の系統で、どちらも時刻表からの推定位置です')) + '' + (merged ? '（合体路線図では上下両方向のバスを、それぞれの方向の線の上に表示します）' : '（反対方向のバスは表示しません）') + '。バスをタップすると、バスのそばに小さいカードで詳細（系統・行き先・始発の発車時刻・今いる区間や次の停留所）が出ます。</p>';
+    h += '<p class="rmap-note">' + (merged ? 'バス停名の両側の線が、このページにまとめた方向の通り道です。左の線が一方の方向、右の線が反対方向で、両側に線がある区間は上下両方向が通る区間、片側だけの区間はその方向だけが通る区間です。線の色は左右とも同じで、進む方向は線の上の矢印（左の線は上向き、右の線は下向き）で示しています。' + (merged.kan7 ? '環七の連結路線図では、新代田駅前で事業者が都営バスから東急バスに変わるため、線の色もそこで切り替わります。' : '') + '丸印（○）が付いた側はその方向のバスが停まり、✕印が付いた側はその方向のバスは止まりません（線が通っていても通過します）。' : (isLoop ? '循環系統なので終点はなく、線は一番下を通って右側を上がり、始発へ戻ります。' : '')) + 'バス停名（›付き）をタップすると、そのバス停の発車標を開きます。' + (rmapShowChips ? '停留所名の下のチップは、そのバス停に停まる他の系統と、徒歩で乗り換えられるバス停の系統です（タップでその系統の路線図を表示）。' : '乗換は表示していません（上の「表示する」で出せます）。') + (toeiRtIsToeiRoute(R.route) ? esc(R.route) + 'のバスは都営バスのリアルタイム情報による位置（最後に通過した停留所）で、同じ区間を走る他の系統のバスは時刻表からの推定位置です（川崎市バスのバスだけはリアルタイムで位置が取れたバスのみ表示します）' : (relayOpKeyForCatalog(R) === "city" ? esc(R.route) + 'の川崎市バスのバスはリアルタイム情報（GPSの実位置）で位置が取れたバスだけを表示し、時刻表からの推定のバスは出しません。同じ区間を走る他の系統のバスは時刻表からの推定位置です（川崎市バスの他の系統もリアルタイムのバスだけです）' : (relayOpKeyForCatalog(R) ? esc(R.route) + 'のバスは' + relayState()[relayOpKeyForCatalog(R)].name + 'のリアルタイム情報（GPSの実位置）で表示し、位置が特定できないバスと、同じ区間を走る他の系統のバスは時刻表からの推定位置です（川崎市バスのバスだけはリアルタイムで位置が取れたバスのみ表示します）' : '黄色いバスは表示中の系統、白いバスは同じ区間を走る他の系統で、どちらも時刻表からの推定位置です（川崎市バスのバスだけはリアルタイムで位置が取れたバスのみ表示します）'))) + '' + (merged ? '（合体路線図では上下両方向のバスを、それぞれの方向の線の上に表示します）' : '（反対方向のバスは表示しません）') + '。バスをタップすると、バスのそばに小さいカードで詳細（系統・行き先・始発の発車時刻・今いる区間や次の停留所）が出ます。</p>';
     body.innerHTML = h;
     if(toeiRtIsToeiRoute(R.route)){ toeiRtFetch(); rmapRenderRtNote(); }
     else if(relayOpKeyForCatalog(R)){ relayFetch(relayOpKeyForCatalog(R)); rmapRenderRtNote(); }
@@ -29126,9 +29257,28 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     out.sort(function(x, y){ return x.pos - y.pos; });
     return out;
   }
+  /* Is this en-route record a Kawasaki City Bus trip? The
+     per-trip operator rides along from rmapEnrouteFor (a joint
+     route like Sagi31 mixes city / Tokyu / Odakyu trips in one
+     catalogue entry, told apart by the per-trip Ops data). A
+     trip whose operator is unknown counts as a city trip when
+     the catalogue entry includes Kawasaki City Bus, so a city
+     estimate can never leak onto a diagram unlabelled. */
+  function rmapIsCityTrip(R, b){
+    if(!b) return false;
+    if(b.op) return b.op === "city";
+    return !!(R && (R.opKey === "city" ||
+      (R.opName && R.opName.indexOf("川崎市バス") >= 0)));
+  }
   /* The buses to draw for one catalogue direction: realtime for
      Toei routes when fresh data exists, timetable estimates
-     otherwise. */
+     otherwise — EXCEPT Kawasaki City Bus (user request
+     2026-12-14: 「市バスリアルタイムのバスしか路線図に出さ
+     ないで」): a city-bus trip is drawn only when a realtime
+     vehicle is assigned to it, never as a timetable estimate,
+     and with no fresh realtime feed no city bus is drawn at
+     all. Other operators' trips of a joint route keep their
+     estimates. */
   function rmapBusesFor(R, dr){
     if(R && toeiRtIsToeiRoute(R.route)){
       var rt = rmapRtPseudoBuses(R, dr);
@@ -29147,13 +29297,15 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         cands.forEach(function(c, i){
           var a = asg[i], pseudo = a ? relayPseudoBus(R, dr, c, a) : null;
           if(pseudo) out.push(pseudo);
-          else if(c._enroute) out.push(c);
+          else if(c._enroute && !rmapIsCityTrip(R, c)) out.push(c);
         });
         out.sort(function(x, y){ return (x.dpos != null ? x.dpos : x.pos) - (y.dpos != null ? y.dpos : y.pos); });
         return out;
       }
     }
-    return rmapEnrouteFor(R, dr);
+    return rmapEnrouteFor(R, dr).filter(function(b){
+      return !rmapIsCityTrip(R, b);
+    });
   }
   function rmapRenderRtNote(){
     var el = document.getElementById("rmapRtNote");
@@ -29184,6 +29336,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       return;
     }
     var st = relayState()[opKey];
+    var cityOnly = opKey === "city";
     if(relayFresh(opKey)){
       var d2 = new Date(st.feedTs * 1000);
       /* Count the buses actually drawn (rmapCollectBuses): the
@@ -29195,16 +29348,22 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       try {
         rmapCollectBuses().forEach(function(b){ if(b.rt) rtShown++; });
       } catch(e){}
-      el.textContent = "バスの位置は" + st.name + "のリアルタイム情報（GPS）です（" + d2.getHours() + ":" + p2(d2.getMinutes()) + ":" + p2(d2.getSeconds()) + " 時点のデータ・" + rtShown + " 台を実位置で表示中。位置が特定できないバスは時刻表からの推定です）";
+      el.textContent = "バスの位置は" + st.name + "のリアルタイム情報（GPS）です（" + d2.getHours() + ":" + p2(d2.getMinutes()) + ":" + p2(d2.getSeconds()) + " 時点のデータ・" + rtShown + " 台を実位置で表示中。" + (cityOnly ? "川崎市バスはリアルタイムで位置が取れたバスだけを表示し、推定のバスは出しません" : "位置が特定できないバスは時刻表からの推定です") + "）";
       el.className = "rmap-rtnote ok";
     } else if(st.err && !st.vehicles){
-      el.textContent = st.name + "のリアルタイム情報を取得できなかったため、バスの位置は時刻表からの推定で表示しています";
+      el.textContent = cityOnly
+        ? "川崎市バスのリアルタイム情報を取得できなかったため、川崎市バスのバスは表示していません（時刻表からの推定では出しません）"
+        : st.name + "のリアルタイム情報を取得できなかったため、バスの位置は時刻表からの推定で表示しています";
       el.className = "rmap-rtnote";
     } else if(st.fetching || !st.at){
-      el.textContent = st.name + "のリアルタイム情報を取得中…";
+      el.textContent = cityOnly
+        ? "川崎市バスのリアルタイム情報を取得中…（取れるまで川崎市バスのバスは表示しません）"
+        : st.name + "のリアルタイム情報を取得中…";
       el.className = "rmap-rtnote";
     } else {
-      el.textContent = "バスの位置は時刻表からの推定で表示しています（リアルタイム情報が最新でないため）";
+      el.textContent = cityOnly
+        ? "川崎市バスのリアルタイム情報が最新でないため、川崎市バスのバスは表示していません（時刻表からの推定では出しません）"
+        : "バスの位置は時刻表からの推定で表示しています（リアルタイム情報が最新でないため）";
       el.className = "rmap-rtnote";
     }
   }
@@ -30190,7 +30349,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     }
     return {
       pos: a.pos, dpos: dpos, origin: c.origin, dest: c.dest, seq: seq,
-      segA: segA, segB: segB,
+      segA: segA, segB: segB, op: a.opKey || c.op || null,
       rt: { veh: a.veh, ts: a.ts, delay: a.delay, gps: true, opName: a.opName,
             rid: a.opKey + "-" + R.route }
     };
@@ -30351,11 +30510,25 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         function depsOf(di){
           var cell = p[6 + di];
           if(!cell) return { times: [], ids: [] };
-          var times = [], ids = [];
+          var times = [], ids = [], seenAt = {};
           var packed = cell[0], prefix = cell[1], suffixes = cell[2] ? cell[2].split(",") : [];
           for(var i = 0; i + 4 <= packed.length; i += 4){
-            times.push(packed.slice(i, i + 2) + ":" + packed.slice(i + 2, i + 4));
-            ids.push(prefix + (suffixes[i / 4] || ""));
+            var t = packed.slice(i, i + 2) + ":" + packed.slice(i + 2, i + 4);
+            var id = prefix + (suffixes[i / 4] || "");
+            /* One physical bus can appear twice in a pattern's
+               weekday cell under two alternative service calendars
+               (Kawasaki City Bus service ids …_01_… and …_11_… carry
+               the same trips; Odakyu likewise): the packed times
+               then repeat verbatim (08120812…) and the board showed
+               every such departure twice — e.g. Iku03 from
+               St. Marianna University-mae (user report 2026-12-14).
+               Keep one departure per time; the later trip_id wins,
+               as it did when the duplicate merge below overwrote
+               byTime, so realtime trip matching is unchanged. */
+            if(seenAt[t] !== undefined){ ids[seenAt[t]] = id; continue; }
+            seenAt[t] = times.length;
+            times.push(t);
+            ids.push(id);
           }
           return { times: times, ids: ids };
         }
@@ -30582,6 +30755,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
            diagram showed 0台を実位置で表示中 forever (audit
            2026-12-12, Shibu66). */
         cands.push({ origin: origin, dest: d.dest, bi: bi, seq: seq, sib: !isMain,
+          op: d.op || null,
           tripId: d.tripId || relayTripIdLookup(d.route, dia, origin, d.dest) });
       });
     });
@@ -30690,7 +30864,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         var fr = segB > segA ? (pos - segA) / (segB - segA) : 0;
         dpos = jA + (jB - jA) * fr;
       }
-      buses.push({ pos: pos, dpos: dpos, origin: c.origin, dest: c.dest, seq: seq, segA: segA, segB: segB, sib: !!c.sib, tripId: c.tripId || null, _enroute: enroute });
+      buses.push({ pos: pos, dpos: dpos, origin: c.origin, dest: c.dest, seq: seq, segA: segA, segB: segB, sib: !!c.sib, op: c.op || null, tripId: c.tripId || null, _enroute: enroute });
     });
     buses.sort(function(x, y){ return x.pos - y.pos; });
     return buses;
@@ -31586,7 +31760,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
      Every on-demand asset is requested with this stamp, so a
      new build never reuses a previous build's cached files.
      Bump it whenever an asset file changes. */
-  var ASSET_V = "20261213a";
+  var ASSET_V = "20261214a";
   var fileDone = {};   /* src -> true once loaded (or failed) */
   var groupState = {}; /* name -> "loading" | "done" */
   var groupQueue = {}; /* name -> [callbacks] */
