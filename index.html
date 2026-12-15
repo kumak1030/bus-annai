@@ -21218,6 +21218,82 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     }
     if(rideState) rideState.voiceOn = false;
   }
+  /* ===== Settings (user request 2026-12-15): display mode
+     (dark / white light) and voice-recognition UI on/off, at
+     the bottom of the first screen. Both choices persist on
+     this device (localStorage, like the remembered stop) and
+     are applied before first paint by the head script;
+     this wiring keeps the buttons, the html dataset and the
+     saved value in step. Turning the voice UI off also
+     stops a running recogniser (ride monitor) and
+     clears its next-stop pointer, so nothing voice-driven
+     keeps moving the display while it is hidden. This block
+     ships in the public edition too: build_public.py ends its
+     voice-test JS removal at this comment, so the settings
+     buttons keep their handlers there (bug fix 2026-12-15:
+     the removal used to run on to the background-recovery
+     comment below and swallowed this whole block, leaving
+     the public settings buttons visible but dead). ===== */
+  var SETTINGS_KEY = "busBoard.settings.v2";
+  function loadSettings(){
+    /* Initial display (user request 2026-12-15): dark mode,
+       音声認識でバス停を識別 off. */
+    var out = { theme: "dark", voiceUi: false };
+    try {
+      var saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "null");
+      if(saved && saved.theme === "light") out.theme = "light";
+      if(saved && saved.voiceUi === true) out.voiceUi = true;
+    } catch(e){}
+    return out;
+  }
+  function voiceUiEnabled(){
+    return document.documentElement.dataset.voiceUi !== "off";
+  }
+  function applySettings(settings, save){
+    var root = document.documentElement;
+    root.dataset.theme = settings.theme === "light" ? "light" : "dark";
+    root.dataset.voiceUi = settings.voiceUi ? "on" : "off";
+    var meta = document.querySelector('meta[name="color-scheme"]');
+    if(meta) meta.setAttribute("content", settings.theme === "light" ? "light" : "dark");
+    [["themeDarkBtn", settings.theme !== "light"],
+     ["themeLightBtn", settings.theme === "light"],
+     ["voiceUiOnBtn", !!settings.voiceUi],
+     ["voiceUiOffBtn", !settings.voiceUi]].forEach(function(pair){
+      var btn = document.getElementById(pair[0]);
+      if(!btn) return;
+      btn.classList.toggle("active", pair[1]);
+      btn.setAttribute("aria-pressed", pair[1] ? "true" : "false");
+    });
+    if(!settings.voiceUi){
+      if(rideState && rideState.voiceOn) voiceStop();
+      if(rideState){
+        rideState.voiceIdx = null;
+        rideState.voiceName = "";
+        rideState.voiceHeard = "";
+        rideState.voiceHeardAt = 0;
+        rideState.voiceDelay = 0;
+        renderRideMonitor(true);
+      }
+    }
+    if(save){
+      try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch(e){}
+    }
+  }
+  (function(){
+    var settings = loadSettings();
+    applySettings(settings, false);
+    function wire(id, change){
+      var btn = document.getElementById(id);
+      if(btn) btn.addEventListener("click", function(){
+        change(settings);
+        applySettings(settings, true);
+      });
+    }
+    wire("themeDarkBtn", function(s){ s.theme = "dark"; });
+    wire("themeLightBtn", function(s){ s.theme = "light"; });
+    wire("voiceUiOnBtn", function(s){ s.voiceUi = true; });
+    wire("voiceUiOffBtn", function(s){ s.voiceUi = false; });
+  })();
   /* Background recovery: on iOS, locking the screen or switching
      apps suspends the recogniser, and its onend may never fire —
      the rider comes back to voiceOn=true with a dead microphone
