@@ -9,6 +9,28 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
 <script>document.documentElement.dataset.hatchView = "app";</script>
+<script id="bus-settings-init">
+    /* Settings (user requests 2026-12-15): display mode and
+       音声認識でバス停を識別 on/off, saved on this device
+       and applied before the first paint so a white-mode
+       opening never flashes black. Initial display: dark,
+       voice identification off. The v2 key deliberately
+       ignores v1, so choices made while first trying the
+       settings do not override those initial values. */
+    (() => {
+      var theme = "dark", voiceUi = "off";
+      try {
+        var saved = JSON.parse(localStorage.getItem("busBoard.settings.v2") || "null");
+        if (saved && saved.theme === "light") theme = "light";
+        if (saved && saved.voiceUi === true) voiceUi = "on";
+      } catch (e) {}
+      var root = document.documentElement;
+      root.dataset.theme = theme;
+      root.dataset.voiceUi = voiceUi;
+      var meta = document.querySelector('meta[name="color-scheme"]');
+      if (meta) meta.setAttribute("content", theme === "light" ? "light" : "dark");
+    })();
+  </script>
 <link rel="icon" href="assets/icon.webp" />
 <meta name="description" content="バスナビ Byしんゆりは、新百合ヶ丘（しんゆり）・百合ヶ丘・王禅寺・長沢・東百合丘周辺のバス時刻表と発車時刻を調べられるページです。小田急バス・川崎市バスなどのリアルタイム運行情報や遅れ、乗換案内、路線図に対応し、原店前・長沢中学校下・東百合丘四丁目・田園調布学園大学前・餅坂・弘法の松など主要バス停の時刻表も確認できます。" />
 <meta name="google-adsense-account" content="ca-pub-3588004737970975">
@@ -32,6 +54,8 @@
     --orange:#ff7a1a;
     --red:#ff4d4d;
     --green:#3ddc84;
+    --amber-fill:#ffc61a;
+    --green-fill:#3ddc84;
     /* Representative operator colours (used for the small filter / tab dots).
        The route badges themselves use each operator's bus livery pattern —
        see the .rXX rules: Odakyu = red with three white stripes,
@@ -97,7 +121,7 @@
      (user request 2026-12-07). */
   .dest-yomi{display:block;font-size:10.5px;font-weight:700;letter-spacing:.08em;color:#d6c07a;line-height:1.25}
   .platform-chip{
-    display:inline-flex;align-items:center;gap:6px;background:var(--amber);color:#111;
+    display:inline-flex;align-items:center;gap:6px;background:var(--amber-fill);color:#111;
     font-weight:900;font-size:13px;padding:6px 12px;border-radius:999px;white-space:nowrap;
   }
   .platform-chip small{font-weight:700;opacity:.75}
@@ -126,7 +150,7 @@
   .clock-tap-hint{font-size:12px;font-weight:900;color:var(--amber);white-space:nowrap}
   .clock-tap-hint::after{content:" ›"}
   .dia-badge{margin-top:4px !important}
-  .live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:6px;vertical-align:1px;animation:pulse 1.6s infinite}
+  .live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green-fill);margin-right:6px;vertical-align:1px;animation:pulse 1.6s infinite}
   @keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
   @media (prefers-reduced-motion: reduce){.live-dot{animation:none}.blink{animation:none}}
 
@@ -139,12 +163,12 @@
     padding:5px 10px;font-weight:700;font-size:12px;
   }
   .notice .tag.warn{border-color:#5a4a00;background:#1d1800;color:var(--amber)}
-  .dia-badge{display:inline-block;margin-top:6px;background:var(--amber);color:#111;font-weight:900;font-size:12.5px;border-radius:999px;padding:4px 11px;letter-spacing:.04em}
+  .dia-badge{display:inline-block;margin-top:6px;background:var(--amber-fill);color:#111;font-weight:900;font-size:12.5px;border-radius:999px;padding:4px 11px;letter-spacing:.04em}
   .dia-badge.sat{background:#2aa8e0;color:#fff}
   .dia-badge.hol{background:#ff6b35;color:#fff}
   .tt-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 9px}
   .tt-tab{appearance:none;border:1px solid var(--line2);background:var(--panel2);color:var(--text);border-radius:999px;padding:4px 13px;font-size:13px;font-weight:700;cursor:pointer;min-height:32px}
-  .tt-tab.active{background:var(--amber);border-color:var(--amber);color:#111}
+  .tt-tab.active{background:var(--amber-fill);border-color:var(--amber);color:#111}
   .tt-tab .today-mark{font-size:11px;font-weight:900;margin-left:5px;opacity:.75}
 
   /* filters */
@@ -162,7 +186,7 @@
     flex:1 1 0;min-width:0;white-space:nowrap;text-align:center;overflow:hidden;
   }
   .filter-btn:active{transform:scale(.97)}
-  .filter-btn.active{background:var(--amber);border-color:var(--amber);color:#111}
+  .filter-btn.active{background:var(--amber-fill);border-color:var(--amber);color:#111}
   .filter-btn .dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:3px;vertical-align:1px}
   .filter-btn.active .dot{background:#111 !important}
   /* Route chips at EVERY multi-route stop (user request 2026-12-15:
@@ -266,7 +290,7 @@
   .plat-chips::-webkit-scrollbar{display:none}
   .plat-chip{appearance:none;flex:0 0 auto;border:1px solid var(--line2);background:var(--panel2);color:var(--text);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;cursor:pointer;min-height:28px;line-height:1.2;white-space:nowrap}
   .plat-chip:active{transform:scale(.97)}
-  .plat-chip.active{background:var(--amber);border-color:var(--amber);color:#111}
+  .plat-chip.active{background:var(--amber-fill);border-color:var(--amber);color:#111}
   .alight-row{display:flex;gap:5px;align-items:center}
   .alight-label{flex:none;font-size:11px;font-weight:900;letter-spacing:.04em;color:var(--muted);white-space:nowrap}
   #alightInput{flex:1 1 auto;min-width:0;background:#0a0a0a;border:1px solid var(--line2);border-radius:999px;color:var(--text);font-family:inherit;font-size:16px;font-weight:500;padding:3px 10px;min-height:32px;-webkit-appearance:none;appearance:none}
@@ -279,7 +303,7 @@
   .alight-sug:empty{display:none;margin-top:0}
   .alight-sug button{appearance:none;border:1px solid var(--line2);background:var(--panel2);color:var(--text);border-radius:999px;padding:3px 9px;font-size:12px;font-weight:700;cursor:pointer;min-height:28px;line-height:1.2;white-space:normal;overflow-wrap:anywhere;text-align:left}
   .alight-sug button:active{transform:scale(.97)}
-  .alight-sug button.active{background:var(--amber);border-color:var(--amber);color:#111}
+  .alight-sug button.active{background:var(--amber-fill);border-color:var(--amber);color:#111}
   .alight-sug .alight-count{font-size:9.5px;font-weight:700;color:var(--muted);margin-left:5px;white-space:nowrap}
   .alight-sug button.active .alight-count{color:#3a3200}
   .alight-none{font-size:11px;font-weight:700;color:var(--muted);line-height:1.3}
@@ -294,7 +318,7 @@
   .plat-tab{appearance:none;flex:1 1 100px;border:1px solid var(--line2);background:var(--panel2);color:var(--text);border-radius:10px;padding:10px 10px 9px;cursor:pointer;text-align:center}
   .plat-tab .plat-main{display:block;font-size:15px;font-weight:900;line-height:1.2}
   .plat-tab .plat-sub{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-top:3px;line-height:1.3}
-  .plat-tab.active{background:var(--amber);border-color:var(--amber);color:#111}
+  .plat-tab.active{background:var(--amber-fill);border-color:var(--amber);color:#111}
   .plat-tab.active .plat-sub{color:#3a3200}
   .plat-tab .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:2px}
   .plat-tab.active .dot{outline:1px solid rgba(0,0,0,.35)}
@@ -349,7 +373,7 @@
   .bus-check-filters .allbus-group-check input{width:20px;height:20px;flex:none;accent-color:var(--amber);cursor:pointer;margin:0}
   .bus-check-filters .ab-solo{appearance:none;border:1px solid var(--line2);background:var(--panel2);color:var(--text);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:900;cursor:pointer;min-height:36px;line-height:1.2}
   .bus-check-filters .ab-solo:active{transform:scale(.97)}
-  .bus-check-filters .ab-solo.is-solo{background:var(--amber);border-color:var(--amber);color:#111}
+  .bus-check-filters .ab-solo.is-solo{background:var(--amber-fill);border-color:var(--amber);color:#111}
   .bus-check-filters .ab-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
   .bus-check-filters .ab-action{appearance:none;border:1px solid var(--line2);background:var(--panel2);color:var(--text);border-radius:999px;padding:8px 16px;font-size:13px;font-weight:900;cursor:pointer;min-height:44px;line-height:1.2}
   .bus-check-filters .ab-action:active{transform:scale(.97);background:#1d1800}
@@ -486,7 +510,7 @@
      The monitor is position:fixed and only ever shown while a
      ride is active, so exempting it changes nothing on the
      unselected start screen itself. */
-  html.stop-unselected #appView > *:not(#publicHeader):not(#stopBar):not(#tfBar):not(#areasBar):not(#routeMapBar):not(#routeMapView):not(#poleMapBar):not(#poleMapView):not(#gmapBar):not(#gmapView):not(#allMapBar):not(#allMapView):not(#backBar):not(#rideMonitor){display:none !important}
+  html.stop-unselected #appView > *:not(#publicHeader):not(#stopBar):not(#tfBar):not(#areasBar):not(#routeMapBar):not(#vehBar):not(#routeMapView):not(#poleMapBar):not(#poleMapView):not(#gmapBar):not(#gmapView):not(#allMapBar):not(#allMapView):not(#backBar):not(#rideMonitor):not(#settingsBar){display:none !important}
   /* The stop selector, the text search and the transfer guide live
      ONLY on the first (pick-a-stop) screen — same treatment as the
      coverage areas (user request 2026-12-07). Once a departure board
@@ -496,8 +520,10 @@
   html:not(.stop-unselected) #aiBar,
   html:not(.stop-unselected) #tfBar,
   html:not(.stop-unselected) #routeMapBar,
+  html:not(.stop-unselected) #vehBar,
   html:not(.stop-unselected) #poleMapBar,
   html:not(.stop-unselected) #allMapBar,
+  html:not(.stop-unselected) #settingsBar,
   html:not(.stop-unselected) #gmapBar{display:none}
   .back-bar{margin-top:12px}
   #backBar{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
@@ -550,15 +576,15 @@
      simultaneous bus gets its own hero card, and the board rows for that
      minute all stay highlighted as "next". */
   .same-time-banner{
-    margin-top:16px;background:var(--amber);color:#111;border:2px solid var(--amber);
+    margin-top:16px;background:var(--amber-fill);color:#111;border:2px solid var(--amber);
     border-radius:14px;padding:14px 16px 12px;text-align:center;
   }
   .same-time-banner .st-main{display:block;font-size:clamp(19px,5.4vw,26px);font-weight:900;line-height:1.3;letter-spacing:.02em}
   .same-time-banner .st-sub{display:block;margin-top:5px;font-size:13.5px;font-weight:700;line-height:1.45;color:#3a3200}
   .same-time-banner .st-sub strong{font-size:15px;font-weight:900}
   .next-hero.is-same-time{margin-top:10px;border-color:var(--amber);border-width:2px}
-  .same-time-pill{display:inline-flex;align-items:center;background:var(--amber);color:#111;font-weight:900;font-size:13px;border-radius:999px;padding:6px 12px;letter-spacing:.03em;white-space:nowrap;line-height:1.2;border:1px solid var(--amber)}
-  .same-time-badge{display:inline-flex;align-items:center;background:var(--amber);color:#111;font-weight:900;font-size:11px;border-radius:6px;padding:3px 8px;letter-spacing:.05em;white-space:nowrap;line-height:1.2;vertical-align:2px;margin-left:6px}
+  .same-time-pill{display:inline-flex;align-items:center;background:var(--amber-fill);color:#111;font-weight:900;font-size:13px;border-radius:999px;padding:6px 12px;letter-spacing:.03em;white-space:nowrap;line-height:1.2;border:1px solid var(--amber)}
+  .same-time-badge{display:inline-flex;align-items:center;background:var(--amber-fill);color:#111;font-weight:900;font-size:11px;border-radius:6px;padding:3px 8px;letter-spacing:.05em;white-space:nowrap;line-height:1.2;vertical-align:2px;margin-left:6px}
   .row.is-same-time{background:#171204}
   .row.is-same-time .row-time{color:var(--amber)}
 
@@ -595,7 +621,7 @@
     .hero-main{min-width:0;width:100%}
   }
   .count-pill{
-    background:var(--green);color:#06130b;font-weight:900;font-size:16px;border-radius:999px;padding:7px 14px;white-space:nowrap;
+    background:var(--green-fill);color:#06130b;font-weight:900;font-size:16px;border-radius:999px;padding:7px 14px;white-space:nowrap;
   }
   .count-pill.soon{background:var(--red);color:#fff}
   @keyframes blink{50%{opacity:.55}}
@@ -611,16 +637,16 @@
      rows and the timetable card heads. html.stop-yurigaoka is toggled in
      syncStopUI() when currentStop==="yurigaoka". */
   html.stop-yurigaoka .next-hero .plat{
-    background:var(--amber);color:#111;border-color:var(--amber);
+    background:var(--amber-fill);color:#111;border-color:var(--amber);
     font-size:clamp(21px,5.6vw,27px);font-weight:900;letter-spacing:.02em;line-height:1.25;
     padding:10px 18px;border-radius:12px;
   }
   html.stop-yurigaoka .row-plat{
-    background:var(--amber);color:#111;font-size:17px;font-weight:900;letter-spacing:.02em;line-height:1.3;
+    background:var(--amber-fill);color:#111;font-size:17px;font-weight:900;letter-spacing:.02em;line-height:1.3;
     padding:6px 12px;border-radius:8px;
   }
   html.stop-yurigaoka .tt-plat{
-    display:inline-block;background:var(--amber);color:#111;font-weight:900;font-size:15px;
+    display:inline-block;background:var(--amber-fill);color:#111;font-weight:900;font-size:15px;
     letter-spacing:.02em;line-height:1.3;padding:2px 9px;border-radius:6px;vertical-align:1px;
   }
   /* Yurigaoka platform chips are colour-coded per route: 百01 (2番のりば) = blue,
@@ -748,7 +774,7 @@
   .rKUSA{background:#5a2e7d;color:#fff;border:1px solid #8156a8}
   .rYETI{background:#12548a;color:#fff;border:1px solid #2e76b5}
   .rAJISAI{background:#4a6fa5;color:#fff;border:1px solid #7d9cc4}
-  .pole-badge{display:inline-flex;align-items:center;background:var(--amber);color:#111;font-weight:900;font-size:12px;border-radius:6px;padding:4px 9px;letter-spacing:.04em;white-space:nowrap;line-height:1.2;border:1px solid var(--amber)}
+  .pole-badge{display:inline-flex;align-items:center;background:var(--amber-fill);color:#111;font-weight:900;font-size:12px;border-radius:6px;padding:4px 9px;letter-spacing:.04em;white-space:nowrap;line-height:1.2;border:1px solid var(--amber)}
   .rHND{background:#1d4e89;color:#fff;border:1px solid #4a7ab5}
   .rMARU{background:#c62828;color:#fff;border:1px solid #e57373}
   .rTOMEI{background:#0b5394;color:#fff;border:1px solid #4a7ab5}
@@ -798,13 +824,13 @@
   .row .plat-box,.row .op-box{font-size:12px;padding:4px 9px}
   .tt-head .plat-box,.tt-head .op-box{font-size:12px;padding:3px 8px}
   html.stop-yurigaoka .next-hero .plat-box{
-    background:var(--amber);color:#111;border-color:var(--amber);
+    background:var(--amber-fill);color:#111;border-color:var(--amber);
     font-size:clamp(21px,5.6vw,27px);font-weight:900;letter-spacing:.02em;line-height:1.25;
     padding:10px 18px;border-radius:12px;
   }
   html.stop-yurigaoka .next-hero .op-box{font-size:clamp(15px,4vw,19px);padding:9px 15px;border-radius:12px}
   html.stop-yurigaoka .row .plat-box{
-    background:var(--amber);color:#111;font-size:17px;font-weight:900;letter-spacing:.02em;line-height:1.3;
+    background:var(--amber-fill);color:#111;font-size:17px;font-weight:900;letter-spacing:.02em;line-height:1.3;
     padding:6px 12px;border-radius:8px;
   }
   html.stop-yurigaoka .row .op-box{font-size:14px;padding:6px 11px;border-radius:8px}
@@ -813,7 +839,7 @@
   html.stop-yurigaoka .next-hero .plat-box.yplat-y02,
   html.stop-yurigaoka .row .plat-box.yplat-y02{background:#2e9e5b;color:#fff;border-color:#2e9e5b}
   html.stop-yurigaoka .tt-head .plat-box{
-    display:inline-block;background:var(--amber);color:#111;font-weight:900;font-size:15px;
+    display:inline-block;background:var(--amber-fill);color:#111;font-weight:900;font-size:15px;
     letter-spacing:.02em;line-height:1.3;padding:2px 9px;border-radius:6px;vertical-align:1px;
   }
   html.stop-yurigaoka .tt-head .plat-box.yplat-y01{background:#2f7fd0;color:#fff;border-color:#2f7fd0}
@@ -832,9 +858,9 @@
   /* University-origin services (Shin19 / Shin20 at Higashi-Yurigaoka 4-chome,
      which now includes the Den-en Chofu Gakuen University stop): strong amber
      emphasis so a 大学始発 departure is unmistakable. */
-  .univ-badge{display:inline-flex;align-items:center;background:var(--amber);color:#111;font-weight:900;font-size:12.5px;border-radius:6px;padding:4px 10px;letter-spacing:.06em;white-space:nowrap;line-height:1.2;border:1px solid var(--amber)}
+  .univ-badge{display:inline-flex;align-items:center;background:var(--amber-fill);color:#111;font-weight:900;font-size:12.5px;border-radius:6px;padding:4px 10px;letter-spacing:.06em;white-space:nowrap;line-height:1.2;border:1px solid var(--amber)}
   .univ-badge.big{font-size:15px;padding:7px 14px}
-  .tt-univ{font-size:9.5px;background:var(--amber);color:#111;font-weight:900;border-radius:4px;padding:1px 4px;margin-left:2px;vertical-align:2px;letter-spacing:.03em}
+  .tt-univ{font-size:9.5px;background:var(--amber-fill);color:#111;font-weight:900;border-radius:4px;padding:1px 4px;margin-left:2px;vertical-align:2px;letter-spacing:.03em}
   .campus-badge{display:inline-flex;align-items:center;background:#5c1a1a;color:#ffc9c9;font-weight:900;font-size:12px;border-radius:6px;padding:4px 9px;letter-spacing:.04em;white-space:nowrap;line-height:1.2;border:1px solid #8a3a3a}
   /* Shin13 only: does NOT pass Den-en Chofu Gakuen University-mae — strong red alert */
   .s13-alert{display:block;background:#cc0000;color:#fff;font-weight:900;font-size:13.5px;line-height:1.45;letter-spacing:.02em;text-align:center;padding:8px 10px;border-radius:8px;margin-top:8px}
@@ -854,6 +880,14 @@
   .tt-via{font-size:9.5px;font-weight:900;border-radius:4px;padding:1px 4px;margin-left:2px;vertical-align:2px;letter-spacing:.03em;white-space:nowrap}
   .tt-via.d{background:#2e2410;color:#ffd97a;border:1px solid #6b5518}
   .tt-via.k{background:#12283d;color:#9ecdf5;border:1px solid #2a4d6e}
+  /* Ta83 joint operation (Tokyu Bus / Kawasaki City Bus, alternating
+     trips): every timetable minute carries its own operator chip in
+     the same colours as the board's operator boxes, so which company
+     runs that minute is readable at a glance (user request
+     2026-12-15: たまプラのた83、市バス便なのか東急便なのかはっきり). */
+  .tt-op{font-size:9.5px;font-weight:900;border-radius:4px;padding:1px 4px;margin-left:3px;vertical-align:2px;letter-spacing:.03em;white-space:nowrap}
+  .tt-op.city{background:rgba(125,211,252,.24);border:1px solid rgba(125,211,252,.55);color:#bde8ff}
+  .tt-op.tokyu{background:rgba(168,85,247,.25);border:1px solid rgba(168,85,247,.55);color:#e2c6ff}
   .tt-loc-label{font-size:11px;color:var(--muted);font-weight:700}
   .final-badge{display:inline-flex;align-items:center;background:var(--red);color:#fff;font-weight:900;font-size:12.5px;border-radius:6px;padding:4px 10px;letter-spacing:.1em;white-space:nowrap;line-height:1.2}
   .final-badge.big{font-size:15px;padding:7px 14px}
@@ -900,7 +934,7 @@
     padding:11px 18px;border-radius:12px;border-width:2px;
   }
   html.stop-miyamaedaira .next-hero .plat-strong.p1,
-  html.stop-miyamaedaira .next-hero .via-strong.dobashi{background:var(--amber);color:#111;border-color:var(--amber)}
+  html.stop-miyamaedaira .next-hero .via-strong.dobashi{background:var(--amber-fill);color:#111;border-color:var(--amber)}
   html.stop-miyamaedaira .next-hero .plat-strong.p4,
   html.stop-miyamaedaira .next-hero .via-strong.kuyakusho{background:#e03131;color:#fff;border-color:#e03131}
   html.stop-miyamaedaira .hero-via-strong{gap:10px;margin-top:12px}
@@ -913,14 +947,14 @@
     padding:7px 13px;border-radius:9px;border-width:2px;
   }
   html.stop-miyamaedaira .row .plat-strong.p1,
-  html.stop-miyamaedaira .row .via-strong.dobashi{background:var(--amber);color:#111;border-color:var(--amber)}
+  html.stop-miyamaedaira .row .via-strong.dobashi{background:var(--amber-fill);color:#111;border-color:var(--amber)}
   html.stop-miyamaedaira .row .plat-strong.p4,
   html.stop-miyamaedaira .row .via-strong.kuyakusho{background:#e03131;color:#fff;border-color:#e03131}
   html.stop-miyamaedaira .row-via-strong{gap:8px;margin-top:9px}
   html.stop-miyamaedaira .tt-via{
     font-size:12.5px;font-weight:900;padding:3px 8px;border-radius:6px;letter-spacing:.02em;
   }
-  html.stop-miyamaedaira .tt-via.d{background:var(--amber);color:#111;border-color:var(--amber)}
+  html.stop-miyamaedaira .tt-via.d{background:var(--amber-fill);color:#111;border-color:var(--amber)}
   html.stop-miyamaedaira .tt-via.k{background:#e03131;color:#fff;border-color:#e03131}
   html.stop-miyamaedaira .tt-loc-label{font-size:13px;font-weight:900;color:#e8e8e0}
   @media (max-width:520px){
@@ -983,7 +1017,7 @@
   .view-toggle-label{font-size:11px;font-weight:900;letter-spacing:.12em;color:var(--muted)}
   .view-toggle-btn{appearance:none;border:1px solid var(--line2);background:var(--panel2);color:var(--text);border-radius:999px;padding:7px 15px;font-size:13.5px;font-weight:900;cursor:pointer;min-height:38px;line-height:1.2}
   .view-toggle-btn:active{transform:scale(.97)}
-  .view-toggle-btn.active{background:var(--amber);border-color:var(--amber);color:#111}
+  .view-toggle-btn.active{background:var(--amber-fill);border-color:var(--amber);color:#111}
   .view-toggle-note{flex:1 1 100%;font-size:11.5px;color:var(--muted);line-height:1.55}
   .board-group-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#171204;border-bottom:1px solid #3d3200;padding:9px 16px}
   .board-group-head .bg-dest{font-size:16.5px;font-weight:900;color:var(--amber);line-height:1.3}
@@ -996,7 +1030,7 @@
   .view-dest-pick .vdp-label{font-size:11px;font-weight:900;letter-spacing:.08em;color:var(--muted)}
   .vdp-chip{appearance:none;border:1px solid var(--line2);background:var(--panel2);color:var(--text);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:800;cursor:pointer;min-height:34px;line-height:1.25}
   .vdp-chip .vdp-count{color:var(--amber);font-weight:900;margin-left:4px}
-  .vdp-chip.active{background:var(--amber);border-color:var(--amber);color:#111}
+  .vdp-chip.active{background:var(--amber-fill);border-color:var(--amber);color:#111}
   .vdp-chip.active .vdp-count{color:#111}
 
   /* departure rows */
@@ -1358,7 +1392,7 @@
      were tiny unnumbered 11px dots with no tap behaviour, so the
      stops could not be told apart or matched to the diagram.) */
   .pin.rm-pin-board{background:#2e9e5b}
-  .pin.rm-pin-term{background:var(--amber);color:#111}
+  .pin.rm-pin-term{background:var(--amber-fill);color:#111}
   .pin.rm-pin-next{box-shadow:0 0 0 4px rgba(255,210,26,.65),0 1px 5px rgba(0,0,0,.55)}
   .rm-screen{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;height:100%;width:100%}
   /* Manual view-switch button, bottom-right of the monitor (user
@@ -1454,9 +1488,19 @@
   .stops-title{font-size:12px;font-weight:900;letter-spacing:.08em;color:var(--amber);margin-bottom:8px;overflow-wrap:break-word}
   .stop-item{display:flex;align-items:baseline;gap:10px;padding:6px 0;border-top:1px solid #1e1e1e;font-size:14.5px;min-width:0;max-width:100%;width:100%}
   .stop-item .s-dot{flex:none;width:9px;height:9px;border-radius:50%;background:#555;position:relative;top:1px}
-  .stop-item.is-board .s-dot{background:var(--green)}
-  .stop-item.is-term .s-dot{background:var(--amber)}
+  .stop-item.is-board .s-dot{background:var(--green-fill)}
+  .stop-item.is-term .s-dot{background:var(--amber-fill)}
   .stop-item .s-name{flex:1 1 auto;min-width:0;font-weight:700;line-height:1.35;overflow-wrap:break-word}
+  /* Name + subtitle stack (user report 2026-12-15): the subtitle
+     （美しが丘西小学校入口 etc.) sits small UNDER the stop name
+     inside .s-main, never beside it as a nowrap flex item — beside
+     the name it took the row's width and crushed the name itself
+     into one or two characters per line （薬師／台公／園） next to
+     the time. The name keeps the full column width on one line;
+     tag and time stay on the name's line at the right. */
+  .stop-item .s-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column}
+  .stop-item .s-main .s-name{flex:none}
+  .stop-item .s-main .stop-note{margin-left:0;line-height:1.3}
   .stop-item button.s-name{appearance:none;-webkit-appearance:none;background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
   .stop-item .s-jump{display:flex;align-items:center;gap:7px}
   .stop-item .s-jump-mark{flex:none;color:var(--amber);font-size:17px;font-weight:900;line-height:1}
@@ -1497,7 +1541,7 @@
     -webkit-tap-highlight-color:transparent;
   }
   .tt-min-btn:active{background:#241c00}
-  .tt-min-btn.open{background:var(--amber);color:#111;border-bottom-color:var(--amber);border-radius:4px}
+  .tt-min-btn.open{background:var(--amber-fill);color:#111;border-bottom-color:var(--amber);border-radius:4px}
   .tt-min-btn.past{color:#8a8a82}
   .tt-stops{margin-top:10px}
   .tt-stops .stops-panel{background:#0a0a0a}
@@ -1510,7 +1554,7 @@
   }
   .ai-head{display:flex;gap:8px;align-items:center}
   .ai-spark{
-    flex:none;width:26px;height:26px;border-radius:8px;background:var(--amber);color:#111;
+    flex:none;width:26px;height:26px;border-radius:8px;background:var(--amber-fill);color:#111;
     display:flex;align-items:center;justify-content:center;
   }
   .ai-spark svg{width:15px;height:15px;display:block}
@@ -1525,7 +1569,7 @@
   .ai-input::placeholder{color:var(--faint);font-size:13.5px}
   .ai-input:focus{outline:2px solid var(--amber);outline-offset:1px;border-color:var(--amber)}
   .ai-btn{
-    flex:none;appearance:none;border:1px solid var(--amber);background:var(--amber);color:#111;
+    flex:none;appearance:none;border:1px solid var(--amber);background:var(--amber-fill);color:#111;
     font-size:13.5px;font-weight:900;border-radius:9px;padding:8px 14px;cursor:pointer;min-height:40px;line-height:1.2;
   }
   .ai-btn:active{transform:scale(.97)}
@@ -1543,7 +1587,10 @@
      changed from 対応エリア areas to 対応社局 operators 2026-12-12). */
   #areasBar{display:none;margin-top:10px;border:1px solid var(--line2);background:var(--panel);border-radius:12px;padding:9px 11px 8px}
   html.stop-unselected #areasBar{display:block}
-  #areasBar .ai-areas{margin-top:2px}
+  /* 対応社局 chips: two rows, scroll sideways (user request 2026-12-15).
+     The label stays pinned at the left while the chips scroll under it. */
+  #areasBar .ai-areas{margin-top:2px;display:grid;grid-template-rows:repeat(2,auto);grid-auto-flow:column;grid-auto-columns:max-content;justify-content:start;align-items:center;column-gap:6px;row-gap:6px;overflow-x:auto;overflow-y:hidden;padding-bottom:4px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+  #areasBar .ai-areas-label{grid-row:1/3;position:sticky;left:0;z-index:1;background:var(--panel);padding-right:6px;align-self:center}
   /* ===== Bus transfer guide （乗換案内） ===== */
   .tf-bar{margin-top:10px;border:1px solid #14532d;background:#0a120c;border-radius:12px;padding:8px 11px 9px}
   .tf-title{font-size:13.5px;font-weight:900;letter-spacing:.03em;line-height:1.25}
@@ -1650,6 +1697,17 @@
   /* On the amber AI buttons the note takes the button's own ink,
      dimmed — the muted grey would wash out on the amber ground. */
   .ai-open-btn .stop-note{color:inherit;opacity:.72}
+  /* Same subtitle treatment in the other stop-name + time rows
+     (user report 2026-12-15): transfer-guide detail rows and the
+     ride-monitor diagram put the subtitle on its own line under
+     the name, so a long name （田園調布学園大学前） plus a nowrap
+     subtitle can never squeeze or split the name itself. The
+     route map's .rmap-smain is already a column, so its subtitle
+     only needs the left margin dropped to line up under the name.
+     Inline contexts (sentences, buttons, the board title) keep
+     the subtitle beside the name. */
+  .tfd-sname .stop-note,.tfd-name .stop-note,.rm-diagram .rm-sname-ja .stop-note{display:block;margin-left:0;line-height:1.3}
+  .rmap-smain > .stop-note{margin-left:0}
   .tf-note{margin-top:5px;font-size:11.5px;color:var(--muted);line-height:1.45}
   .tf-itin{cursor:pointer}
   .tf-more{margin-top:5px;font-size:11.5px;font-weight:800;color:#22c55e}
@@ -1767,6 +1825,24 @@
   .rmap-sug-sub{display:block;font-size:11.5px;font-weight:700;color:var(--muted);line-height:1.35;margin-top:1px;overflow-wrap:break-word}
   .rmap-sug-arrow{flex:none;color:#3aa7e8;font-weight:900;font-size:17px}
   .rmap-msg{font-size:13px;line-height:1.55;color:var(--text);background:var(--panel2);border:1px solid var(--line2);border-radius:9px;padding:8px 11px}
+  /* Vehicle search （車両検索）: same bar family as the route-map
+     search, result cards under the form. */
+  .veh-note{font-size:11.5px;font-weight:700;color:var(--muted);line-height:1.55;margin-top:7px}
+  .veh-results{display:flex;flex-direction:column;gap:7px;margin-top:8px}
+  .veh-results:empty{display:none}
+  .veh-card{border:1px solid var(--line2);background:var(--panel2);border-radius:10px;padding:9px 11px 10px}
+  .veh-card-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .veh-num{font-size:19px;font-weight:900;letter-spacing:.02em;line-height:1.2}
+  .veh-op{font-size:12px;font-weight:800;color:var(--muted)}
+  .veh-route{font-size:14.5px;font-weight:900;line-height:1.35;margin-top:4px;overflow-wrap:break-word}
+  .veh-meta{font-size:12.5px;font-weight:700;color:var(--muted);line-height:1.6;margin-top:2px;overflow-wrap:break-word}
+  .veh-meta b{color:var(--text)}
+  .veh-delay{color:#ff5a4e;font-weight:900}
+  .veh-ontime{color:#2fbf71;font-weight:900}
+  .veh-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .veh-btn{appearance:none;border:1px solid #1d4e66;background:#0d2a3d;color:#bfe3f7;border-radius:9px;padding:8px 12px;font-size:13px;font-weight:900;cursor:pointer;font-family:inherit;min-height:40px}
+  .veh-btn:active{transform:scale(.97)}
+  html[data-theme="light"] .veh-btn{background:#e3f0fa;color:#14506e;border-color:#a9cdea}
   #routeMapView{display:none}
   html.rmap-on #routeMapView{display:block}
   html.rmap-on #stopBar,
@@ -1774,6 +1850,7 @@
   html.rmap-on #tfBar,
   html.rmap-on #areasBar,
   html.rmap-on #routeMapBar,
+  html.rmap-on #vehBar,
   html.rmap-on #poleMapBar,
   html.rmap-on #gmapBar,
   html.rmap-on #allMapBar{display:none !important}
@@ -1797,6 +1874,7 @@
   html.pmap-on #tfBar,
   html.pmap-on #areasBar,
   html.pmap-on #routeMapBar,
+  html.pmap-on #vehBar,
   html.pmap-on #poleMapBar,
   html.pmap-on #gmapBar,
   html.pmap-on #allMapBar{display:none !important}
@@ -1815,7 +1893,7 @@
   .pmap-fallback-note{font-size:12.5px;font-weight:700;color:var(--muted);line-height:1.55;margin-top:8px}
   .pmap-fallback-note a{color:var(--muted)}
   .pin{width:26px;height:26px;border-radius:50%;background:#e60012;color:#fff;font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.55);font-family:inherit}
-  .pin--on{background:var(--amber);color:#111;border-color:#111}
+  .pin--on{background:var(--amber-fill);color:#111;border-color:#111}
   .pmap-detail{margin-top:12px;border:1.5px solid #8a6d00;background:#171204;border-radius:12px;padding:11px 13px}
   .pmap-detail-name{font-size:19px;font-weight:900;line-height:1.3}
   .pmap-detail-kana{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.06em}
@@ -1832,7 +1910,7 @@
   .pmap-row:active{transform:scale(.99)}
   .pmap-row-num{flex:none;width:26px;height:26px;border-radius:50%;background:#e60012;color:#fff;font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center}
   .pmap-row.map-selected{border-color:var(--amber);background:#241b02}
-  .pmap-row.map-selected .pmap-row-num{background:var(--amber);color:#111}
+  .pmap-row.map-selected .pmap-row-num{background:var(--amber-fill);color:#111}
   .pmap-row-main{flex:1 1 auto;min-width:0}
   .pmap-row-name{font-size:15.5px;font-weight:900;line-height:1.3}
   .pmap-row-kana{font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:.05em}
@@ -1882,6 +1960,7 @@
   html.gmap-on #tfBar,
   html.gmap-on #areasBar,
   html.gmap-on #routeMapBar,
+  html.gmap-on #vehBar,
   html.gmap-on #poleMapBar,
   html.gmap-on #gmapBar,
   html.gmap-on #allMapBar{display:none !important}
@@ -1935,6 +2014,7 @@
   html.amap-on #tfBar,
   html.amap-on #areasBar,
   html.amap-on #routeMapBar,
+  html.amap-on #vehBar,
   html.amap-on #poleMapBar,
   html.amap-on #gmapBar,
   html.amap-on #allMapBar{display:none !important}
@@ -2267,14 +2347,14 @@
     appearance:none;flex:1 1 200px;border:1px solid var(--amber);background:#241c00;color:var(--amber);
     font-size:14px;font-weight:900;border-radius:11px;padding:10px 14px;cursor:pointer;min-height:44px;line-height:1.3;
   }
-  .ai-open-btn:active{background:var(--amber);color:#111}
+  .ai-open-btn:active{background:var(--amber-fill);color:#111}
   /* Top-of-results "open this stop's departure board" panel: shown FIRST
      whenever a single boarding stop was searched (any stop — selector
      stops, search-only stops and pure intermediate stops like 清水台).
      When the stop has 2+ routes, route chips select the route first;
      the big button then opens the board with that route applied. */
   .ai-top-open{margin:0 0 10px;border:2px solid var(--amber);background:#171204;border-radius:14px;padding:12px}
-  .ai-top-main{width:100%;flex:none;background:var(--amber);border-color:var(--amber);color:#111;font-size:16.5px;padding:13px 14px}
+  .ai-top-main{width:100%;flex:none;background:var(--amber-fill);border-color:var(--amber);color:#111;font-size:16.5px;padding:13px 14px}
   .ai-top-main:active{background:#ffd94d;color:#111}
   .ai-top-routes{margin-top:11px}
   .ai-top-routes-label{display:block;font-size:12px;font-weight:900;letter-spacing:.06em;color:var(--amber);margin-bottom:7px;line-height:1.5}
@@ -2284,7 +2364,7 @@
     border-radius:999px;padding:8px 15px;font-size:14px;font-weight:900;cursor:pointer;min-height:42px;line-height:1.2;
   }
   .ai-top-chip:active{transform:scale(.97)}
-  .ai-top-chip.active{background:var(--amber);border-color:var(--amber);color:#111}
+  .ai-top-chip.active{background:var(--amber-fill);border-color:var(--amber);color:#111}
   /* Full-screen search results for stops NOT in the stop selector
      (search-only stops like Socola-Wakabadai / Washigamine depot, and
      pure intermediate stops): pressing 調べる for such a stop takes
@@ -2321,7 +2401,7 @@
   #modeBar{display:none !important}
   .mode-bar{display:flex;gap:8px;margin-bottom:12px}
   .mode-btn{appearance:none;flex:1;border:1px solid var(--line2);background:var(--panel2);color:var(--muted);border-radius:12px;padding:11px 10px;font-size:16px;font-weight:900;cursor:pointer;min-height:48px;letter-spacing:.04em}
-  .mode-btn.active{background:var(--amber);border-color:var(--amber);color:#111}
+  .mode-btn.active{background:var(--amber-fill);border-color:var(--amber);color:#111}
   #appView.train-mode > :not(#modeBar):not(#clockWrap):not(#trainView):not(#backBar){display:none !important}
   .stnum{display:inline-flex;align-items:center;background:#005bac;color:#fff;font-weight:900;font-size:13px;border-radius:6px;padding:3px 8px;letter-spacing:.06em;line-height:1.35;white-space:nowrap}
   .train-sta-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0 2px}
@@ -2449,7 +2529,7 @@
      transform animation, so it keeps moving on the compositor
      even while a synchronous search blocks the main thread. */
   .wait-bar{display:block;height:6px;background:#262626;border-radius:99px;overflow:hidden}
-  .wait-bar>i{display:block;height:100%;width:38%;background:var(--amber);border-radius:99px;animation:waitSlide 1.15s ease-in-out infinite;will-change:transform}
+  .wait-bar>i{display:block;height:100%;width:38%;background:var(--amber-fill);border-radius:99px;animation:waitSlide 1.15s ease-in-out infinite;will-change:transform}
   @keyframes waitSlide{0%{transform:translateX(-115%)}100%{transform:translateX(275%)}}
   .wait-bar.det>i{width:0;animation:none;transition:width .3s ease;position:relative;overflow:hidden}
   .wait-bar.det>i::after{content:"";position:absolute;top:0;bottom:0;left:0;width:45%;background:rgba(255,255,255,.35);animation:waitSheen 1.15s ease-in-out infinite}
@@ -2498,9 +2578,358 @@
   .map-wait-cancel:active{transform:scale(.98)}
   /* All-routes map: determinate bar under the status line while
      bus positions are being estimated (patterns scanned). */
-  /* Drive mode town building: bar inside the start card. */
-  #drvWaitBar{margin-top:10px}
-  #drvWaitBar[hidden]{display:none}
+  /* ===== Settings (user request 2026-12-15): display mode
+     (dark / white light) and voice-recognition UI on/off, at
+     the very bottom of the first screen. Choices persist in
+     localStorage (busBoard.settings.v2, read before first
+     paint by the head script) and apply through
+     html[data-theme] / html[data-voice-ui]. ===== */
+  #settingsBar{display:none;margin-top:10px;border:1px solid var(--line2);background:var(--panel);border-radius:12px;padding:10px 12px 11px}
+  html.stop-unselected #settingsBar{display:block;flex:0 0 auto}
+  /* Settings live on the FIRST screen only (user request
+     2026-12-15: 「設定画面は最初以外は出なくていい」). The map
+     views open from the first screen while html.stop-unselected
+     stays on, so the rule above kept showing the settings under
+     the route map / bus stop map / map route diagram / all-routes
+     map — those views hide the other first-screen bars by name
+     and the settings bar was missing from their lists. Hide it
+     in every non-first-screen state in one place here instead:
+     the four map views, the ride monitor and the
+     full-screen search results. A departure board
+     already drops html.stop-unselected, so it never showed there. */
+  html.rmap-on #settingsBar,
+  html.pmap-on #settingsBar,
+  html.gmap-on #settingsBar,
+  html.amap-on #settingsBar,
+  html.ride-on #settingsBar,
+  html.ai-full #settingsBar{display:none !important}
+  .settings-head{display:flex;gap:8px;align-items:center;margin-bottom:4px}
+  .settings-ico{flex:none;width:26px;height:26px;border-radius:8px;background:var(--panel2);border:1px solid var(--line2);color:var(--muted);display:flex;align-items:center;justify-content:center}
+  .settings-ico svg{width:16px;height:16px;display:block}
+  .settings-title{font-size:13.5px;font-weight:900;letter-spacing:.03em;line-height:1.25}
+  /* Label left, toggle right, same column widths on every row so the
+     buttons line up; compact flat pills (user request 2026-12-15). */
+  .settings-row{display:grid;grid-template-columns:minmax(0,1fr) 168px;align-items:center;column-gap:10px;padding:6px 0 4px}
+  .settings-row + .settings-row{border-top:1px solid var(--line)}
+  .settings-label{font-size:13px;font-weight:800;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .settings-seg{display:flex;gap:6px}
+  .settings-btn{flex:1 1 0;appearance:none;border:1px solid var(--line2);background:var(--panel2);color:var(--muted);border-radius:999px;padding:5px 0;font-size:12.5px;font-weight:900;cursor:pointer;min-height:34px;font-family:inherit;line-height:1.2;white-space:nowrap;text-align:center}
+  .settings-btn:active{transform:scale(.97)}
+  .settings-btn.active{background:var(--amber-fill);border-color:var(--amber);color:#111}
+  /* Voice-recognition UI off: the ride monitor's voice bar
+     disappears (the GPS bar reuses .rm-voice styling and
+     stays). */
+  html[data-voice-ui="off"] .rm-voice:not(.rm-gps){display:none !important}
+
+  /* ===== Light mode (white): the same layout and operator
+     colours on white surfaces. Variables flip first; the
+     rules after them recolour the components that hardcode
+     dark surfaces or pastel-on-dark text (chips, badges,
+     timetable marks, route-diagram readings) so nothing
+     washes out. Route badges keep their livery colours, and
+     the ride monitor keeps its black
+     in-vehicle-display look in both modes. ===== */
+  html[data-theme="light"]{
+    color-scheme:light;
+    --bg:#ffffff;
+    --panel:#ffffff;
+    --panel2:#f2f5f9;
+    --line:#d9dfe8;
+    --line2:#c2ccd9;
+    --text:#14181f;
+    --muted:#4c5462;
+    --faint:#6d7582;
+    --amber:#a86e00;
+    --amber-dim:#8a6d00;
+    --orange:#cf5a00;
+    --red:#d92d20;
+    --green:#0e7a55;
+    --amber-fill:#ffc61a;
+    --green-fill:#22c55e;
+    --neon:#0277bd;
+  }
+  html[data-theme="light"] body{
+    background:radial-gradient(1100px 420px at 50% -120px, rgba(43,110,199,.08), rgba(43,110,199,0) 62%),var(--bg);
+  }
+  html[data-theme="light"] .plat-bar,
+  html[data-theme="light"] .tt-card,
+  html[data-theme="light"] #areasBar,
+  html[data-theme="light"] #settingsBar,
+  html[data-theme="light"] .rmap-diagram,
+  html[data-theme="light"] .next-hero{
+    background:var(--panel);
+    border-color:var(--line2);
+    box-shadow:0 6px 22px rgba(20,40,80,.07);
+  }
+  html[data-theme="light"] .ai-bar{background:#fff8e1;border-color:#e0c476}
+  html[data-theme="light"] .tf-bar{background:#eefaf1;border-color:#9fd3ae}
+  html[data-theme="light"] .rmap-bar,
+  html[data-theme="light"] .amap-bar{background:#eef6fd;border-color:#a9cdea}
+  html[data-theme="light"] .pmap-bar{background:#fdf3e3;border-color:#dfbd84}
+  html[data-theme="light"] .gmap-bar{background:#fdf0f0;border-color:#e3aaaa}
+  html[data-theme="light"] .ai-input,
+  html[data-theme="light"] #alightInput,
+  html[data-theme="light"] .tf-time{background:#ffffff;color:var(--text)}
+  html[data-theme="light"] .tf-time{color-scheme:light}
+  html[data-theme="light"] .clock-wrap{background:#ffffff;border-color:var(--line2)}
+  html[data-theme="light"] .clock-time{color:var(--text)}
+  html[data-theme="light"] .clock-date,
+  html[data-theme="light"] .clock-time .sec,
+  html[data-theme="light"] .clock-side .big,
+  html[data-theme="light"] .clock-side .small{color:var(--muted)}
+  html[data-theme="light"] .stops-panel,
+  html[data-theme="light"] .tt-stops .stops-panel,
+  html[data-theme="light"] .tfd-stops,
+  html[data-theme="light"] .ai-say{background:var(--panel2)}
+  html[data-theme="light"] .ai-say,
+  html[data-theme="light"] .ai-empty strong,
+  html[data-theme="light"] .via-strong,
+  html[data-theme="light"] .tt-mins,
+  html[data-theme="light"] .train-note strong,
+  html[data-theme="light"] #trainView .stop-item .s-times,
+  html[data-theme="light"] .stop-item .s-time,
+  html[data-theme="light"] .gmap-bus-line2 strong{color:var(--text)}
+  html[data-theme="light"] .stop-item.is-before .s-time{color:var(--muted)}
+  html[data-theme="light"].stop-unselected .end-box{border-color:#e0c476;background:#fff8e1}
+  html[data-theme="light"].stop-unselected .end-box p{color:var(--text)}
+  html[data-theme="light"] .next-hero.is-final{background:#fff1f1}
+  html[data-theme="light"] .next-hero.is-final-urgent{background:#fff1f1;border-color:#e5aaaa;border-left-color:var(--red)}
+  html[data-theme="light"] .next-hero.is-final-urgent .label,
+  html[data-theme="light"] .next-hero.is-final-urgent .hero-time{color:var(--red)}
+  html[data-theme="light"] .final-urgent-banner{background:#fff1f1;color:#8f1d1d;border-color:#e5aaaa}
+  html[data-theme="light"] .row.is-final{background:#fff1f1}
+  /* Readings （ふりがな) were pale gold on black. */
+  html[data-theme="light"] .station-name .st-yomi,
+  html[data-theme="light"] .dest-yomi,
+  html[data-theme="light"] .rmap-yomi,
+  html[data-theme="light"] .tfd-yomi{color:#8a6d1f}
+  html[data-theme="light"] .rmap-stop + .rmap-stop{border-top-color:var(--line)}
+  html[data-theme="light"] .rmap-nostop,
+  html[data-theme="light"] .rmap-merged-legend .lg-nostop{background:var(--panel2)}
+  /* Operator / platform chips: translucent tint stays, the
+     pastel text darkens to a readable shade of the same hue. */
+  html[data-theme="light"] .plat-box{background:var(--panel2);color:var(--text)}
+  html[data-theme="light"] .op-tag{background:var(--panel2);color:var(--text)}
+  html[data-theme="light"] .op-tag.keikyu{background:#e3eefb;color:#14508f;border-color:#9dbfdd}
+  html[data-theme="light"] .op-tag.odakyu{background:#fde8e8;color:#a11d1d;border-color:#e0a3a3}
+  html[data-theme="light"] .op-box.op-odakyu{color:#b42318}
+  html[data-theme="light"] .op-box.op-city{color:#0b6ea8}
+  html[data-theme="light"] .op-box.op-tokyu{color:#7e22ce}
+  html[data-theme="light"] .op-box.op-keikyu{color:#1d4ed8}
+  html[data-theme="light"] .op-box.op-km{color:#0f766e}
+  html[data-theme="light"] .op-box.op-toei{color:#4d7c0f}
+  html[data-theme="light"] .op-box.op-brt{color:#0369a1}
+  html[data-theme="light"] .op-box.op-keio{color:#86198f}
+  html[data-theme="light"] .op-box.op-seibu{color:#067647}
+  html[data-theme="light"] .op-box.op-jrbus{color:#027a48}
+  html[data-theme="light"] .op-box.op-airport,
+  html[data-theme="light"] .op-box.op-default{background:var(--panel2);color:var(--text)}
+  html[data-theme="light"] .op-box.op-kanachu{color:#c2410c}
+  html[data-theme="light"] .op-box.op-rinko{color:#175cd3}
+  html[data-theme="light"] .op-box.op-yokocity{color:#b54708}
+  html[data-theme="light"] .op-box.op-enoden{color:#c2410c}
+  html[data-theme="light"] .op-box.op-sotetsu{color:#175cd3}
+  html[data-theme="light"] .op-box.op-tobu{color:#b54708}
+  html[data-theme="light"] .op-box.op-kbus{color:#067647}
+  html[data-theme="light"] .op-box.op-kokusai{color:#0f766e}
+  html[data-theme="light"] .tt-op.city{color:#0b6ea8}
+  html[data-theme="light"] .tt-op.tokyu{color:#7e22ce}
+  html[data-theme="light"] .area-chip{color:color-mix(in srgb,var(--ac) 52%,#000000)}
+  /* Timetable marks and small badges. */
+  html[data-theme="light"] .tt-mark{color:#4d7c0f}
+  html[data-theme="light"] .tt-via.d{background:#fdf3d7;color:#8a6d00;border-color:#e0c476}
+  html[data-theme="light"] .tt-via.k{background:#e3eefb;color:#14508f;border-color:#9dbfdd}
+  html[data-theme="light"] .via-strong.dobashi,
+  html[data-theme="light"] .plat-strong.p1{color:#8a6d00}
+  html[data-theme="light"] .via-strong.kuyakusho,
+  html[data-theme="light"] .plat-strong,
+  html[data-theme="light"] .plat-strong.p4{color:#b42318}
+  html[data-theme="light"].stop-miyamaedaira .next-hero .plat-strong.p4,
+  html[data-theme="light"].stop-miyamaedaira .next-hero .via-strong.kuyakusho,
+  html[data-theme="light"].stop-miyamaedaira .row .plat-strong.p4,
+  html[data-theme="light"].stop-miyamaedaira .row .via-strong.kuyakusho,
+  html[data-theme="light"].stop-miyamaedaira .tt-via.k{color:#b42318}
+  html[data-theme="light"].stop-miyamaedaira .tt-loc-label{color:var(--muted)}
+  html[data-theme="light"] .tt-mins .tmark-j{color:#3d8b1e}
+  html[data-theme="light"] .tt-mins .tmark-tj{color:#0e7ea8}
+  html[data-theme="light"] .tt-mins .tmark-rk,
+  html[data-theme="light"] .tt-mins .tmark-r{color:#c25e00}
+  html[data-theme="light"] .tt-mins .tmark-l{color:#9a7b00}
+  html[data-theme="light"] .tt-mins .tmark-te{color:#d1495b}
+  html[data-theme="light"] .past-strip .ps-time{color:var(--faint)}
+  html[data-theme="light"] .past-strip .ps-dest{color:var(--muted)}
+  html[data-theme="light"] .past-strip .ps-final,
+  html[data-theme="light"] .past-strip .ps-delay{color:var(--red)}
+  html[data-theme="light"] .past-strip .ps-rinji{color:#b54708}
+  html[data-theme="light"] .stop-item .s-tag.board{color:#067647}
+  html[data-theme="light"] .stop-item .s-tag.before{color:var(--muted)}
+  html[data-theme="light"] .loc-btn{color:#067647}
+  html[data-theme="light"] .ride-btn,
+  html[data-theme="light"] .rmap-bd-ride,
+  html[data-theme="light"] .gmap-bus-popup .rmap-bd-ride{color:#067647}
+  /* Transfer guide greens / ambers. */
+  html[data-theme="light"] .tf-dia-info,
+  html[data-theme="light"] .tf-saved-count,
+  html[data-theme="light"] .tf-wait{color:#14713c}
+  html[data-theme="light"] .tf-ops-pill{background:#e6f6ec;color:#14713c}
+  html[data-theme="light"] .tf-more{color:#12805c}
+  html[data-theme="light"] .tf-del-btn{color:#b42318}
+  html[data-theme="light"] .tf-maintenance{background:#fff4d6;color:#7a5b00}
+  html[data-theme="light"] .tf-pass-note{background:#fff4d6;color:#7a5b00}
+  html[data-theme="light"] .tfd-count{color:#0f766e;border-color:#0f766e}
+  html[data-theme="light"] .tfd-start{color:#0b6ea8}
+  /* Map bars, popups and detail panels. */
+  html[data-theme="light"] .pmap-detail,
+  html[data-theme="light"] .gmap-bus-popup,
+  html[data-theme="light"] .rmap-busdetail{background:#fffaf0;border-color:#d9b84a}
+  html[data-theme="light"] .amap-panel{background:#f2f8fd;border-color:#a9cdea}
+  html[data-theme="light"] .pmap-gps-btn,
+  html[data-theme="light"] .amap-open-btn,
+  html[data-theme="light"] .amap-jump-btn{color:#0b6ea8}
+  html[data-theme="light"] .pmap-gps-msg{color:#8a6d00}
+  html[data-theme="light"] .gmap-open-btn{color:#b42318}
+  html[data-theme="light"] .gmap-stop-tag{color:#067647}
+  html[data-theme="light"] .gmap-stop-tag.term{color:#8a6d00}
+  html[data-theme="light"] .gmap-dirbtn,
+  html[data-theme="light"] .gmap-busdir,
+  html[data-theme="light"] .gmap-bus-popup .rmap-bd-times-toggle,
+  html[data-theme="light"] .rmap-bd-times-toggle,
+  html[data-theme="light"] .rmap-bd-trow.here{color:#8a6d00}
+  html[data-theme="light"] .gmap-busdir.opp,
+  html[data-theme="light"] .gmap-bus-popup.is-opp .rmap-bd-times-toggle,
+  html[data-theme="light"] .rmap-busdetail.is-other .rmap-bd-times-toggle{color:#0b6ea8}
+  html[data-theme="light"] .rmap-bd-shared,
+  html[data-theme="light"] .rmap-bd-open,
+  html[data-theme="light"] .rmap-merged-title{color:#14508f}
+  html[data-theme="light"] .rmap-gmap-btn{color:#b42318}
+  html[data-theme="light"] .rmap-liner-note p{color:var(--text)}
+  html[data-theme="light"] .rmap-liner-fare{color:#8a6d00}
+  html[data-theme="light"] .rmap-tag.start{color:#067647}
+  html[data-theme="light"] .rmap-tag.term{color:#8a6d00}
+  html[data-theme="light"] .stop-loc-btn,
+  html[data-theme="light"] .stop-loc-btn .sl-arrow{color:#8a6d00}
+  /* Waiting bars and loading pills. */
+  html[data-theme="light"] .wait-bar{background:#e2e7ef}
+  html[data-theme="light"] #bootLoading,
+  html[data-theme="light"] #bgLoading{background:rgba(255,255,255,.96);color:var(--muted)}
+  /* Board / timetable containers and remaining dark-tint
+     panels (found by opening た83 in light mode: the merged
+     legend text was dark-on-navy). */
+  html[data-theme="light"] .board,
+  html[data-theme="light"] .ai-tt{background:var(--panel)}
+  html[data-theme="light"] .board-group-head{background:#fff8e1;border-bottom-color:#e0c476}
+  html[data-theme="light"] .row.is-next,
+  html[data-theme="light"] .row.is-same-time{background:#fff8e1}
+  html[data-theme="light"] .row.is-final-urgent{background:#fff1f1}
+  html[data-theme="light"] .past-strip{background:var(--panel2)}
+  html[data-theme="light"] .gmap-busbox{background:#fffaf0}
+  html[data-theme="light"] .gmap-detail{background:#fdf0f0}
+  html[data-theme="light"] .gmap-open-btn,
+  html[data-theme="light"] .gmap-stop-row.map-selected{background:#fde8e8}
+  html[data-theme="light"] .gmap-bus-popup.is-opp,
+  html[data-theme="light"] .rmap-busdetail.is-other{background:#eef6fd}
+  html[data-theme="light"] .pmap-gps-btn{background:#eef6fd}
+  html[data-theme="light"] .pmap-gps-msg,
+  html[data-theme="light"] .stop-loc-btn,
+  html[data-theme="light"] .rmap-liner-fare,
+  html[data-theme="light"] .ai-top-open{background:#fff8e1}
+  html[data-theme="light"] .rmap-chip{background:var(--panel2)}
+  html[data-theme="light"] .rmap-merged-head{background:#eef6fd;border-color:#a9cdea}
+  html[data-theme="light"] .rmap-gmap-btn{background:#fff1f1}
+  html[data-theme="light"] .filters{background:rgba(255,255,255,.94)}
+  /* Buttons and chips that hardcode a dark tint (user report
+     2026-12-15: ホワイトモードにした時ボタンとかの色がおかしい).
+     The earlier light rules darkened their TEXT for white
+     surfaces but left near-black grounds behind it, and the
+     active/primary fills used the text amber, turning brown.
+     Fills now use --amber-fill / --green-fill (bright, black
+     ink, as in dark mode); tinted buttons get the pale tint
+     of their own hue with dark ink of that hue. */
+  html[data-theme="light"] .row-time{color:var(--text)}
+  html[data-theme="light"] .row.is-final-urgent .row-time,
+  html[data-theme="light"] .row.is-final-urgent .row-count{color:var(--red)}
+  html[data-theme="light"] .notice .tag{color:var(--text)}
+  html[data-theme="light"] .notice .tag.warn,
+  html[data-theme="light"] .tap-hint,
+  html[data-theme="light"] .ai-title .ai-tag,
+  html[data-theme="light"] .allbus-open-pill,
+  html[data-theme="light"] .bus-check-filters .plat-tab.check-tab.checked,
+  html[data-theme="light"] .gmap-bus-row,
+  html[data-theme="light"] .pmap-row.map-selected{background:#fff8e1;border-color:#d9b84a;color:#7a5b00}
+  html[data-theme="light"] .bus-check-filters .plat-tab.check-tab.checked,
+  html[data-theme="light"] .gmap-bus-row,
+  html[data-theme="light"] .pmap-row.map-selected{color:var(--text)}
+  html[data-theme="light"] .ai-open-btn{background:#fff8e1;border-color:#d9b84a;color:#7a5b00}
+  html[data-theme="light"] .ai-open-btn:active{background:var(--amber-fill);color:#111}
+  html[data-theme="light"] .loc-btn,
+  html[data-theme="light"] .ride-btn,
+  html[data-theme="light"] .rmap-bd-ride,
+  html[data-theme="light"] .gmap-bus-popup .rmap-bd-ride{background:#e6f6ec;border-color:#9fd3ae;color:#067647}
+  html[data-theme="light"] .loc-btn:active{background:#d3efdd}
+  html[data-theme="light"] .rmap-view-btn,
+  html[data-theme="light"] .pmap-gps-btn,
+  html[data-theme="light"] .amap-open-btn,
+  html[data-theme="light"] .amap-jump-btn,
+  html[data-theme="light"] .rmap-bd-open{background:#eef6fd;border-color:#a9cdea;color:#0b6ea8}
+  html[data-theme="light"] .rmap-view-btn:active{background:#dbeefb}
+  html[data-theme="light"] .gmap-open-btn{border-color:#e0a3a3}
+  html[data-theme="light"] .gmap-dirbtn,
+  html[data-theme="light"] .rmap-bd-times-toggle,
+  html[data-theme="light"] .gmap-bus-popup .rmap-bd-times-toggle{background:#fff4d6;border-color:#d9b84a;color:#8a6d00}
+  html[data-theme="light"] .rmap-busdetail.is-other .rmap-bd-times-toggle,
+  html[data-theme="light"] .gmap-bus-popup.is-opp .rmap-bd-times-toggle{background:#eef6fd;border-color:#a9cdea;color:#0b6ea8}
+  html[data-theme="light"] .gmap-dirbtn.active{background:var(--amber-fill);border-color:var(--amber);color:#111}
+  html[data-theme="light"] .rmap-bd-shared{background:#eef6fd;border-color:#a9cdea;color:#14508f}
+  html[data-theme="light"] .stop-loc-btn{border-color:#d9b84a}
+  html[data-theme="light"] .stop-loc-btn:active{background:#fff4d6}
+  html[data-theme="light"] .rmap-gmap-btn{border-color:#e0a3a3}
+  html[data-theme="light"] .tf-mode.active,
+  html[data-theme="light"] .tf-sort-btn.active,
+  html[data-theme="light"] .tf-save-btn{background:#16a34a;border-color:#15803d;color:#ffffff}
+  html[data-theme="light"] .tf-save-btn.is-saved{background:var(--panel2);border-color:var(--line2);color:var(--muted)}
+  html[data-theme="light"] .tf-kind{background:#e6f6ec;border-color:#9fd3ae;color:#14713c}
+  html[data-theme="light"] .tf-kind.direct{background:#fff4d6;border-color:#d9b84a;color:#8a6d00}
+  html[data-theme="light"] .via-strong{background:var(--panel2)}
+  html[data-theme="light"] .via-strong.dobashi,
+  html[data-theme="light"] .plat-strong.p1{background:#fdf3d7;border-color:#e0c476}
+  html[data-theme="light"] .via-strong.kuyakusho,
+  html[data-theme="light"] .plat-strong,
+  html[data-theme="light"] .plat-strong.p4{background:#fde8e8;border-color:#e0a3a3}
+  html[data-theme="light"] .start-badge,
+  html[data-theme="light"] .tt-start,
+  html[data-theme="light"] .y01-note{background:#e6f6ec;border-color:#9fd3ae;color:#14713c}
+  html[data-theme="light"] .org-badge.mari,
+  html[data-theme="light"] .tt-org.mari{background:#e3eefb;border-color:#9dbfdd;color:#14508f}
+  html[data-theme="light"] .org-badge.eigyo,
+  html[data-theme="light"] .tt-org.eigyo{background:#f5efdd;border-color:#d8c9a3;color:#6b5a2e}
+  html[data-theme="light"] .campus-badge{background:#fde8e8;border-color:#e0a3a3;color:#a11d1d}
+  html[data-theme="light"] .night-badge,
+  html[data-theme="light"] .tt-night{background:#e3eefb;color:#14508f}
+  html[data-theme="light"] .rinji-badge,
+  html[data-theme="light"] .tt-rinji{background:#fdf0dd;border-color:#e8c491;color:#9a5b00}
+  html[data-theme="light"] .past-strip .ps-rinji{color:#9a5b00;border-color:#e8c491}
+  html[data-theme="light"] .stop-item .s-tag.term{background:#fff4d6;color:#8a6d00}
+  html[data-theme="light"] .pmap-row-dist{color:#8a6d00}
+  html[data-theme="light"] .rmap-stop.is-hl{background:#eef6fd}
+  html[data-theme="light"] button.rmap-sname:active{color:#0b6ea8}
+  html[data-theme="light"] .rmap-sug-arrow{color:#0b6ea8}
+  html[data-theme="light"] .rmap-chiptoggle-btn.active{background:#e8edf3;border-color:#b9c4d4;color:var(--text)}
+  /* Pressed states flash pale, not near-black. */
+  html[data-theme="light"] .clock-wrap:active,
+  html[data-theme="light"] .bus-check-filters .ab-action:active,
+  html[data-theme="light"] .nav-back-btn:active,
+  html[data-theme="light"] .back-btn:active,
+  html[data-theme="light"] .ai-close-btn:active,
+  html[data-theme="light"] .tt-min-btn:active,
+  html[data-theme="light"] .past-strip.tappable:active,
+  html[data-theme="light"] .past-more:active,
+  html[data-theme="light"] .row.tappable:active,
+  html[data-theme="light"] .next-hero.tappable:active{background:#fff8e1}
+  html[data-theme="light"] .past-more:active{color:var(--text)}
+  html[data-theme="light"] .stop-item .s-tag.board{background:#e6f6ec}
+  html[data-theme="light"] .amap-hit-row.sel{background:#eef6fd}
+  html[data-theme="light"] .rmap-liner-note{background:#e6f4f1;border-color:#7fc4b8}
+  html[data-theme="light"] .rmap-liner-note-title{color:#0f766e}
 </style>
 </head>
 <body>
@@ -2516,7 +2945,7 @@
 <script>
 /* Waiting progress bars (user request 2026-12-15). Defined before
    the main script so every part of the app — main, on-demand
-   loader, drive mode, map assets — can report a wait the same
+   loader, map assets — can report a wait the same
    way: a thin bar at the top of the screen, determinate when the
    caller knows the percentage, sliding when it does not. Jobs
    are keyed so overlapping waits (a data load under a search)
@@ -2630,7 +3059,7 @@
   };
   if(!isFastBoot){
     /* Capture taps on button-like controls until ready. Excluded:
-       drive mode and the map-loading cancel (their handlers are
+       the map-loading cancel (its handler is
        attached by their own scripts right away), the loader-gated
        buttons/forms (the loader queues those itself), and text
        fields / selects / checkboxes, which work natively and
@@ -2694,7 +3123,7 @@
     <div class="stop-ask">どこから乗りますか？</div>
     <div class="ai-bar" id="aiBar" aria-label="文字でバスを調べる">
       <div class="ai-head">
-        <span class="ai-spark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5c.6 3.9 1.7 5.9 3.4 7.1 1.2.9 3 1.5 6.1 2.4-3.1.9-4.9 1.5-6.1 2.4C13.7 15.6 12.6 17.6 12 21.5c-.6-3.9-1.7-5.9-3.4-7.1-1.2-.9-3-1.5-6.1-2.4 3.1-.9 4.9-1.5 6.1-2.4C10.3 8.4 11.4 6.4 12 2.5Z"/><path d="M19.2 15.6c.3 1.7.8 2.6 1.6 3.2.6.4 1.3.7 2.7 1.1-1.4.4-2.1.7-2.7 1.1-.8.6-1.3 1.5-1.6 3.2-.3-1.7-.8-2.6-1.6-3.2-.6-.4-1.3-.7-2.7-1.1 1.4-.4 2.1-.7 2.7-1.1.8-.6 1.3-1.5 1.6-3.2Z" transform="translate(-1.5 -1.5) scale(.82)"/></svg></span>
+        <span class="ai-spark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5c.6 3.9 1.7 5.9 3.4 7.1 1.2.9 3 1.5 6.1 2.4-3.1.9-4.9 1.5-6.1 2.4C13.7 15.6 12.6 17.6 12 21.5c-.6-3.9-1.7-5.9-3.4-7.1-1.2-.9-3-1.5-6.1-2.4 3.1-.9 4.9-1.5 6.1-2.4C10.3 8.4 11.4 6.4 12 2.5Z"/></svg></span>
         <div>
           <div class="ai-title">AIに聞く・バス停から時間を調べる</div>
         </div>
@@ -2791,13 +3220,27 @@
     </div>
     <button class="amap-open-btn" id="amapOpenBtn" type="button">全部の路線を地図で見る</button>
   </div>
-
-  <div class="tf-bar" id="tfBar" aria-label="バス乗換案内">
-    <div class="tf-head">
-      <div class="tf-title">バス乗換案内</div>
-      <button class="ai-close-btn" id="tfCloseBtn" type="button" aria-label="乗換案内を閉じて入力と結果を消す">✕ 閉じる</button>
+  <div class="rmap-bar" id="vehBar" aria-label="車両検索">
+    <div class="rmap-head">
+      <span class="rmap-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></span>
+      <div class="rmap-title">車両検索（車番から今いる場所）</div>
+      <button class="ai-close-btn" id="vehCloseBtn" type="button" aria-label="車両検索を閉じて入力と結果を消す">✕ 閉じる</button>
     </div>
-    <div class="tf-maintenance" id="tfMaintenance" role="alert" hidden>乗換案内は現在メンテナンス中です。直るまで少し待ってね。</div>
+    <form class="rmap-form" id="vehForm">
+      <input class="ai-input" id="vehInput" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="車番（例：H854 / 2845 / 21302）" aria-label="車両番号を入力">
+      <button class="ai-btn" type="submit">検索</button>
+    </form>
+    <div class="veh-results" id="vehResults" aria-live="polite"></div>
+    <p class="veh-note">対応：都営バス・横浜市営バス・川崎市バス・西武バス・京王バス</p>
+  </div>
+
+
+  <div class="tf-bar" id="tfBar" aria-label="バス専用乗換案内">
+    <div class="tf-head">
+      <div class="tf-title">バス専用乗換案内</div>
+      <button class="ai-close-btn" id="tfCloseBtn" type="button" aria-label="バス専用乗換案内を閉じて入力と結果を消す">✕ 閉じる</button>
+    </div>
+    <div class="tf-maintenance" id="tfMaintenance" role="alert" hidden>バス専用乗換案内は現在メンテナンス中です。直るまで少し待ってね。</div>
     <form id="tfForm">
       <div class="tf-row">
         <input class="ai-input" id="tfFrom" type="text" autocomplete="off" placeholder="出発のバス停（例：宮前平駅）" aria-label="出発のバス停">
@@ -2954,6 +3397,27 @@
     <p style="margin:10px 2px 0;font-size:11.5px"><a href="privacy.html" style="color:var(--muted);text-decoration:underline">プライバシーポリシー</a><a href="about.html" style="color:var(--muted);text-decoration:underline;margin-left:10px">運営者情報・お問い合わせ</a><span style="color:var(--muted);margin-left:10px">バージョン 2026.12.15</span></p>
   </div>
 
+  <div id="settingsBar" aria-label="設定">
+    <div class="settings-head">
+      <span class="settings-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-1.7-1L14.9 3h-4l-.4 2.6a7.6 7.6 0 0 0-1.7 1l-2.4-1-2 3.4L6.4 11a7.5 7.5 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.6 7.6 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.6 7.6 0 0 0 1.7-1l2.4 1 2-3.4-2-1.6ZM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7Z"/></svg></span>
+      <div class="settings-title">設定</div>
+    </div>
+    <div class="settings-row">
+      <div class="settings-label">表示モード</div>
+      <div class="settings-seg" role="group" aria-label="表示モード">
+        <button type="button" class="settings-btn" id="themeDarkBtn" aria-pressed="true">ダーク</button>
+        <button type="button" class="settings-btn" id="themeLightBtn" aria-pressed="false">ホワイト</button>
+      </div>
+    </div>
+    <div class="settings-row">
+      <div class="settings-label">音声認識</div>
+      <div class="settings-seg" role="group" aria-label="音声認識">
+        <button type="button" class="settings-btn" id="voiceUiOnBtn" aria-pressed="false">オン</button>
+        <button type="button" class="settings-btn" id="voiceUiOffBtn" aria-pressed="true">オフ</button>
+      </div>
+    </div>
+  </div>
+
   <div class="clock-wrap" id="clockWrap" role="button" tabindex="0" aria-label="タップで次のバス表示へ移動" title="タップで次のバス表示へ">
     <div>
       <div class="clock-date" id="clockDate">—</div>
@@ -3066,7 +3530,7 @@
       <div class="allbus-group" role="group" aria-label="2番のりば">
         <div class="allbus-group-head"><label class="allbus-group-check"><input type="checkbox" class="ab-group-check" data-plat="2" checked> 2番のりば</label><button class="ab-solo" data-solo="2" type="button">この乗り場だけ表示</button></div>
         <div class="allbus-group-grid">
-          <label class="plat-tab check-tab checked"><input type="checkbox" class="ab-check" data-tamabus="た83" checked><span class="plat-main"><span class="dot" style="background:var(--cA29)"></span>た83</span><span class="plat-sub">向丘遊園駅南口</span></label>
+          <label class="plat-tab check-tab checked"><input type="checkbox" class="ab-check" data-tamabus="た83" checked><span class="plat-main"><span class="dot" style="background:var(--cA29)"></span>た83</span><span class="plat-sub">向丘遊園駅南口<br>東急・市バス共同運行</span></label>
           <label class="plat-tab check-tab checked"><input type="checkbox" class="ab-check" data-tamabus="た81" checked><span class="plat-main"><span class="dot" style="background:var(--cA29)"></span>た81</span><span class="plat-sub">美しの森循環</span></label>
         </div>
       </div>
@@ -9803,8 +10267,7 @@ ROUTES.push(
        GTFS registration spell several termini differently, and
        without this the merged board showed those buses twice. */
     function nearKey(route, dest){
-      var dk = iku01DestKey(route, dest).replace(/駅前$/, "駅").replace(/前$/, "");
-      return route + "|" + dk;
+      return route + "|" + destVariantKey(route, dest);
     }
     function nearDup(route, dest, mins){
       var arr = nearBy[nearKey(route, dest)] || [];
@@ -10569,18 +11032,18 @@ ROUTES.push(
   function platText(d){
     /* Higashi-Yurigaoka 4-chome: no platform (のりば) is shown for
        this stop at all — operator name only. */
-    if((d.stop||currentStop)==="higashiyuri") return opInfoForDep(d).name;
+    if((d.stop||currentStop)==="higashiyuri") return opDispNameForDep(d);
     /* Through-service copies re-based onto a mid-route stop (search):
        d.platform is the ORIGIN stop's platform, not this stop's, so the
        platform number must not be shown here — operator name only. */
-    if(d._aiFromPass) return opInfoForDep(d).name;
+    if(d._aiFromPass) return opDispNameForDep(d);
     /* Search-only (audit) departures: plain platform + operator, no
        Miyamaedaira landmark note (it only fits the Iku01 platforms). */
-    if(d.aiOnly) return d.platform ? (d.platform+"番のりば ・ "+opInfoForDep(d).name) : opInfoForDep(d).name;
+    if(d.aiOnly) return d.platform ? (d.platform+"番のりば ・ "+opDispNameForDep(d)) : opDispNameForDep(d);
     if((d.stop||currentStop)==="miyamaedaira" && d.platform) return d.platform+"番のりば"+miyamaePlatNote(d.platform)+" ・ 川崎市バス";
-    if(d.op==="city") return d.platform ? (d.platform+"番のりば ・ 川崎市バス") : "川崎市バス";
+    if(d.op==="city") return d.platform ? (d.platform+"番のりば ・ "+opDispNameForDep(d)) : opDispNameForDep(d);
     if(d.op==="odakyu") return d.platform ? (d.platform+"番のりば ・ 小田急バス") : "小田急バス";
-    if(d.op==="tokyu") return d.platform ? (d.platform+"番のりば ・ 東急バス") : "東急バス";
+    if(d.op==="tokyu") return d.platform ? (d.platform+"番のりば ・ "+opDispNameForDep(d)) : opDispNameForDep(d);
     if(d.op==="keikyu") return d.platform ? (d.platform+"番のりば ・ 京急バス") : "京急バス";
     if(d.op==="airport") return d.platform ? (d.platform+"番のりば ・ 空港バス") : "空港バス";
     return d.platform ? (d.platform+"番のりば ・ "+operatorForPlat(d.platform)) : "川崎市バス";
@@ -10639,6 +11102,16 @@ ROUTES.push(
     if(nm==="小田急バス") return { key:"odakyu", name:nm };
     if(nm==="空港バス") return { key:"airport", name:nm };
     return { key:"default", name:nm };
+  }
+  /* Ta83 is jointly operated by Tokyu Bus and Kawasaki City Bus,
+     alternating trip by trip (official Tokyu timetable marks T =
+     Tokyu, K = Kawasaki City; the per-departure Ops arrays carry
+     exactly that). Everywhere a single Ta83 bus is named, its
+     operator reads 東急バス便 / 川崎市バス便 — never the bare joint
+     pair — so the company is unmistakable (2026-12-15). */
+  function opDispNameForDep(d){
+    var nm = opInfoForDep(d).name;
+    return (d && d.route === "た83") ? nm + "便" : nm;
   }
   function platOnlyText(d){
     if(!d.platform) return "";
@@ -10717,7 +11190,7 @@ ROUTES.push(
     var info = opInfoForDep(d);
     var parts = [];
     if(platTxt) parts.push('<span class="plat-box'+yuriPlatCls(d.route)+'">'+esc(platTxt)+'</span>');
-    parts.push('<span class="op-box op-'+info.key+'">'+esc(info.name)+'</span>');
+    parts.push('<span class="op-box op-'+info.key+'">'+esc(opDispNameForDep(d))+'</span>');
     return '<span class="plat-op">'+parts.join("")+'</span>';
   }
   function platHtmlForRoute(r){
@@ -10744,6 +11217,19 @@ ROUTES.push(
     if(!via) return "";
     var v = String(via).trim();
     if(!contextStr) return v;
+    /* Joint-operation wording ("東急バス・川崎市バス（便ごとに表示）"):
+       the neighbouring operator box already names THIS bus's company,
+       so the whole joint segment goes. Stripping only this bus's
+       company (the old behaviour) left the OTHER company standing
+       alone in the via line — a Tokyu trip read 東急バス badge +
+       川崎市バス（便ごとに表示） via, which is exactly the confusion
+       reported for Ta83 at Tama-Plaza (2026-12-15). */
+    if(v.indexOf("便ごとに表示") >= 0){
+      v = cleanupViaText(v.split(" ・ ").filter(function(seg){
+        return seg.indexOf("便ごとに表示") < 0;
+      }).join(" ・ "));
+      if(!v) return "";
+    }
     var combined = "小田急バス／京急バス";
     if(v.indexOf(combined) >= 0 && (contextStr.indexOf(combined) >= 0 || contextStr.indexOf("小田急バス") >= 0 || contextStr.indexOf("京急バス") >= 0 || contextStr.indexOf("空港バス") >= 0)){
       v = cleanupViaText(v.split(combined).join(""));
@@ -12227,6 +12713,19 @@ ROUTES.push(
     if(route === "生01" && (dest === "宮前区役所前" || dest === "宮前平駅・宮前区役所前"))
       return "宮前区役所前";
     return dest;
+  }
+  /* Destination key for same-bus duplicate checks: spelling variants
+     of one terminus are one bus — 向丘遊園駅南口 (collected Ta83) vs
+     向ヶ丘遊園駅南口 (Tokyu GTFS registration), ○○駅 vs ○○駅前,
+     聖マリアンナ医科大学 vs 同・前. Without the ヶ fold, Tama-Plaza's
+     Ta83 board merged the GTFS copies in beside the collected ones:
+     every trip appeared twice, the GTFS copy always labelled
+     東急バス便 — even the Kawasaki City trips (2026-12-15). */
+  function destVariantKey(route, dest){
+    return iku01DestKey(route, dest || "")
+      .replace(/[ヶヵケ]/g, "")
+      .replace(/駅前$/, "駅")
+      .replace(/前$/, "");
   }
   function iku01BoardingIndex(d, seq){
     if(d._aiOriginName){
@@ -17709,6 +18208,13 @@ var TOEI88_SEQ = {
      停留所では行き先ごとにまとめて表示する). Minutes are tappable
      when their service has stop data; the expanded bus's stops panel
      renders under the card. list must be sorted by mins. */
+  /* Per-minute operator chip for Ta83 timetable minutes. */
+  function ttOpHtml(d){
+    if(!d || d.route !== "た83") return "";
+    if(d.op === "tokyu") return '<span class="tt-op tokyu">東急</span>';
+    if(d.op === "city") return '<span class="tt-op city">市バス</span>';
+    return "";
+  }
   function ttGroupCardHtml(g, dia, now, isToday, noteText, opts){
     opts = opts || {};
     var byH = {}, nextI = -1;
@@ -17723,6 +18229,26 @@ var TOEI88_SEQ = {
     var allCampus = g.list.length > 0 && g.list.every(function(d){ return d.campus; });
     var anyDiffPole = g.list.some(function(d){ return d._diffPole; });
     var platsHtml = (g.plats || []).map(function(p){ return platHtml(p); }).join("");
+    /* Ta83 joint operation: the card head names the platform once
+       with BOTH operator boxes (東急バス便 / 川崎市バス便, in the order
+       they first appear in this card — one box only when an operator
+       filter leaves a single company), instead of repeating the
+       platform per operator; each minute below carries its own
+       東急 / 市バス chip (ttOpHtml). */
+    var ta83Ops = [];
+    g.list.forEach(function(d){
+      if(d.route === "た83" && (d.op === "tokyu" || d.op === "city") && ta83Ops.indexOf(d.op) < 0) ta83Ops.push(d.op);
+    });
+    var ta83Joint = ta83Ops.length > 1;
+    if(ta83Ops.length){
+      var ta83PlatTxt = "";
+      (g.plats || []).forEach(function(pp){ if(!ta83PlatTxt) ta83PlatTxt = platOnlyText(pp); });
+      platsHtml = '<span class="plat-op">' +
+        (ta83PlatTxt ? '<span class="plat-box">' + esc(ta83PlatTxt) + '</span>' : '') +
+        ta83Ops.map(function(op){
+          return '<span class="op-box op-' + op + '">' + (op === "tokyu" ? "東急バス便" : "川崎市バス便") + '</span>';
+        }).join("") + '</span>';
+    }
     var arrDep = null;
     for(var ai2 = 0; ai2 < g.list.length; ai2++){ if(g.list[ai2].arr){ arrDep = g.list[ai2]; break; } }
     /* Location button: same 35-minute rule as the board — the first
@@ -17739,7 +18265,7 @@ var TOEI88_SEQ = {
       (allUniv ? '<span class="univ-badge">大学始発</span>' : '') + (allCampus ? '<span class="campus-badge">キャンパス始発</span>' : '') +
       (anyDiffPole ? '<span class="pole-badge">のりばが異なります</span>' : '') +
       '<span class="tt-loc">' + ttLocHtml + '</span>' +
-      '<span class="via">' + (noteText ? esc(noteText) + ' ・ ' : '') + (platsHtml ? platsHtml + ' ・ ' : '') + diaLabel(dia) + ' ・ 全' + g.list.length + '本' + ' ・ <span class="tt-final">最終</span> は最終便</span>' +
+      '<span class="via">' + (noteText ? esc(noteText) + ' ・ ' : '') + (platsHtml ? platsHtml + ' ・ ' : '') + (ta83Joint ? '東急・市バス共同運行（時刻の横が運行会社） ・ ' : '') + diaLabel(dia) + ' ・ 全' + g.list.length + '本' + ' ・ <span class="tt-final">最終</span> は最終便</span>' +
       (isShinyuriFamily(currentStop) && g.routes.some(function(r){ return r.route === "新13"; }) ? '<div class="s13-alert" role="alert">このバスは田園調布学園大学前を通りません</div>' : '') +
       (currentStop === "yurigaoka" && g.routes.some(function(r){ return r.route === "百02"; }) ? '<div class="s13-alert" role="alert">このバスは原店前･東百合丘4丁目には行きません</div>' : '') +
       (currentStop === "yurigaoka" && g.routes.some(function(r){ return r.route === "百01"; }) ? '<div class="y01-note">このバスは原店前を通ります</div>' : '') +
@@ -17754,7 +18280,7 @@ var TOEI88_SEQ = {
         if(en.idx === nextI) cl.push("next-min"); else if(past) cl.push("past");
         if(en.d.last) cl.push("final-min");
         var dMark = (g.mergedDests && en.d.dest !== g.baseDest) ? ttDestMark(en.d.dest) : "";
-        var inner = (g.routes.length > 1 ? '<span class="tt-mark">' + esc(en.d.route) + '</span>' : '') + mm + (en.d._rtDelay ? '<span class="rt-delay">+' + en.d._rtDelay + '分遅れ</span>' : (en.d._rtLive ? '<span class="rt-live">リアルタイム</span>' : '')) + (dMark ? '<span class="tt-mark">' + dMark + '</span>' : '') + ((opts.showStart && (en.d.start || en.d.sekishitaOrg)) ? '<span class="tt-start">' + (en.d.sekishitaOrg ? '堰下始発' : '始発') + '</span>' : '') + (en.d.mark ? '<span class="tt-night">深夜</span>' : '') + (en.d.rinji ? '<span class="tt-rinji">臨</span>' : '') + mizo18OrgTtHtml(en.d) + miyamaeTtViaHtml(en.d) + (en.d.last ? '<span class="tt-final">最終</span>' : '');
+        var inner = (g.routes.length > 1 ? '<span class="tt-mark">' + esc(en.d.route) + '</span>' : '') + mm + ttOpHtml(en.d) + (en.d._rtDelay ? '<span class="rt-delay">+' + en.d._rtDelay + '分遅れ</span>' : (en.d._rtLive ? '<span class="rt-live">リアルタイム</span>' : '')) + (dMark ? '<span class="tt-mark">' + dMark + '</span>' : '') + ((opts.showStart && (en.d.start || en.d.sekishitaOrg)) ? '<span class="tt-start">' + (en.d.sekishitaOrg ? '堰下始発' : '始発') + '</span>' : '') + (en.d.mark ? '<span class="tt-night">深夜</span>' : '') + (en.d.rinji ? '<span class="tt-rinji">臨</span>' : '') + mizo18OrgTtHtml(en.d) + miyamaeTtViaHtml(en.d) + (en.d.last ? '<span class="tt-final">最終</span>' : '');
         var cs = cl.join(" ");
         var btn = ttMinBtnHtml(en.d, dia, inner, cs);
         if(btn && expandedTtKey === ttKeyFor(dia, en.d)) cardOpen = true;
@@ -17954,7 +18480,7 @@ var TOEI88_SEQ = {
        shift by the delay, so the panel agrees with the board's
        発車見込み instead of showing the timetable run. */
     var rtDelay = d._rtDelay || 0;
-    var html = '<div class="stops-panel"><div class="stops-title">途中停留所 ・ '+esc(d.route)+' '+esc(d.dest)+'ゆき（'+d.time+(d._termArr ? '着' : '発')+(rtDelay ? ' ・ <span class="rt-delay">約'+rtDelay+'分遅れ ・ 見込み時刻</span>' : '')+'）</div>';
+    var html = '<div class="stops-panel"><div class="stops-title">途中停留所 ・ '+esc(d.route)+' '+esc(d.dest)+'ゆき（'+(d.route === "た83" ? esc(opDispNameForDep(d))+' ・ ' : '')+d.time+(d._termArr ? '着' : '発')+(rtDelay ? ' ・ <span class="rt-delay">約'+rtDelay+'分遅れ ・ 見込み時刻</span>' : '')+'）</div>';
     /* No ride （乗った） button inside the stops panel (user request
        2026-12-06): the button lives only on the next-bus hero. */
     /* Boarding at an intermediate stop: the stops BEFORE the boarding
@@ -17980,9 +18506,11 @@ var TOEI88_SEQ = {
         ? '<button type="button" class="s-name s-jump" '+(jt.id ? 'data-sjump-id="'+esc(jt.id)+'"' : 'data-sjump-name="'+esc(jt.name)+'"')+' title="'+esc(jt.disp || seq.names[i])+'の時刻表を開く">'+esc(jt.disp || seq.names[i])+'<span class="s-jump-mark" aria-hidden="true">›</span></button>'
         : '<span class="s-name">'+esc(sDisp)+'</span>';
       nameHtml += stopNoteHtml(seq.names[i]);
+      /* Name and subtitle stack in .s-main (subtitle under the
+         name — see the .s-main CSS note, user report 2026-12-15). */
       html += '<div class="stop-item'+(isB?' is-board':'')+(isT?' is-term':'')+(isBefore?' is-before':'')+'">' +
         '<span class="s-dot" aria-hidden="true"></span>' +
-        nameHtml +
+        '<span class="s-main">' + nameHtml + '</span>' +
         (isB ? '<span class="s-tag board">乗車</span>' : (isT ? '<span class="s-tag term">終点</span>' : (isBefore ? '<span class="s-tag before">乗車前</span>' : ''))) +
         /* null offset = this stop's time was never confirmed (the
            Sekishita-route Mizo11 services): show the name only. */
@@ -20629,7 +21157,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     }
   }
   function voiceStart(){
-    if(!rideState) return;
+    if(!rideState || !voiceUiEnabled()) return;
     if(!voiceSupported()){
       rideState.voiceErr = "この環境では音声認識（Web Speech API）が使えないため、時刻表にもとづく表示のままです";
       renderRideMonitor(true);
@@ -20703,7 +21231,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     if(!voiceRec || !rideState.voiceLive) voiceSpawn(voiceSession);
   });
   function toggleVoice(){
-    if(!rideState) return;
+    if(!rideState || !voiceUiEnabled()) return;
     if(rideState.voiceOn){ voiceStop(); renderRideMonitor(true); }
     else voiceStart();
   }
@@ -21092,7 +21620,10 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
        matching vehicle keep the timetable behaviour computed
        above, untouched. */
     var rtBus = null, rtDelayHtml = "";
-    var rtDiM = toeiRtDirForSeq(d.route, seq);
+    /* A Tokyu trip whose route number a Toei route also uses
+       is matched against the Tokyu approach information
+       below, never against the Toei feed. */
+    var rtDiM = tokyuDepIsTokyu(d) ? null : toeiRtDirForSeq(d.route, seq);
     if(rtDiM){
       toeiRtFetch();
       if(toeiRtFresh()){
@@ -21121,6 +21652,14 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
          last passed, like the Toei feed. */
       var oM = odakyuApproachMatchTrip(d.route, d.dest, seq, d.mins - boardOff);
       if(oM) rtBus = { idx: oM.passedIdx, delay: oM.delay, approach: true, opName: "小田急バス" };
+    }
+    if(!rtBus && tokyuDepIsTokyu(d)){
+      /* Tokyu Bus, all routes (user request 2026-12-15,
+         widened from the あ29 trial the same day): the
+         official approach information places this bus at the
+         stop it last passed, like Odakyu. */
+      var tM = tokyuApproachMatchTrip(d.route, d.dest, seq, d.mins - boardOff);
+      if(tM) rtBus = { idx: tM.passedIdx, delay: tM.delay, approach: true, opName: "東急バス" };
     }
     var rtPhraseHtml = "";
     if(rtBus){
@@ -21445,7 +21984,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     var stopsHtml = "";
     for(var j = 0; j <= last; j++) stopsHtml += stopLi(j);
     var opName = "", opKey = "default";
-    try{ var oi = opInfoForDep(d); opName = oi.name || ""; opKey = oi.key || "default"; }catch(e){}
+    try{ var oi = opInfoForDep(d); opName = opDispNameForDep(d) || ""; opKey = oi.key || "default"; }catch(e){}
     var headHtml =
       '<div class="rm-head"><span class="rm-head-route">' + esc(d.route) + '</span>' +
       '<span class="rm-head-dest">' + esc(dispDest(d)) + ' ゆき<small>' + esc(opName) + ' ・ ' + esc(d.time) + '発</small></span>' +
@@ -22493,7 +23032,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       html += '<div class="past-item"><div class="past-strip'+(dTap?' tappable':'')+'"'+(dTap?' data-depkey="'+esc(depKey(d))+'" role="button" tabindex="0" aria-expanded="'+(dOpen?'true':'false')+'" title="タップで途中停留所を表示"':'')+'>' +
         '<span class="ps-time mono">'+d.time+'</span>' +
         '<span class="route-badge '+d.cls+'">'+esc(d.route)+'</span>' +
-        '<span class="ps-dest">'+esc(d.dest)+' ゆき'+(d.via?' <span class="ps-via">'+esc(d.via)+'</span>':'')+'</span>' +
+        '<span class="ps-dest">'+esc(d.dest)+' ゆき'+(d.via?' <span class="ps-via">'+esc(d.via.indexOf("便ごとに表示") >= 0 ? (opNameForDep(d) + "便" + (boardVia(d) ? " ・ " + boardVia(d) : "")) : d.via)+'</span>':'')+'</span>' +
         (d.last?'<span class="ps-final">最終</span>':'') +
         (d.rinji?'<span class="ps-rinji">臨</span>':'') +
         (d._rtDelay?'<span class="ps-delay">+'+d._rtDelay+'分遅れ</span>':'') +
@@ -22575,6 +23114,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
      so origin + passed-the-origin is the waiting bus. */
   function boardRtAnnotate(list, now){
     var nowMins = now.getHours()*60 + now.getMinutes();
+    var tokyuClaims = [];
     for(var i = 0; i < list.length; i++){
       var d = list[i];
       d._rtDelay = 0;
@@ -22585,8 +23125,13 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       d._rtDepMins = null;
       if(d.mins - nowMins < -65 || d.mins - nowMins > 45) continue;
       var m = null;
-      if(toeiRtIsToeiRoute(d.route)) m = boardRtMatch(d);
+      /* Explicit operator first: a Tokyu / Odakyu trip whose
+         route number a Toei route also uses (or a joint
+         working's via text naming the other operator) must
+         never be matched against the wrong operator's feed. */
+      if(tokyuDepIsTokyu(d)) m = tokyuRtMatchDep(d);
       else if(odakyuRtIsOdakyu(d)) m = odakyuRtMatchDep(d);
+      else if(toeiRtIsToeiRoute(d.route)) m = boardRtMatch(d);
       else if(relayOpKeyForDep(d)){
         var rseq = seqForDep(d);
         if(rseq && rseq.offs){
@@ -22594,14 +23139,16 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
           if(rbi >= 0) m = relayMatchDep(d, rseq, rbi, true);
         }
       } else continue;
-      var notLeft = m && (m.pos != null
+      var notLeft = m && (m.arrived || (m.pos != null
         ? m.pos < m.bi + 0.35
-        : (m.passedIdx < m.bi || (m.bi === 0 && m.passedIdx === 0)));
+        : (m.passedIdx < m.bi || (m.bi === 0 && m.passedIdx === 0))));
       /* A matched bus with no delay is still realtime-confirmed:
          stamp _rtLive so boards can say リアルタイム (on time)
          instead of looking like a bare timetable entry (user
          request 2026-12-12). */
       if(m){
+        if(m.stopWanted != null)
+          tokyuClaims.push({ d: d, m: m });
         d._rtLive = true;
         if(m.delay >= 1) d._rtDelay = m.delay;
         /* Feed-predicted departure minute at this stop
@@ -22629,6 +23176,41 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
           d._rtDepMins = Math.min(nowFloat, depEst);
         }
       }
+    }
+    /* Tokyu approach entries carry no scheduled minute, so
+       one bus can stamp two departures at the same stop (the
+       previous trip as a long delay, the next as on time —
+       the board side of the duplicate-icon report
+       2026-12-15, first seen on あ29). Claims on the same
+       route / predicted minute / passed stop / destination
+       are exclusive: only the best-scoring departure(s) — as
+       many as the approach list itself reports there — keep
+       the stamp. */
+    if(tokyuClaims.length > 1){
+      var claimGroups = {};
+      tokyuClaims.forEach(function(cl){
+        var k = cl.m.stopWanted + "|" + (cl.d.route || "") + "|" +
+          tokyuDestNorm(cl.d.dest) + "|" +
+          cl.m.expMins + "|" + cl.m.passedName;
+        (claimGroups[k] = claimGroups[k] || []).push(cl);
+      });
+      Object.keys(claimGroups).forEach(function(k){
+        var g = claimGroups[k];
+        if(g.length < 2) return;
+        var cap = 1;
+        g.forEach(function(cl){ if((cl.m.count || 1) > cap) cap = cl.m.count; });
+        g.slice().sort(function(a, b){
+          return (a.m.score || 0) - (b.m.score || 0);
+        }).slice(cap).forEach(function(cl){
+          cl.d._rtDelay = 0;
+          cl.d._rtLive = false;
+          cl.d._rtExp = null;
+          cl.d._rtNote = null;
+          cl.d._rtPassed = null;
+          cl.d._rtDeparted = false;
+          cl.d._rtDepMins = null;
+        });
+      });
     }
   }
   /* A shallow copy of a departure with its countdown shifted to
@@ -23117,7 +23699,15 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     var ttDataStop = currentStop==="shinyuri-all" ? "shinyuri" : currentStop;
     var ttAvail = [];
     routesForStop(ttDataStop).forEach(function(r){
-      if(opFilter!=="all" && opNameForDep(r)!==opFilter) return;
+      /* Joint entries (Ta83 etc.) carry the operator per departure:
+         the entry serves the picked company when any of its trips
+         does, even when the entry's own op names the other one. */
+      if(opFilter!=="all" && opNameForDep(r)!==opFilter &&
+         !["weekday", "sat", "hol"].some(function(dia2){
+           return (r[dia2 + "Ops"] || []).some(function(op2){
+             return opInfoForDep({ op: op2, platform: r.platform }).name === opFilter;
+           });
+         })) return;
       if(destSelFilter!=="all" && destKeyFor(r)!==destSelFilter) return;
       if(alightStopCore && !routeEntryServesAlight(r, ttDia)) return;
       if(platChipFilter!=="all"){
@@ -25249,8 +25839,17 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       });
       var merged = p.origin ? out.slice() : [];
       copies.forEach(function(c){
-        var dup = merged.some(function(m){ return m.route === c.route && iku01DestKey(m.route, m.dest) === iku01DestKey(c.route, c.dest) && Math.abs(m.mins - c.mins) <= 2; });
-        if(!dup) merged.push(c);
+        var dupIdx = -1;
+        for(var mi = 0; mi < merged.length; mi++){
+          var m = merged[mi];
+          if(m.route === c.route && destVariantKey(m.route, m.dest) === destVariantKey(c.route, c.dest) && Math.abs(m.mins - c.mins) <= 2){ dupIdx = mi; break; }
+        }
+        if(dupIdx < 0) merged.push(c);
+        /* The collected copy wins over a GTFS-registration copy of
+           the same bus: only the collected entry knows the joint
+           operator per trip (Ta83's city trips arrive from the
+           Tokyu feed labelled Tokyu). */
+        else if(merged[dupIdx].gtfs && !c.gtfs) merged[dupIdx] = c;
       });
       merged.sort(function(a, b){ return a.mins - b.mins; });
       if(p.origin || copies.length) out = merged;
@@ -25680,9 +26279,11 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       : (gOp.indexOf("川崎市バス") >= 0 ? "city"
       : (gOp.indexOf("西武バス") >= 0 ? "seibu"
       : (gOp.indexOf("京王バス") >= 0 ? "keio"
-      : (gOp.indexOf("小田急バス") >= 0 ? "odakyu" : null)))));
+      : (gOp.indexOf("小田急バス") >= 0 ? "odakyu"
+      : (gOp.indexOf("東急バス") >= 0 ? "tokyu" : null))))));
     if(patRtKey === "toei"){ if(window.__toeiRtKick) window.__toeiRtKick(); }
     else if(patRtKey === "odakyu") odakyuApproachKick(best.dr.seq, !!(opts && opts.bulk));
+    else if(patRtKey === "tokyu") tokyuApproachKick(best.dr.seq, routeNum, !!(opts && opts.bulk));
     else if(patRtKey) relayFetch(patRtKey);
     /* Trajectory ahead (user request 2026-12-10): where this bus's
        gpos will be over the next 45 seconds if it keeps to the
@@ -25781,12 +26382,17 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     } else if(patRtKey === "toei"){
       var rtRes = gmapRtBuses(g, best);
       if(rtRes){ rtFresh = true; rtTs = rtRes.rtTs || 0; rtBuses = rtRes.buses || []; }
-    } else if(patRtKey === "odakyu"){
-      var ost = odakyuApproachStateForSeq(best.dr.seq);
+    } else if(patRtKey === "odakyu" || patRtKey === "tokyu"){
+      var ost = patRtKey === "odakyu"
+        ? odakyuApproachStateForSeq(best.dr.seq)
+        : tokyuApproachStateForSeq(best.dr.seq, routeNum);
       rtFresh = ost.fresh;
       rtTs = ost.latestAt ? Math.floor(ost.latestAt / 1000) : 0;
       var ocands = rmapEnrouteFor(best.R, best.dr, { before: 6, after: 35 });
-      odakyuApproachBusesFor(best.R, best.dr, ocands, !!(opts && opts.bulk)).forEach(function(pseudo){
+      var approachBuses = patRtKey === "odakyu"
+        ? odakyuApproachBusesFor(best.R, best.dr, ocands, !!(opts && opts.bulk))
+        : tokyuApproachBusesFor(best.R, best.dr, ocands, !!(opts && opts.bulk));
+      approachBuses.forEach(function(pseudo){
         var gp2 = gIdx(pseudo.seq.names[pseudo.segA]);
         if(gp2 < 0) return;
         var det2 = rmapBusDetail(pseudo, best.R, gp2, true);
@@ -26412,7 +27018,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     });
   });
 
-  /* ===== Bus-to-bus transfer guide （バス乗換案内） =====
+  /* ===== Bus-to-bus transfer guide （バス専用乗換案内） =====
      Placed below the text search (user request 2026-12-07). The user
      picks a boarding stop and an alighting stop (a stop name
      for the destination) and a time mode — depart-at/after, arrive-
@@ -27253,12 +27859,15 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
        request 2026-12-07): note it small beside the name, the same
        treatment as Haramise above. */
     if(c === "管理事務所前") return ' <span class="stop-note">スーパー三和前</span>';
-    /* School-entrance notes (user request 2026-12-11): Mochizaka
-       and Mochiizaka serve Nagasawa Elementary School, and
+    /* School-entrance notes (user requests 2026-12-11 / 2026-12-15):
+       Mochizaka and Mochiizaka serve Nagasawa Elementary School,
        Kobonomatsu and Ozenji-gosaro serve Minami-Yurigaoka
-       Elementary School — same small-note treatment as Haramise. */
+       Elementary School, and Yakushidai-koen serves
+       Utsukushigaoka-nishi Elementary School — same small-note
+       treatment as Haramise. */
     if(c === "餅坂" || c === "餅井坂") return ' <span class="stop-note">長沢小学校前</span>';
     if(c === "弘法の松" || c === "王禅寺五差路") return ' <span class="stop-note">南百合丘小学校入口</span>';
+    if(c === "薬師台公園") return ' <span class="stop-note">美しが丘西小学校入口</span>';
     /* Den-en Chofu Gakuen University stops also serve Yonetti
        Ozenji (user request 2026-12-11): same small-note treatment.
        The キャンパス stop is a different pole and gets no note. */
@@ -28684,7 +29293,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       var isStart = leg.fi === 0 || (s.startHere && atBoard);
       var cnt = leg.ti - leg.fi, mins = s.times[leg.ti] - s.times[leg.fi];
       h += '<div class="tfd-leg"' + tfRailVar(s) + '><button type="button" class="tfd-count" data-tfdleg="' + li + '" aria-expanded="' + (tfOpenLeg === li ? "true" : "false") + '">' + cnt + '駅目<span class="tfd-mins">' + mins + '分</span><span class="tfd-hint">' + (tfOpenLeg === li ? 'タップで閉じる' : 'タップで途中停留所を表示') + '</span></button>' +
-        '<div class="tfd-main"><div class="tfd-route">' + esc(s.opName) + '・' + esc(s.route) + '・' + esc(aiDisp(s.dest)) + '行' + (isStart ? ' <span class="tfd-start">[始発]</span>' : '') + '</div>' +
+        '<div class="tfd-main"><div class="tfd-route">' + esc(s.route === "た83" ? s.opName + "便" : s.opName) + '・' + esc(s.route) + '・' + esc(aiDisp(s.dest)) + '行' + (isStart ? ' <span class="tfd-start">[始発]</span>' : '') + '</div>' +
         (s.platNum && atBoard ? '<span class="tfd-plat">発 <b>' + s.platNum + '</b> のりば</span>' : '') +
         '<div class="tfd-fare">' + esc(tfLegFareText(s)) + '</div>' +
         '</div></div>' +
@@ -28762,7 +29371,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
   function tfRun(){
     if(tfMaintenanceOn){
       var mBox = document.getElementById("tfResults");
-      if(mBox) mBox.innerHTML = '<div class="tf-msg">乗換案内は現在メンテナンス中です。直るまで少し待ってね。</div>';
+      if(mBox) mBox.innerHTML = '<div class="tf-msg">バス専用乗換案内は現在メンテナンス中です。直るまで少し待ってね。</div>';
       return;
     }
     var fromEl = document.getElementById("tfFrom"), toEl = document.getElementById("tfTo"), timeEl = document.getElementById("tfTime");
@@ -28820,7 +29429,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       tfRunAgain = false;
       tfSetMaintenance(true);
       var box2 = document.getElementById("tfResults");
-      if(box2) box2.innerHTML = '<div class="tf-msg">乗換案内は現在メンテナンス中です。直るまで少し待ってね。</div>';
+      if(box2) box2.innerHTML = '<div class="tf-msg">バス専用乗換案内は現在メンテナンス中です。直るまで少し待ってね。</div>';
       return;
     }
     try {
@@ -28829,7 +29438,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       tfRunAgain = false;
       tfSetMaintenance(true);
       var box3 = document.getElementById("tfResults");
-      if(box3) box3.innerHTML = '<div class="tf-msg">乗換案内は現在メンテナンス中です。直るまで少し待ってね。</div>';
+      if(box3) box3.innerHTML = '<div class="tf-msg">バス専用乗換案内は現在メンテナンス中です。直るまで少し待ってね。</div>';
       return;
     }
     if(goBtn && !tfMaintenanceOn){ goBtn.disabled = false; goBtn.textContent = "乗換を調べる"; }
@@ -29571,6 +30180,13 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     var n = +attr;
     return (!isNaN(n) && cat.routes[n]) ? cat.routes[n] : null;
   }
+  /* Ta83's route-map entry is the one shared joint map: its operator
+     label says so outright （東急バス・川崎市バス 共同運行） instead of
+     leaving the pair to be read as one company or the other. */
+  function rmapOpDisp(R){
+    var nm = (R && R.opName) || "";
+    return (R && R.route === "た83" && nm.indexOf("・") >= 0) ? nm + " 共同運行" : nm;
+  }
   function rmapRenderSug(){
     var inp = document.getElementById("rmapInput"), sug = document.getElementById("rmapSug");
     if(!inp || !sug) return;
@@ -29589,7 +30205,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         '<span class="route-badge ' + esc(R.cls) + '">' + esc(R.label || R.route) + '</span>' +
         /* Route name once: the badge already says it, so the
            text line carries only the operator (2026-12-12). */
-        '<span class="rmap-sug-main">' + (R.opName ? '<span class="rmap-sug-route"><span class="rmap-sug-op">' + esc(R.opName) + '</span></span>' : '') +
+        '<span class="rmap-sug-main">' + (R.opName ? '<span class="rmap-sug-route"><span class="rmap-sug-op">' + esc(rmapOpDisp(R)) + '</span></span>' : '') +
         '<span class="rmap-sug-sub">' + ends + (R.route !== "iバス" && R.dirs.length > 2 ? ' ・ ほか' + (R.dirs.length - 2) + '方向' : '') + '</span></span>' +
         '<span class="rmap-sug-arrow" aria-hidden="true">›</span></button>';
     }).join("");
@@ -29641,17 +30257,209 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     if(stopNm && best.dirs[bestDir].seq.names.indexOf(stopNm) >= 0) hl = stopNm;
     rmapOpen(best, bestDir, hl);
   }
+  /* ===== Route-diagram orientation (user request 2026-12-15,
+     generalising 百01 2026-12-07 and 新17 earlier the same day:
+     「新17路線図、新百合が上になるようにしよう」 then 「新17だけで
+     なく路線図全般の向きをそろえてください：駅が終点・始点の系統
+     は駅が上になる向きにしてください。駅から駅への系統は、より
+     東京駅に近い方の駅が上になる向きにしてください」): every
+     vertical route diagram is oriented the same way, however it
+     was opened — a route with a station at one end puts that
+     station at the TOP; a station-to-station route puts the
+     station nearer Tokyo Station at the top. The opened
+     direction is swapped for its opposite when that is what the
+     rule requires, so the merged page's stop order, the bus
+     icons' travel direction (right rail down the page, left rail
+     up) and the per-stop ○/✕ serving marks all follow from the
+     one chosen main direction exactly as before. Loop directions
+     (same start/end) and pairs with no station end keep the
+     opened orientation. A station end is a terminus name
+     carrying 駅 （新百合ヶ丘駅, 目黒駅前, 渋谷駅(西口), …).
+     Station coordinates below are the first measured point of
+     each 駅-named stop in the pattern feeds (assets/
+     odakyu-gtfs-routes.js, toei-gtfs-routes.js, catalog-
+     patterns.js), baked in at build time 2026-12-15 because the
+     feeds load deferred and a diagram opened from the departure
+     board must orient correctly before they arrive; same-name
+     points in the feeds all sit within ~0.3 km of each other, so
+     the first point orders Tokyo-Station distances correctly. */
+  var RMAP_TOKYO_STATION = [35.6812, 139.7671];
+  var RMAP_STATION_COORDS = {
+    "JR王子駅":[35.7546,139.7368],"JR田端駅":[35.7384,139.7596],"JR駒込駅":[35.7360,139.7474],"あざみ野駅":[35.5683,139.5531],
+    "お台場海浜公園駅前":[35.6296,139.7779],"たまプラーザ駅":[35.5778,139.5593],"たまプラーザ駅（終点）":[35.5778,139.5593],"つつじヶ丘駅南口":[35.6578,139.5756],
+    "とうきょうスカイツリー駅入口":[35.7089,139.8092],"とうきょうスカイツリー駅前":[35.7103,139.8086],"ときわ台駅":[35.7591,139.6894],"ときわ台駅入口":[35.7559,139.6867],
+    "はるひ野駅":[35.6183,139.4644],"はるひ野駅入口":[35.6193,139.4679],"りんかい線天王洲アイル駅前":[35.6202,139.7510],"スーパー三和前（駅方面）":[35.6064,139.5150],
+    "センター北駅":[35.5540,139.5770],"センター南駅":[35.5453,139.5761],"テレコムセンター駅前":[35.6174,139.7789],"一之江駅前":[35.6861,139.8835],
+    "三ツ境駅":[35.4685,139.5029],"三ノ輪駅前":[35.7294,139.7911],"三河島駅前":[35.7333,139.7788],"三軒茶屋駅":[35.6437,139.6720],
+    "三鷹台駅":[35.6918,139.5885],"三鷹駅":[35.7021,139.5608],"三鷹駅北口":[35.7033,139.5601],"上町駅":[35.6428,139.6468],
+    "上野毛駅":[35.6122,139.6389],"上野駅":[35.7121,139.7785],"上野駅前":[35.7120,139.7771],"下北沢駅前":[35.6607,139.6691],
+    "不動前駅入口":[35.6270,139.7146],"世田谷駅前":[35.6427,139.6498],"両国駅入口":[35.6944,139.7931],"両国駅前":[35.6953,139.7920],
+    "中原駅入口":[35.5805,139.6381],"中原駅前":[35.5818,139.6416],"中山駅":[35.5144,139.5396],"中延駅前":[35.6056,139.7139],
+    "中板橋駅入口":[35.7583,139.6943],"中浦和駅":[35.8529,139.6382],"中目黒駅":[35.6439,139.6993],"中野駅北口":[35.7077,139.6652],
+    "久地駅":[35.6108,139.5923],"久地駅前":[35.6108,139.5923],"亀戸駅前":[35.6979,139.8260],"亀戸駅通り":[35.6967,139.8249],
+    "二俣川駅北口":[35.4641,139.5326],"二俣川駅南口":[35.4626,139.5318],"二子玉川駅":[35.6117,139.6286],"五反田駅":[35.6263,139.7245],
+    "井土ケ谷駅前":[35.4343,139.6014],"京成上野駅":[35.7114,139.7742],"京王よみうりランド駅":[35.6325,139.5164],"京王よみうりランド駅入口":[35.6328,139.5151],
+    "仙川駅":[35.6620,139.5852],"仙川駅入口":[35.6591,139.5858],"代々木上原駅":[35.6693,139.6797],"代々木八幡駅入口":[35.6697,139.6880],
+    "代々木駅":[35.6822,139.7020],"代官山駅":[35.6486,139.7038],"代官山駅入口":[35.6488,139.7020],"伊勢佐木長者町駅":[35.4411,139.6327],
+    "住吉駅前":[35.6889,139.8149],"保土ケ谷駅東口":[35.4457,139.5998],"信濃町駅前":[35.6815,139.7193],"信濃町駅南口":[35.6795,139.7196],
+    "光が丘駅":[35.7588,139.6301],"八幡山駅":[35.6695,139.6172],"六本木一丁目駅前":[35.6663,139.7377],"六本木駅前":[35.6629,139.7331],
+    "勝どき駅前":[35.6597,139.7780],"北千住駅前":[35.7499,139.8046],"北山田駅":[35.5611,139.5925],"北戸田駅":[35.8278,139.6601],
+    "北赤羽駅入口":[35.7854,139.7070],"十条駅":[35.7594,139.7221],"千川駅":[35.7388,139.6886],"千歳烏山駅北口":[35.6696,139.5999],
+    "千歳烏山駅北口（降車場）":[35.6696,139.6001],"千歳烏山駅南口":[35.6668,139.6015],"千歳船橋駅":[35.6473,139.6215],"千種駅前":[35.1698,136.9314],
+    "千駄ヶ谷駅前":[35.6805,139.7122],"千駄ヶ谷駅（東京体育館）":[35.6808,139.7109],"南万騎が原駅":[35.4513,139.5260],"南千住駅東口":[35.7335,139.7999],
+    "南千住駅西口":[35.7330,139.7986],"南多摩駅":[35.6494,139.4895],"南多摩駅入口":[35.6469,139.4889],"南砂町駅入口":[35.6677,139.8302],
+    "南砂町駅前":[35.6692,139.8313],"南鳩ヶ谷駅":[35.8163,139.7361],"南鳩ヶ谷駅入口":[35.8167,139.7379],"原宿駅入口":[35.6682,139.7018],
+    "原宿駅前":[35.6705,139.7029],"台場駅前":[35.6260,139.7714],"吉祥寺駅":[35.7023,139.5793],"吉祥寺駅中央口（降車場）":[35.7030,139.5806],
+    "吉野町駅前":[35.4357,139.6185],"名古屋駅（新幹線口）":[35.1727,136.8831],"向ヶ丘遊園駅":[35.6180,139.5645],"向ヶ丘遊園駅入口":[35.6152,139.5660],
+    "向ヶ丘遊園駅南口":[35.6168,139.5648],"向丘遊園駅入口":[35.6152,139.5658],"向丘遊園駅北口":[35.6214,139.5662],"向丘遊園駅南口":[35.6167,139.5652],
+    "向河原駅入口":[35.5737,139.6688],"和泉多摩川駅":[35.6268,139.5730],"品川シーサイド駅":[35.6091,139.7498],"品川シーサイド駅前":[35.6091,139.7496],
+    "品川駅東口":[35.6295,139.7372],"品川駅港南口":[35.6285,139.7415],"品川駅高輪口":[35.6274,139.7378],"喜多見駅":[35.6371,139.5877],
+    "喜多見駅入口":[35.6349,139.5927],"四谷駅":[35.6864,139.7301],"四谷駅前":[35.6856,139.7317],"国際展示場駅入口":[35.6336,139.7939],
+    "国際展示場駅前":[35.6336,139.7916],"国領駅":[35.6498,139.5583],"地下鉄関内駅":[35.4453,139.6367],"多摩川駅":[35.5869,139.6696],
+    "多磨駅":[35.6765,139.5173],"多磨駅入口":[35.6773,139.5189],"大久保駅前":[35.7018,139.6963],"大井町駅":[35.6064,139.7342],
+    "大井町駅東口":[35.6062,139.7355],"大井町駅（大井町トラックス）":[35.6085,139.7335],"大和町（板橋本町駅）":[35.7621,139.7086],"大塚駅前":[35.7309,139.7292],
+    "大塚駅前（東京都）":[35.7308,139.7292],"大宮駅東口":[35.9066,139.6259],"大島駅前":[35.6896,139.8336],"大崎駅":[35.6195,139.7290],
+    "大崎駅西口":[35.6183,139.7287],"大崎駅西口バスターミナル":[35.6212,139.7356],"大森駅〔山王口〕":[35.5909,139.7277],"大門駅前":[35.6575,139.7546],
+    "天空橋駅":[35.5482,139.7547],"宮前平駅":[35.5851,139.5822],"宮崎台駅":[35.5871,139.5914],"宿河原駅入口":[35.6161,139.5778],
+    "富士山駅":[35.4838,138.7957],"小岩駅入口":[35.7245,139.8832],"小岩駅前":[35.7325,139.8820],"小岩駅通り":[35.7256,139.8832],
+    "小平駅入口":[35.7315,139.4877],"小平駅前":[35.7370,139.4882],"小杉駅入口グランツリー前":[35.5725,139.6607],"小杉駅前":[35.5768,139.6594],
+    "小杉駅東口":[35.5758,139.6604],"尾久駅前":[35.7469,139.7552],"山手駅前":[35.4276,139.6459],"岩本町駅前":[35.6957,139.7764],
+    "岩槻駅":[35.9500,139.6936],"川口元郷駅":[35.8012,139.7306],"川口駅東口":[35.8021,139.7190],"川口駅西口":[35.8017,139.7170],
+    "川崎駅":[35.5311,139.6994],"川崎駅ラゾーナ広場":[35.5328,139.6981],"川崎駅西口":[35.5312,139.6954],"巣鴨駅前":[35.7341,139.7381],
+    "巣鴨駅南口":[35.7322,139.7404],"市が尾駅":[35.5517,139.5410],"市ヶ谷駅前":[35.6914,139.7368],"市場前駅前":[35.6464,139.7870],
+    "市民プラザ線溝口駅":[35.5966,139.6129],"希望ヶ丘駅":[35.4603,139.5145],"幡ヶ谷駅":[35.6772,139.6762],"幡ヶ谷駅前":[35.6769,139.6764],
+    "平井駅前":[35.7068,139.8418],"平井駅南口":[35.7064,139.8430],"平和台駅":[35.7582,139.6532],"平間駅入口":[35.5614,139.6693],
+    "平間駅前":[35.5612,139.6711],"広尾駅前（広尾橋）":[35.6503,139.7225],"御嶽駅前":[35.8013,139.1836],"御徒町駅前":[35.7078,139.7756],
+    "御殿場駅":[35.3004,138.9352],"御茶ノ水駅前":[35.7004,139.7643],"志木駅東口":[35.8237,139.5740],"志村三丁目駅":[35.7788,139.6860],
+    "恵比寿駅":[35.6474,139.7088],"恵比寿駅入口":[35.6454,139.7080],"恵比寿駅前":[35.6470,139.7094],"恵比寿駅東口":[35.6473,139.7112],
+    "成城学園前駅":[35.6397,139.5990],"成城学園前駅南口":[35.6393,139.5993],"成城学園前駅西口":[35.6397,139.5978],"成増駅北口":[35.7781,139.6326],
+    "戸塚安行駅":[35.8591,139.7526],"戸田公園駅西口":[35.8076,139.6776],"戸田駅入口":[35.8162,139.6703],"戸部駅前":[35.4572,139.6189],
+    "扇大橋駅前":[35.7629,139.7710],"押上駅前":[35.7108,139.8136],"文化園前（吉祥寺駅向け日曜祝日を除く7-10、16-19は通過）":[35.7004,139.5728],"新三河島駅前":[35.7376,139.7735],
+    "新中野駅前":[35.6975,139.6685],"新丸子駅西口":[35.5801,139.6616],"新井宿駅":[35.8427,139.7388],"新井薬師前駅":[35.7158,139.6713],
+    "新井薬師前駅北口降車場":[35.7166,139.6720],"新代田駅前":[35.6629,139.6605],"新城駅前":[35.5868,139.6298],"新城駅前(北口)":[35.5868,139.6298],
+    "新城駅前〔北口〕":[35.5868,139.6298],"新大久保駅前":[35.7016,139.6996],"新宿駅東口":[35.6925,139.7012],"新宿駅西口":[35.6926,139.6980],
+    "新小岩駅前":[35.7164,139.8583],"新小岩駅北口":[35.7183,139.8578],"新小平駅前":[35.7303,139.4707],"新小金井駅":[35.6944,139.5262],
+    "新川崎駅":[35.5518,139.6719],"新御徒町駅前":[35.7072,139.7811],"新日本橋駅":[35.6882,139.7731],"新木場駅前":[35.6456,139.8263],
+    "新木場駅前（明治通り）":[35.6456,139.8255],"新木場駅前（構内）":[35.6453,139.8265],"新横浜駅":[35.5079,139.6170],"新橋駅前":[35.6669,139.7585],
+    "新橋駅北口":[35.6681,139.7569],"新江古田駅前":[35.7336,139.6712],"新百合ヶ丘駅":[35.6032,139.5078],"新百合ヶ丘駅〔南口〕":[35.6032,139.5078],
+    "新百合ヶ丘駅入口":[35.6056,139.5061],"新綱島駅":[35.5361,139.6362],"新豊洲駅前":[35.6483,139.7885],"新馬場駅前":[35.6168,139.7400],
+    "日ノ出町駅前":[35.4458,139.6274],"日吉駅":[35.5528,139.6467],"日暮里駅前":[35.7284,139.7717],"日本大通り駅県庁前":[35.4467,139.6428],
+    "明治神宮前駅":[35.6693,139.7038],"明治神宮（原宿駅）":[35.6695,139.7021],"春日駅前":[35.7086,139.7525],"春日駅前〔都営バス〕":[35.7083,139.7525],
+    "昭和駅前":[35.5059,139.7249],"月島駅前":[35.6653,139.7859],"有楽町駅前":[35.6754,139.7627],"木場駅前":[35.6699,139.8058],
+    "木更津駅東口":[35.3813,139.9273],"本蓮沼駅":[35.7686,139.7023],"本郷三丁目駅前":[35.7066,139.7608],"東京テレポート駅前":[35.6272,139.7791],
+    "東京ビッグサイト駅前":[35.6304,139.7914],"東京国際クルーズターミナル駅前":[35.6223,139.7722],"東京駅丸の内北口":[35.6823,139.7651],"東京駅丸の内南口":[35.6809,139.7647],
+    "東京駅八重洲北口":[35.6822,139.7701],"東京駅八重洲北口（鉄鋼ビル）":[35.6822,139.7701],"東京駅八重洲南口":[35.6804,139.7690],"東京駅八重洲口":[35.6798,139.7683],
+    "東京駅南口":[35.6812,139.7646],"東京駅日本橋口":[35.6822,139.7701],"東大和市駅前":[35.7347,139.4349],"東大島駅入口":[35.6900,139.8448],
+    "東大島駅前":[35.6901,139.8459],"東小金井駅北口":[35.7019,139.5245],"東山田駅入口":[35.5556,139.6022],"東川口駅北口":[35.8759,139.7443],
+    "東川口駅南口":[35.8749,139.7441],"東戸塚駅西口":[35.4306,139.5559],"東新宿駅前":[35.6972,139.7072],"東日本橋駅前":[35.6912,139.7839],
+    "東横線小杉駅":[35.5736,139.6583],"東武浅草駅前":[35.7114,139.7977],"東浦和駅":[35.8646,139.7047],"東神奈川駅西口":[35.4785,139.6328],
+    "東銀座駅":[35.6689,139.7678],"東長崎駅通り":[35.7282,139.6819],"東陽町駅前":[35.6697,139.8171],"東雲駅前":[35.6410,139.8046],
+    "東青梅駅前":[35.7897,139.2722],"東青梅駅北口":[35.7910,139.2719],"東高円寺駅前":[35.6981,139.6575],"柿生駅入口":[35.5913,139.4962],
+    "柿生駅前":[35.5892,139.4992],"柿生駅北口":[35.5894,139.4968],"柿生駅南口":[35.5891,139.4993],"栗平駅":[35.6067,139.4814],
+    "根岸駅前":[35.4161,139.6348],"根津駅前":[35.7176,139.7656],"桜台駅前":[35.7371,139.6606],"桜新町駅":[35.6317,139.6443],
+    "桜木町駅":[35.4516,139.6320],"桜木町駅前":[35.4514,139.6316],"桜木町駅前（市役所口）":[35.4496,139.6325],"梅ヶ丘駅":[35.6561,139.6531],
+    "梅島駅前":[35.7745,139.7976],"梶が谷駅":[35.5943,139.6049],"森下駅前":[35.6881,139.7991],"椎名町駅北口":[35.7275,139.6963],
+    "椎名町駅南口":[35.7252,139.6948],"横浜本牧駅":[35.4184,139.6703],"横浜駅":[35.4654,139.6244],"横浜駅前":[35.4650,139.6246],
+    "横浜駅改札口前":[35.4655,139.6235],"横浜駅西口":[35.4674,139.6196],"横浜駅（YCAT）":[35.4654,139.6235],"横浜駅（東口）":[35.4649,139.6249],
+    "横須賀線小杉駅":[35.5734,139.6629],"武蔵境駅北口":[35.7025,139.5437],"武蔵境駅南口":[35.7016,139.5448],"武蔵小山駅":[35.6199,139.7036],
+    "水道橋駅前":[35.7012,139.7555],"江北駅前":[35.7741,139.7709],"江田駅":[35.5588,139.5512],"江田駅北":[35.5622,139.5496],
+    "池尻大橋駅":[35.6508,139.6846],"池袋駅東口":[35.7291,139.7120],"池袋駅東口（⑩のりば）":[35.7315,139.7141],"池袋駅東口（国際興業バス）":[35.7295,139.7137],
+    "池袋駅西口":[35.7312,139.7089],"沢井駅入口":[35.8046,139.1931],"河口湖駅":[35.4987,138.7688],"河辺駅入口":[35.7886,139.2861],
+    "河辺駅北口":[35.7846,139.2851],"河辺駅南口":[35.7841,139.2844],"洗足駅":[35.6102,139.6943],"洗足駅入口":[35.6090,139.6936],
+    "浅草橋駅前":[35.6979,139.7868],"浅草駅":[35.7114,139.7983],"浜川崎駅前":[35.5091,139.7105],"浜松町駅前":[35.6567,139.7566],
+    "浜松駅":[34.7046,137.7340],"浦和美園駅":[35.8944,139.7277],"浦和美園駅西口":[35.8939,139.7273],"浦和駅西口":[35.8586,139.6560],
+    "清澄白河駅前":[35.6826,139.7988],"渋谷駅":[35.6587,139.7002],"渋谷駅(西口)":[35.6584,139.6986],"渋谷駅ハチ公口":[35.6586,139.7005],
+    "渋谷駅前":[35.6587,139.7021],"渋谷駅東口":[35.6602,139.7022],"渋谷駅西口":[35.6600,139.7008],"渋谷駅（渋谷フクラス）":[35.6584,139.6986],
+    "溝の口駅":[35.5997,139.6105],"溝口駅前":[35.5996,139.6109],"溝口駅南口":[35.5989,139.6101],"潮見駅前":[35.6585,139.8170],
+    "牛込柳町駅前":[35.6996,139.7252],"牛込神楽坂駅前":[35.7016,139.7376],"狛江駅北口":[35.6330,139.5774],"狛江駅南口":[35.6317,139.5771],
+    "玉川学園前駅":[35.5632,139.4629],"玉川学園前駅南口":[35.5634,139.4637],"玉川学園前駅西":[35.5615,139.4619],"王子駅":[35.7543,139.7374],
+    "王子駅前":[35.7539,139.7372],"生田駅":[35.6147,139.5404],"生田駅前":[35.6154,139.5415],"用賀駅":[35.6266,139.6336],
+    "田園調布駅":[35.5981,139.6673],"田町駅前":[35.6467,139.7465],"田町駅東口":[35.6446,139.7482],"田町駅東口前":[35.6444,139.7495],
+    "田端駅前":[35.7382,139.7602],"町屋駅前":[35.7422,139.7801],"登戸駅多摩川口":[35.6211,139.5699],"登戸駅［生田緑地口］":[35.6205,139.5701],
+    "白石駅前":[35.5019,139.7059],"白金台駅前":[35.6379,139.7258],"白金高輪駅前":[35.6431,139.7337],"百合ヶ丘駅":[35.6085,139.5160],
+    "百合ヶ丘駅入口":[35.6096,139.5164],"目白駅前":[35.7216,139.7066],"目白駅前〔川村学園〕":[35.7219,139.7065],"目黒駅前":[35.6340,139.7166],
+    "目黒駅東口":[35.6336,139.7168],"矢野口駅":[35.6416,139.5203],"砧総合支所（成城学園前駅入口）":[35.6413,139.6003],"磯子駅":[35.4002,139.6178],
+    "磯子駅前":[35.4003,139.6175],"祐天寺駅":[35.6378,139.6917],"祖師ヶ谷大蔵駅":[35.6432,139.6091],"神田駅前":[35.6939,139.7709],
+    "神谷町駅前":[35.6636,139.7455],"秋葉原駅前":[35.6991,139.7737],"稲城駅":[35.6359,139.5009],"稲田堤駅入口":[35.6322,139.5343],
+    "稲田堤駅入口（中央通り東）":[35.6318,139.5350],"稲田堤駅入口（中央通り西）":[35.6325,139.5337],"竹の塚駅前":[35.7944,139.7912],"笹塚駅":[35.6746,139.6674],
+    "笹塚駅前":[35.6746,139.6672],"築地駅前":[35.6675,139.7716],"篠崎駅前":[35.7060,139.9040],"経堂駅":[35.6516,139.6366],
+    "経堂駅入口":[35.6523,139.6385],"綱島駅":[35.5371,139.6352],"綱島駅入口":[35.5359,139.6350],"練馬春日町駅":[35.7506,139.6399],
+    "練馬駅":[35.7386,139.6541],"羽沢（新桜台駅）":[35.7415,139.6694],"自由が丘駅入口":[35.6071,139.6667],"舎人公園駅":[35.7959,139.7688],
+    "舎人駅":[35.8053,139.7689],"船堀駅前":[35.6834,139.8643],"芦花公園駅前":[35.6708,139.6091],"花小金井駅北口":[35.7265,139.5131],
+    "若林駅前":[35.6447,139.6609],"若葉台駅":[35.6202,139.4721],"茗荷谷駅前":[35.7176,139.7372],"茗荷谷駅前〔都営バス〕":[35.7176,139.7372],
+    "草加駅西口":[35.8284,139.8030],"菊名駅前":[35.5118,139.6319],"菊川駅前":[35.6885,139.8054],"落合南長崎駅":[35.7226,139.6840],
+    "落合南長崎駅前":[35.7226,139.6831],"葛西臨海公園駅前":[35.6439,139.8624],"葛西駅前":[35.6632,139.8727],"葛西駅通り":[35.6610,139.8694],
+    "蒔田駅前":[35.4299,139.6099],"蔵前駅前":[35.7056,139.7926],"蕨駅東口":[35.8287,139.6918],"藤沢駅南口":[35.3380,139.4877],
+    "表参道駅":[35.6658,139.7129],"袖ヶ浦駅":[35.4316,139.9581],"西台駅":[35.7865,139.6742],"西大島駅前":[35.6889,139.8265],
+    "西川口駅東口":[35.8158,139.7049],"西川口駅西口":[35.8154,139.7038],"西新井大師西駅":[35.7830,139.7701],"西新井駅":[35.7762,139.7902],
+    "西新井駅入口":[35.7763,139.7846],"西新井駅前":[35.7762,139.7902],"西日暮里駅前":[35.7321,139.7661],"西葛西駅前":[35.6641,139.8592],
+    "西谷駅前":[35.4785,139.5663],"西馬込駅前":[35.5862,139.7057],"西高島平駅":[35.7915,139.6459],"要町駅":[35.7332,139.6992],
+    "見沼代親水公園駅前":[35.8143,139.7703],"読売ランド前駅":[35.6148,139.5296],"読売ランド前駅西口":[35.6151,139.5262],"読売ランド前駅西口（降車専用）":[35.6151,139.5262],
+    "読売ランド前駅（小田急線）":[35.6149,139.5296],"調布駅入口":[35.6488,139.5431],"調布駅北口":[35.6525,139.5438],"調布駅南口":[35.6512,139.5438],
+    "谷在家駅":[35.7903,139.7684],"豊洲駅前":[35.6550,139.7951],"赤羽岩淵駅":[35.7831,139.7199],"赤羽橋駅前":[35.6544,139.7443],
+    "赤羽駅東口":[35.7792,139.7216],"赤羽駅西口":[35.7774,139.7200],"赤羽駅西口（駅前通り降車場）":[35.7774,139.7200],"足立小台駅前":[35.7549,139.7701],
+    "軍畑駅入口":[35.8054,139.2062],"軽井沢駅":[36.3430,138.6369],"辰巳駅前":[35.6469,139.8122],"都営両国駅前":[35.6975,139.7973],
+    "都営浅草駅":[35.7090,139.7948],"都営飯田橋駅前":[35.7039,139.7468],"都立大学駅北口":[35.6186,139.6760],"野方駅入口":[35.7162,139.6540],
+    "野方駅北口":[35.7212,139.6539],"野方駅南口":[35.7169,139.6539],"金町駅前":[35.7692,139.8714],"錦糸町駅":[35.6974,139.8136],
+    "錦糸町駅前":[35.6959,139.8145],"鎌倉駅東口":[35.3194,139.5512],"長浦駅北口":[35.3935,139.9373],"関内駅北口":[35.4443,139.6349],
+    "阿佐ヶ谷駅前":[35.7045,139.6364],"隅田川貨物駅前":[35.7303,139.8007],"青井駅":[35.7720,139.8200],"青山一丁目駅前":[35.6739,139.7236],
+    "青梅街道駅前":[35.7305,139.4756],"青梅駅前":[35.7902,139.2580],"青海駅前":[35.6249,139.7812],"静岡駅":[34.9728,138.3888],
+    "飯田橋駅前":[35.7015,139.7460],"馬車道駅前":[35.4502,139.6376],"馬込駅前":[35.5973,139.7122],"駅入口（草加駅）":[35.8286,139.8000],
+    "駅前通り（岩槻駅）":[35.9487,139.6950],"駅前通り（西川口駅）":[35.8176,139.7074],"駒沢大学駅前":[35.6337,139.6619],"駒込駅南口":[35.7358,139.7472],
+    "高円寺駅入口":[35.7049,139.6549],"高円寺駅北口":[35.7057,139.6504],"高島平駅":[35.7896,139.6602],"高津駅前":[35.6030,139.6166],
+    "高田馬場駅前":[35.7129,139.7048],"高田馬場駅通り":[35.7097,139.7036],"高田駅":[35.5502,139.6202],"高田駅前":[35.5498,139.6203],
+    "高輪台駅前":[35.6313,139.7295],"鳩ヶ谷駅西口":[35.8306,139.7355],"鳩ヶ谷駅（ＪＡ前）":[35.8314,139.7369],"鶯谷駅前":[35.7224,139.7794],
+    "鶴ヶ峰駅":[35.4762,139.5477],"鶴ヶ峰駅北口":[35.4753,139.5460],"鶴ヶ峰駅南口":[35.4742,139.5496],"鶴川駅":[35.5838,139.4824],
+    "鶴見駅東口":[35.5079,139.6778],"鷺沼駅":[35.5793,139.5733],"麻布十番駅前":[35.6557,139.7370]
+  };
+  function rmapIsStationEnd(nm){ return /駅/.test(String(nm || "")); }
+  function rmapStationDist2(nm){
+    var c = RMAP_STATION_COORDS[nm] ||
+      RMAP_STATION_COORDS[String(nm || "").replace(/［[^］]*］/g, "")] ||
+      RMAP_STATION_COORDS[aiNameCore(nm)] ||
+      RMAP_STATION_COORDS[rmapBaseName(nm)];
+    if(!c) return null;
+    var dx = (c[1] - RMAP_TOKYO_STATION[1]) * 0.81, dy = c[0] - RMAP_TOKYO_STATION[0];
+    return dx * dx + dy * dy;
+  }
+  /* Index of the direction of R's up/down pair containing idx
+     that the orientation rule puts on top (idx itself when the
+     opened direction already complies, or when the rule does
+     not decide: loop, no opposite, no station end, unknown
+     station coordinates, or the opposite direction does not
+     actually start at the end that belongs on top). */
+  function rmapPreferredDir(R, idx){
+    var dr = R && R.dirs[idx];
+    if(!dr || dr.from === dr.to) return idx;
+    var oi = rmapOppositeIdx(R, idx);
+    if(oi < 0) return idx;
+    var opp = R.dirs[oi];
+    var fromSt = rmapIsStationEnd(dr.from), toSt = rmapIsStationEnd(dr.to);
+    if(fromSt && !toSt) return idx;
+    if(!fromSt && toSt) return opp.from === dr.to ? oi : idx;
+    if(fromSt && toSt){
+      var dFrom = rmapStationDist2(dr.from), dTo = rmapStationDist2(dr.to);
+      if(dFrom == null || dTo == null || dFrom <= dTo) return idx;
+      return opp.from === dr.to ? oi : idx;
+    }
+    return idx;
+  }
   function rmapOpen(R, dirIdx, hlName){
     if(!R) return;
     rmapRoute = R;
     rmapDir = dirIdx || 0;
     /* 百01 is displayed flipped (user request 2026-12-07):
        百合ヶ丘駅 comes at the TOP of the diagram, so always open
-       on the pattern that starts at 百合ヶ丘駅. */
+       on the pattern that starts at 百合ヶ丘駅. Every other route
+       follows the general orientation rule above (which puts
+       新百合ヶ丘駅 on top for 新17, including when opened from a
+       新百合ヶ丘駅-bound departure). */
     if(R.route === "百01"){
       for(var y01i = 0; y01i < R.dirs.length; y01i++){
         if(R.dirs[y01i].seq && R.dirs[y01i].seq.names[0] === "百合ヶ丘駅"){ rmapDir = y01i; break; }
       }
+    } else {
+      rmapDir = rmapPreferredDir(R, rmapDir);
     }
     rmapHlName = hlName || null;
     document.documentElement.classList.add("rmap-on");
@@ -29875,13 +30683,17 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     }
     if(R.route === "F1・F11"){
       /* Enoden F1・F11 integrated map (user request 2026-12-11):
-         ONE system, one page. Right rail = Fujisawa -> Kamakura
-         (F1 via Kawana in the daytime AND the F11 night pattern
-         via Fujimigaoka — both are members, so each branch's
-         segments and buses show), left rail = Kamakura ->
-         Fujisawa (F11 via Fujimigaoka, which does not call at
-         Geba-Yotsukado). Whichever pattern was opened, the page
-         is the same, Fujisawa at the top. */
+         ONE system, one page. Orientation flipped 2026-12-15
+         under the general rule (station-to-station: the station
+         nearer Tokyo Station on top — Kamakura is nearer than
+         Fujisawa), so Kamakura is at the TOP: right rail =
+         Kamakura -> Fujisawa (F11 via Fujimigaoka, which does
+         not call at Geba-Yotsukado), left rail = Fujisawa ->
+         Kamakura (F1 via Kawana in the daytime AND the F11 night
+         pattern via Fujimigaoka — both are members, so each
+         branch's segments, ○/✕ marks and buses show on the side
+         they travel). Whichever pattern was opened, the page is
+         the same. */
       var eF1 = null, eF11Out = null, eF11In = null;
       R.dirs.forEach(function(d2){
         if(d2.from === "藤沢駅南口" && d2.seq.names.indexOf("日ノ出町") >= 0) eF1 = d2;
@@ -29889,15 +30701,15 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         else if(d2.from === "鎌倉駅東口") eF11In = d2;
       });
       if(eF1 && eF11In){
-        var eMembers = [{ R: R, dr: eF1, main: true, side: "r" }];
-        if(eF11Out) eMembers.push({ R: R, dr: eF11Out, main: false, side: "r" });
-        eMembers.push({ R: R, dr: eF11In, main: false, side: "l", pair: true });
-        var eMerged = eF1.seq.names.slice();
-        rmapInsertSeq(eMerged, eF11In.seq.names.slice().reverse());
-        if(eF11Out) rmapInsertSeq(eMerged, eF11Out.seq.names);
-        var eModel = rmapMergedFinish(R, dr, eMembers, eMerged, eF11In);
-        eModel.mainDr = eF1;
-        eModel.oppDr = eF11In;
+        var eMembers = [{ R: R, dr: eF11In, main: true, side: "r" },
+                        { R: R, dr: eF1, main: false, side: "l", pair: true }];
+        if(eF11Out) eMembers.push({ R: R, dr: eF11Out, main: false, side: "l" });
+        var eMerged = eF11In.seq.names.slice();
+        rmapInsertSeq(eMerged, eF1.seq.names.slice().reverse());
+        if(eF11Out) rmapInsertSeq(eMerged, eF11Out.seq.names.slice().reverse());
+        var eModel = rmapMergedFinish(R, eF11In, eMembers, eMerged, eF1);
+        eModel.mainDr = eF11In;
+        eModel.oppDr = eF1;
         eModel.note = "藤沢発は日中F1・夜間F11";
         return eModel;
       }
@@ -29913,28 +30725,32 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
          stops （上大崎２丁目 landed between 厚生中央病院前 and
          恵比寿ガーデンプレイス南） and collapsed the second
          Nakazatobashi call. Whichever direction was opened, the
-         page is the same, in the official Meguro-ward leaflet
-         order (2025-10 revision): right rail = ward office ->
-         Meguro-ekimae, left rail = Meguro-ekimae -> ward office,
-         one-way stops spliced at their official positions
-         relative to the shared stops. Serving (○/✕) is resolved
-         per occurrence in rmapMergedFinish, so the second
-         Nakazatobashi is ○ on the Meguro-ekimae side only. */
+         page is the same: the official Meguro-ward leaflet order
+         (2025-10 revision) REVERSED, so the station end
+         Meguro-ekimae is at the TOP under the general
+         orientation rule (2026-12-15) — right rail =
+         Meguro-ekimae -> ward office, left rail = ward office
+         -> Meguro-ekimae, one-way stops spliced at their
+         official positions relative to the shared stops.
+         Serving (○/✕) is resolved per occurrence in
+         rmapMergedFinish; both Nakazatobashi rows are ○ on the
+         ward-office -> Meguro-ekimae (left) side only, as that
+         direction calls there twice and the other not at all. */
       var sOut = null, sBack = null;
       R.dirs.forEach(function(d2){
         if(d2.from === "目黒区総合庁舎" && d2.to === "目黒駅前") sOut = d2;
         else if(d2.from === "目黒駅前" && d2.to === "目黒区総合庁舎") sBack = d2;
       });
       if(sOut && sBack){
-        var sMembers = [{ R: R, dr: sOut, main: true, side: "r" }, { R: R, dr: sBack, main: false, side: "l", pair: true }];
+        var sMembers = [{ R: R, dr: sBack, main: true, side: "r" }, { R: R, dr: sOut, main: false, side: "l", pair: true }];
         var sMerged = ["目黒区総合庁舎", "目黒区総合庁舎前", "東京共済病院前", "目黒警察署前",
           "正覚寺前", "東京共済病院", "中目黒スクエア前", "中里橋（目黒区）", "なかめ公園橋前",
           "田道ふれあい館前", "中里橋（目黒区）", "茶屋坂", "恵比寿南一公園前", "厚生中央病院前",
           "恵比寿ガーデンプレイス南", "三田一丁目", "目黒三田会館前", "目黒一丁目", "三田公園前",
-          "上大崎２丁目", "目黒駅前"];
-        var sModel = rmapMergedFinish(R, sOut, sMembers, sMerged, sBack);
-        sModel.mainDr = sOut;
-        sModel.oppDr = sBack;
+          "上大崎２丁目", "目黒駅前"].reverse();
+        var sModel = rmapMergedFinish(R, sBack, sMembers, sMerged, sOut);
+        sModel.mainDr = sBack;
+        sModel.oppDr = sOut;
         return sModel;
       }
     }
@@ -30073,9 +30889,10 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
              second row ✕ on both rails. Resolve the k-th call
              in the direction's own sequence to the k-th merged
              row of that name instead; a call with no matching
-             merged row (the opposite orientation splices the
-             name in only once) marks nothing rather than
-             collapsing onto the first row. */
+             merged row marks nothing rather than collapsing onto
+             the first row. (The merged list runs Meguro-ekimae
+             -> ward office since 2026-12-15, so that direction's
+             two calls still mark both rows, on the left rail.) */
           occ[nm] = (occ[nm] || 0) + 1;
           var seen = 0, nth = -1;
           for(var q = 0; q < merged.length; q++){
@@ -30385,7 +31202,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     var isCirc = !merged && dr.from === dr.to;
     var h = '<div class="rmap-view-head"><span class="route-badge ' + esc(R.cls) + '">' + esc(R.label || R.route) + '</span>' +
       '<span class="rmap-view-route">' + esc(R.label || R.route) + '</span>' +
-      (R.opName ? '<span class="rmap-view-op">' + esc(R.opName) + '</span>' : '') + '</div>';
+      (R.opName ? '<span class="rmap-view-op">' + esc(rmapOpDisp(R)) + '</span>' : '') + '</div>';
     if(rtOnlyCatalogKeys(R).length) h += '<div class="rmap-rtnote" id="rmapRtNote" style="display:none"></div>';
     var gMatch = rmapGmapMatch(R, dr);
     if(gMatch) h += '<button type="button" class="rmap-gmap-btn" data-rmapgmap="' + esc(gMatch[0]) + '">この系統を地図で見る（マップ型路線図）›</button>';
@@ -30403,7 +31220,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       if(R.route === "F1・F11"){
         /* One integrated F1・F11 map (see rmapMergedFor): the
            three patterns share the single page, no pattern tabs. */
-        pairTabs.push({ idx: rmapDir, oi: -1, label: "藤沢駅南口 ⇄ 鎌倉駅東口（F1・F11）" });
+        pairTabs.push({ idx: rmapDir, oi: -1, label: "鎌倉駅東口 ⇄ 藤沢駅南口（F1・F11）" });
       }
       if(R.route === "渋32"){
         /* One integrated map (see rmapMergedFor): the switch
@@ -30433,8 +31250,17 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         var oi2 = rmapOppositeIdx(R, i);
         pairSeen[i] = true;
         if(oi2 >= 0) pairSeen[oi2] = true;
-        pairTabs.push({ idx: i, oi: oi2, label: oi2 >= 0
-          ? (d2.course ? d2.course + " " : "") + d2.from + " ⇄ " + d2.to
+        /* A pair tab always points at (and is labelled from) the
+           direction the orientation rule puts on top — station
+           end first, nearer-Tokyo-Station station first between
+           two stations — so tapping it can never flip the diagram
+           the other way up (user request 2026-12-15; see
+           rmapPreferredDir). */
+        var tabIdx = oi2 >= 0 ? rmapPreferredDir(R, i) : i;
+        var tabOi = tabIdx === i ? oi2 : i;
+        var tabDir = R.dirs[tabIdx];
+        pairTabs.push({ idx: tabIdx, oi: tabOi, label: tabOi >= 0
+          ? (tabDir.course ? tabDir.course + " " : "") + tabDir.from + " ⇄ " + tabDir.to
           : d2.label });
       });
       if(pairTabs.length > 1){
@@ -30457,7 +31283,17 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       var oFrom = merged.oppDr ? merged.oppDr.from : opp.from;
       var oTo = merged.oppDr ? merged.oppDr.to : opp.to;
       h += '<div class="rmap-dirinfo">' + (dr.course ? esc(dr.course) + ' ・ ' : '') + esc(mFrom) + ' ⇄ ' + esc(mTo) + ' ・ 全' + merged.names.length + '停留所' + (merged.note ? ' ・ ' + esc(merged.note) : '') + '</div>';
-      h += '<div class="rmap-merged-head"><div class="rmap-merged-title">' + (merged.kan7 ? '連結路線図' : '合体路線図') + '</div>' +
+      /* The ○/✕ legend row below is shown only when some stop is
+         actually served by one side only (a ✕ badge appears in
+         the diagram); when both directions stop at every stop
+         there is nothing for it to explain (user request
+         2026-12-15). */
+      var mergedHasNostop = merged.stopServes.some(function(serves){
+        var hasL = false, hasR = false;
+        serves.forEach(function(mi){ if(merged.members[mi].side === "l") hasL = true; else hasR = true; });
+        return !(hasL && hasR);
+      });
+      h += '<div class="rmap-merged-head"><div class="rmap-merged-title">' + (merged.kan7 ? '連結路線図' : '路線図') + '</div>' +
         '<div class="rmap-merged-routes">' + merged.routeList.map(function(mR){
           return '<span class="route-badge ' + esc(mR.cls) + '">' + esc(mR.route) + '</span>';
         }).join("") + '</div>' +
@@ -30466,7 +31302,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         '<span class="lg-row"><span class="lg-line" style="--lgc:' + railR + ';border-top-color:' + railR + '"></span><span>右の線 … ' + esc(mFrom) + ' → ' + esc(mTo) + ' 方向</span></span>' +
         (merged.kan7 ? '<span class="lg-row"><span class="lg-line" style="--lgc:' + RMAP_RAIL.toei + ';border-top-color:' + RMAP_RAIL.toei + '"></span><span>足立区役所〜新代田駅前は都営バス（王49・王78・宿91）</span></span>' +
         '<span class="lg-row"><span class="lg-line" style="--lgc:' + RMAP_RAIL.tokyu + ';border-top-color:' + RMAP_RAIL.tokyu + '"></span><span>新代田駅前〜大森操車場は東急バス（森91）</span></span>' : '') +
-        '<span class="lg-row"><span class="lg-pair"><span class="lg-dot" style="--lgc:' + railL + ';border-color:' + railL + '"></span><span>＝ その側が停まる</span></span><span class="lg-pair"><span class="lg-nostop" style="--lgc:' + railL + '">' + RMAP_NOSTOP_SVG + '</span><span>＝ その側は止まらない</span></span></span>' +
+        (mergedHasNostop ? '<span class="lg-row"><span class="lg-pair"><span class="lg-dot" style="--lgc:' + railL + ';border-color:' + railL + '"></span><span>＝ その側が停まる</span></span><span class="lg-pair"><span class="lg-nostop" style="--lgc:' + railL + '">' + RMAP_NOSTOP_SVG + '</span><span>＝ その側は止まらない</span></span></span>' : '') +
         '</div></div>';
       h += '<div class="rmap-diagram is-merged" style="--rmap-rail:' + railL + ';--rmap-rail-l:' + railL + ';--rmap-rail-r:' + railR + gradVar + '">';
     } else if(isCirc){
@@ -30532,7 +31368,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         chips = '<span class="rmap-chips"><span class="rmap-chips-label">乗換</span>' + chipList.map(function(c){
           var oR = cat.byKey[c.key];
           if(!oR) return "";
-          return '<button type="button" class="rmap-chip" data-rmapchip="' + esc(encodeURIComponent(oR.key)) + '" data-rmapchipstop="' + esc(c.stop) + '" title="' + esc(oR.route) + (oR.opName ? '（' + esc(oR.opName) + '）' : '') + 'の路線図を開く' + (c.walk ? '（' + esc(c.stop) + 'で乗り換え）' : '') + '"><span class="route-badge ' + esc(oR.cls) + '">' + esc(oR.route) + '</span></button>';
+          return '<button type="button" class="rmap-chip" data-rmapchip="' + esc(encodeURIComponent(oR.key)) + '" data-rmapchipstop="' + esc(c.stop) + '" title="' + esc(oR.route) + (oR.opName ? '（' + esc(rmapOpDisp(oR)) + '）' : '') + 'の路線図を開く' + (c.walk ? '（' + esc(c.stop) + 'で乗り換え）' : '') + '"><span class="route-badge ' + esc(oR.cls) + '">' + esc(oR.route) + '</span></button>';
         }).join("") + '</span>';
       }
       if(merged){
@@ -30698,14 +31534,18 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         if(la) lat = la.v;
         if(lo) lon = lo.v;
       }
-      var vehF = pbGet(vp, 8), veh = "";
-      if(vehF && vehF.t === 2) veh = pbStr(pbGet(pbFields(vehF.v, 0, vehF.v.length), 1));
+      var vehF = pbGet(vp, 8), veh = "", vehLabel = "";
+      if(vehF && vehF.t === 2){
+        var vehFs = pbFields(vehF.v, 0, vehF.v.length);
+        veh = pbStr(pbGet(vehFs, 1));
+        vehLabel = pbStr(pbGet(vehFs, 2));
+      }
       var tripId = pbStr(pbGet(trip, 1));
       var origin = null, mm = /-(\d{4})$/.exec(tripId);
       if(mm){ var od = parseInt(mm[1].slice(0, 2), 10), om = parseInt(mm[1].slice(2, 4), 10); if(od < 30 && om < 60) origin = od * 60 + om; }
       var dirF = pbGet(trip, 6), seqF = pbGet(vp, 3), tsF = pbGet(vp, 5);
       vehicles.push({
-        veh: veh, trip: tripId, routeId: routeId, dir: dirF ? dirF.v : 0,
+        veh: veh, vehLabel: vehLabel, trip: tripId, routeId: routeId, dir: dirF ? dirF.v : 0,
         seq: seqF ? seqF.v : 0, stopId: pbStr(pbGet(vp, 7)),
         lat: lat, lon: lon, ts: tsF ? tsF.v : 0, origin: origin
       });
@@ -30971,12 +31811,31 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
      delay / expected-time stamps are untouched. */
   function rtOnlyOpName(key){
     return { toei: "都営バス", yokocity: "横浜市営バス", city: "川崎市バス",
-             seibu: "西武バス", keio: "京王バス", odakyu: "小田急バス" }[key] || null;
+             seibu: "西武バス", keio: "京王バス", odakyu: "小田急バス",
+             tokyu: "東急バス" }[key] || null;
   }
   function odakyuCatalogEntry(R){
     if(!R) return false;
     return R.opKey === "odakyu" ||
       (R.opName || "").indexOf("小田急バス") >= 0;
+  }
+  /* Tokyu Bus realtime (user requests 2026-12-15: 「東急も
+     リアルタイムできる？」「できるようならまずあ29に組み込んで
+     試験的に」, then 「OK、ほかの系統もやろう」 once the あ29
+     trial proved out): every Tokyu Bus route joins the
+     realtime-only operators, positioned from the official
+     Tokyu Bus Navi approach information through the relay
+     (see the Tokyu approach block after the Odakyu approach
+     block). A catalogue entry counts as Tokyu only when its
+     operator is actually known to be Tokyu Bus (opKey /
+     operator label) — an unknown-operator entry is never
+     claimed. On a joint entry only the Tokyu trips are
+     realtime-only; the other operators' trips follow their
+     own realtime source / estimates. */
+  function tokyuCatalogEntry(R){
+    if(!R) return false;
+    return R.opKey === "tokyu" ||
+      (R.opName || "").indexOf("東急バス") >= 0;
   }
   /* Realtime-only operator keys a catalogue entry belongs to
      (several on a joint operation between two of them). A
@@ -30995,6 +31854,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     if(R.opKey === "toei" || opName.indexOf("都営バス") >= 0 ||
        (!opName && toeiRtIsToeiRoute(R.route))) add("toei");
     if(odakyuCatalogEntry(R)) add("odakyu");
+    if(tokyuCatalogEntry(R)) add("tokyu");
     return keys;
   }
   /* The realtime-only operator key of one en-route trip, or
@@ -31009,6 +31869,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     if(b && b.op){
       if(["toei", "yokocity", "city", "seibu", "keio"].indexOf(b.op) >= 0) return b.op;
       if(b.op === "odakyu") return "odakyu";
+      if(b.op === "tokyu") return "tokyu";
       return null;
     }
     var keys = rtOnlyCatalogKeys(R);
@@ -31039,15 +31900,18 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
   function rtFallbackActive(key){
     if(!key) return false;
     var nowMs = Date.now();
-    if(key === "odakyu"){
-      if(typeof odakyuHealth === "undefined" || !odakyuHealth) return false;
-      var recent = odakyuHealth.outcomes.filter(function(o){
+    if(key === "odakyu" || key === "tokyu"){
+      var health = key === "odakyu"
+        ? (typeof odakyuHealth === "undefined" ? null : odakyuHealth)
+        : (typeof tokyuHealth === "undefined" ? null : tokyuHealth);
+      if(!health) return false;
+      var recent = health.outcomes.filter(function(o){
         return nowMs - o.at < 300000;
       });
       if(recent.length < 3) return false;
       var failed = recent.filter(function(o){ return !o.ok; }).length;
       return failed >= 3 && failed / recent.length >= 0.75 &&
-        nowMs - (odakyuHealth.lastOkAt || 0) > 60000;
+        nowMs - (health.lastOkAt || 0) > 60000;
     }
     var st = key === "toei"
       ? (typeof toeiRt !== "undefined" ? toeiRt : null)
@@ -31071,6 +31935,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     rtOnlyCatalogKeys(R).forEach(function(k){
       if(k === "toei") toeiRtFetch();
       else if(k === "odakyu"){ if(dr && dr.seq) odakyuApproachKick(dr.seq); }
+      else if(k === "tokyu"){ if(dr && dr.seq) tokyuApproachKick(dr.seq, dr.route || R.route); }
       else relayFetch(k);
     });
   }
@@ -31099,7 +31964,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       if(rt) rt.forEach(take);
     }
     var relayKeys = keys.filter(function(k){
-      return k !== "toei" && k !== "odakyu";
+      return k !== "toei" && k !== "odakyu" && k !== "tokyu";
     });
     var joint = !R.opName || (R.opName && R.opName.indexOf("・") >= 0);
     var cands = null;
@@ -31123,6 +31988,9 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     });
     if(keys.indexOf("odakyu") >= 0 && !fb.odakyu){
       odakyuApproachBusesFor(R, dr, getCands()).forEach(take);
+    }
+    if(keys.indexOf("tokyu") >= 0 && !fb.tokyu){
+      tokyuApproachBusesFor(R, dr, getCands()).forEach(take);
     }
     /* Timetable estimates: trips of operators without
        realtime positions, plus — only while that operator's
@@ -31194,8 +32062,11 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
             ? name + "リアルタイム取得中（バスはまだ表示しません）"
             : name + "リアルタイム取得できず、バスを表示していません");
         }
-      } else if(k === "odakyu"){
-        var ost = dr && dr.seq ? odakyuApproachStateForSeq(dr.seq) : null;
+      } else if(k === "odakyu" || k === "tokyu"){
+        var ost = dr && dr.seq
+          ? (k === "odakyu" ? odakyuApproachStateForSeq(dr.seq)
+                            : tokyuApproachStateForSeq(dr.seq, dr.route || rmapRoute.route))
+          : null;
         if(ost && ost.fresh){
           parts.push(name + "接近情報（停留所単位）");
         } else {
@@ -31419,7 +32290,10 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         if(!tripF || tripF.t !== 2) return;
         var trip = pbFields(tripF.v, 0, tripF.v.length);
         var tripId = pbStr(pbGet(trip, 1));
-        if(!tripId) return;
+        /* A vehicle with no trip assignment (Yokohama publishes
+           waiting / depot vehicles too) is kept for the vehicle
+           search and flagged idle; relayAssign never assigns it
+           to a timetable trip. */
         var posF = pbGet(vp, 2), lat = null, lon = null;
         if(posF && posF.t === 2){
           var pf = pbFields(posF.v, 0, posF.v.length), la = pbGet(pf, 1), lo = pbGet(pf, 2);
@@ -31427,8 +32301,16 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
           if(lo) lon = lo.v;
         }
         if(lat == null || lon == null) return;
-        var vehF = pbGet(vp, 8), veh = "";
-        if(vehF && vehF.t === 2) veh = pbStr(pbGet(pbFields(vehF.v, 0, vehF.v.length), 1));
+        var vehF = pbGet(vp, 8), veh = "", vehLabel = "";
+        if(vehF && vehF.t === 2){
+          var vehFs = pbFields(vehF.v, 0, vehF.v.length);
+          veh = pbStr(pbGet(vehFs, 1));
+          /* VehicleDescriptor.label is the DISPLAYED fleet number
+             for Keio (id 0002 = car 21302, verified live
+             2026-12-15); the vehicle search matches both. */
+          vehLabel = pbStr(pbGet(vehFs, 2));
+        }
+        if(!veh && !vehLabel) return;
         var startT = pbStr(pbGet(trip, 2)), startMin = null;
         var sm = /^(\d{1,2}):(\d{2})/.exec(startT || "");
         if(sm) startMin = (+sm[1]) * 60 + (+sm[2]);
@@ -31436,7 +32318,8 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         if(hm) hint = parseInt(hm[1], 10);
         var seqF = pbGet(vp, 3), stF = pbGet(vp, 4), tsF = pbGet(vp, 5);
         vehicles.push({
-          veh: veh, trip: tripId, routeHint: hint, startMin: startMin,
+          veh: veh, vehLabel: vehLabel, idle: !tripId,
+          trip: tripId, routeHint: hint, startMin: startMin,
           routeId: pbStr(pbGet(trip, 5)) || null,
           lat: lat, lon: lon, seq: seqF ? seqF.v : null,
           status: stF ? stF.v : null, ts: tsF ? tsF.v : 0,
@@ -31552,7 +32435,8 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       });
       var vehicles = Object.keys(vehByKey).map(function(k){
         var v = vehByKey[k];
-        var tu = tuByTrip[v.trip] || (v.veh ? tuByVeh[v.veh] : null);
+        var tu = (v.trip && tuByTrip[v.trip]) || (v.veh ? tuByVeh[v.veh] : null);
+        if(tu && !v.trip && tu.trip){ v.trip = tu.trip; v.idle = false; }
         if(tu){
           if(tu.delaySec != null) v.tuDelaySec = tu.delaySec;
           v.tuTs = tu.ts;
@@ -31599,6 +32483,11 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
   }
   function relayOpKeyForDep(d){
     if(!d) return null;
+    /* An explicit per-departure operator decides: a joint
+       working's Tokyu / Odakyu trip must never be assigned a
+       Kawasaki City GPS vehicle just because its via text
+       names the joint operation. */
+    if(d.op) return ["yokocity", "city", "seibu", "keio"].indexOf(d.op) >= 0 ? d.op : null;
     var oi = null;
     try { oi = opInfoForDep(d); } catch(e){}
     if(oi && (oi.key === "yokocity" || oi.key === "city" || oi.key === "seibu" || oi.key === "keio")) return oi.key;
@@ -31758,6 +32647,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       var cc = relayCoordsForSeq(opKey, c.seq);
       if(!cc) return;
       st.vehicles.forEach(function(v){
+        if(!v.trip) return;
         if(!v.ts || nowSec - v.ts > 300 || v.ts - nowSec > 120) return;
         /* GTFS trip_id exact match (candidates registered from the
            static GTFS carry their trip_id) outranks every
@@ -32048,6 +32938,386 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       bi: bi, pos: a.pos, veh: a.veh, ts: a.ts, opKey: opKey, opName: a.opName
     };
   }
+  /* ===== Vehicle search （車両検索） (user request 2026-12-15:
+     「車両番号などで検索すると、その車両が今どこを走っているか
+     （系統・行き先・位置・遅れなど）が分かる機能」) =====
+     Searches the realtime vehicle feeds the app already reads —
+     Toei (ODPT GTFS-RT, last-passed-stop positions) and the relay
+     operators Yokohama City / Kawasaki City / Seibu / Keio (GPS)
+     — by fleet number (VehicleDescriptor id and label; Keio's
+     label is the displayed number, e.g. id 0002 = car 21302,
+     verified live 2026-12-15). Route / destination / position are
+     identified from the feed's own route identity plus the app
+     catalogue patterns (projection onto the stop polyline, the
+     same relayProject the assignment uses); a vehicle on a route
+     the app does not carry still shows its nearest known stop.
+     Operators whose vehicle positions are not published (Odakyu
+     and Tokyu publish approach information with no fleet number;
+     the rest publish nothing) are named as unsupported in the
+     bar itself, never silently empty. */
+  var vehSearchSeq = 0;
+  var vehAutoTimer = null;
+  function vehNorm(s){
+    return String(s == null ? "" : s)
+      .replace(/[Ａ-Ｚａ-ｚ０-９]/g, function(ch){ return String.fromCharCode(ch.charCodeAt(0) - 0xFEE0); })
+      .toUpperCase().replace(/[\s\-ー・]/g, "");
+  }
+  function vehNormNum(s){
+    var n = vehNorm(s);
+    return /^\d+$/.test(n) ? String(parseInt(n, 10)) : n;
+  }
+  function vehMatchScore(q, v){
+    var ids = [v.veh, v.vehLabel].filter(function(x){ return x; });
+    var best = -1;
+    ids.forEach(function(id){
+      var n = vehNorm(id);
+      if(!n) return;
+      if(n === q) best = 0;
+      else if(vehNormNum(id) === vehNormNum(q)) { if(best < 0 || best > 1) best = 1; }
+      else if(q.length >= 2 && n.indexOf(q) === 0) { if(best < 0 || best > 2) best = 2; }
+      else if(q.length >= 2 && n.indexOf(q) >= 0) { if(best < 0) best = 3; }
+    });
+    return best;
+  }
+  function vehDistM(lat1, lon1, lat2, lon2){
+    var kx = 111320 * Math.cos(lat1 * Math.PI / 180), ky = 110540;
+    return Math.hypot((lon2 - lon1) * kx, (lat2 - lat1) * ky);
+  }
+  function vehNearestStop(opKey, lat, lon){
+    var dict = RELAY_STOP_COORDS[opKey] || {};
+    var best = null;
+    Object.keys(dict).forEach(function(nm){
+      var c = dict[nm];
+      if(!c) return;
+      var d = vehDistM(lat, lon, c[0], c[1]);
+      if(!best || d < best.d) best = { name: nm, d: d };
+    });
+    return best && best.d < 900 ? best : null;
+  }
+  function vehCatalogDir(opKey, routeName, lat, lon){
+    /* Best catalogue direction for this vehicle: same operator,
+       route name matching when the feed names one, GPS projected
+       onto the direction's stop polyline. */
+    var cat;
+    try { cat = rmapBuildCatalog(); } catch(e){ return null; }
+    if(!cat) return null;
+    var best = null;
+    cat.routes.forEach(function(R){
+      var isOp = opKey === "toei"
+        ? (R.opName && R.opName.indexOf("都営") >= 0)
+        : relayOpKeyForCatalog(R) === opKey;
+      if(!isOp) return;
+      var routeOk = !routeName ||
+        vehNorm(R.route) === vehNorm(routeName) ||
+        (R.altRoutes || []).some(function(a){ return vehNorm(a) === vehNorm(routeName); });
+      if(!routeOk) return;
+      R.dirs.forEach(function(dr, di){
+        if(lat == null || lon == null){
+          if(!best) best = { R: R, dr: dr, di: di, pr: null, dist: 1e9 };
+          return;
+        }
+        var cc = opKey === "toei" ? null : relayCoordsForSeq(opKey, dr.seq);
+        var pr = cc ? relayProject(lat, lon, cc.coords) : null;
+        var dist = pr ? pr.dist : 1e9;
+        if(!best || dist < best.dist) best = { R: R, dr: dr, di: di, pr: pr, dist: dist };
+      });
+    });
+    return best;
+  }
+  function vehIdentify(opKey, opName, v){
+    var out = { opKey: opKey, opName: opName, v: v, routeName: null,
+      dest: null, from: null, posText: null, delayText: null,
+      delayMin: null, cat: null, hlStop: null, idle: !!v.idle || !v.trip };
+    if(opKey === "toei"){
+      var idx = toeiRtBuildIdx();
+      var entry = idx.byId[v.routeId] ||
+        idx.byId[String(parseInt(v.routeId, 10))];
+      if(entry) out.routeName = entry.name;
+      var pat = toeiRtPattern(v.routeId, v.dir);
+      var stopName = toeiRtStopName(v);
+      if(pat && pat.length){
+        out.from = pat[0][0];
+        out.dest = pat[pat.length - 1][0];
+        if(stopName){
+          out.hlStop = stopName;
+          var si = -1;
+          pat.forEach(function(s2, i){ if(s2[0] === stopName) si = i; });
+          out.posText = stopName + "を通過" +
+            (si >= 0 && si + 1 < pat.length ? "（次は" + pat[si + 1][0] + "）" : "");
+        }
+      }
+      out.cat = vehCatalogDir(opKey, out.routeName, null, null);
+      if(out.cat && out.cat.dr && stopName){
+        var names = out.cat.dr.seq.names;
+        var ix = names.indexOf(stopName);
+        if(ix >= 0){
+          out.hlStop = stopName;
+          if(v.origin != null && out.cat.dr.seq.offs &&
+             out.cat.dr.seq.offs[ix] != null && v.ts){
+            var dm = toeiRtDelayMin(v, out.cat.dr.seq.offs, ix);
+            out.delayMin = dm;
+            out.delayText = dm > 0 ? "+" + dm + "分遅れ" : "遅れなし";
+          }
+        }
+      }
+      if(!out.delayText) out.delayText = "遅れ情報なし";
+      return out;
+    }
+    /* Relay operators (GPS). */
+    if(v.routeId && RELAY_ROUTE_IDS[opKey]){
+      String(v.routeId).split("/").forEach(function(id){
+        if(!out.routeName && RELAY_ROUTE_IDS[opKey][id])
+          out.routeName = RELAY_ROUTE_IDS[opKey][id];
+      });
+    }
+    if(!out.routeName && opKey === "yokocity" && v.routeHint != null)
+      out.routeName = String(v.routeHint);
+    if(out.idle){
+      var nearIdle = (v.lat != null) ? vehNearestStop(opKey, v.lat, v.lon) : null;
+      out.posText = nearIdle
+        ? nearIdle.name + "付近（約" + Math.round(nearIdle.d) + "m）"
+        : "位置不明";
+      out.delayText = "運行中の便に割り当てなし（待機中など）";
+      return out;
+    }
+    var cat = vehCatalogDir(opKey, out.routeName, v.lat, v.lon);
+    if(cat && cat.pr && cat.dist < 300){
+      out.cat = cat;
+      out.routeName = cat.R.route;
+      out.from = cat.dr.from;
+      out.dest = cat.dr.to;
+      var names2 = cat.dr.seq.names;
+      var pos = Math.max(0, Math.min(names2.length - 1, cat.pr.pos));
+      var i0 = Math.floor(pos), frac = pos - i0;
+      if(i0 >= names2.length - 1){
+        out.posText = names2[names2.length - 1] + "付近";
+        out.hlStop = names2[names2.length - 1];
+      } else if(frac < 0.18){
+        out.posText = names2[i0] + "付近";
+        out.hlStop = names2[i0];
+      } else if(frac > 0.82){
+        out.posText = names2[i0 + 1] + "付近";
+        out.hlStop = names2[i0 + 1];
+      } else {
+        out.posText = names2[i0] + "〜" + names2[i0 + 1] + "間";
+        out.hlStop = frac < 0.5 ? names2[i0] : names2[i0 + 1];
+      }
+      /* Delay from the trip update, else implied by the GPS
+         position against the scheduled origin departure. */
+      if(v.tuDelaySec != null && v.tuTs &&
+         Date.now() / 1000 - v.tuTs < 600){
+        out.delayMin = Math.floor(v.tuDelaySec / 60);
+        out.delayText = v.tuDelaySec >= 60
+          ? "+" + out.delayMin + "分遅れ" : "遅れなし";
+      } else if(v.startMin != null){
+        var off = relayOffAtPos(cat.dr.seq, pos);
+        if(off != null){
+          var now = new Date();
+          var nowMin = now.getHours() * 60 + now.getMinutes() +
+            now.getSeconds() / 60;
+          var implied = relayMinDiff(nowMin, v.startMin + off);
+          if(implied > -6 && implied < 61){
+            out.delayMin = Math.max(0, Math.floor(implied));
+            out.delayText = implied >= 1
+              ? "約+" + out.delayMin + "分遅れ" : "遅れなし";
+          }
+        }
+      }
+    } else {
+      var near = (v.lat != null) ? vehNearestStop(opKey, v.lat, v.lon) : null;
+      out.posText = near
+        ? near.name + "付近（約" + Math.round(near.d) + "m）"
+        : "位置不明";
+      if(v.tuDelaySec != null && v.tuTs &&
+         Date.now() / 1000 - v.tuTs < 600){
+        out.delayMin = Math.floor(v.tuDelaySec / 60);
+        out.delayText = v.tuDelaySec >= 60
+          ? "+" + out.delayMin + "分遅れ" : "遅れなし";
+      }
+    }
+    if(!out.delayText) out.delayText = "遅れ情報なし";
+    return out;
+  }
+  function vehOps(){
+    var ops = [{ key: "toei", name: "都営バス",
+      vehicles: (typeof toeiRt !== "undefined" && toeiRt) ? toeiRt.vehicles : null,
+      fetching: !!(typeof toeiRt !== "undefined" && toeiRt && toeiRt.fetching),
+      err: !!(typeof toeiRt !== "undefined" && toeiRt && toeiRt.err),
+      at: (typeof toeiRt !== "undefined" && toeiRt) ? toeiRt.at : 0 }];
+    ["yokocity", "city", "seibu", "keio"].forEach(function(k){
+      var st = relayState()[k];
+      ops.push({ key: k, name: st.name, vehicles: st.vehicles,
+                 fetching: st.fetching, err: st.err, at: st.at });
+    });
+    return ops;
+  }
+  function vehRender(q, opFilter){
+    var box = document.getElementById("vehResults");
+    if(!box) return;
+    var ops = vehOps().filter(function(o){
+      return !opFilter || o.key === opFilter;
+    });
+    var hits = [];
+    ops.forEach(function(o){
+      (o.vehicles || []).forEach(function(v){
+        var score = vehMatchScore(q, v);
+        if(score >= 0) hits.push({ op: o, v: v, score: score });
+      });
+    });
+    hits.sort(function(a, b){ return a.score - b.score; });
+    var exact = hits.filter(function(h){ return h.score <= 1; });
+    var show = (exact.length ? exact : hits).slice(0, 24);
+    if(!show.length){
+      var status = ops.map(function(o){
+        return o.name + "：" + (o.vehicles
+          ? o.vehicles.length + "台の位置を取得済み"
+          : (o.err ? "取得できませんでした" : "取得中"));
+      }).join(" ／ ");
+      box.innerHTML = '<div class="rmap-msg">車番「' + esc(q) +
+        '」の車両は、今のリアルタイム情報に見つかりませんでした。' +
+        '運行していない（車庫・待機で位置が出ていない）か、車番が違う可能性があります。<br>' +
+        '<span class="veh-op">' + esc(status) + '</span></div>';
+      return;
+    }
+    var h = "";
+    if(!exact.length)
+      h += '<div class="rmap-msg">「' + esc(q) + '」を含む車番の候補です。</div>';
+    show.forEach(function(hit, hi){
+      var info = vehIdentify(hit.op.key, hit.op.name, hit.v);
+      var v = hit.v;
+      var num = v.vehLabel && vehNorm(v.vehLabel) !== vehNorm(v.veh)
+        ? v.vehLabel : v.veh;
+      var idNote = v.vehLabel && vehNorm(v.vehLabel) !== vehNorm(v.veh) &&
+        /^\d+$/.test(vehNorm(v.vehLabel))
+        ? "（車両ID " + v.veh + "）" : "";
+      h += '<div class="veh-card">';
+      h += '<div class="veh-card-top"><span class="veh-num">' + esc(num) +
+        '</span><span class="veh-op">' + esc(hit.op.name) + esc(idNote) +
+        '</span></div>';
+      if(info.routeName){
+        h += '<div class="veh-route">' + esc(info.routeName) +
+          (info.dest ? "　" + esc(info.dest) + "ゆき" : "") +
+          (info.from && info.dest ? '<span class="veh-op">（' +
+            esc(info.from) + "発）</span>" : "") + '</div>';
+      } else if(!info.idle){
+        h += '<div class="veh-route">系統は特定できませんでした</div>';
+      }
+      h += '<div class="veh-meta">現在位置：<b>' +
+        esc(info.posText || "位置不明") + '</b><br>';
+      var delayCls = info.delayMin > 0 ? "veh-delay"
+        : (info.delayText === "遅れなし" ? "veh-ontime" : "");
+      h += '遅れ：<span class="' + delayCls + '">' +
+        esc(info.delayText || "遅れ情報なし") + '</span>';
+      if(v.ts){
+        var age = Math.max(0, Math.round(Date.now() / 1000 - v.ts));
+        h += '　<span class="veh-op">位置更新 ' + esc(toeiRtHMS(v.ts)) +
+          "（" + (age < 90 ? age + "秒前" : Math.round(age / 60) + "分前") +
+          "）</span>";
+      }
+      h += '</div>';
+      if(info.cat && info.cat.R){
+        h += '<div class="veh-actions">' +
+          '<button type="button" class="veh-btn" data-vehmap="' + hi +
+          '">路線図で見る</button>';
+        var gMatch = null;
+        try { gMatch = rmapGmapMatch(info.cat.R, info.cat.dr); } catch(e){}
+        if(gMatch)
+          h += '<button type="button" class="veh-btn" data-vehgmap="' +
+            esc(gMatch[0]) + '">マップで見る</button>';
+        h += '</div>';
+      }
+      h += '</div>';
+      hit._info = info;
+    });
+    box.innerHTML = h;
+    box._vehHits = show;
+  }
+  function vehSearch(rawQ, isAuto){
+    var box = document.getElementById("vehResults");
+    if(!box) return;
+    var raw = String(rawQ || "").trim();
+    if(!raw){ box.innerHTML = ""; return; }
+    /* Operator keyword in the query narrows the search; an
+       unsupported operator is answered explicitly. */
+    var opFilter = null;
+    var opWords = [["都営", "toei"], ["横浜", "yokocity"],
+      ["川崎", "city"], ["西武", "seibu"], ["京王", "keio"]];
+    opWords.forEach(function(ow){
+      if(raw.indexOf(ow[0]) >= 0){
+        opFilter = ow[1];
+        raw = raw.replace(ow[0], " ").replace(/バス/g, " ");
+      }
+    });
+    var q = vehNorm(raw);
+    if(!q){
+      box.innerHTML = '<div class="rmap-msg">車番を入力してください（例：H854 / 2845 / 21302）。</div>';
+      return;
+    }
+    var seq = ++vehSearchSeq;
+    if(!isAuto)
+      box.innerHTML = '<div class="rmap-msg">リアルタイム車両位置を取得中…</div>';
+    toeiRtFetch();
+    ["yokocity", "city", "seibu", "keio"].forEach(function(k){ relayFetch(k); });
+    var started = Date.now();
+    function poll(){
+      if(seq !== vehSearchSeq) return;
+      var ops = vehOps();
+      var pending = ops.some(function(o){ return o.fetching; });
+      var anyData = ops.some(function(o){ return o.vehicles; });
+      if((pending && Date.now() - started < 15000) ||
+         (!anyData && Date.now() - started < 6000)){
+        setTimeout(poll, 400);
+        return;
+      }
+      var done = function(){ if(seq === vehSearchSeq) vehRender(q, opFilter); };
+      if(window.__ensureData) window.__ensureData(done);
+      else done();
+    }
+    poll();
+    /* Keep the result live while it is on screen. */
+    if(vehAutoTimer) clearInterval(vehAutoTimer);
+    vehAutoTimer = setInterval(function(){
+      var bar = document.getElementById("vehBar");
+      var inp = document.getElementById("vehInput");
+      if(!bar || !inp || !inp.value.trim() ||
+         document.documentElement.classList.contains("rmap-on") ||
+         document.documentElement.classList.contains("gmap-on")){
+        return;
+      }
+      vehSearch(inp.value, true);
+    }, 45000);
+  }
+  (function vehWire(){
+    var form = document.getElementById("vehForm");
+    var inp = document.getElementById("vehInput");
+    var box = document.getElementById("vehResults");
+    var closeBtn = document.getElementById("vehCloseBtn");
+    if(!form || !inp || !box) return;
+    form.addEventListener("submit", function(e){
+      e.preventDefault();
+      vehSearch(inp.value, false);
+    });
+    if(closeBtn) closeBtn.addEventListener("click", function(){
+      inp.value = "";
+      box.innerHTML = "";
+      vehSearchSeq++;
+      if(vehAutoTimer){ clearInterval(vehAutoTimer); vehAutoTimer = null; }
+    });
+    box.addEventListener("click", function(e){
+      var t = e.target;
+      var gm = t.closest ? t.closest("[data-vehgmap]") : null;
+      if(gm){
+        if(window.__gmapOpenRouteId)
+          window.__gmapOpenRouteId(gm.getAttribute("data-vehgmap"));
+        return;
+      }
+      var btn = t.closest ? t.closest("[data-vehmap]") : null;
+      if(!btn || !box._vehHits) return;
+      var hit = box._vehHits[+btn.getAttribute("data-vehmap")];
+      if(hit && hit._info && hit._info.cat && hit._info.cat.R)
+        rmapOpen(hit._info.cat.R, hit._info.cat.di, hit._info.hlStop);
+    });
+  })();
   /* ===== Odakyu Bus REALTIME via the official approach page
      (user request 2026-12-12: 「小田急バスも調べといて」) =====
      ODPT carries no Odakyu GTFS-RT (static GTFS only — checked
@@ -32098,6 +33368,11 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
   }
   function odakyuRtIsOdakyu(d){
     if(!d || d._termArr) return false;
+    /* An explicit per-departure operator decides: a joint
+       working's Tokyu / Kawasaki City trip must never be
+       stamped from Odakyu's approach list just because its
+       via text names the joint operation. */
+    if(d.op) return d.op === "odakyu";
     var oi = null;
     try { oi = opInfoForDep(d); } catch(e){}
     if(oi && oi.key === "odakyu") return true;
@@ -32436,6 +33711,585 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     });
     return out;
   }
+  /* ===== Tokyu Bus REALTIME, all routes, via the official
+     approach information (user requests 2026-12-15: 「東急も
+     リアルタイムできる？」「できるようならまずあ29に組み込んで
+     試験的に」, then 「OK、ほかの系統もやろう」) =====
+     ODPT carries no Tokyu Bus realtime (static timetable only —
+     checked the ODPT catalogue 2026-12-15), but the operator's
+     own Tokyu Bus Navi (tokyu.bus-location.jp) publishes
+     per-pole approach information: route, destination label,
+     waiting minutes and how many stops before the boarding
+     stop the bus is. It has no CORS, so the bus-relay Worker
+     fetches and parses it (/tokyu/approach?stop=<name>&
+     route=<route>, 25 s cache; the stop-to-pole mapping is
+     cached a day relay-side), exactly the Odakyu arrangement.
+     The relay is only ever asked for the route and anchor
+     stops a screen actually needs (route filter = only the
+     poles that route serves), through the same throttled
+     queue as Odakyu so the all-routes map cannot turn into a
+     fetch storm. Joint workings （た83, 鷺31, 鷺02, 玉07, ...)
+     only ever claim trips whose per-departure operator is
+     Tokyu Bus — the other operators' trips keep their own
+     realtime source / estimates.
+     The approach page prints no scheduled minute (unlike
+     Odakyu), so a bus is matched to a timetable trip by route
+     + destination + predicted arrival at an anchor stop
+     (now + waiting minutes) against the trip's scheduled
+     arrival there: the closest plausible delay wins, an
+     ambiguous match is dropped, never guessed. Destination
+     labels are abbreviations （たま駅 = たまプラーザ駅, す団地 =
+     すすき野団地, 東営 = 東山田営業所); they are resolved against
+     the pole's own service list (poleServices: the full
+     destination names that pole serves for the route), never
+     by a hand-kept label dictionary beyond the あ29 labels
+     verified for the trial. A (折) / 終） entry is a bus
+     arriving at its terminus whose label names the NEXT
+     working, so its current destination is the anchor stop
+     itself. Positions are stop-granularity (the last stop
+     passed), labelled as approach information wherever
+     shown, and a Tokyu trip never falls back to a timetable
+     estimate unless the approach fetches are effectively
+     down (rtFallbackActive, same rule as Odakyu).
+     The relay's `away` is the approach table's marker row
+     the bus row sits under — 「Nつ前の停留所」 is the NEXT
+     stop the bus will reach, and the bus row is drawn
+     between that row and the 「N+1つ前」 row it has just
+     passed (verified live 2026-12-15 on 恵32 恵比寿駅行き:
+     a bus that had just left 目黒区総合庁舎前 sat under the
+     ２つ前 row at 恵比寿駅, the １つ前 row at 下通り五丁目
+     and the boarding-stop row at 正覚寺前, so reading the
+     marker as the passed stop put it one stop ahead —
+     「正覚寺前を通過したところ」 while it was still heading
+     there). tokyuPassedIdx therefore steps one stop back
+     from the marker; only an arrived bus is AT the anchor,
+     and a bus still waiting at its origin is listed under
+     the origin's own marker row, which the same step back
+     would put before the origin, so that one case stays
+     at the origin. */
+  var tokyuRt = null;
+  var tokyuHealth = { outcomes: [], lastOkAt: 0 };
+  function tokyuRtState(stopNameWanted, route){
+    if(!tokyuRt) tokyuRt = {};
+    var key = stopNameWanted + "|" + (route || "");
+    if(!tokyuRt[key])
+      tokyuRt[key] = { at: 0, entries: null, fetching: false, errAt: 0 };
+    return tokyuRt[key];
+  }
+  function tokyuHealthRecord(ok){
+    if(typeof tokyuHealth === "undefined" || !tokyuHealth)
+      tokyuHealth = { outcomes: [], lastOkAt: 0 };
+    var nowMs = Date.now();
+    tokyuHealth.outcomes.push({ at: nowMs, ok: !!ok });
+    tokyuHealth.outcomes = tokyuHealth.outcomes.filter(function(o){
+      return nowMs - o.at < 300000;
+    }).slice(-40);
+    if(ok) tokyuHealth.lastOkAt = nowMs;
+  }
+  /* The stop name the official approach search knows. Ward
+     qualifiers this app adds to tell same-name stops apart
+     are not part of the official name, and a few collected
+     spellings differ from Tokyu's own (verified live
+     2026-12-15: 向丘遊園駅南口 and 溝口駅南口 are not found,
+     向ヶ丘遊園駅南口 and 溝の口駅南口 are). */
+  function tokyuOfficialStopName(nm){
+    var t = String(nm || "").trim();
+    t = t.replace(/[（(][^）)]*区[）)]$/, "");
+    t = t.replace(/[（(]降車専用[）)]$/, "");
+    t = t.replace(/\(([^)]*)\)$/, "$1");
+    t = t.replace(/向丘遊園/g, "向ヶ丘遊園");
+    t = t.replace(/溝口駅/g, "溝の口駅");
+    return t;
+  }
+  /* Route strings the approach page prints can combine
+     workings (た26・あ27) and abbreviate the second number
+     (宮01・02 = 宮01 and 宮02). Expand to the route numbers
+     actually meant. */
+  function tokyuRouteComponents(routeStr){
+    var parts = String(routeStr || "").split("・"), out = [], prefix = "";
+    parts.forEach(function(part){
+      var p = part.trim();
+      if(!p) return;
+      if(/^\d+$/.test(p) && prefix) p = prefix + p;
+      var m = /^([^\d]+)\d/.exec(p);
+      if(m) prefix = m[1];
+      if(out.indexOf(p) < 0) out.push(p);
+    });
+    return out;
+  }
+  function tokyuRouteQuery(route){
+    var comps = tokyuRouteComponents(route);
+    return comps.length ? comps[0] : String(route || "");
+  }
+  /* Approach fetches are per stop + route, so widening Tokyu
+     realtime to all routes must not turn the all-routes map
+     (which asks about every visible pattern) into a fetch
+     storm against the relay / official page. Same queue as
+     Odakyu: at most 3 in flight; bulk requests (the
+     all-routes map) start at most one per 500 ms and queue
+     at most 160 stop+route pairs; a request from a screen
+     the user is actually looking at jumps the queue. */
+  var tokyuFetchQ = [], tokyuFetchActive = 0, tokyuBulkLastAt = 0;
+  function tokyuRtFetch(stopNameWanted, route, bulk){
+    if(!stopNameWanted || !route) return;
+    if(typeof tokyuFetchQ === "undefined" || !tokyuFetchQ) tokyuFetchQ = [];
+    if(typeof tokyuFetchActive === "undefined" || tokyuFetchActive == null)
+      tokyuFetchActive = 0;
+    route = tokyuRouteQuery(route);
+    var st = tokyuRtState(stopNameWanted, route);
+    var nowMs = Date.now();
+    if(nowMs - st.at < 30000) return;
+    if(st.errAt && nowMs - st.errAt < 60000) return;
+    if(st.fetching){
+      if(!bulk && st.queuedBulk){
+        st.queuedBulk = false;
+        tokyuFetchQ = tokyuFetchQ.filter(function(q){
+          return !(q.stop === stopNameWanted && q.route === route);
+        });
+        tokyuFetchQ.unshift({ stop: stopNameWanted, route: route, bulk: false });
+        tokyuFetchPump();
+      }
+      return;
+    }
+    if(bulk && tokyuFetchQ.length >= 160) return;
+    st.fetching = true;
+    st.queuedBulk = !!bulk;
+    tokyuFetchQ.push({ stop: stopNameWanted, route: route, bulk: !!bulk });
+    tokyuFetchPump();
+  }
+  function tokyuFetchPump(){
+    if(typeof tokyuFetchQ === "undefined" || !tokyuFetchQ) tokyuFetchQ = [];
+    if(typeof tokyuFetchActive === "undefined" || tokyuFetchActive == null)
+      tokyuFetchActive = 0;
+    while(tokyuFetchActive < 3 && tokyuFetchQ.length){
+      var ix = -1;
+      for(var i = 0; i < tokyuFetchQ.length; i++){
+        if(!tokyuFetchQ[i].bulk){ ix = i; break; }
+      }
+      if(ix < 0){
+        var wait = 500 - (Date.now() - tokyuBulkLastAt);
+        if(wait > 0){
+          setTimeout(tokyuFetchPump, wait);
+          return;
+        }
+        ix = 0;
+        tokyuBulkLastAt = Date.now();
+      }
+      var job = tokyuFetchQ.splice(ix, 1)[0];
+      tokyuFetchStart(job);
+    }
+  }
+  function tokyuFetchStart(job){
+    var st = tokyuRtState(job.stop, job.route);
+    st.queuedBulk = false;
+    var nowMs = Date.now();
+    if(nowMs - st.at < 30000 || (st.errAt && nowMs - st.errAt < 60000)){
+      st.fetching = false;
+      tokyuFetchPump();
+      return;
+    }
+    tokyuFetchActive++;
+    var base = RELAY_RT_BASE || "https://bus-relay.keigokuma1326.workers.dev";
+    fetch(base + "/tokyu/approach?stop=" + encodeURIComponent(job.stop) +
+          "&route=" + encodeURIComponent(job.route))
+      .then(function(r){
+        if(!r.ok){
+          var err = new Error("relay " + r.status);
+          err.status = r.status;
+          throw err;
+        }
+        return r.json();
+      })
+      .then(function(j){
+        st.fetching = false;
+        tokyuFetchActive--;
+        tokyuFetchPump();
+        if(!j || !Array.isArray(j.entries)) throw new Error("bad json");
+        st.at = Date.now();
+        st.errAt = 0;
+        st.entries = j.entries;
+        tokyuHealthRecord(true);
+        if(document.documentElement.getAttribute("data-hatch-view") !== "app" ||
+           tokyuOfficialStopName(stopName()) === job.stop ||
+           (typeof customStopName !== "undefined" &&
+            tokyuOfficialStopName(customStopName) === job.stop)) renderBoard();
+        if(rmapRoute && tokyuCatalogEntry(rmapRoute) &&
+           document.documentElement.classList.contains("rmap-on")){
+          rmapRenderRtNote();
+          rmapPlaceBuses(true);
+        }
+        try { window.dispatchEvent(new CustomEvent("rt-update")); } catch(e){}
+      })
+      .catch(function(err){
+        st.fetching = false;
+        st.errAt = Date.now();
+        tokyuFetchActive--;
+        tokyuFetchPump();
+        /* Health (the trouble fallback) counts successes from
+           anywhere, but failures only from screens the user
+           is looking at: a bulk all-routes-map sweep can hit
+           stop names the official search spells differently,
+           and those name misses must not flip every Tokyu
+           route to labelled estimates. A 404 means the relay
+           endpoint itself is not deployed — the source is
+           down, not merely quiet — so it counts at once,
+           bulk or not, instead of leaving Tokyu blank. */
+        if(err && err.status === 404){
+          tokyuHealthRecord(false);
+          tokyuHealthRecord(false);
+          tokyuHealthRecord(false);
+        } else if(!job.bulk){
+          tokyuHealthRecord(false);
+        }
+        if(rmapRoute && tokyuCatalogEntry(rmapRoute) &&
+           document.documentElement.classList.contains("rmap-on")){
+          rmapRenderRtNote();
+          rmapPlaceBuses(true);
+        }
+        try { window.dispatchEvent(new CustomEvent("rt-update")); } catch(e){}
+      });
+  }
+  /* Destination labels verified for the あ29 trial (official
+     legend, 2026-12-15: 桜田調 = ジェネヒルあざみ野・桜アベニュー
+     経由 田園調布学園大学キャンパス行き, 保田調 = 保木経由 同,
+     桜美西 / 保美西 = 美しが丘西行き, あざ駅 = あざみ野駅行き,
+     ジェあ = ジェネヒルあざみ野行き). Every other route's
+     labels resolve through the pole service list below. */
+  function tokyuLabelDest(label){
+    var t = String(label || "").replace(/[☆★Ｇ]/g, "");
+    if(!t || t.indexOf("回送") >= 0) return null;
+    if(/田調$/.test(t)) return "田園調布学園大学キャンパス";
+    if(/美西$/.test(t)) return "美しが丘西";
+    if(t === "あざ駅") return "あざみ野駅";
+    if(t === "ジェあ") return "ジェネヒルあざみ野";
+    if(/虹.*営$/.test(t)) return "虹が丘営業所";
+    return null;
+  }
+  function tokyuDestNorm(s){
+    var t = String(s || "")
+      .replace(/[（(][^）)]*[）)]/g, "")
+      .replace(/〔[^〕]*〕/g, "")
+      .replace(/[\s　]/g, "")
+      .trim();
+    /* 田園調布学園大学キャンパス / 田園調布学園大学前 are the
+       same terminus area in the collected patterns. */
+    if(t === "田園調布学園大学キャンパス" || t === "田園調布学園大学前")
+      return "田園調布学園大学";
+    t = t.replace(/溝の口/g, "溝口").replace(/ヶ/g, "");
+    t = t.replace(/駅前$/, "駅").replace(/営業所前$/, "営業所");
+    return t;
+  }
+  function tokyuDestEq(a, b){
+    var x = tokyuDestNorm(a), y = tokyuDestNorm(b);
+    return !!x && x === y;
+  }
+  function tokyuSubseq(needle, hay){
+    var j = 0;
+    for(var i = 0; i < hay.length && j < needle.length; i++){
+      if(hay[i] === needle[j]) j++;
+    }
+    return j === needle.length;
+  }
+  /* Is this destination label abbreviation compatible with
+     this destination? Labels drop characters (たま駅 for
+     たまプラーザ駅, す団地 for すすき野団地, 東営 for
+     東山田営業所) and may lead with a via abbreviation
+     (桜田調, 虹団営 for 虹が丘団地経由 虹が丘営業所). */
+  function tokyuLabelOk(label, dest){
+    var raw = String(label || "").replace(/[☆★Ｇ\s　]/g, "");
+    if(!raw || raw.indexOf("回送") >= 0) return false;
+    var L = tokyuDestNorm(raw), D = tokyuDestNorm(dest);
+    if(!L || !D) return false;
+    if(D === L || D.indexOf(L) === 0) return true;
+    if(tokyuSubseq(L, D)) return true;
+    if(L.length >= 3 && tokyuSubseq(L.slice(1), D)) return true;
+    if(L.length >= 4 && tokyuSubseq(L.slice(2), D)) return true;
+    /* Via-led label whose destination part is a single
+       character (虹団営): first character is the
+       destination's, last character occurs in it. */
+    if(L.length >= 3 && L[0] === D[0] && D.indexOf(L[L.length - 1]) > 0)
+      return true;
+    return false;
+  }
+  /* Does this approach entry belong to a bus bound for
+     `dest` on `route`, seen from the anchor stop? A (折) /
+     終） entry names the next working after the terminus, so
+     the bus itself is bound for the anchor stop. Otherwise
+     the pole's own service list fixes which destinations
+     this route serves from that pole (full names), and the
+     printed label must be compatible with the candidate
+     destination — an entry whose label fits a different
+     destination from the same pole is never claimed. */
+  function tokyuEntryDestOk(e, anchorName, dest, route){
+    if(e.turnaround || e.final) return tokyuDestEq(anchorName, dest);
+    var known = tokyuLabelDest(e.label);
+    if(known) return tokyuDestEq(known, dest);
+    var poleDests = [];
+    (e.poleServices || []).forEach(function(svc){
+      if(tokyuRouteComponents(svc.route).indexOf(route) < 0) return;
+      if(svc.dest && poleDests.indexOf(svc.dest) < 0) poleDests.push(svc.dest);
+    });
+    if(poleDests.length){
+      var mine = poleDests.some(function(p){ return tokyuDestEq(p, dest); });
+      if(!mine) return false;
+      if(poleDests.length === 1) return true;
+      return tokyuLabelOk(e.label, dest);
+    }
+    return tokyuLabelOk(e.label, dest);
+  }
+  function tokyuApproachAnchorIdxs(seq){
+    var n = seq.names.length, out = [];
+    [0.4, 0.7, 0.97].forEach(function(f){
+      var i = Math.round((n - 1) * f);
+      if(i < 1) i = 1;
+      if(i > n - 2) i = n - 2;
+      if(i >= 1 && out.indexOf(i) < 0) out.push(i);
+    });
+    /* The terminus anchor sees the last segment and the
+       turnaround bus waiting there, which no earlier anchor
+       can (approach information only looks backwards). */
+    if(n - 1 >= 1 && out.indexOf(n - 1) < 0) out.push(n - 1);
+    return out;
+  }
+  function tokyuApproachKick(seq, route, bulk){
+    if(!seq || !seq.names || !route) return;
+    tokyuApproachAnchorIdxs(seq).forEach(function(ai){
+      tokyuRtFetch(tokyuOfficialStopName(seq.names[ai]), route, bulk);
+    });
+  }
+  function tokyuApproachStateForSeq(seq, route){
+    var fresh = false, loading = false, latestAt = 0;
+    if(seq && seq.names && route){
+      tokyuApproachAnchorIdxs(seq).forEach(function(ai){
+        var st = tokyuRtState(tokyuOfficialStopName(seq.names[ai]),
+                              tokyuRouteQuery(route));
+        if(st.entries && Date.now() - st.at <= 120000){
+          fresh = true;
+          if(st.at > latestAt) latestAt = st.at;
+        }
+        else if(st.fetching || (!st.at && !st.errAt)) loading = true;
+      });
+    }
+    return { fresh: fresh, loading: loading && !fresh, latestAt: latestAt };
+  }
+  /* Last stop passed, from an approach entry seen at anchor
+     index `ai`: the marker (`away`) counts to the NEXT stop,
+     so the bus has passed one stop more than the marker
+     says — except an arrived bus (at the anchor itself)
+     and a bus waiting at its origin (listed under the
+     origin's marker row; see the section comment). -1 when
+     the entry places the bus before the origin. */
+  function tokyuPassedIdx(ai, e){
+    if(e.arrived) return ai;
+    var passed = ai - e.away - 1;
+    if(passed < 0) return (ai - e.away === 0) ? 0 : -1;
+    return passed;
+  }
+  /* Match one Tokyu trip (route + destination + sequence +
+     scheduled origin minute) to its approach entries at the
+     anchor stops. Returns { passedIdx, delay, ts, away,
+     score, count } or null. `count` is how many entries at
+     the winning anchor report a bus for this destination the
+     same number of stops away — i.e. how many physical
+     buses that anchor places at the same passed stop, so a
+     genuine convoy keeps both buses while one bus seen
+     through several anchors / candidate trips does not
+     multiply (see tokyuApproachBusesFor). */
+  function tokyuApproachMatchTrip(route, dest, seq, origin, bulk){
+    if(!route || !seq || !seq.names || origin == null) return null;
+    route = tokyuRouteQuery(route);
+    var now = new Date();
+    var nowMins = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
+    var best = null, bestScore = 999, ambiguous = false;
+    tokyuApproachAnchorIdxs(seq).forEach(function(ai){
+      if(seq.offs[ai] == null) return;
+      var anchorName = seq.names[ai];
+      var official = tokyuOfficialStopName(anchorName);
+      tokyuRtFetch(official, route, bulk);
+      var st = tokyuRtState(official, route);
+      if(!st.entries || Date.now() - st.at > 120000) return;
+      st.entries.forEach(function(e){
+        if(tokyuRouteComponents(e.route).indexOf(route) < 0) return;
+        if(!tokyuEntryDestOk(e, anchorName, dest, route)) return;
+        var passed = tokyuPassedIdx(ai, e);
+        if(passed < 0 || passed >= seq.names.length) return;
+        var schedAt = origin + seq.offs[ai];
+        var delay = relayMinDiff(Math.round(nowMins + e.wait), schedAt);
+        if(delay < -4 || delay > 45) return;
+        var score = Math.abs(delay);
+        if(score < bestScore - 2){
+          var count = 0;
+          st.entries.forEach(function(e2){
+            if(tokyuRouteComponents(e2.route).indexOf(route) < 0 ||
+               e2.away !== e.away) return;
+            if(tokyuEntryDestOk(e2, anchorName, dest, route)) count++;
+          });
+          best = { passedIdx: passed,
+                   delay: Math.max(0, Math.min(59, delay)),
+                   ts: Math.floor(st.at / 1000), away: e.away,
+                   score: score, count: Math.max(1, count) };
+          bestScore = score;
+          ambiguous = false;
+        } else if(score <= bestScore + 2 && best &&
+                  Math.abs(passed - best.passedIdx) > 1){
+          ambiguous = true;
+        }
+      });
+    });
+    return ambiguous ? null : best;
+  }
+  /* Approach-placed Tokyu buses as pseudo en-route records,
+     positioned ON the stop the approach information says the
+     bus last passed (same shape as odakyuApproachBusesFor).
+     The approach page prints no scheduled minute, so ONE
+     physical bus's entry matches EVERY candidate trip whose
+     scheduled anchor time sits within the delay window
+     (-4..+45 min) of its predicted arrival — with あ29's
+     30-minute headway the previous trip (as a ~30-minute
+     delay) and the current trip both claimed the same bus
+     and drew as two icons stacked at the same stop (user
+     report 2026-12-15: 「なんか2本連なって重複表示してる
+     よ あ29」). Matches are therefore claimed exclusively,
+     on every route: candidates landing on the same
+     displayed stop for the same destination are one physical
+     bus (or as many as the anchor itself reports there,
+     `count`), and only the best-scoring candidate(s) are
+     drawn. This is the one place every position surface
+     gets its Tokyu buses from — vertical diagram
+     (rmapBusesFor), map diagram and all-routes map
+     (__gmapEstimateBuses) — so the claim holds on all of
+     them; the ride monitor follows a single trip and never
+     drew a second icon. */
+  function tokyuApproachBusesFor(R, dr, cands, bulk){
+    var joint = !!(R && R.opName && R.opName.indexOf("・") >= 0);
+    var matched = [];
+    (cands || []).forEach(function(c){
+      if(c.op && c.op !== "tokyu") return;
+      /* On a joint entry an operator-unknown trip is not
+         claimed as Tokyu: it could be the other operator's
+         bus at the same minute (た83 / 鷺31 / 鷺02). */
+      if(joint && c.op !== "tokyu") return;
+      var route = c.route || (dr && dr.route) || R.route;
+      var m = tokyuApproachMatchTrip(route, c.dest, c.seq, c.origin, bulk);
+      if(!m) return;
+      var passed = m.passedIdx, dpos = passed;
+      if(c.sib){
+        var jA = dr.seq.names.indexOf(c.seq.names[passed]);
+        if(jA < 0) return;
+        dpos = jA;
+      }
+      matched.push({ c: c, m: m, passed: passed, dpos: dpos, route: route,
+                     key: tokyuDestNorm(c.dest) + "|" + dpos });
+    });
+    var groups = {};
+    matched.forEach(function(x){
+      (groups[x.key] = groups[x.key] || []).push(x);
+    });
+    var keep = {};
+    Object.keys(groups).forEach(function(k){
+      var g = groups[k];
+      var cap = 1;
+      g.forEach(function(x){ if(x.m.count > cap) cap = x.m.count; });
+      g.slice().sort(function(a, b){ return a.m.score - b.m.score; })
+        .slice(0, cap).forEach(function(x){ keep[matched.indexOf(x)] = true; });
+    });
+    var out = [];
+    matched.forEach(function(x, i){
+      if(!keep[i]) return;
+      out.push({
+        pos: x.passed, dpos: x.dpos, origin: x.c.origin, dest: x.c.dest,
+        seq: x.c.seq, segA: x.passed, segB: x.passed, op: "tokyu",
+        rt: { veh: "", ts: x.m.ts, delay: x.m.delay, gps: false,
+              approach: true, opName: "東急バス",
+              rid: "tokyu-" + x.route }
+      });
+    });
+    return out;
+  }
+  /* Strict per-departure Tokyu check: an explicit
+     per-departure operator decides (a joint working's
+     Kawasaki City / Odakyu trip is never a Tokyu bus).
+     Without one, the via text must name Tokyu Bus alone —
+     a joint via with no per-trip operator is unknown, and
+     unknown is never claimed. */
+  function tokyuDepIsTokyu(d){
+    if(!d || d._termArr) return false;
+    if(d.op) return d.op === "tokyu";
+    var via = d.via || "";
+    if(via.indexOf("東急バス") < 0) return false;
+    return !/(川崎市バス|小田急バス|都営バス|横浜市営バス|西武バス|京王バス|京急バス|空港バス|神奈川中央交通|相鉄バス|東武バス|国際興業バス|江ノ電バス|臨港バス)/.test(via);
+  }
+  /* Match one Tokyu board departure to an approach entry at
+     its boarding stop. A (折) entry there is the inbound bus
+     that will turn around into a later departure — its
+     waiting minutes predict the ARRIVAL, not this departure,
+     so it never stamps a departure prediction. Returns the
+     boardRtAnnotate match shape or null. */
+  function tokyuRtMatchDep(d){
+    if(!tokyuDepIsTokyu(d)) return null;
+    var stopWanted = d._aiOriginName ||
+      (d.stop ? stopNameFor(d.stop) : stopName());
+    if(!stopWanted) return null;
+    stopWanted = tokyuOfficialStopName(stopWanted);
+    var route = tokyuRouteQuery(d.route);
+    tokyuRtFetch(stopWanted, route);
+    var st = tokyuRtState(stopWanted, route);
+    if(!st.entries || Date.now() - st.at > 120000) return null;
+    var seq = null, bi = 0;
+    try {
+      seq = seqForDep(d);
+      if(seq) bi = Math.max(0, boardingIndex(d, seq));
+    } catch(e){}
+    var now = new Date();
+    var nowMins = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
+    var best = null, bestScore = 999, ambiguous = false;
+    st.entries.forEach(function(e){
+      if(tokyuRouteComponents(e.route).indexOf(route) < 0 ||
+         e.turnaround || e.final) return;
+      if(!tokyuEntryDestOk(e, stopWanted, d.dest, route)) return;
+      var pred = nowMins + e.wait;
+      var delay = relayMinDiff(Math.round(pred), d.mins);
+      if(delay < -4 || delay > 45) return;
+      var score = Math.abs(delay);
+      if(score < bestScore - 2){
+        best = { e: e, pred: pred, delay: delay };
+        bestScore = score;
+        ambiguous = false;
+      } else if(score <= bestScore + 2 && best &&
+                Math.abs(e.wait - best.e.wait) > 2){
+        ambiguous = true;
+      }
+    });
+    if(!best || ambiguous) return null;
+    /* How many buses this stop's approach list places the
+       same distance away for this destination — the claim
+       cap boardRtAnnotate uses so one bus cannot stamp two
+       departures (see tokyuApproachBusesFor). */
+    var count = 0;
+    st.entries.forEach(function(e2){
+      if(tokyuRouteComponents(e2.route).indexOf(route) < 0 ||
+         e2.turnaround || e2.final || e2.away !== best.e.away) return;
+      if(tokyuEntryDestOk(e2, stopWanted, d.dest, route)) count++;
+    });
+    var passedIdx = tokyuPassedIdx(bi, best.e);
+    return {
+      delay: Math.max(0, Math.min(59, best.delay)),
+      expMins: Math.round(best.pred),
+      bi: bi,
+      pos: null,
+      passedIdx: passedIdx,
+      /* The marker counts to the next stop, so the bus has
+         passed one stop more than it says (tokyuPassedIdx);
+         a bus waiting at its origin names the origin. */
+      passedName: best.e.arrived ? stopWanted
+        : (passedIdx === 0 && bi - best.e.away === 0 && seq && seq.names[0]
+            ? seq.names[0]
+            : (best.e.away + 1) + "個前の停留所"),
+      arrived: !!best.e.arrived,
+      note: best.e.arrived ? "乗車停留所に到着済み" : null,
+      score: bestScore, count: Math.max(1, count), stopWanted: stopWanted
+    };
+  }
   /* The realtime-only operator key of one departure (ride
      monitor), or null when its position may be estimated. */
   function rtOnlyDepKey(d){
@@ -32443,12 +34297,14 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     if(d.op){
       if(["toei", "yokocity", "city", "seibu", "keio"].indexOf(d.op) >= 0) return d.op;
       if(d.op === "odakyu") return "odakyu";
+      if(d.op === "tokyu") return "tokyu";
       return null;
     }
     var oi = null;
     try { oi = opInfoForDep(d); } catch(e){}
     if(oi && ["toei", "yokocity", "city", "seibu", "keio"].indexOf(oi.key) >= 0) return oi.key;
     if(oi && oi.key === "odakyu") return "odakyu";
+    if(tokyuDepIsTokyu(d)) return "tokyu";
     if(toeiRtIsToeiRoute(d.route) && (!oi || oi.key === "default")) return "toei";
     return null;
   }
@@ -32903,7 +34759,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
            diagram showed 0台を実位置で表示中 forever (audit
            2026-12-12, Shibu66). */
         cands.push({ origin: origin, dest: d.dest, bi: bi, seq: seq, sib: !isMain,
-          op: d.op || null,
+          op: d.op || null, route: d.route || null,
           tripId: d.tripId || relayTripIdLookup(d.route, dia, origin, d.dest) });
       });
     });
@@ -33042,9 +34898,15 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     }
     var lastKnown = -1;
     for(var i = names.length - 1; i >= 0; i--){ if(seq.offs[i] != null){ lastKnown = i; break; } }
+    /* This bus's own operator when the candidate carries it (joint
+       routes like Ta83 alternate companies trip by trip): the detail
+       names 東急バス便 / 川崎市バス便 for THIS bus, not the joint pair. */
+    var busOp = b.op ? opInfoForDep({ op: b.op, route: R.route }) : null;
     return {
       key: R.key + "|" + b.origin + "|" + b.dest,
-      route: R.route, cls: R.cls, opName: R.opName || "", opKey: R.opKey || "", routeKey: R.key,
+      route: R.route, cls: R.cls,
+      opName: busOp ? (busOp.name + (R.route === "た83" ? "便" : "")) : (R.opName || ""),
+      opKey: busOp ? busOp.key : (R.opKey || ""), routeKey: R.key,
       isMain: !!isMain, dest: b.dest, origin: b.origin,
       originName: names[0], seqNames: names, seqOffs: seq.offs,
       dpos: dpos, atStop: atStop,
@@ -33272,9 +35134,12 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     if(det.atTerm) nextHtml = "終点です";
     else if(det.nextName) nextHtml = "<strong>" + esc(det.nextName) + "</strong>" + (det.nextTime != null ? "（" + rmapFmtMins(det.nextTime) + " 着予定）" : "");
     else nextHtml = "—";
+    var detOpName = det.opName;
+    if(det.rt && det.rt.opName && detOpName && detOpName.indexOf("・") >= 0)
+      detOpName = det.rt.opName + (det.route === "た83" ? "便" : "");
     var h = '<div class="rmap-bd-head"><span class="route-badge ' + esc(det.cls) + '">' + esc(det.route) + '</span>' +
       '<span class="rmap-bd-title">' + esc(det.route) + '</span>' +
-      (det.opName ? '<span class="rmap-bd-op">' + esc(det.opName) + '</span>' : '') +
+      (detOpName ? '<span class="rmap-bd-op">' + esc(detOpName) + '</span>' : '') +
       (det.isMain ? '' : '<span class="rmap-bd-shared">同じ区間を走行中</span>') +
       '<button type="button" class="rmap-bd-close" data-rmapbusclose="1" aria-label="バスの詳細を閉じる">✕</button></div>';
     h += '<div class="rmap-bd-rows">' +
