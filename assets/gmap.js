@@ -108,6 +108,12 @@
   var ROUTES = mapPatterns((window.ODAKYU_GTFS_ROUTES || []).concat(window.TOEI_GTFS_ROUTES || []).concat(window.CATALOG_GTFS_ROUTES || []));
   var SHAPES = Object.assign({}, window.ROUTE_SHAPES || {}, window.CATALOG_SHAPES || {});
   function opName(r){ return r[6] || "小田急バス"; }
+  /* Ta83 is jointly operated (Tokyu Bus / Kawasaki City Bus,
+     alternating trips): say 共同運行 wherever the pair is shown. */
+  function opDisp(r){
+    var op = opName(r);
+    return (r[1] === "た83" && op.indexOf("・") >= 0) ? op + " 共同運行" : op;
+  }
   /* 蔵敷 operator split (user requests 2026-12-13): pattern rows spell
      the stop 蔵敷 / 蔵敷（宮前区） / 蔵敷［浄水場通り］; the list and
      detail show 蔵敷（市バス） / 蔵敷（小田急バス） (Tokyu's 鷺31
@@ -257,7 +263,7 @@
           return '<button type="button" class="gmap-route-btn" data-gmaproute="' + esc(r[0]) + '">' +
             (r[1] ? '<span class="route-badge ' + (HACHI_CLS[r[1]] || (r[1] === "あかいくつ" ? "rAKAI" : (opName(r).indexOf("横浜市営") >= 0 ? "rYOKO" : "rS01"))) + '">' + esc(r[1]) + "</span>" : "") +
             '<span class="gmap-route-main"><span class="gmap-route-name">' + esc(r[2]) + "</span>" +
-            '<span class="gmap-route-sub">' + esc(opName(r)) + " ・ 停留所 " + r[5].length + "か所" + (r[3] ? " ・ 新百合ヶ丘駅を通ります" : "") + "</span></span>" +
+            '<span class="gmap-route-sub">' + esc(opDisp(r)) + " ・ 停留所 " + r[5].length + "か所" + (r[3] ? " ・ 新百合ヶ丘駅を通ります" : "") + "</span></span>" +
             '<span class="gmap-route-arrow">›</span></button>';
         }).join("");
       }
@@ -280,7 +286,7 @@
     det.innerHTML =
       '<div class="pmap-detail-kana">' + (i + 1) + " / " + state.route[5].length + " 番目の停留所</div>" +
       '<div class="pmap-detail-name">' + esc(dispStopName(state.route, s[0])) + "</div>" +
-      '<div class="pmap-detail-meta">' + esc(opName(state.route)) + " " + esc(label(state.route)) + "<br>緯度 " + s[1].toFixed(5) + " / 経度 " + s[2].toFixed(5) + "</div>" +
+      '<div class="pmap-detail-meta">' + esc(opDisp(state.route)) + " " + esc(label(state.route)) + "<br>緯度 " + s[1].toFixed(5) + " / 経度 " + s[2].toFixed(5) + "</div>" +
       (openUrl ? '<div class="pmap-detail-links"><a class="pmap-link-open" href="' + esc(openUrl) + '" target="_blank" rel="noopener">Googleマップで開く</a></div>' : "");
     det.style.display = "";
   }
@@ -524,7 +530,7 @@
     var nextHtml = b.atTerm ? "終点です" : (b.nextName ? "<strong>" + esc(b.nextName) + "</strong>" + (b.nextTime != null ? "（" + fmtMins(b.nextTime) + " 着予定）" : "") : "—");
     var h = '<div class="rmap-bd-head"><span class="route-badge ' + esc(b.cls || "") + '">' + esc(b.route) + '</span>' +
       '<span class="rmap-bd-title">' + esc(b.route) + '</span>' +
-      '<span class="rmap-bd-op">' + esc(b.opName || opName(state.route)) + '</span>' +
+      '<span class="rmap-bd-op">' + esc(b.opName || opDisp(state.route)) + '</span>' +
       (opp ? '<span class="rmap-bd-shared">反対方向</span>' : '') +
       '<button type="button" class="rmap-bd-close" data-gmapbusclose="1" aria-label="バスの詳細を閉じる">✕</button></div>';
     h += '<div class="rmap-bd-rows">' +
@@ -864,7 +870,7 @@
         else if(est.buses.length) estNote += " ・ 運行中 " + est.buses.length + "台（推定）";
       }
     }
-    if(sub) sub.textContent = opName(r) + " ・ 停留所 " + r[5].length + "か所" + (hasShape ? " ・ 線は道路に沿って引いています（計算できなかった区間は直線です）" : " ・ 停留所を順番に直線で結んでいます") + estNote;
+    if(sub) sub.textContent = opDisp(r) + " ・ 停留所 " + r[5].length + "か所" + (hasShape ? " ・ 線は道路に沿って引いています（計算できなかった区間は直線です）" : " ・ 停留所を順番に直線で結んでいます") + estNote;
     state.sel = -1;
     /* Visible bus points for BOTH directions, in panel order
        (this direction first, then the opposite), honouring the
