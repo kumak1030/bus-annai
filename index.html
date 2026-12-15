@@ -2594,6 +2594,74 @@
   .map-wait-cancel:active{transform:scale(.98)}
   /* All-routes map: determinate bar under the status line while
      bus positions are being estimated (patterns scanned). */
+  /* FAV-ALARM-START (main app + public web edition, user
+     request 2026-12-15) — favourite bus stops pinned on
+     the first screen + the ride monitor's alighting alarm
+     (user request 2026-12-15). The DOM for both is built by the
+     marked JS module; the only static markup is the notify-mode
+     row in the settings bar, also marked. */
+  .fav-bar{margin:0 0 10px;border:1px solid var(--line2);background:var(--panel2);border-radius:12px;padding:7px 10px 8px;text-align:left}
+  /* Below AIに聞く on the first screen; hidden while the AI
+     results fill the screen so they keep the whole height. */
+  html.ai-full #favBar{display:none !important}
+  .fav-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+  .fav-title{font-size:12.5px;font-weight:900;color:var(--amber);letter-spacing:.03em;line-height:1.3}
+  .fav-hint{font-size:10px;font-weight:700;color:var(--muted)}
+  .fav-empty{margin:3px 0 0;font-size:11.5px;line-height:1.45;color:var(--muted)}
+  .fav-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  .fav-item{display:inline-flex;align-items:stretch;border:1px solid var(--amber);border-radius:999px;overflow:hidden;background:var(--panel)}
+  .fav-chip{appearance:none;border:0;background:transparent;color:var(--text);font-family:inherit;font-size:12.5px;font-weight:900;padding:6px 2px 6px 10px;cursor:pointer;min-height:34px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  .fav-del{appearance:none;border:0;background:transparent;color:var(--muted);font-family:inherit;font-size:11px;font-weight:900;padding:6px 9px 6px 4px;cursor:pointer;min-height:34px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  .fav-chip:active,.fav-del:active{opacity:.6}
+  .station-side{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .fav-toggle{appearance:none;border:1px solid var(--line2);background:var(--panel2);color:var(--muted);border-radius:999px;padding:6px 12px;font-family:inherit;font-size:12.5px;font-weight:900;cursor:pointer;min-height:36px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;white-space:nowrap}
+  .fav-toggle.on{border-color:var(--amber);background:var(--amber-fill);color:#111}
+  .settings-row.settings-row-wide{grid-template-columns:minmax(0,1fr);row-gap:6px}
+  .settings-row-wide .settings-seg{width:100%;min-width:0}
+  .settings-row-wide .settings-label{white-space:normal;overflow:visible}
+  .settings-row-wide .settings-btn{min-width:0;padding-left:2px;padding-right:2px}
+  .settings-label small{display:block;font-size:10.5px;font-weight:700;color:var(--muted);margin-top:1px}
+  .rm-alight.on .rm-voice-btn{border-color:#f6c90e;background:#2a2305;color:#ffe27a}
+  /* The alarm bar reuses .rm-voice styling but is not voice UI:
+     keep it visible while the voice-recognition UI is off. */
+  html[data-voice-ui="off"] .ride-monitor .rm-voice.rm-alight{display:flex !important}
+  .rm-alight-banner{flex:none;display:flex;align-items:center;gap:10px;padding:10px 12px;background:#7a4d00;color:#fff;font-size:15px;font-weight:900;line-height:1.45;border-bottom:2px solid #ffc61a}
+  .rm-alight-banner.final{background:#b3001b;border-bottom-color:#fff;animation:alightPulse 1s ease-in-out infinite alternate}
+  .rm-alight-banner span{flex:1 1 auto;min-width:0}
+  .rm-alight-banner button{flex:none;appearance:none;border:2px solid #fff;background:transparent;color:#fff;border-radius:999px;padding:7px 16px;font-family:inherit;font-size:13px;font-weight:900;cursor:pointer;min-height:40px;touch-action:manipulation}
+  @keyframes alightPulse{from{filter:brightness(1)}to{filter:brightness(1.45)}}
+  @media (prefers-reduced-motion: reduce){.rm-alight-banner.final{animation:none}}
+  .rm-stop.is-alight .rm-sname-ja{color:#ffe27a}
+  .rm-stop .rm-tag-alight{background:#ffc61a;color:#111;margin-left:6px}
+  .alight-picker{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.66);display:flex;align-items:flex-end;justify-content:center}
+  .alight-sheet{width:min(560px,100%);max-height:82dvh;display:flex;flex-direction:column;background:#14161c;color:#fff;border-radius:18px 18px 0 0;border:1px solid #3a3f4a;border-bottom:0;padding:14px 14px calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .alight-sheet-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .alight-sheet-title{font-size:17px;font-weight:900}
+  .alight-sheet-close{appearance:none;border:1px solid #555;background:#1a1a1a;color:#fff;border-radius:999px;padding:7px 13px;font-family:inherit;font-size:12.5px;font-weight:900;cursor:pointer;min-height:38px;touch-action:manipulation}
+  .alight-sheet-note{margin:7px 0 10px;font-size:12px;line-height:1.6;color:#c8cdd6}
+  .alight-list{overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:6px;min-height:0}
+  .alight-row{appearance:none;display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid #3a3f4a;background:#1d2027;color:#fff;border-radius:11px;padding:11px 13px;font-family:inherit;cursor:pointer;min-height:48px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  .alight-row:disabled{opacity:.38;cursor:default}
+  .alight-row.sel{border-color:#ffc61a;background:#2a2305}
+  .alight-row-name{flex:1 1 auto;min-width:0;font-size:15px;font-weight:900;line-height:1.35}
+  .alight-row-name small{margin-left:7px;font-size:10.5px;font-weight:900;color:#ffc61a}
+  .alight-row-time{flex:none;font-size:13px;font-weight:700;color:#c8cdd6}
+  .alight-row-sel{flex:none;font-size:11px;font-weight:900;color:#111;background:#ffc61a;border-radius:999px;padding:3px 9px}
+  .alight-clear-btn{appearance:none;margin-top:10px;border:1px solid #b3001b;background:transparent;color:#ff8fa0;border-radius:999px;padding:10px;font-family:inherit;font-size:13.5px;font-weight:900;cursor:pointer;min-height:46px;touch-action:manipulation}
+  /* Vibration test row in settings + full-screen flash. iOS has
+     no navigator.vibrate, so the alarm also flashes the screen
+     edge (and uses the iOS switch haptic, see the early wire);
+     the flash is the visible fallback that always fires. */
+  .alight-test-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:7px}
+  .alight-test-btn{appearance:none;border:1px solid var(--line2);background:var(--panel2);color:var(--text);border-radius:999px;padding:7px 14px;font-family:inherit;font-size:12.5px;font-weight:900;cursor:pointer;min-height:38px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;white-space:nowrap}
+  .alight-test-btn:active{opacity:.6}
+  .alight-test-msg{flex:1 1 180px;min-width:0;font-size:11.5px;font-weight:700;line-height:1.5;color:var(--muted)}
+  .alight-flash{position:fixed;inset:0;z-index:400;pointer-events:none;opacity:0;background:rgba(255,198,26,.20);box-shadow:inset 0 0 0 6px #ffc61a,inset 0 0 64px rgba(255,198,26,.55)}
+  .alight-flash.final{background:rgba(255,45,45,.22);box-shadow:inset 0 0 0 7px #ff2d2d,inset 0 0 72px rgba(255,45,45,.6)}
+  .alight-flash.show{animation:alightFlashPulse .45s ease-in-out 4}
+  .alight-flash.show.final{animation-duration:.4s;animation-iteration-count:6}
+  @keyframes alightFlashPulse{0%,100%{opacity:0}50%{opacity:1}}
+  /* FAV-ALARM-END */
   /* ===== Settings (user request 2026-12-15): display mode
      (dark / white light) and voice-recognition UI on/off, at
      the very bottom of the first screen. Choices persist in
@@ -3414,7 +3482,7 @@
       <span class="area-chip" style="--ac:#f472b6">南観光交通</span>
     </div>
     <p class="ai-areas-note">対応社局でも非対応の停留所･系統があります</p>
-    <p style="margin:10px 2px 0;font-size:11.5px"><a href="privacy.html" style="color:var(--muted);text-decoration:underline">プライバシーポリシー</a><a href="about.html" style="color:var(--muted);text-decoration:underline;margin-left:10px">運営者情報・お問い合わせ</a><span style="color:var(--muted);margin-left:10px">バージョン 2026.12.15 14:58</span></p>
+    <p style="margin:10px 2px 0;font-size:11.5px"><a href="privacy.html" style="color:var(--muted);text-decoration:underline">プライバシーポリシー</a><a href="about.html" style="color:var(--muted);text-decoration:underline;margin-left:10px">運営者情報・お問い合わせ</a><span style="color:var(--muted);margin-left:10px">バージョン 2026.12.15 15:54</span></p>
   </div>
 
   <div id="settingsBar" aria-label="設定">
@@ -3436,6 +3504,21 @@
         <button type="button" class="settings-btn active" id="voiceUiOffBtn" aria-pressed="true">オフ</button>
       </div>
     </div>
+    <!-- FAV-ALARM-START (main app + public web edition) -->
+    <div class="settings-row settings-row-wide">
+      <div class="settings-label">降車アラームの知らせ方<small id="alightModeNote">iPhoneは通常の振動に未対応のため、触覚フィードバックと画面の点滅で知らせます。画面表示は常に出ます</small></div>
+      <div class="settings-seg" role="group" aria-label="降車アラームの知らせ方">
+        <button type="button" class="settings-btn active" data-alight-mode="both" aria-pressed="true">音＋振動</button>
+        <button type="button" class="settings-btn" data-alight-mode="vibrate" aria-pressed="false">振動のみ</button>
+        <button type="button" class="settings-btn" data-alight-mode="sound" aria-pressed="false">音のみ</button>
+        <button type="button" class="settings-btn" data-alight-mode="screen" aria-pressed="false">画面のみ</button>
+      </div>
+      <div class="alight-test-row">
+        <button type="button" class="alight-test-btn" id="alightTestBtn">振動をテスト</button>
+        <span class="alight-test-msg" id="alightTestMsg" aria-live="polite"></span>
+      </div>
+    </div>
+    <!-- FAV-ALARM-END -->
   </div>
 
   <script id="settingsEarlyWire">
@@ -3497,6 +3580,176 @@
     wire("voiceUiOffBtn", function(s){ s.voiceUi = false; });
   })();
   </script>
+  <!-- FAV-ALARM-START (main app + public web edition) -->
+  <script id="alightModeEarlyWire">
+  /* Paint + wire the alighting-alarm notify mode the moment the
+     settings bar exists, like SETTINGS-EARLY-WIRE above; the main
+     script repaints and rewires with absolute values, so both
+     handlers firing is harmless. The choice persists on this
+     device (busBoard.alightAlarm.v1).
+     Vibration (user report 2026-12-15 「振動しないよ」, iPhone):
+     iOS Safari / WKWebView has NO navigator.vibrate at all, so
+     the old code silently did nothing there. The helpers below
+     are shared with the main script (window.alight*):
+       - Android etc.: navigator.vibrate(pattern) as before;
+       - iPhone/iPad (iOS 17.4+): toggling a hidden
+         <input type="checkbox" switch> makes iOS fire its
+         haptic tick; clicking its label repeatedly approximates
+         the pattern. It is a small tick, not a motor buzz;
+       - either way on iOS / unsupported devices the screen edge
+         flashes too, so 「振動のみ」 is never silent/invisible,
+         and on a device with no vibration path at all the main
+         script adds the beep as well.
+     The settings note says which path this device takes, and
+     「振動をテスト」 (plus picking 音＋振動 / 振動のみ) fires a
+     sample immediately so the rider can feel/check it here. */
+  (function(){
+    var KEY = "busBoard.alightAlarm.v1";
+    function load(){
+      try{
+        var m = (JSON.parse(localStorage.getItem(KEY) || "null") || {}).mode;
+        if(m === "vibrate" || m === "sound" || m === "screen") return m;
+      }catch(e){}
+      return "both";
+    }
+    function kind(){
+      if(typeof navigator !== "undefined" && typeof navigator.vibrate === "function") return "vibrate";
+      var ua = (typeof navigator !== "undefined" && navigator.userAgent) || "";
+      if(/iPhone|iPad|iPod/.test(ua)) return "ios-haptic";
+      if(/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) return "ios-haptic";
+      return "none";
+    }
+    var timers = [];
+    var hapticLabel = null;
+    function iosTick(){
+      try{
+        if(!hapticLabel){
+          hapticLabel = document.createElement("label");
+          hapticLabel.setAttribute("aria-hidden", "true");
+          hapticLabel.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0;pointer-events:none";
+          var input = document.createElement("input");
+          input.type = "checkbox";
+          input.setAttribute("switch", "");
+          input.tabIndex = -1;
+          hapticLabel.appendChild(input);
+          document.body.appendChild(hapticLabel);
+        }
+        hapticLabel.click();
+      }catch(e){}
+    }
+    function cancel(){
+      for(var i = 0; i < timers.length; i++) clearTimeout(timers[i]);
+      timers = [];
+      if(typeof navigator !== "undefined" && navigator.vibrate){
+        try{ navigator.vibrate(0); }catch(e){}
+      }
+      flashHide();
+    }
+    function vibratePattern(pattern){
+      var k = kind();
+      if(k === "vibrate"){
+        try{ return navigator.vibrate(pattern) !== false; }catch(e){ return false; }
+      }
+      if(k === "ios-haptic"){
+        /* Pattern is [on, off, on, ...] ms; tick at the start of
+           each on-segment and every 90ms through it, so a long
+           segment feels like a short buzz of ticks. */
+        var at = 0;
+        for(var i = 0; i < pattern.length; i++){
+          if(i % 2 === 0){
+            for(var t = 0; t < pattern[i]; t += 90){
+              (function(delay){
+                if(delay === 0) iosTick();
+                else timers.push(setTimeout(iosTick, delay));
+              })(at + t);
+            }
+          }
+          at += pattern[i];
+        }
+        return true;
+      }
+      return false;
+    }
+    var flashTimer = null;
+    function flashEl(){
+      var el = document.getElementById("alightFlash");
+      if(el) return el;
+      el = document.createElement("div");
+      el.id = "alightFlash";
+      el.className = "alight-flash";
+      el.setAttribute("aria-hidden", "true");
+      document.body.appendChild(el);
+      return el;
+    }
+    function flashHide(){
+      if(flashTimer){ clearTimeout(flashTimer); flashTimer = null; }
+      var el = document.getElementById("alightFlash");
+      if(el) el.className = "alight-flash";
+    }
+    function flash(final){
+      try{
+        var el = flashEl();
+        el.className = "alight-flash";
+        void el.offsetWidth; /* restart the animation */
+        el.className = "alight-flash show" + (final ? " final" : "");
+        if(flashTimer) clearTimeout(flashTimer);
+        flashTimer = setTimeout(flashHide, final ? 2600 : 2000);
+      }catch(e){}
+    }
+    window.alightVibrateKind = kind;
+    window.alightVibratePattern = vibratePattern;
+    window.alightVibrateCancel = cancel;
+    window.alightFlash = flash;
+    window.alightFlashHide = flashHide;
+    function noteText(){
+      var k = kind();
+      if(k === "vibrate") return "この端末は振動に対応しています。画面表示も常に出ます";
+      if(k === "ios-haptic") return "iPhoneは通常の振動に未対応のため、小さな触覚フィードバックと画面の点滅で知らせます（iOS 17.4以降）。画面表示も常に出ます";
+      return "この端末は振動に未対応です。「振動のみ」でも画面の点滅と音で代わりに知らせます";
+    }
+    function paint(m){
+      var btns = document.querySelectorAll("[data-alight-mode]");
+      for(var i = 0; i < btns.length; i++){
+        var on = btns[i].getAttribute("data-alight-mode") === m;
+        btns[i].classList.toggle("active", on);
+        btns[i].setAttribute("aria-pressed", on ? "true" : "false");
+      }
+      var note = document.getElementById("alightModeNote");
+      if(note) note.textContent = noteText();
+    }
+    function testPulse(withMsg){
+      var k = kind();
+      vibratePattern([200, 100, 200, 100, 400]);
+      if(k !== "vibrate") flash(true);
+      if(!withMsg) return;
+      var msg = document.getElementById("alightTestMsg");
+      if(!msg) return;
+      if(k === "vibrate") msg.textContent = "振動しましたか？降車アラームでも同じように振動します。";
+      else if(k === "ios-haptic") msg.textContent = "触覚フィードバックと画面の点滅を出しました。感じにくいときは「音＋振動」がおすすめです。";
+      else msg.textContent = "この端末は振動に未対応のため、画面の点滅と音で代わりに知らせます。";
+    }
+    paint(load());
+    var btns = document.querySelectorAll("[data-alight-mode]");
+    for(var i = 0; i < btns.length; i++){
+      btns[i].addEventListener("click", function(){
+        var m = this.getAttribute("data-alight-mode");
+        paint(m);
+        try{ localStorage.setItem(KEY, JSON.stringify({ mode: m })); }catch(e){}
+        /* Feel it right away when a vibration mode is picked, so
+           a device that cannot vibrate is obvious here, not on
+           the bus. (Only this early handler pulses; the main
+           script's handler just saves/paints, no double pulse.) */
+        if(m === "both" || m === "vibrate") testPulse(true);
+      });
+    }
+    var testBtn = document.getElementById("alightTestBtn");
+    if(testBtn && !testBtn.dataset.earlyWired){
+      testBtn.dataset.earlyWired = "1";
+      testBtn.addEventListener("click", function(){ testPulse(true); });
+    }
+  })();
+  </script>
+  <!-- FAV-ALARM-END -->
 
   <div class="clock-wrap" id="clockWrap" role="button" tabindex="0" aria-label="タップで次のバス表示へ移動" title="タップで次のバス表示へ">
     <div>
@@ -20078,6 +20331,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
   function endRide(){
     voiceStop();
     gpsStop();
+    /* FAV-ALARM-START */ alightAlarmReset(); /* FAV-ALARM-END */
     rideState = null;
     document.documentElement.classList.remove("ride-on");
     renderRideMonitor(false);
@@ -21374,6 +21628,359 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     wire("voiceUiOnBtn", function(s){ s.voiceUi = true; });
     wire("voiceUiOffBtn", function(s){ s.voiceUi = false; });
   })();
+  /* FAV-ALARM-START (main app + public web edition, user
+     request 2026-12-15) — favourite bus stops + alighting
+     alarm (user request 2026-12-15).
+     Favourites: the ☆ button beside the board's stop name
+     registers that stop; the first screen pins the registered
+     stops below the text search (AIに聞く, user request
+     2026-12-15) and one tap reopens the same
+     board (the picker tab for selector stops, aiOpenStop for
+     search-only board ids, aiOpenCustomStop for intermediate
+     stops). The list persists on this device
+     (busBoard.favorites.v1, like the settings).
+     Alighting alarm: in the ride monitor the rider picks the
+     stop to get off at; when the stop before it becomes the
+     next stop, and again when the alighting stop itself becomes
+     the next stop, a banner plus sound / vibration announce it.
+     The notify mode (both / vibrate only / sound only / screen
+     only) is chosen in the first-screen settings and persists.
+     iOS has no navigator.vibrate, so there the early wire's
+     switch-haptic + screen flash stand in (never silent).
+     (busBoard.alightAlarm.v1); the alarm itself is per-ride, in
+     memory only, and clears with the ride. The trigger reads
+     the same effective next-stop index the monitor displays
+     (timetable / realtime / voice / GPS / manual step-back), so
+     it fires on whichever source is driving the screen. */
+  var FAV_KEY = "busBoard.favorites.v1";
+  var ALIGHT_MODE_KEY = "busBoard.alightAlarm.v1";
+  function favLoad(){
+    try{
+      var a = JSON.parse(localStorage.getItem(FAV_KEY) || "[]");
+      return Array.isArray(a) ? a.filter(function(f){ return f && (f.id || f.name) && f.label; }) : [];
+    }catch(e){ return []; }
+  }
+  function favSave(list){ try{ localStorage.setItem(FAV_KEY, JSON.stringify(list)); }catch(e){} }
+  function favKeyOf(f){ return f.id ? "id:" + f.id : "name:" + f.name; }
+  function favCurrent(){
+    if(currentStop === "none") return null;
+    if(currentStop === "custom"){
+      if(!customStopName) return null;
+      return { name: customStopName, label: customStopName };
+    }
+    var label = stopName();
+    if(currentStop === "shinyuri") label = "新百合ヶ丘駅（2・7番）";
+    else if(currentStop === "shinyuri-all") label = "新百合ヶ丘駅（全系統）";
+    return { id: currentStop, label: label };
+  }
+  function favIsCurrent(){
+    var cur = favCurrent();
+    if(!cur) return false;
+    var k = favKeyOf(cur);
+    return favLoad().some(function(f){ return favKeyOf(f) === k; });
+  }
+  function renderFavBar(){
+    var bar = document.getElementById("favBar");
+    if(!bar) return;
+    var list = favLoad();
+    var html = '<div class="fav-head"><span class="fav-title">★ お気に入り</span>' +
+      (list.length ? '<span class="fav-hint">タップで時刻表へ ・ ✕で解除</span>' : '') + '</div>';
+    if(!list.length){
+      html += '<p class="fav-empty">時刻表画面の「☆ お気に入り」で登録できます。</p>';
+    } else {
+      html += '<div class="fav-list">' + list.map(function(f, i){
+        return '<span class="fav-item"><button type="button" class="fav-chip" data-fav-open="' + i + '" aria-label="' + esc(f.label) + 'の時刻表を開く">★ ' + esc(f.label) + '</button>' +
+          '<button type="button" class="fav-del" data-fav-del="' + i + '" aria-label="' + esc(f.label) + 'をお気に入りから外す">✕</button></span>';
+      }).join("") + '</div>';
+    }
+    bar.innerHTML = html;
+  }
+  function syncFavToggle(){
+    var btn = document.getElementById("favToggleBtn");
+    if(!btn) return;
+    var cur = favCurrent();
+    btn.style.display = cur ? "" : "none";
+    var on = !!cur && favIsCurrent();
+    btn.classList.toggle("on", on);
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+    btn.textContent = on ? "★ お気に入り登録済み" : "☆ お気に入り";
+    btn.setAttribute("aria-label", cur
+      ? (on ? cur.label + "をお気に入りから外す" : cur.label + "をお気に入りに登録")
+      : "このバス停をお気に入りに登録");
+  }
+  function favOpen(f){
+    if(!f) return;
+    if(f.name){ aiOpenCustomStop(f.name); return; }
+    if(f.id === "shinyuri-all"){ aiOpenStop("shinyuri-all"); return; }
+    var tab = document.querySelector('#stopFilters .plat-tab[data-stop="' + f.id + '"]');
+    if(tab){ tab.click(); return; }
+    aiOpenStop(f.id);
+    /* A board id aiOpenStop does not know (a GTFS-registered
+       origin, say) leaves the picker up; the same stop still
+       opens by name as a custom board. */
+    if(currentStop === "none" && f.label) aiOpenCustomStop(f.label);
+  }
+  function alightMode(){
+    try{
+      var m = (JSON.parse(localStorage.getItem(ALIGHT_MODE_KEY) || "null") || {}).mode;
+      if(m === "vibrate" || m === "sound" || m === "screen") return m;
+    }catch(e){}
+    return "both";
+  }
+  function alightModeSave(m){
+    try{ localStorage.setItem(ALIGHT_MODE_KEY, JSON.stringify({ mode: m })); }catch(e){}
+  }
+  function paintAlightModeBtns(){
+    var m = alightMode();
+    var btns = document.querySelectorAll("[data-alight-mode]");
+    for(var i = 0; i < btns.length; i++){
+      var on = btns[i].getAttribute("data-alight-mode") === m;
+      btns[i].classList.toggle("active", on);
+      btns[i].setAttribute("aria-pressed", on ? "true" : "false");
+    }
+  }
+  var alightCtx = null;
+  function alightAudioReady(){
+    /* Created / resumed inside a tap (opening the picker,
+       picking the stop) so the later beeps are not silenced
+       by the browser's autoplay rules. */
+    try{
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if(!AC) return null;
+      if(!alightCtx) alightCtx = new AC();
+      if(alightCtx.state === "suspended") alightCtx.resume();
+      return alightCtx;
+    }catch(e){ return null; }
+  }
+  function alightBeep(times){
+    var ctx = alightAudioReady();
+    if(!ctx) return;
+    try{
+      var t0 = ctx.currentTime + 0.02;
+      for(var i = 0; i < times; i++){
+        var osc = ctx.createOscillator(), g = ctx.createGain();
+        osc.type = "sine"; osc.frequency.value = 1318.5;
+        osc.connect(g); g.connect(ctx.destination);
+        var s = t0 + i * 0.32;
+        g.gain.setValueAtTime(0.0001, s);
+        g.gain.exponentialRampToValueAtTime(0.25, s + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, s + 0.24);
+        osc.start(s); osc.stop(s + 0.3);
+      }
+    }catch(e){}
+  }
+  function alightNotify(kind){
+    /* iOS has no navigator.vibrate (user report 2026-12-15):
+       window.alightVibratePattern (early wire) uses the iOS
+       switch haptic there, and the screen flash fires whenever
+       real vibration is unavailable, so 「振動のみ」 never ends
+       up silent. A device with no vibration path at all also
+       gets the beep even in 振動のみ mode. */
+    var m = alightMode();
+    var pattern = kind === "final" ? [300, 120, 300, 120, 500] : [200, 100, 200];
+    var vibKind = window.alightVibrateKind ? window.alightVibrateKind()
+      : (navigator.vibrate ? "vibrate" : "none");
+    if(m === "both" || m === "sound") alightBeep(kind === "final" ? 3 : 2);
+    if(m === "both" || m === "vibrate"){
+      if(window.alightVibratePattern) window.alightVibratePattern(pattern);
+      else if(navigator.vibrate){ try{ navigator.vibrate(pattern); }catch(e){} }
+      if(vibKind !== "vibrate" && window.alightFlash) window.alightFlash(kind === "final");
+      if(vibKind === "none" && m === "vibrate") alightBeep(kind === "final" ? 3 : 2);
+    }
+    if(m === "screen" && window.alightFlash) window.alightFlash(kind === "final");
+  }
+  function alightPickerEl(){
+    var el = document.getElementById("alightPicker");
+    if(el) return el;
+    el = document.createElement("div");
+    el.id = "alightPicker";
+    el.className = "alight-picker";
+    el.style.display = "none";
+    el.setAttribute("role", "dialog");
+    el.setAttribute("aria-modal", "true");
+    el.setAttribute("aria-label", "降りる停留所を選ぶ");
+    document.body.appendChild(el);
+    return el;
+  }
+  function alightPickerClose(){
+    var el = document.getElementById("alightPicker");
+    if(el) el.style.display = "none";
+  }
+  function alightPickerOpen(){
+    if(!rideState) return;
+    alightAudioReady();
+    var seq = rideState.seq, bi = rideState.bi, last = seq.names.length - 1;
+    var eff = rideState.alightEffNext;
+    var rows = "";
+    for(var j = bi + 1; j <= last; j++){
+      var passed = eff != null && eff >= 0 && j < eff;
+      var sel = rideState.alightIdx === j;
+      var t = seq.offs[j] == null ? "" : fmtMins(Math.round(rideState.dep.mins + seq.offs[j] - seq.offs[bi]));
+      rows += '<button type="button" class="alight-row' + (sel ? " sel" : "") + '" data-alight-pick="' + j + '"' + (passed ? " disabled" : "") + '>' +
+        '<span class="alight-row-name">' + esc(seq.names[j]) + (j === last ? '<small>終点</small>' : '') + '</span>' +
+        '<span class="alight-row-time mono">' + t + '</span>' +
+        (sel ? '<span class="alight-row-sel">設定中</span>' : '') + '</button>';
+    }
+    var el = alightPickerEl();
+    el.innerHTML = '<div class="alight-sheet"><div class="alight-sheet-head">' +
+      '<div class="alight-sheet-title">降りる停留所は？</div>' +
+      '<button type="button" class="alight-sheet-close" data-alight-close="1" aria-label="閉じる">✕ 閉じる</button></div>' +
+      '<p class="alight-sheet-note">選んだ停留所の1つ前と、つぎがその停留所になったときに知らせます。知らせ方は最初の画面の設定で変えられます。iPhoneでは触覚フィードバックと画面の点滅で知らせます。</p>' +
+      '<div class="alight-list">' + rows + '</div>' +
+      (rideState.alightIdx != null ? '<button type="button" class="alight-clear-btn" data-alight-clear="1">降車アラームを解除する</button>' : '') +
+      '</div>';
+    el.style.display = "";
+    var selEl = el.querySelector(".alight-row.sel");
+    if(selEl) selEl.scrollIntoView({ block: "center" });
+  }
+  function alightPick(j){
+    if(!rideState) return;
+    rideState.alightIdx = j;
+    rideState.alightStage = 0;
+    rideState.alightAck = false;
+    rideState.alightFiredAt = 0;
+    alightAudioReady();
+    var pickMode = alightMode();
+    if((pickMode === "both" || pickMode === "vibrate") && window.alightVibratePattern){
+      window.alightVibratePattern([80]);
+    }
+    alightPickerClose();
+    renderRideMonitor(true);
+  }
+  function alightClear(){
+    if(rideState){
+      rideState.alightIdx = null;
+      rideState.alightStage = 0;
+      rideState.alightAck = false;
+    }
+    alightPickerClose();
+    if(window.alightVibrateCancel) window.alightVibrateCancel();
+    else if(navigator.vibrate){ try{ navigator.vibrate(0); }catch(e){} }
+  }
+  function alightAlarmReset(){
+    alightPickerClose();
+    if(window.alightVibrateCancel) window.alightVibrateCancel();
+    else if(navigator.vibrate){ try{ navigator.vibrate(0); }catch(e){} }
+  }
+  /* The alarm bar + banner, built by renderRideMonitor on every
+     tick; the trigger side effects live here too, guarded by
+     alightStage so each stage fires once (the final stage then
+     repeats every 4 seconds for up to 30 seconds until 止める).
+     effNext is the monitor's effective next-stop index, or -2
+     while the rider is still waiting to board. */
+  function alightAlarmHtml(seq, bi, last, effNext, isPreBoard, isBefore){
+    if(!rideState) return "";
+    rideState.alightEffNext = effNext;
+    var idx = rideState.alightIdx;
+    var banner = "";
+    if(idx != null && effNext >= 0 && !rideState.alightAck){
+      var stage = rideState.alightStage || 0;
+      if(stage < 1 && effNext === idx - 1){
+        rideState.alightStage = 1;
+        alightNotify("pre");
+      } else if(stage < 2 && effNext >= idx){
+        rideState.alightStage = 2;
+        rideState.alightFiredAt = Date.now();
+        rideState.alightLastBeep = Date.now();
+        alightNotify("final");
+      } else if(stage === 2 && Date.now() - (rideState.alightFiredAt || 0) < 30000 &&
+                Date.now() - (rideState.alightLastBeep || 0) >= 4000){
+        rideState.alightLastBeep = Date.now();
+        alightNotify("final");
+      }
+      stage = rideState.alightStage || 0;
+      if(stage === 1 && effNext === idx - 1){
+        banner = '<div class="rm-alight-banner pre" role="alert"><span>まもなく降車：<b>' + esc(seq.names[idx]) + '</b> は次の次です</span>' +
+          '<button type="button" data-alight-stop="1">止める</button></div>';
+      } else if(stage === 2 && effNext >= idx){
+        banner = '<div class="rm-alight-banner final" role="alert"><span>' +
+          (effNext > idx
+            ? '降車停留所 <b>' + esc(seq.names[idx]) + '</b> を過ぎました'
+            : 'つぎは降車：<b>' + esc(seq.names[idx]) + '</b> です。降りる準備をしてください') +
+          '</span><button type="button" data-alight-stop="1">止める</button></div>';
+      }
+    }
+    var modeNow = alightMode();
+    var vibKindNow = window.alightVibrateKind ? window.alightVibrateKind() : "vibrate";
+    var modeLabel = { both: "音＋振動", vibrate: "振動のみ", sound: "音のみ", screen: "画面のみ" }[modeNow];
+    if(vibKindNow === "ios-haptic" && modeNow === "vibrate") modeLabel = "振動のみ（触覚＋点滅）";
+    else if(vibKindNow === "ios-haptic" && modeNow === "both") modeLabel = "音＋触覚＋点滅";
+    else if(vibKindNow === "none" && modeNow === "vibrate") modeLabel = "振動のみ→点滅＋音";
+    else if(vibKindNow === "none" && modeNow === "both") modeLabel = "音＋点滅";
+    var msg;
+    if(idx == null){
+      msg = "降りる停留所を選ぶと、手前で知らせます（" + modeLabel + "）";
+    } else {
+      var remainStops = effNext >= 0 ? Math.max(0, idx - effNext + 1) : idx - bi;
+      msg = esc(seq.names[idx]) + " で降車 ・ あと " + remainStops + " 停留所（" + modeLabel + "）";
+    }
+    return '<div class="rm-voice rm-alight' + (idx != null ? ' on' : '') + '">' +
+      '<button type="button" class="rm-voice-btn" data-alight-btn="1" aria-pressed="' + (idx != null ? 'true' : 'false') + '">' +
+      (idx != null ? '降車アラーム ON' : '降車アラーム') + '</button>' +
+      '<span class="rm-voice-msg">' + msg + '</span></div>' + banner;
+  }
+  (function(){
+    var stopBar = document.getElementById("stopBar");
+    /* Pinned right below AIに聞く (user request 2026-12-15),
+       above the stop-picker tabs. */
+    var anchor = document.getElementById("aiBar") ||
+      (stopBar ? stopBar.querySelector(".stop-ask") : null);
+    if(stopBar && anchor && anchor.parentNode === stopBar){
+      var bar = document.createElement("div");
+      bar.id = "favBar";
+      bar.className = "fav-bar";
+      bar.setAttribute("aria-label", "お気に入りのバス停");
+      anchor.parentNode.insertBefore(bar, anchor.nextSibling);
+      bar.addEventListener("click", function(e){
+        var del = e.target.closest ? e.target.closest("[data-fav-del]") : null;
+        var open = e.target.closest ? e.target.closest("[data-fav-open]") : null;
+        var list = favLoad();
+        if(del){
+          list.splice(parseInt(del.getAttribute("data-fav-del"), 10), 1);
+          favSave(list);
+          renderFavBar();
+          syncFavToggle();
+          return;
+        }
+        if(open) favOpen(list[parseInt(open.getAttribute("data-fav-open"), 10)]);
+      });
+      renderFavBar();
+    }
+    var chip = document.getElementById("stationChip");
+    if(chip && chip.parentNode){
+      var side = document.createElement("div");
+      side.className = "station-side";
+      chip.parentNode.insertBefore(side, chip);
+      side.appendChild(chip);
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.id = "favToggleBtn";
+      btn.className = "fav-toggle";
+      btn.textContent = "☆ お気に入り";
+      btn.addEventListener("click", function(){
+        var cur = favCurrent();
+        if(!cur) return;
+        var list = favLoad(), k = favKeyOf(cur), at = -1;
+        for(var i = 0; i < list.length; i++) if(favKeyOf(list[i]) === k) at = i;
+        if(at >= 0) list.splice(at, 1);
+        else list.push(cur);
+        favSave(list);
+        renderFavBar();
+        syncFavToggle();
+      });
+      side.appendChild(btn);
+      syncFavToggle();
+    }
+    paintAlightModeBtns();
+    var modeBtns = document.querySelectorAll("[data-alight-mode]");
+    for(var mi = 0; mi < modeBtns.length; mi++){
+      modeBtns[mi].addEventListener("click", function(){
+        alightModeSave(this.getAttribute("data-alight-mode"));
+        paintAlightModeBtns();
+      });
+    }
+  })();
+  /* FAV-ALARM-END */
   /* Background recovery: on iOS, locking the screen or switching
      apps suspends the recogniser, and its onend may never fire —
      the rider comes back to voiceOn=true with a dead microphone
@@ -21991,6 +22598,9 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         (manNext < last && seq.offs[manNext + 1] != null ? "<br>つぎのつぎ：<b>" + esc(seq.names[manNext + 1]) + "</b> " + fmtMins(Math.round(tAt(manNext + 1))) : "");
       pct = manNext === last ? 100 : Math.round((Math.max(0, manNext - bi - 1) + 0.5) / totalSpan * 100);
     }
+    /* FAV-ALARM-START */
+    var alightHtml = alightAlarmHtml(seq, bi, last, manNext >= 0 ? manNext : autoNext, isPreBoard, isBefore);
+    /* FAV-ALARM-END */
     /* ===== Bus position for the map below the monitor content
        (user requests 2026-12-09) =====
        One fractional stop index (mapFrac: 12.4 = 40% of the way
@@ -22129,6 +22739,9 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
          the next-stop screen uses (stopYomi), with the 豊玉中
          reading via plainYomiHtml; a stop with no
          collected reading simply shows no reading line. */
+      /* FAV-ALARM-START */
+      if(rideState.alightIdx === j){ cls += " is-alight"; tag = '<span class="rm-tag rm-tag-alight">降車</span>' + tag; }
+      /* FAV-ALARM-END */
       var enJ = stopEnName(seq.names[j]);
       var yomiJ = stopYomi(seq.names[j]);
       var timeJ = seq.offs[j]==null ? '' : fmtMins(Math.round(tAt(j)));
@@ -22257,7 +22870,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       stepHtml = '<div class="rm-stepctl' + (viewIdx === 1 ? ' above-bar' : '') + '"><button type="button" class="rm-stepback" data-step-back="1" aria-label="つぎはの表示を1つ前の停留所に戻します">◀ 前の停留所</button>' +
         ((rideState.manBack || 0) > 0 ? '<button type="button" class="rm-stepfwd" data-step-fwd="1" aria-label="手動で戻した表示を1つ進めます">進む ▶</button>' : "") + '</div>';
     }
-    mon.innerHTML = '<div class="rm-screen">' + headHtml + voiceBarHtml + gpsBarHtml + mainHtml + footHtml + '</div>' + sideHtml + stepHtml +
+    mon.innerHTML = '<div class="rm-screen">' + headHtml + voiceBarHtml + gpsBarHtml /* FAV-ALARM-START */ + alightHtml /* FAV-ALARM-END */ + mainHtml + footHtml + '</div>' + sideHtml + stepHtml +
       '<button type="button" class="rm-switch" data-view-switch="1" aria-label="表示を手動で切り替えます。13秒後に自動切替に戻ります">⇄ 切替</button>';
     /* The bus-position map lives at the end of the scrollable
        .rm-main (scroll down to reveal it, not pinned under the
@@ -23138,6 +23751,23 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       toggleGps();
       return;
     }
+    /* FAV-ALARM-START */
+    if(t.closest("[data-alight-btn]")){
+      e.stopPropagation(); e.preventDefault(); alightPickerOpen(); return;
+    }
+    if(t.closest("[data-alight-close]") || t.id === "alightPicker"){
+      e.stopPropagation(); e.preventDefault(); alightPickerClose(); return;
+    }
+    var alightPickBtn = t.closest("[data-alight-pick]");
+    if(alightPickBtn){
+      e.stopPropagation(); e.preventDefault();
+      alightPick(parseInt(alightPickBtn.getAttribute("data-alight-pick"), 10));
+      return;
+    }
+    if(t.closest("[data-alight-clear]") || t.closest("[data-alight-stop]")){
+      e.stopPropagation(); e.preventDefault(); alightClear(); renderRideMonitor(true); return;
+    }
+    /* FAV-ALARM-END */
     if(t.closest("[data-step-back]")){
       e.stopPropagation();
       e.preventDefault();
@@ -24214,6 +24844,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     syncStationCheckTabs("tamaplaza");
     syncStationCheckTabs("azamino");
     syncYuriTabs();
+    /* FAV-ALARM-START */ syncFavToggle(); /* FAV-ALARM-END */
   }
   /* 「バス停の位置」 (user request 2026-12-08): open the board's
      stop on the in-app bus stop map, focused on that stop.
