@@ -108,6 +108,22 @@
   #appView{max-width:880px;margin:0 auto;padding:0 14px 40px}
   html[data-hatch-target="tv"] #appView{max-width:1400px}
 
+  /* Logo, 案2 (user choice 2026-12-15): a light-blue line drawing
+     of a bus front on the left, the two-line wordmark
+     (バスナビ / Byしんゆり) in bold on the right. Top of the
+     first (pick-a-stop) screen only — hidden once a board opens.
+     The wordmark uses --text (near-white on dark) and the mark a
+     deeper blue in white mode, so both stay readable either way.
+     The public edition ships this same header from the source. */
+  #appLogo{margin:10px 2px 4px}
+  .logo-lockup{display:flex;align-items:center;gap:8px;margin:0}
+  .logo-mark{flex:0 0 auto;width:36px;height:36px;color:#4dc3ff}
+  html[data-theme="light"] .logo-mark{color:#0277bd}
+  .logo-words{display:flex;flex-direction:column;line-height:1.14;color:var(--text)}
+  .logo-main{font-size:19px;font-weight:900;letter-spacing:.04em}
+  .logo-sub{font-size:11.5px;font-weight:900;letter-spacing:.07em}
+  html:not(.stop-unselected) #appLogo{display:none}
+
   .station-bar{
     display:flex;align-items:center;justify-content:space-between;gap:12px;
     padding:16px 2px 0;flex-wrap:wrap;
@@ -489,7 +505,7 @@
   html.no-scroll.stop-unselected{overflow-y:auto}
   html.no-scroll.stop-unselected body{overflow-y:auto}
   html.stop-unselected[data-hatch-view="app"] #appView{display:flex;flex-direction:column;min-height:100dvh;height:auto;padding-bottom:calc(28px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-  html.stop-unselected #stopBar{flex:0 0 auto;min-height:auto;display:flex;flex-direction:column;max-height:none;overflow:visible;padding-bottom:10px}
+  html.stop-unselected #stopBar{flex:0 0 auto;min-height:auto;display:flex;flex-direction:column;max-height:none;overflow:visible;margin-top:4px;padding-bottom:10px}
   html.stop-unselected #stopFilters{flex:0 0 auto;align-content:start}
   html.stop-unselected .end-box{border-color:#5a4a00;background:#171204}
   html.stop-unselected .end-box .end-title{font-size:clamp(24px,6.4vw,30px);color:var(--amber);line-height:1.35}
@@ -510,7 +526,7 @@
      The monitor is position:fixed and only ever shown while a
      ride is active, so exempting it changes nothing on the
      unselected start screen itself. */
-  html.stop-unselected #appView > *:not(#publicHeader):not(#stopBar):not(#tfBar):not(#areasBar):not(#routeMapBar):not(#vehBar):not(#routeMapView):not(#poleMapBar):not(#poleMapView):not(#gmapBar):not(#gmapView):not(#allMapBar):not(#allMapView):not(#backBar):not(#rideMonitor):not(#settingsBar){display:none !important}
+  html.stop-unselected #appView > *:not(#appLogo):not(#stopBar):not(#tfBar):not(#areasBar):not(#routeMapBar):not(#vehBar):not(#routeMapView):not(#poleMapBar):not(#poleMapView):not(#gmapBar):not(#gmapView):not(#allMapBar):not(#allMapView):not(#backBar):not(#rideMonitor):not(#settingsBar){display:none !important}
   /* The stop selector, the text search and the transfer guide live
      ONLY on the first (pick-a-stop) screen — same treatment as the
      coverage areas (user request 2026-12-07). Once a departure board
@@ -3098,8 +3114,12 @@
 
 <!-- ===== App view ===== -->
 <div id="appView">
-  <style>#publicHeader{margin:8px 2px 2px}#publicHeader h1{margin:0;line-height:0}#publicHeader img{height:38px;width:auto;display:block}html.stop-unselected #publicHeader{display:block !important}html:not(.stop-unselected) #publicHeader{display:none}</style>
-  <header id="publicHeader"><h1><img src="assets/logo.webp" alt="バスナビ Byしんゆり" width="94" height="38" /></h1></header>
+  <header id="appLogo">
+    <h1 class="logo-lockup">
+      <svg class="logo-mark" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 22H5v9"/><path d="M54 22h5v9"/><rect x="10" y="6" width="44" height="44" rx="9"/><rect x="25" y="10.5" width="14" height="4.5" rx="2.25"/><rect x="16" y="19" width="32" height="12" rx="3"/><path d="M32 19v12"/><circle cx="19" cy="40" r="3" fill="currentColor" stroke="none"/><circle cx="45" cy="40" r="3" fill="currentColor" stroke="none"/><path d="M26 40.5q6 4.5 12 0"/><path d="M18 50v6"/><path d="M46 50v6"/></svg>
+      <span class="logo-words"><span class="logo-main">バスナビ</span><span class="logo-sub">Byしんゆり</span></span>
+    </h1>
+  </header>
   <div class="mode-bar" id="modeBar" role="tablist" aria-label="バスと電車の切り替え">
     <button class="mode-btn active" id="modeBusBtn" type="button" role="tab" aria-selected="true">バス時刻表</button>
     <button class="mode-btn" id="modeTrainBtn" type="button" role="tab" aria-selected="false">電車時刻表</button>
@@ -3394,7 +3414,7 @@
       <span class="area-chip" style="--ac:#f472b6">南観光交通</span>
     </div>
     <p class="ai-areas-note">対応社局でも非対応の停留所･系統があります</p>
-    <p style="margin:10px 2px 0;font-size:11.5px"><a href="privacy.html" style="color:var(--muted);text-decoration:underline">プライバシーポリシー</a><a href="about.html" style="color:var(--muted);text-decoration:underline;margin-left:10px">運営者情報・お問い合わせ</a><span style="color:var(--muted);margin-left:10px">バージョン 2026.12.15 13:55</span></p>
+    <p style="margin:10px 2px 0;font-size:11.5px"><a href="privacy.html" style="color:var(--muted);text-decoration:underline">プライバシーポリシー</a><a href="about.html" style="color:var(--muted);text-decoration:underline;margin-left:10px">運営者情報・お問い合わせ</a><span style="color:var(--muted);margin-left:10px">バージョン 2026.12.15 14:58</span></p>
   </div>
 
   <div id="settingsBar" aria-label="設定">
