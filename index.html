@@ -3089,6 +3089,24 @@
   var bootSubmits = []; /* forms submitted before ready (non-gated) */
   var bootCbs = [];     /* callbacks waiting for ready (loader) */
   window.__bootReady = false;
+  /* Typing can start before the main script attaches its own
+     input guard; stamp it here so boot chunks (each a ~100 KB
+     data block) never run under a flick burst — a main-thread
+     block mid-composition is what reorders characters. */
+  var bootTyping = { lastAt: 0, composing: false };
+  ["compositionstart","compositionupdate","beforeinput","input"].forEach(function(ev){
+    document.addEventListener(ev, function(e){
+      var t = e.target;
+      if(t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA")){
+        bootTyping.lastAt = Date.now();
+        if(ev === "compositionstart" || ev === "compositionupdate") bootTyping.composing = true;
+      }
+    }, true);
+  });
+  document.addEventListener("compositionend", function(){
+    bootTyping.composing = false;
+    bootTyping.lastAt = Date.now();
+  }, true);
   window.__bootYield = function(pct){
     var fill = document.getElementById("bootFill");
     var label = document.getElementById("bootLabel");
@@ -3096,6 +3114,11 @@
     if(label) label.textContent = "読み込み中… " + pct + "%";
     if(window.__waitTop) window.__waitTop.progress("boot", pct);
     if(isFastBoot) return Promise.resolve();
+    if(bootTyping.composing || Date.now() - bootTyping.lastAt < 700){
+      return new Promise(function(res){
+        setTimeout(function(){ window.__bootYield(pct).then(res); }, 200);
+      });
+    }
     /* Yield one task turn: input, scroll and paint get their
        chance between chunks, without paying a full frame (or a
        clamped timer) per chunk — 29 frame waits would add
@@ -3218,7 +3241,7 @@
         <button class="ai-close-btn" id="aiCloseBtn" type="button" aria-label="検索を閉じて入力と結果を消す">✕ 閉じる</button>
       </div>
       <form class="ai-form" id="aiForm">
-        <input class="ai-input" id="aiInput" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="例：王禅寺公園から原店前 / 新17 次" aria-label="調べたい内容を文字で入力">
+        <input class="ai-input" id="aiInput" type="text" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="例：王禅寺公園から原店前 / 新17 次" aria-label="調べたい内容を文字で入力">
         <button class="ai-btn" type="submit">調べる</button>
       </form>
       <div class="tf-sug" id="aiSug"></div>
@@ -3282,7 +3305,7 @@
       <button class="ai-close-btn" id="rmapCloseBtn" type="button" aria-label="路線図検索（バス位置情報）を閉じて入力と路線図を消す">✕ 閉じる</button>
     </div>
     <form class="rmap-form" id="rmapForm">
-      <input class="ai-input" id="rmapInput" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="系統番号・系統名（例：新17 / 溝11 / 都02）" aria-label="系統番号や系統名を入力">
+      <input class="ai-input" id="rmapInput" type="text" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="系統番号・系統名（例：新17 / 溝11 / 都02）" aria-label="系統番号や系統名を入力">
       <button class="ai-btn" type="submit">表示</button>
     </form>
     <div class="rmap-sug" id="rmapSug"></div>
@@ -3295,7 +3318,7 @@
       <button class="ai-close-btn" id="pmapCloseBtn" type="button" aria-label="バス停マップを閉じて入力と地図を消す">✕ 閉じる</button>
     </div>
     <form class="pmap-form" id="pmapForm">
-      <input class="ai-input" id="pmapInput" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="バス停名・読み（例：王禅寺 / おうぜんじ）" aria-label="地図で見たいバス停名を入力">
+      <input class="ai-input" id="pmapInput" type="text" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="バス停名・読み（例：王禅寺 / おうぜんじ）" aria-label="地図で見たいバス停名を入力">
       <button class="ai-btn" type="submit">地図で見る</button>
     </form>
     <button class="pmap-gps-btn" id="pmapGpsBtn" type="button">現在地から近くのバス停を探す</button>
@@ -3315,7 +3338,7 @@
       <button class="ai-close-btn" id="vehCloseBtn" type="button" aria-label="車両検索を閉じて入力と結果を消す">✕ 閉じる</button>
     </div>
     <form class="rmap-form" id="vehForm">
-      <input class="ai-input" id="vehInput" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="車番（例：H854 / 2845 / 21302）" aria-label="車両番号を入力">
+      <input class="ai-input" id="vehInput" type="text" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="車番（例：H854 / 2845 / 21302）" aria-label="車両番号を入力">
       <button class="ai-btn" type="submit">検索</button>
     </form>
     <div class="veh-results" id="vehResults" aria-live="polite"></div>
@@ -3331,11 +3354,11 @@
     <div class="tf-maintenance" id="tfMaintenance" role="alert" hidden>バス専用乗換案内は現在メンテナンス中です。直るまで少し待ってね。</div>
     <form id="tfForm">
       <div class="tf-row">
-        <input class="ai-input" id="tfFrom" type="text" autocomplete="off" placeholder="出発のバス停（例：宮前平駅）" aria-label="出発のバス停">
+        <input class="ai-input" id="tfFrom" type="text" autocorrect="off" autocapitalize="off" spellcheck="false" autocomplete="off" placeholder="出発のバス停（例：宮前平駅）" aria-label="出発のバス停">
       </div>
       <div class="tf-sug" id="tfFromSug"></div>
       <div class="tf-row">
-        <input class="ai-input" id="tfTo" type="text" autocomplete="off" placeholder="目的地のバス停（例：生田駅）" aria-label="目的地のバス停">
+        <input class="ai-input" id="tfTo" type="text" autocorrect="off" autocapitalize="off" spellcheck="false" autocomplete="off" placeholder="目的地のバス停（例：生田駅）" aria-label="目的地のバス停">
         <button class="tf-swap" id="tfSwapBtn" type="button" title="出発と目的地を入れ替える" aria-label="出発と目的地を入れ替える">⇅</button>
       </div>
       <div class="tf-sug" id="tfToSug"></div>
@@ -3482,7 +3505,7 @@
       <span class="area-chip" style="--ac:#f472b6">南観光交通</span>
     </div>
     <p class="ai-areas-note">対応社局でも非対応の停留所･系統があります</p>
-    <p style="margin:10px 2px 0;font-size:11.5px"><a href="privacy.html" style="color:var(--muted);text-decoration:underline">プライバシーポリシー</a><a href="about.html" style="color:var(--muted);text-decoration:underline;margin-left:10px">運営者情報・お問い合わせ</a><span style="color:var(--muted);margin-left:10px">バージョン 2026.12.15 15:54</span></p>
+    <p style="margin:10px 2px 0;font-size:11.5px"><a href="privacy.html" style="color:var(--muted);text-decoration:underline">プライバシーポリシー</a><a href="about.html" style="color:var(--muted);text-decoration:underline;margin-left:10px">運営者情報・お問い合わせ</a><span style="color:var(--muted);margin-left:10px">バージョン 2026.12.15 21:56</span></p>
   </div>
 
   <div id="settingsBar" aria-label="設定">
@@ -4047,7 +4070,7 @@
   <div class="plat-bar" id="alightBar" aria-label="降りるバス停で絞り込み" style="display:none">
     <div class="alight-row">
       <label class="alight-label" for="alightInput">降りるバス停</label>
-      <input id="alightInput" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="停留所名・ひらがな" aria-label="降りるバス停名を入力">
+      <input id="alightInput" type="text" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="停留所名・ひらがな" aria-label="降りるバス停名を入力">
       <button id="alightClear" type="button" style="display:none">クリア</button>
     </div>
     <div class="alight-status" id="alightStatus" aria-live="polite" style="display:none"></div>
@@ -4227,7 +4250,8 @@
      the first timetable render): it waits until no text field
      is focused at all, however long the pause in typing. */
   function textInputBusy(strict){
-    if(sugInputState.composing) return true;
+    if(sugInputState.composing &&
+       Date.now() - sugInputState.lastInputAt <= 2500) return true;
     if(!textFieldFocused()) return false;
     if(strict) return true;
     return Date.now() - sugInputState.lastInputAt < 2500;
@@ -4240,6 +4264,17 @@
       deferTypingTimers[key] = null;
       deferWhileTyping(key, fn, strict);
     }, 700);
+  }
+  /* iOS Safari occasionally drops compositionend (focus moves,
+     keyboard dismissed mid-conversion); a stuck composing flag
+     would then block candidate renders and defer periodic
+     renders for the rest of the session. A composition with no
+     event for 2.5 s is treated as over: the burst it belonged
+     to has ended either way. */
+  function clearStaleComposing(){
+    if(sugInputState.composing &&
+       Date.now() - sugInputState.lastInputAt > 2500)
+      sugInputState.composing = null;
   }
   function cancelSugRender(input){
     if(input && input.__sugTimer){ clearTimeout(input.__sugTimer); input.__sugTimer = null; }
@@ -4259,16 +4294,18 @@
     var quiet = quietMs == null ? 450 : quietMs;
     input.__sugTimer = setTimeout(function(){
       input.__sugTimer = null;
+      clearStaleComposing();
       var sinceInput = Date.now() - sugInputState.lastInputAt;
-      /* Bounded rescheduling: every real keystroke re-schedules
-         from the input handler (attempts reset), so a flick
-         burst is protected for as long as it lasts; but if the
-         quiet spell never registers (spurious activity stamps,
-         a frozen clock), the candidate list still appears
-         after ~6 timer rounds instead of never. Composition
-         and a pressing finger still block unconditionally. */
+      /* Never render while a keystroke/composition event is
+         still recent, however many rounds that takes: the old
+         bounded rescheduling let the search run after ~6 rounds
+         even if the user had typed 100 ms earlier, and that
+         search landing under the next flick burst is exactly
+         what scrambled character order (user report again
+         2026-12-15). The list still appears the moment typing
+         really pauses, because lastInputAt then stops moving. */
       if(sugInputState.composing || sugInputState.sugPointerDown ||
-         (sinceInput < quiet && (attempts || 0) < 6)){
+         sinceInput < quiet){
         scheduleSugRender(input, renderFn,
           Math.max(150, quiet - sinceInput), quiet, (attempts || 0) + 1);
         return;
@@ -4278,11 +4315,33 @@
   }
   function bindSugInput(input, renderFn){
     if(!input || !renderFn) return;
+    /* Skip a re-render for the exact value already rendered:
+       duplicate searches (data-loaded refresh racing the
+       debounce, boot replay) only add main-thread blocks under
+       the user's fingers. The bg-data-loaded refresh clears
+       the stamp first, since new data can change candidates
+       for the same value. */
+    var rawRender = renderFn;
+    renderFn = function(){
+      if(input.__sugRenderedValue === input.value) return;
+      input.__sugRenderedValue = input.value;
+      rawRender();
+    };
     sugInputState.registry.push({ input: input, renderFn: renderFn });
     input.addEventListener("compositionstart", function(){ cancelSugRender(input); });
     input.addEventListener("compositionend", function(){ scheduleSugRender(input, renderFn, 450); });
     input.addEventListener("input", function(e){
-      if(e.isComposing || sugInputState.composing === input) return;
+      clearStaleComposing();
+      if(e.isComposing || sugInputState.composing === input){
+        /* Normally compositionend schedules the render. If that
+           event is dropped (iOS does this), nothing would ever
+           schedule one and candidates would stay missing; arm a
+           long-delay render that only fires once the composition
+           has gone stale and typing has really paused. A real
+           compositionend / next keystroke replaces it. */
+        scheduleSugRender(input, renderFn, 2900, 450);
+        return;
+      }
       scheduleSugRender(input, renderFn);
     });
   }
@@ -4294,10 +4353,12 @@
      can never make a tap open a different candidate than shown). */
   window.addEventListener("bg-data-loaded", function(){
     sugInputState.registry.forEach(function(r){
-      if(document.activeElement === r.input && r.input.value && r.input.value.trim())
+      if(document.activeElement === r.input && r.input.value && r.input.value.trim()){
+        r.input.__sugRenderedValue = null;
         /* The first render after registration rebuilds the
            candidate caches, so it needs a long quiet spell. */
         scheduleSugRender(r.input, r.renderFn, 1500, 1500);
+      }
     });
   });
   /* Pre-build the candidate indexes at idle, one step per idle
@@ -6920,9 +6981,9 @@ ROUTES.push(
 );
 /* ===== Added 2026-12-07: Keikyu Bus — Haneda Airport limousines (Shibuya / Tokyo Sta. / Kichijoji / Kinshicho-Skytree / Shin-Yokohama / Ooimachi / Kawaguchiko) and Shinagawa-Kisarazu (weekend diagram only, as collected). Same source as the block above. The Shibuya return's Sat/Hol lists, the Kinshicho outbound full list, and the Shinagawa-Kisarazu weekday lists were not collected and are not included. ===== */
 ROUTES.push(
-  { route: "羽田渋谷線", dest: "羽田空港", via: "空港バス ・ 京急バス／東急バス／東京空港交通 共同運行（渋谷マークシティ発・便ごとに表示）", cls: "rHND", platform: null, stop: "shibuya_markcity", op: "airport", aiOnly: true, weekday: ["05:50","06:20","06:55","08:10","09:00","09:35","10:20","11:25","12:15","12:55","13:25","14:30","15:20","15:55","16:35","17:05","17:50","19:05","20:20","21:25"], sat: ["05:50","06:20","06:55","08:10","09:00","09:35","10:20","11:25","12:15","12:55","13:25","14:30","15:20","15:55","16:35","17:05","17:50","19:05","20:20","21:25"], hol: ["05:50","06:20","06:55","08:10","09:00","09:35","10:20","11:25","12:15","12:55","13:25","14:30","15:20","15:55","16:35","17:05","17:50","19:05","20:20","21:25"],
+  { route: "羽田渋谷線", dest: "羽田空港", via: "空港バス ・ 東急バス／東京空港交通 共同運行（渋谷マークシティ発・便ごとに表示）", rev20261216: ["05:50","06:20","06:55","08:10","09:00","09:45","10:25","11:30","12:25","13:15","14:10","15:00","15:55","16:40","17:30","18:40","20:20"], cls: "rHND", platform: null, stop: "shibuya_markcity", op: "airport", aiOnly: true, weekday: ["05:50","06:20","06:55","08:10","09:00","09:35","10:20","11:25","12:15","12:55","13:25","14:30","15:20","15:55","16:35","17:05","17:50","19:05","20:20","21:25"], sat: ["05:50","06:20","06:55","08:10","09:00","09:35","10:20","11:25","12:15","12:55","13:25","14:30","15:20","15:55","16:35","17:05","17:50","19:05","20:20","21:25"], hol: ["05:50","06:20","06:55","08:10","09:00","09:35","10:20","11:25","12:15","12:55","13:25","14:30","15:20","15:55","16:35","17:05","17:50","19:05","20:20","21:25"],
     weekdayOps: ["tokyu","airport","keikyu","tokyu","airport","keikyu","limousine","tokyu","tokyu","keikyu","airport","airport","airport","tokyu","limousine","tokyu","limousine","airport","limousine","keikyu"], satOps: ["tokyu","airport","keikyu","tokyu","airport","keikyu","limousine","tokyu","tokyu","keikyu","airport","airport","airport","tokyu","limousine","tokyu","limousine","airport","limousine","keikyu"], holOps: ["tokyu","airport","keikyu","tokyu","airport","keikyu","limousine","tokyu","tokyu","keikyu","airport","airport","airport","tokyu","limousine","tokyu","limousine","airport","limousine","keikyu"] },
-  { route: "羽田渋谷線", dest: "渋谷マークシティ", via: "空港バス ・ 京急バス／東急バス／東京空港交通 共同運行（羽田空港第2ターミナル発・平日のみ収集）", cls: "rHND", platform: 10, stop: "haneda_t2", op: "airport", aiOnly: true, weekday: ["05:55","07:10","07:50","08:25","09:05","10:00","11:25","12:25","13:30","13:55","14:35","15:15","15:40","16:20","17:30","17:55","19:00","19:40","20:15","21:15","21:45","22:45"], sat: [], hol: [] },
+  { route: "羽田渋谷線", dest: "渋谷マークシティ", via: "空港バス ・ 東急バス／東京空港交通 共同運行（羽田空港第2ターミナル発・2026年12月16日改正）", rev20261216: ["07:10","07:50","08:25","09:05","10:00","10:50","11:40","12:40","13:35","14:30","15:15","16:05","17:05","17:55","18:45","19:40","20:40","21:15","21:45","22:15","22:45"], cls: "rHND", platform: 10, stop: "haneda_t2", op: "airport", aiOnly: true, weekday: ["05:55","07:10","07:50","08:25","09:05","10:00","11:25","12:25","13:30","13:55","14:35","15:15","15:40","16:20","17:30","17:55","19:00","19:40","20:15","21:15","21:45","22:45"], sat: [], hol: [] },
   { route: "羽田東京線", dest: "羽田空港", via: "空港バス ・ 東京空港交通／京急バス 共同運行（東京駅八重洲北口・鉄鋼ビル発・便ごとに表示）", cls: "rHND", platform: null, stop: "tokyo_yaesu_tekko", op: "airport", aiOnly: true, weekday: ["09:10","10:40","12:05","14:05","15:25","17:10"], sat: ["09:10","10:40","12:05","14:05","15:25","17:10"], hol: ["09:10","10:40","12:05","14:05","15:25","17:10"],
     weekdayOps: ["limousine","keikyu","limousine","keikyu","limousine","keikyu"], satOps: ["limousine","keikyu","limousine","keikyu","limousine","keikyu"], holOps: ["limousine","keikyu","limousine","keikyu","limousine","keikyu"] },
   { route: "羽田東京線", dest: "東京駅八重洲北口（鉄鋼ビル）", via: "空港バス ・ 東京空港交通／京急バス 共同運行（羽田空港第3ターミナル発・便ごとに表示）", cls: "rHND", platform: 1, stop: "haneda_t3", op: "airport", aiOnly: true, weekday: ["08:00","09:30","10:55","12:55","14:15","16:00"], sat: ["08:00","09:30","10:55","12:55","14:15","16:00"], hol: ["08:00","09:30","10:55","12:55","14:15","16:00"],
@@ -9636,50 +9697,37 @@ ROUTES.push(
     return t.length ? t.slice() : null;
   }
   /* ===== New Year 2026-2027 diagrams (ANNOUNCED operators only) =====
-     Source: ~/workspace/bus_app/newyear_schedules_2026.md (official
-     operator notices, verified 2026-12-07). Only operators whose
-     2026-2027 diagrams are officially announced are remapped, and
-     only when the caller asks for the REFERENCE DATE's own diagram
-     (dia === dayType(rinjiRefDate())) — the same rule the date-limited
-     extras （臨時便） use — so the departure board (today / tomorrow),
-     the text search and the transfer guide (its selected date) see
-     the New Year diagrams, while ordinary dates and the manual
-     timetable tabs (NY_OFF) are untouched. Unannounced operators
-     (Odakyu, Tokyu, Toei, Kokusai Kogyo's own routes, Sotetsu,
-     Yokohama City, Tobu, K-bus, Yamayuri-go ...) keep the plain
-     calendar diagram: last year's pattern is NOT pre-applied.
-       Kawasaki City: 12/28 weekday, 12/29 Saturday, 12/30-1/3 holiday;
-         the Kawasaki Hospital line and the Museum line are suspended
-         12/29-1/3, and the City Kawasaki High School direct is
-         suspended over its own announced window 2026-12-23..2027-01-07.
-       Kanachu: 12/29-1/3 holiday in principle; on 12/29 the stations
-         listed in the official PDF run Saturday diagrams — of the
-         Kanachu stops in this data only 鶴ヶ峰駅 applies (Saturday).
-       Rinko: 12/29 Saturday, 12/30-1/3 holiday; Ukishima-bridge
-         services suspended 12/30-1/3; the Chokutsu-Daishi special
-         runs 1/1-1/3 (see the rinjiDaishi entry below).
-       Keikyu (general routes only; airport limousines excluded):
-         12/29 Saturday, 12/30-1/3 holiday.
-       Kawaguchi City agreement buses (via 川口市協定バス）:
-         suspended 12/29-1/3 (standing city rule).
-       Inagi i-bus: 12/29 normal; 12/30-1/3 reduced — each course's
-         first service cancelled. The collected sat/hol lists already
-         omit that first service, so those dates use the hol column.
-       Tokyo BRT: 12/30-1/3 Saturday/holiday diagram (the collected
-         sat and hol lists are identical, so the hol column is used);
-         12/29 is outside the official note and stays normal. */
+     Sources: ~/workspace/bus_app/newyear_schedules_2026.md (official
+     operator notices, verified 2026-12-07 and re-verified / extended
+     2026-12-15: Odakyu 12/11, Tokyu 12/11, Toei 12/10 per-route
+     table, Kokusai Kogyo 12/09, Sotetsu 12/11, Yokohama City 12/14,
+     Keio group 12/10, Tokyo BRT (Keisei Bus Tokyo) 12/29 holiday,
+     Hitachi/K-bus 12/12, Tobu 12/02 table, Minato City Odaiba
+     Rainbow Bus, Hinomaru standing rule, Seibu official GTFS
+     calendar_dates). Only announced diagrams are remapped, and only
+     when the caller asks for the REFERENCE DATE's own diagram
+     (dia === dayType(rinjiRefDate())), so the departure board
+     (today / tomorrow), text search and the transfer guide (its
+     selected date) see the New Year diagrams while ordinary dates
+     and the manual timetable tabs (NY_OFF) are untouched.
+     Unannounced as of 2026-12-15 (plain calendar kept, last year's
+     pattern NOT pre-applied): Enoden Bus (F1/F11), Yamayuri-go,
+     Ajisai-go (suspension dates undefined in the city notices),
+     airport/highway limousines (daily operation; route-specific
+     New Year extras not collected).
+     Special diagrams whose exact times are published only per date
+     or at stops (Kokusai Kogyo 12/31-1/3, Yokohama holiday-special,
+     Toei temporary workings, Tokyu school-holiday workings,
+     Harumi Liner 12/29-31) fall back to the closest published
+     column (holiday) and are named as such in the banner; no times
+     are invented. */
   var NY_OFF = false;
   function nyKeyOf(date){ return dateKey(date.getFullYear(), date.getMonth() + 1, date.getDate()); }
   function nyClassify(r){
     var via = r.via || "";
     if(via.indexOf("川口市協定バス") >= 0) return "kawaguchi";
     if(r.route === "iバス") return "ibus";
-    if(r.op === "city") return "city";
-    if(r.op === "kanachu") return "kanachu";
-    if(r.op === "rinko") return "rinko";
-    if(r.op === "keikyu") return via.indexOf("空港バス") >= 0 ? null : "keikyu";
-    if(r.op === "brt") return "brt";
-    return null;
+    return r.op || null;
   }
   /* Returns { dia: "weekday"|"sat"|"hol" } to swap the diagram column,
      { suspend: true } to drop the entry on the reference date, or null
@@ -9689,32 +9737,139 @@ ROUTES.push(
     var ref = rinjiRefDate();
     if(dia !== dayType(ref)) return null;
     var k = nyKeyOf(ref);
+    var via = r.via || "";
+    /* Announced windows that start before / end after 12/29-1/3. */
     if(r.op === "city" && r.dest === "市立川崎高校前"){
       return (k >= "2026-12-23" && k <= "2027-01-07") ? { suspend: true } : null;
+    }
+    if(via.indexOf("ジブリ美術館") >= 0 && k >= "2026-12-27" && k <= "2027-01-02"){
+      return { suspend: true }; /* Odakyu Mitaka City Bus, museum closed */
+    }
+    if(r.route === "ぶらり三溪園BUS" && k >= "2026-12-26" && k <= "2026-12-31"){
+      return { suspend: true }; /* Yokohama City, Sankeien closed */
+    }
+    if(r.op === "tokyu" && r.route === "市43" &&
+       (k === "2026-12-25" || k === "2026-12-28" || k === "2026-12-29" ||
+        (k >= "2027-01-04" && k <= "2027-01-07"))){
+      return { suspend: true }; /* Tokyu school-holiday suspension */
+    }
+    if(r.op === "tokyu" && r.route === "市44" &&
+       (k >= "2026-12-24" && k <= "2026-12-25" || k === "2026-12-28" ||
+        k === "2026-12-29" || (k >= "2027-01-04" && k <= "2027-01-07"))){
+      return { suspend: true };
+    }
+    if(r.op === "tokyu" && r.cls === "rCANON" &&
+       k >= "2026-12-30" && k <= "2027-01-04"){
+      return { suspend: true };
+    }
+    if(r.op === "tokyu" && r.cls === "rTOSHD" &&
+       k >= "2026-12-29" && k <= "2027-01-04"){
+      return { suspend: true };
     }
     if(k < "2026-12-29" || k > "2027-01-03") return null;
     var cls = nyClassify(r);
     if(!cls) return null;
     var d29 = (k === "2026-12-29");
-    if(cls === "kawaguchi") return { suspend: true };
-    if(cls === "ibus") return d29 ? null : { dia: "hol" };
-    if(cls === "brt") return d29 ? null : { dia: "hol" };
-    if(cls === "kanachu") return { dia: d29 ? "sat" : "hol" };
+    var hol = { dia: "hol" }, sat = { dia: "sat" }, susp = { suspend: true };
+    /* A swap into an empty column would hide buses that do run
+       (their holiday times were never collected); keep the
+       collected column instead of showing nothing. */
+    function swap(d){ return (r[d.dia] && r[d.dia].length) ? d : null; }
+    if(cls === "kawaguchi") return susp;
+    if(cls === "ibus") return d29 ? null : swap(hol);
     if(cls === "city"){
-      if(r.route === "ミュージアム線") return { suspend: true };
-      if((r.via || "").indexOf("川崎病院線") >= 0) return { suspend: true };
+      if(r.route === "ミュージアム線") return susp;
+      if(via.indexOf("川崎病院線") >= 0) return susp;
+      return swap(d29 ? sat : hol);
     }
-    if(cls === "rinko" && !d29){
-      if(r.dest === "浮島橋" || r.dest === "浮島バスターミナル" || r.stop === "ukishima_bt" || r.stop === "ukishima_nishi") return { suspend: true };
+    if(cls === "kanachu") return swap(d29 ? sat : hol);
+    if(cls === "rinko"){
+      if(!d29 && (r.dest === "浮島橋" || r.dest === "浮島バスターミナル" ||
+                  r.stop === "ukishima_bt" || r.stop === "ukishima_nishi")) return susp;
+      return swap(d29 ? sat : hol);
     }
-    return { dia: d29 ? "sat" : "hol" };
+    if(cls === "keikyu"){
+      /* General routes 12/29 Sat, 12/30-1/3 holiday; airport and
+         highway buses 12/30-1/3 Sat/holiday diagram. */
+      if(via.indexOf("空港バス") >= 0) return d29 ? null : swap(hol);
+      return swap(d29 ? sat : hol);
+    }
+    if(cls === "brt") return swap(hol); /* 12/29-1/3 Sat/holiday */
+    if(cls === "odakyu"){
+      if(r.route === "玉07") return swap(hol); /* 12/29 temporary, daytime = holiday */
+      if(["渋54","梅01","梅02","経01","経02","歳22","歳24","歳25","下61"].indexOf(r.route) >= 0 ||
+         via.indexOf("せたがやくるりん") >= 0){
+        /* Wakabayashi depot: Sat diagram 12/29-31 and 1/2. */
+        return swap((k === "2027-01-01" || k === "2027-01-03") ? hol : sat);
+      }
+      return swap(hol);
+    }
+    if(cls === "tokyu"){
+      if(r.route === "さんま") return susp;
+      if(r.route === "玉07") return swap(hol);
+      if(r.route === "砧06") return swap(hol);
+      if(d29 && ["た83","鷺02","杉06"].indexOf(r.route) >= 0) return swap(sat);
+      return d29 ? null : swap(hol);
+    }
+    if(cls === "toei"){
+      var rt = r.route;
+      if(["反94","田99","CH01","飯62","里48","里48-2","学05","錦18","臨海28-3"].indexOf(rt) >= 0) return susp;
+      if(rt === "市01") return (d29 || k === "2026-12-30") ? null : susp;
+      if(rt === "井98" || rt === "練68") return d29 ? null : susp;
+      if(rt === "豊洲01") return (k <= "2026-12-31") ? null : susp;
+      if(rt === "急行06") return (k <= "2026-12-31") ? susp : swap(hol);
+      if(rt === "陽12-2") return (k <= "2026-12-30") ? swap(hol) : susp;
+      if(rt === "品99") return swap(d29 ? sat : hol);
+      if(rt === "井96" || /^梅(01|70|74|76|77)/.test(rt)) return d29 ? null : swap(hol);
+      return swap(hol); /* incl. 品93/品98/白61/東22 temporary workings */
+    }
+    if(cls === "kokusai") return swap(d29 ? sat : hol); /* 12/31-1/3 special: holiday column */
+    if(cls === "sotetsu_b"){
+      if(r.route === "綾73") return swap(hol); /* Sat/holiday diagram all period */
+      return swap(d29 ? sat : hol);
+    }
+    if(cls === "yokocity"){
+      if(d29 && (r.route === "74" || r.route === "90")) return null; /* weekday diagram */
+      return swap(d29 ? sat : hol); /* 12/30- holiday / holiday-special */
+    }
+    if(cls === "keio") return swap(hol); /* Keio group 12/29-1/3 Sun/holiday */
+    if(cls === "seibu"){
+      /* Official GTFS calendar_dates: 12/29 Sat, 12/30 hol,
+         12/31 no exception (weekday), 1/1 Sat, 1/2 hol. */
+      if(d29 || k === "2027-01-01") return swap(sat);
+      if(k === "2026-12-31") return null;
+      return swap(hol);
+    }
+    if(cls === "km") return swap(hol); /* Odaiba Rainbow Bus 12/29-1/3 Sat/holiday */
+    if(cls === "hitachi"){
+      if(r.route === "晴海ライナー") return (k <= "2026-12-31") ? swap(hol) : susp;
+      if(r.route === "綾瀬ライナー"){
+        if(r.dest === "青井駅") return susp; /* Tokyo-bound only, reduced */
+        return (k <= "2026-12-31") ? swap(hol) : susp;
+      }
+      return swap(hol);
+    }
+    if(cls === "kbus") return swap(hol); /* 12/29-1/3 Sat/holiday */
+    if(cls === "hinomaru") return (k === "2027-01-01") ? susp : null;
+    if(cls === "tobu") return swap(d29 ? sat : hol); /* Soka depot 川11 */
+    return null; /* enoden / ajisai / yamayuri / airport / highway: unannounced or daily */
   }
   function nyBannerText(date){
     var k = nyKeyOf(date);
     if(k < "2026-12-29" || k > "2027-01-03") return "";
-    if(k === "2026-12-29") return "年末年始ダイヤ（12/29）：川崎市バス・臨港バス・京急バス（一般路線）は土曜ダイヤ、神奈川中央交通は原則休日ダイヤ（鶴ヶ峰駅発着は土曜ダイヤ）、川口市協定バスは運休、川崎市バスの川崎病院線・ミュージアム線も運休です";
-    var t = "年末年始ダイヤ（" + (date.getMonth() + 1) + "/" + date.getDate() + "）：川崎市バス・神奈川中央交通・臨港バス・京急バス（一般路線）は休日ダイヤ、東京BRTは土休日ダイヤ、稲城市iバスは減便（各コース第1便運休）、川口市協定バス・臨港バスの浮島橋発着・川崎市バスの川崎病院線・ミュージアム線は運休です";
-    if(k >= "2027-01-01") t += "。臨港バス直通大師線（川崎駅前→大師）も運行しています";
+    var t = "年末年始ダイヤ（" + (date.getMonth() + 1) + "/" + date.getDate() + "）：";
+    if(k === "2026-12-29"){
+      t += "川崎市・臨港・京急（一般）・相鉄・東武（川11）・横浜市営（74・90系統は平日）・国際興業は土曜ダイヤ、小田急・都営・京王・東京BRT・Kバス・お台場レインボーは休日／土休日ダイヤ、東急は通常ダイヤ（一部系統は土曜・休日）、西武は土曜ダイヤです。";
+    } else if(k === "2026-12-30"){
+      t += "多くの事業者が休日ダイヤです（西武・横浜市営・国際興業も休日、東京BRT・Kバスは土休日）。";
+    } else if(k === "2026-12-31"){
+      t += "多くの事業者が休日ダイヤです。国際興業は年末年始特別ダイヤのため休日欄の時刻と異なる場合があります。";
+    } else {
+      t += "多くの事業者が休日ダイヤです。国際興業は年末年始特別ダイヤ、晴海・綾瀬ライナーと丸の内シャトル（1/1のみ）は運休です。";
+    }
+    t += "川口市協定バス・川崎市バス川崎病院線／ミュージアム線・さんまバスは運休、稲城iバスは減便です。";
+    if(k >= "2027-01-01") t += "臨港バス直通大師線（川崎駅前→大師）も運行しています。";
+    t += "江ノ電バス・山ゆり号・あじさい号は年末年始ダイヤ未発表のため通常の曜日欄で表示しています。";
     return t;
   }
   /* Rinko Chokutsu-Daishi special (official joint release 2026-11-30):
@@ -9760,6 +9915,13 @@ ROUTES.push(
       var opsArr = r[rDia+"Ops"]||[];
       var nightsArr = r[rDia+"Night"]||[];
       var timesArr = r[rDia]||[];
+      if(r.rev20261216 && dia === dayType(rinjiRefDate()) &&
+         nyKeyOf(rinjiRefDate()) >= "2026-12-16"){
+        /* Timetable revision effective 2026-12-16 (Shibuya-Haneda
+           airport bus: Keikyu Bus withdrawal, Tokyu official
+           timetable). Daily diagram, all columns alike. */
+        timesArr = r.rev20261216;
+      }
       if(r.rinjiShin07){
         /* Date-limited extras: only the reference date's own diagram
            gets them, with that date's official departure times. */
@@ -9781,7 +9943,7 @@ ROUTES.push(
       timesArr.forEach(function(t, i){
         var nightMark = nightsArr.indexOf(t)>=0 ? "深夜" : null;
         var legacyMark = (r.lastMark && i===timesArr.length-1 && (!r.lastMarkDia || r.lastMarkDia===rDia)) ? r.lastMark : null;
-        out.push({ route:r.route, dest:dests[i]||r.dest, via:r.via, viaKey:r.viaKey||null, cls:r.cls, time:t, mins:toMins(t), dia:rDia, platform:(r.platform===undefined?7:r.platform), dir:r.dir||null, op:opsArr[i]||r.op||null, stop:want, mark:nightMark||legacyMark, last:(i===timesArr.length-1 && !r.rinjiShin07 && !r.rinjiYomi01 && !r.rinjiDaishi && !r.noLast), arr:arrs[i]||null, arrStop:r.arrStop||null, start:(((r.startCounts && i<(r.startCounts[rDia]||0)) || ((r[rDia+"Start"]||[]).indexOf(t)>=0)) ? true : false), sekishitaOrg:((r[rDia+"Sekishita"]||[]).indexOf(t)>=0), orgShort:((r[rDia+"Short"]||[]).indexOf(t)>=0), mizo15Thru:!!r.mizo15Thru, campus:!!r.campusAll, ustart:!!r.univStart, mariannaOrg:(((r[rDia+"Marianna"]||[]).indexOf(t)>=0) || !!r.mariannaOrgAll), aiOnly:!!r.aiOnly, gtfs:!!r._gtfs, tripId:((r[rDia+"TripIds"]||[])[i]||null), rinji:!!(r.rinjiShin07 || r.rinjiYomi01 || r.rinjiDaishi) });
+        out.push({ route:r.route, dest:dests[i]||r.dest, via:r.via, viaKey:r.viaKey||null, cls:r.cls, time:t, mins:toMins(t), dia:rDia, platform:(r.platform===undefined?7:r.platform), dir:r.dir||null, op:opsArr[i]||r.op||null, stop:want, mark:nightMark||legacyMark, last:(i===timesArr.length-1 && !r.rinjiShin07 && !r.rinjiYomi01 && !r.rinjiDaishi && !r.noLast), arr:arrs[i]||null, arrStop:r.arrStop||null, start:(((r.startCounts && i<(r.startCounts[rDia]||0)) || ((r[rDia+"Start"]||[]).indexOf(t)>=0)) ? true : false), sekishitaOrg:((r[rDia+"Sekishita"]||[]).indexOf(t)>=0), orgShort:((r[rDia+"Short"]||[]).indexOf(t)>=0), mizo15Thru:!!r.mizo15Thru, campus:!!r.campusAll, ustart:!!r.univStart, mariannaOrg:(((r[rDia+"Marianna"]||[]).indexOf(t)>=0) || !!r.mariannaOrgAll), aiOnly:!!r.aiOnly, gtfs:!!r._gtfs, tripId:((r[rDia+"TripIds"]||[])[i]||null), rinji:!!(r.rinjiShin07 || r.rinjiYomi01 || r.rinjiDaishi), _exactSeq:((!r.rinjiShin07 && !r.rinjiYomi01 && !r.rinjiDaishi && r._exact) ? (r._exact[rDia+"|"+toMins(t)]||null) : null) });
       });
     });
     out.sort(function(a,b){ return a.mins-b.mins; });
@@ -11483,9 +11645,16 @@ ROUTES.push(
      Each minute carries only this SHORT via/platform marker （土橋 1番 /
      区役所 4番）; the card head's platform boxes show the platform
      number only — Miyamaedaira's sole note is the banner
-     「バスによりのりばが異なります」 (see miyamaePlatNote). */
+     「バスによりのりばが異なります」 (see miyamaePlatNote).
+     The marker names Miyamaedaira's OWN platforms, so it is shown
+     only while boarding AT Miyamaedaira (user report 2026-12-15:
+     it leaked into every intermediate stop's timetable — 上之橋 and
+     the rest — because a passing-service copy keeps its ORIGIN in
+     d.stop, so keying off d.stop matched at every stop the route
+     calls at after Miyamaedaira). Key off the boarding stop
+     (currentStop), like viaStrongHtml already does. */
   function miyamaeTtViaHtml(d){
-    if(!d || (d.stop||currentStop)!=="miyamaedaira") return "";
+    if(!d || currentStop!=="miyamaedaira") return "";
     if(d.route==="生01"){
       if(d.viaKey==="kuyakusho") return '<span class="tt-via k">区役所 4番</span>';
       if(d.viaKey==="dobashi") return '<span class="tt-via d">土橋 1番</span>';
@@ -14015,6 +14184,16 @@ ROUTES.push(
   const SEQ_SB71_OUT = S(["渋谷駅東口","並木橋","鉢山中学校東","代官山駅入口","正覚寺前","目黒区総合庁舎前","けこぼ坂上","祐天寺","目黒中央中学校","水道局目黒営業所前","中央町二丁目","中央町","清水庚申","月光原小学校前","円融寺前","洗足学園前（目黒区）","原町交番前","区立九中前","洗足駅"],[0,1,2,6,7,11,11,12,13,17,17,18,20,22,27,27,28,29,34]);
   const SEQ_SB71_IN = S(["洗足駅","区立九中前","原町交番前","洗足学園前（目黒区）","円融寺前","月光原小学校前","清水庚申","清水","中央町","水道局目黒営業所前","目黒中央中学校","祐天寺","けこぼ坂上","目黒区総合庁舎前","正覚寺前","代官山駅入口","鉢山中学校東","並木橋","渋谷駅東口"],[0,0,2,2,4,4,6,10,10,13,13,14,15,18,18,21,21,22,27]);
   const SEQ_SB71_SHIMIZU_START = S(["清水","中央町","水道局目黒営業所前","目黒中央中学校","祐天寺","けこぼ坂上","目黒区総合庁舎前","正覚寺前","代官山駅入口","鉢山中学校東","並木橋","渋谷駅東口"],[0,0,2,2,3,4,7,7,10,11,12,15]);
+  /* 渋71 清水ゆき short workings (user report 2026-12-15: the
+     weekday 渋谷駅東口22:30発 清水ゆき never appeared at
+     目黒区総合庁舎前 22:40). Both collected entries had NO
+     sequence, so no intermediate board could re-base them; they
+     only existed at their origin boards. Stop lists and offsets
+     are the official Tokyu ODPT patterns (weekday 22:30 trip:
+     目黒区総合庁舎前 +10 = 22:40, 清水 +18 = 22:48; the exact
+     per-trip profiles override these representative offsets). */
+  const SEQ_SB71_SHIMIZU_OUT = S(["渋谷駅東口","並木橋","鉢山中学校東","代官山駅入口","正覚寺前","目黒区総合庁舎前","けこぼ坂上","祐天寺","目黒中央中学校","水道局目黒営業所前","中央町二丁目","中央町","清水"],[0,1,2,6,7,10,10,11,12,15,15,16,18]);
+  const SEQ_SB71_SENZOKU_SHIMIZU = S(["洗足駅","区立九中前","原町交番前","洗足学園前（目黒区）","円融寺前","月光原小学校前","清水庚申","清水"],[0,1,3,3,6,6,8,10]);
   const SEQ_KE32_OUT = S(["恵比寿駅","下通り五丁目","正覚寺前（東京都）","目黒区総合庁舎前","けこぼ坂上","祐天寺〔東急バス〕","守屋図書館","五本木","三谷（東京都）","下馬六丁目","碑文谷呑川","柿の木坂交番","東根小学校","東京医療センター前","駒沢公園","学芸附属中学校","学芸附属小学校","深沢不動前〔駒沢通り口〕","日本体育大学前","電々アパート前","中町五丁目","神学院前","用賀一丁目","用賀神社前","用賀駅"],[0,1,2,4,4,5,7,11,11,12,14,17,17,18,22,22,23,24,25,27,30,30,32,34,37]);
   const SEQ_KE32_OUT_EVE = S(["恵比寿駅","下通り五丁目","正覚寺前（東京都）","目黒区総合庁舎前","けこぼ坂上","祐天寺〔東急バス〕","守屋図書館","五本木","三谷（東京都）","下馬六丁目","碑文谷呑川","柿の木坂交番","東根小学校","東京医療センター前","駒沢公園","学芸附属中学校","学芸附属小学校","深沢不動前〔駒沢通り口〕","日本体育大学前","電々アパート前","中町五丁目","神学院前","用賀一丁目","用賀神社前","用賀駅"],[0,1,3,6,6,7,9,12,12,14,16,19,19,20,24,24,25,26,28,30,33,33,35,38,46]);
   const SEQ_KE32_NAKAMACHI = S(["恵比寿駅","下通り五丁目","正覚寺前（東京都）","目黒区総合庁舎前","けこぼ坂上","祐天寺〔東急バス〕","守屋図書館","五本木","三谷（東京都）","下馬六丁目","碑文谷呑川","柿の木坂交番","東根小学校","東京医療センター前","駒沢公園","学芸附属中学校","学芸附属小学校","深沢不動前〔駒沢通り口〕","日本体育大学前","電々アパート前","中町五丁目"],[0,1,2,4,4,5,6,9,9,10,12,14,14,15,17,17,18,18,19,20,22]);
@@ -15803,6 +15982,17 @@ const SEQ_FM32_IN = S(["三ツ境駅","楽老峰","笹野台","露木","岸本",
 function seqForDep(d){
     if(!d) return null;
     if(d._seqMemoSet) return d._seqMemo;
+    /* Exact per-trip published stop times (2026-12-15) outrank the
+       representative offsets + anchor interpolation below, which
+       put night buses tens of minutes late at intermediate stops
+       (恵32 目黒区総合庁舎前 22:57 shown, 22:33 published). */
+    var exactSeq = null;
+    try { exactSeq = exactSeqForDep(d); } catch(e){}
+    if(exactSeq){
+      var xr = zoshikiSeqForDep(d, exactSeq);
+      d._seqMemo = xr; d._seqMemoSet = true;
+      return xr;
+    }
     /* Iku01: the trip's published stop times (IKU01_EXACT) outrank
        the peak-working sequence + anchor interpolation below, which
        put intermediate stops minutes off the timetable and made
@@ -17788,6 +17978,8 @@ var TOEI88_SEQ = {
     if(d.route==="王40丙") return SEQ_O40H;
     if(d.route==="王40出入") return d.platform===13 ? SEQ_O40D_13 : SEQ_O40D_5;
     if(d.route==="渋71" && d.dest==="洗足駅") return SEQ_SB71_OUT;
+    if(d.route==="渋71" && d.dest==="清水" && d.stop==="shibuya_higashi") return SEQ_SB71_SHIMIZU_OUT;
+    if(d.route==="渋71" && d.dest==="清水" && d.stop==="senzoku") return SEQ_SB71_SENZOKU_SHIMIZU;
     if(d.route==="渋71" && d.dest==="渋谷駅東口" && d.stop==="senzoku") return SEQ_SB71_IN;
     if(d.route==="渋71" && d.dest==="渋谷駅東口" && d.stop==="shimizu"){
       /* Genuine 清水始発 only (flagged via the entry's *Start lists;
@@ -19362,6 +19554,216 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
   });
   await window.__bootYield(72);
   Object.assign(STOP_YOMI, {"とうきょうスカイツリー駅入口": "とうきょうすかいつりーえきいりぐち", "とうきょうスカイツリー駅前": "とうきょうすかいつりーえきまえ", "はなみずき通り中央": "はなみずきどおりちゅうおう", "よつぎ小学校前": "よつぎしょうがっこうまえ", "りんかい線天王洲アイル駅前": "りんかいせんてんのうずあいるえきまえ", "ドナウ通り": "どなうどおり", "リバーピア吾妻橋前": "りばーぴああづまばしまえ", "三筋二丁目": "みすじにちょうめ", "上野広小路（バス）": "うえのひろこうじ（ばす）", "下根岸（荒川区）": "しもねぎし（あらかわく）", "下谷三丁目": "したやさんちょうめ", "下谷警察署前": "したやけいさつしょまえ", "不動尊前": "ふどうそんまえ", "両国駅前": "りょうごくえきまえ", "中居堀": "なかいぼり", "亀戸一丁目": "かめいどいっちょうめ", "亀戸駅前": "かめいどえきまえ", "亀戸駅通り": "かめいどえきどおり", "五ノ橋": "ごのばし", "京浜運河": "けいひんうんが", "仙台坂上": "せんだいざかうえ", "仙台坂下": "せんだいざかした", "住吉一丁目": "すみよしいっちょうめ", "住吉駅前": "すみよしえきまえ", "佐賀一丁目": "さがいっちょうめ", "元浅草三丁目": "もとあさくささんちょうめ", "元麻布二丁目": "もとあざぶにちょうめ", "兜町": "かぶとちょう", "八ッ山橋": "やつやまばし", "八丁堀二丁目": "はっちょうぼりにちょうめ", "八広三丁目": "やひろさんちょうめ", "八広二丁目": "やひろにちょうめ", "八広六丁目": "やひろろくちょうめ", "八広四丁目": "やひろよんちょうめ", "八広（バス）": "やひろ（ばす）", "八潮パークタウン": "やしおぱーくたうん", "八潮公園前": "やしおこうえんまえ", "八潮北": "やしおきた", "八潮南": "やしおみなみ", "八潮東": "やしおひがし", "勝島": "かつしま", "勝島一丁目": "かつしまいっちょうめ", "北品川": "きたしながわ", "北品川二丁目": "きたしながわにちょうめ", "北砂三丁目": "きたすなさんちょうめ", "北砂二丁目": "きたすなにちょうめ", "北砂五丁目団地": "きたすなごちょうめだんち", "北砂六丁目": "きたすなろくちょうめ", "十間橋通り": "じっけんばしどおり", "千束（東京都）": "せんぞく（とうきょうと）", "千田": "せんだ", "千石二丁目": "せんごくにちょうめ", "千駄ヶ谷駅前": "せんだがやえきまえ", "南千住四丁目": "みなみせんじゅよんちょうめ", "南千住汐入": "みなみせんじゅしおいり", "南千住駅東口": "みなみせんじゅえきひがしぐち", "南砂三丁目": "みなみすなさんちょうめ", "南青山二丁目": "みなみあおやまにちょうめ", "向島三丁目": "むこうじまさんちょうめ", "呉服橋": "ごふくばし", "品川ふ頭橋": "しながわふとうばし", "品川シーサイド駅前": "しながわしーさいどえきまえ", "品川埠頭": "しながわふとう", "品川埠頭岸壁入口": "しながわふとうがんぺきいりぐち", "品川火力発電所前": "しながわかりょくはつでんしょまえ", "品川総合福祉センター前": "しながわそうごうふくしせんたーまえ", "品川警察署入口": "しながわけいさつしょいりぐち", "品川車庫前": "しながわしゃこまえ", "品川駅港南口": "しながわえきこうなんぐち", "四ツ木橋": "よつぎばし", "四ツ木橋南詰": "よつぎばしみなみづめ", "国際展示場駅前": "こくさいてんじじょうえきまえ", "埠頭通り": "ふとうどおり", "境川": "さかいがわ", "墨田二丁目": "すみだにちょうめ", "墨田区曳舟文化センター前": "すみだくひきふねぶんかせんたーまえ", "夢の島": "ゆめのしま", "大井埠頭バンプール前": "おおいふとうばんぷーるまえ", "大井消防署八潮出張所前": "おおいしょうぼうしょやしおしゅっちょうじょまえ", "大井競馬場前": "おおいけいばじょうまえ", "大塚三丁目": "おおつかさんちょうめ", "大塚二丁目（東京都）": "おおつかにちょうめ（とうきょうと）", "大塚四丁目": "おおつかよんちょうめ", "大塚駅前": "おおつかえきまえ", "大塚駅前（東京都）": "おおつかえきまえ（とうきょうと）", "大島一丁目": "おおしまいっちょうめ", "大島二丁目": "おおしまにちょうめ", "大田市場": "おおたしじょう", "大田市場北": "おおたしじょうきた", "天王洲アイル": "てんのうずあいる", "天王洲橋": "てんのうずばし", "天王洲運河": "てんのうずうんが", "太平一丁目": "たいへいいっちょうめ", "太平三丁目": "たいへいさんちょうめ", "太平二丁目（東京都）": "たいへいにちょうめ（とうきょうと）", "奥浅草": "おくあさくさ", "富岡一丁目": "とみおかいっちょうめ", "寿三丁目〔都営バス〕": "ことぶきさんちょうめ", "小名木川小学校入口": "おなぎがわしょうがっこういりぐち", "小岩駅前": "こいわえきまえ", "小日向四丁目": "こひなたよんちょうめ", "小石川四丁目": "こいしかわよんちょうめ", "広尾駅前（広尾橋）": "ひろおえきまえ（ひろおばし）", "御徒町駅前": "おかちまちえきまえ", "御成門": "おなりもん", "御殿山": "ごてんやま", "御殿山小学校前": "ごてんやましょうがっこうまえ", "愛育クリニック前": "あいいくくりにっくまえ", "扇橋二丁目": "おうぎばしにちょうめ", "押上": "おしあげ", "押上一丁目": "おしあげいっちょうめ", "押上三丁目": "おしあげさんちょうめ", "押上二丁目": "おしあげにちょうめ", "押上駅前": "おしあげえきまえ", "文花三丁目": "ぶんかさんちょうめ", "新四ツ木橋": "しんよつぎばし", "新大塚（バス）": "しんおおつか（ばす）", "新大橋": "しんおおはし", "新富町": "しんとみちょう", "新川一丁目": "しんかわいっちょうめ", "新御徒町駅前": "しんおかちまちえきまえ", "新木場駅前": "しんきばえきまえ", "新木場駅前（構内）": "しんきばえきまえ（こうない）", "新東京郵便局前": "しんとうきょうゆうびんきょくまえ", "新浜川橋": "しんはまかわばし", "新砂一丁目": "しんすないっちょうめ", "新砂二丁目": "しんすなにちょうめ", "日暮里駅前": "にっぽりえきまえ", "日曹橋": "にっそうばし", "日本橋": "にほんばし", "日本科学未来館": "にほんかがくみらいかん", "旧安田庭園前": "きゅうやすだていえんまえ", "明晴学園前": "めいせいがくえんまえ", "明治学院前": "めいじがくいんまえ", "春日二丁目（東京都）": "かすがにちょうめ（とうきょうと）", "春日駅前〔都営バス〕": "かすがえきまえ", "晴海埠頭": "はるみふとう", "木場二丁目": "きばにちょうめ", "木場駅前": "きばえきまえ", "本所一丁目（東京都）": "ほんじょいっちょうめ（とうきょうと）", "本所吾妻橋（バス）": "ほんじょあづまばし（ばす）", "東上野一丁目": "ひがしうえのいっちょうめ", "東五反田一丁目": "ひがしごたんだいっちょうめ", "東五反田三丁目": "ひがしごたんださんちょうめ", "東京ドームシティ": "とうきょうどーむしてぃ", "東京出入国在留管理局前": "とうきょうしゅつにゅうこくざいりゅうかんりきょくまえ", "東京地下鉄総合運動場前": "とうきょうちかてつそうごううんどうじょうまえ", "東京海洋大学本部前": "とうきょうかいようだいがくほんぶまえ", "東京駅丸の内北口": "とうきょうえきまるのうちきたぐち", "東向島広小路": "ひがしむこうじまひろこうじ", "東品川一丁目": "ひがししながわいっちょうめ", "東品川三丁目": "ひがししながわさんちょうめ", "東品川五丁目": "ひがししながわごちょうめ", "東大医科研病院西門": "とうだいいかくけんびょういんにしもん", "東大島駅前": "ひがしおおじまえきまえ", "東小松川車庫前": "ひがしこまつがわしゃこまえ", "東日暮里三丁目": "ひがしにっぽりさんちょうめ", "東日暮里五丁目": "ひがしにっぽりごちょうめ", "東武浅草駅前": "とうぶあさくさえきまえ", "東砂一丁目": "ひがしすないっちょうめ", "東砂団地": "ひがしすなだんち", "東陽三丁目": "とうようさんちょうめ", "東陽操車所前": "とうようそうしゃじょまえ", "東陽町駅前": "とうようちょうえきまえ", "東麻布一丁目": "ひがしあざぶいっちょうめ", "桜橋": "さくらばし", "桜橋（川崎区）": "さくらばし（かわさきく）", "桜橋（中央区）": "さくらばし（ちゅうおうく）", "梅田小学校前": "うめだしょうがっこうまえ", "梅若橋コミュニティ会館前": "うめわかばしこみゅにてぃかいかんまえ", "森下駅前": "もりしたえきまえ", "業平四丁目": "なりひらよんちょうめ", "楽水橋（品川車庫入口）": "らくすいばし（しながわしゃこいりぐち）", "横川三丁目": "よこかわさんちょうめ", "横川三丁目（東京都）": "よこかわさんちょうめ（とうきょうと）", "毛利二丁目": "もうりにちょうめ", "水天宮前": "すいてんぐうまえ", "水神前": "すいじんまえ", "水神前（墨田区）": "すいじんまえ（すみだく）", "永代二丁目": "えいたいにちょうめ", "永代橋": "えいたいばし", "江東公会堂前": "こうとうこうかいどうまえ", "江東区役所前": "こうとうくやくしょまえ", "江東橋": "こうとうばし", "江東車庫前": "こうとうしゃこまえ", "江東運転免許試験場前": "こうとううんてんめんきょしけんじょうまえ", "浅草二丁目": "あさくさにちょうめ", "浜町中の橋": "はまちょうなかのはし", "浜町二丁目": "はまちょうにちょうめ", "浜町二丁目（川崎区）": "はまちょうにちょうめ（かわさきく）", "浜町二丁目（中央区）": "はまちょうにちょうめ（ちゅうおうく）", "深川車庫前": "ふかがわしゃこまえ", "港南中学校前": "こうなんちゅうがっこうまえ", "港南五丁目": "こうなんごちょうめ", "港南四丁目": "こうなんよんちょうめ", "港南大橋": "こうなんおおはし", "港南大橋下": "こうなんおおはしした", "港南大橋東詰": "こうなんおおはしひがしづめ", "港南小学校前": "こうなんしょうがっこうまえ", "猿江二丁目": "さるえにちょうめ", "田町駅東口": "たまちえきひがしぐち", "白金六丁目": "しろかねろくちょうめ", "白金小学校前": "しろかねしょうがっこうまえ", "白鬚橋": "しらひげばし", "白鬚橋東": "しらひげばしひがし", "百花園前": "ひゃっかえんまえ", "石原一丁目（東京都）": "いしわらいっちょうめ（とうきょうと）", "石原三丁目": "いしわらさんちょうめ", "石原二丁目": "いしわらにちょうめ", "石原四丁目": "いしわらよんちょうめ", "窪町小学校": "くぼちょうしょうがっこう", "竜泉（東京都）": "りゅうせん（とうきょうと）", "第五大島小学校前": "だいごおおしましょうがっこうまえ", "第六葛西小学校前": "だいろくかさいしょうがっこうまえ", "築地二丁目": "つきじにちょうめ", "築地駅前": "つきじえきまえ", "緑一丁目": "みどりいっちょうめ", "緑三丁目": "みどりさんちょうめ", "緑二丁目": "みどりにちょうめ", "臨海車庫": "りんかいしゃこ", "船堀駅前": "ふなぼりえきまえ", "茅場町": "かやばちょう", "茗荷谷駅前〔都営バス〕": "みょうがだにえきまえ", "荒川区立第三中学校前": "あらかわくりつだいさんちゅうがっこうまえ", "菊川一丁目": "きくかわいっちょうめ", "菊川三丁目": "きくかわさんちょうめ", "菊川駅前": "きくかわえきまえ", "葛西橋": "かさいばし", "葛西駅前": "かさいえきまえ", "葛飾警察署前〔都営バス〕": "かつしかけいさつしょまえ", "蔵前駅前": "くらまええきまえ", "蛎殻町": "かきがらちょう", "西大島駅前": "にしおおじまえきまえ", "西浅草三丁目〔都営バス〕": "にしあさくささんちょうめ", "西麻布二丁目": "にしあざぶにちょうめ", "豊住橋": "とよずみばし", "豊洲駅前": "とよすえきまえ", "赤羽橋交差点": "あかばねばしこうさてん", "都営両国駅前": "とえいりょうごくえきまえ", "都立八潮高校前": "とりつやしおこうこうまえ", "都立産業技術高専品川キャンパス前": "とりつさんぎょうぎじゅつこうせんしながわきゃんぱすまえ", "錦糸公園前": "きんしこうえんまえ", "錦糸堀": "きんしぼり", "錦糸町駅前": "きんしちょうえきまえ", "門前仲町": "もんぜんなかちょう", "青山陸橋下": "あおやまりっきょうした", "青戸車庫前": "あおとしゃこまえ", "食肉市場前": "しょくにくしじょうまえ", "飯倉片町": "いいぐらかたまち", "高輪消防署港南出張所入口": "たかなわしょうぼうしょこうなんしゅっちょうじょいりぐち", "鮫洲運転免許試験場前": "さめずうんてんめんきょしけんじょうまえ"});
+  /* Readings added 2026-12-15 (user request: furigana for every stop
+     that lacked one, 花と緑の振興センター included). Sources, in
+     order: official GTFS ja-Hrkt translations (Toei / Seibu), the
+     ODPT bus-stop pole database readings, the collected batch
+     notes, the Kokusai Kogyo stop list with readings (checked
+     against the official NAVITIME stop pages, e.g.
+     花と緑の振興センター = はなとみどりのしんこうせんたー), and
+     composition from already-confirmed parts for the remaining
+     Rinko / Sotetsu / Kanachu-area and 循環 destination names.
+     Three names whose reading differs between same-name poles
+     (東口商栄会通り, 東山田スポーツ会館, 泉谷寺前) are left
+     without furigana rather than misread one of them, as are
+     the three Toei-map names that already embed their reading
+     in the name itself. */
+  Object.assign(STOP_YOMI, {
+    "ENEOS・NUC前": "えねおす・えぬゆーしーまえ", "ENEOS株式会社川崎事業所前": "えねおすかぶしきがいしゃかわさきじぎょうしょまえ", "EXシアター六本木前": "いーえっくすしあたーろっぽんぎまえ", "Hareza池袋東": "はれざいけぶくろひがし",
+    "JFEコンテイナー前": "じぇーえふいーこんていなーまえ", "JFE前": "じぇーえふいーまえ", "JFE扇島正門前": "じぇーえふいーおうぎしませいもんまえ", "JFE池上正門前": "じぇーえふいーいけがみせいもんまえ",
+    "NHK技術研究所": "えぬえいちけーぎじゅつけんきゅうしょ", "NX商事前": "えぬえっくすしょうじまえ", "あざみ野ガーデンズ循環": "あざみのがーでんずじゅんかん", "いろは橋": "いろはばし",
+    "うぐいす橋": "うぐいすばし", "かみのね橋": "かみのねばし", "くぬぎ台団地入口": "くぬぎだいだんちいりぐち", "さいか屋前": "さいかやまえ",
+    "さぎ山記念公園": "さぎやまきねんこうえん", "さくら草公園": "さくらそうこうえん", "さちが丘": "さちがおか", "さつきヶ丘": "さつきがおか",
+    "さつき橋": "さつきばし", "ときわ台駅入口": "ときわだいえきいりぐち", "よこはま動物園北門": "よこはまどうぶつえんきたもん", "イオンモール川口前川": "いおんもーるかわぐちまえかわ",
+    "イオンモール川口前川東": "いおんもーるかわぐちまえかわひがし", "イオン浦和美園ショッピングセンター": "いおんうらわみそのしょっぴんぐせんたー", "ウイングシティ南": "ういんぐしてぃみなみ", "エルザタワー前": "えるざたわーまえ",
+    "オートレース場前": "おーとれーすじょうまえ", "オートレース場裏": "おーとれーすじょううら", "サンシャインシティ南": "さんしゃいんしてぃみなみ", "ゼロ・エミ工業団地": "ぜろ・えみこうぎょうだんち",
+    "ダイエー川崎プロセスセンター": "だいえーかわさきぷろせすせんたー", "ニュータウン第3": "にゅーたうんだい3", "ニュータウン第4": "にゅーたうんだい4", "ニュータウン第5": "にゅーたうんだい5",
+    "ニュータウン第6": "にゅーたうんだい6", "ニュータウン第7": "にゅーたうんだい7", "ハートアイランド循環": "はーとあいらんどじゅんかん", "ハートアイランド東（循環）": "はーとあいらんどひがし（じゅんかん）",
+    "バイパス口": "ばいぱすぐち", "ペットリファインテクノロジー前": "ぺっとりふぁいんてくのろじーまえ", "ポリテクセンター前": "ぽりてくせんたーまえ", "ミチノテラス豊洲": "みちのてらすとよす",
+    "レゾナック前": "れぞなっくまえ", "一の辻": "いちのつじ", "一本木坂下": "いっぽんぎさかした", "万騎が原中央": "まきがはらちゅうおう",
+    "万騎が原大池": "まきがはらおおいけ", "万騎が原第2": "まきがはらだいに", "万騎が原第3": "まきがはらだいさん", "万騎が原第4": "まきがはらだいよん",
+    "万騎が原第5": "まきがはらだいご", "三の辻": "さんのつじ", "三崎台": "みさきだい", "三嶌神社": "みしまじんじゃ",
+    "三枚橋": "さんまいばし", "三軒家": "さんげんや", "三鷹駅（循環）": "みたかえき（じゅんかん）", "上宗岡二丁目": "かみむねおかにちょうめ",
+    "上宗岡四丁目": "かみむねおかよんちょうめ", "上山": "かみやま", "上戸田五丁目": "かみとだごちょうめ", "上戸田地域交流センター": "かみとだちいきこうりゅうせんたー",
+    "上板橋一丁目": "かみいたばしいっちょうめ", "上板橋二丁目": "かみいたばしにちょうめ", "上根橋": "かみねばし", "上沼田団地入口": "かみぬまただんちいりぐち",
+    "上町（志木市）": "かみちょう（しきし）", "上白根入口": "かみしらねいりぐち", "上白根町": "かみしらねちょう", "上赤塚交番": "かみあかつかこうばん",
+    "上青木二丁目": "かみあおきにちょうめ", "上青木保育所": "かみあおきほいくじょ", "上青木六丁目": "かみあおきろくちょうめ", "上青木北西公園": "かみあおきほくせいこうえん",
+    "上青木南小入口": "かみあおきみなみしょういりぐち", "上青木循環": "かみあおきじゅんかん", "上青木西一丁目": "かみあおきにしいっちょうめ", "上高田中通り": "かみたかだなかどおり",
+    "下宗岡三丁目": "しもむねおかさんちょうめ", "下新倉": "しもにいくら", "下頭橋": "げとうばし", "両国四丁目": "りょうごくよんちょうめ",
+    "中丸": "なかまる", "中丸町": "なかまるちょう", "中丸町坂下": "なかまるちょうさかした", "中丸町循環": "なかまるちょうじゅんかん",
+    "中之原住宅前": "なかのはらじゅうたくまえ", "中入谷(なかいりや（あだちく）)": "なかいりや（あだちく）", "中入谷(なかいりや（たいとうく）)": "なかいりや（たいとうく）", "中央水路": "ちゅうおうすいろ",
+    "中宗岡": "なかむねおか", "中宗岡一丁目": "なかむねおかいっちょうめ", "中宗岡三丁目": "なかむねおかさんちょうめ", "中居": "なかい",
+    "中山中学校入口": "なかやまちゅうがっこういりぐち", "中山谷": "なかざんや", "中川坂上": "なかがわさかうえ", "中浦和駅": "なかうらわえき",
+    "中瀬三丁目": "なかぜさんちょうめ", "中町": "なかちょう", "中町一丁目": "なかまちいっちょうめ", "中郷（足立区）": "なかごう（あだちく）",
+    "中野五丁目": "なかのごちょうめ", "中野北郵便局": "なかのきたゆうびんきょく", "中野田": "なかのだ", "久根崎": "くねざき",
+    "二の辻": "にのつじ", "二ツ橋小学校": "ふたつばししょうがっこう", "二軒在家": "にけんざいけ", "二軒家": "にけんや",
+    "五差路": "ごさろ", "五色橋": "ごしきばし", "京町": "きょうまち", "京町三丁目": "きょうまちさんちょうめ",
+    "京町循環": "きょうまちじゅんかん", "今井大上": "いまいおおがみ", "今井橋": "いまいばし", "今井町": "いまいちょう",
+    "今宿": "いまじゅく", "今宿小学校入口": "いまじゅくしょうがっこういりぐち", "代官前": "だいかんまえ", "代山": "だいやま",
+    "仲宿": "なかじゅく", "仲町一丁目（岩槻区）": "なかちょういっちょうめ（いわつきく）", "伊刈消防署": "いかりしょうぼうしょ", "保土ケ谷中学校前": "ほどがやちゅうがっこうまえ",
+    "保土ケ谷町": "ほどがやちょう", "健康プラザとしま": "けんこうぷらざとしま", "元一中町会館": "もといちなかちょうかいかん", "元浅間": "もとせんげん",
+    "元町橋": "もとまちばし", "元郷エルザタワー循環": "もとごうえるざたわーじゅんかん", "元郷一丁目": "もとごういっちょうめ", "元郷中学校": "もとごうちゅうがっこう",
+    "元郷二丁目": "もとごうにちょうめ", "元郷五丁目": "もとごうごちょうめ", "元郷六丁目": "もとごうろくちょうめ", "元郷六丁目郵便局": "もとごうろくちょうめゆうびんきょく",
+    "元郷四丁目": "もとごうよんちょうめ", "元郷四丁目会館": "もとごうよんちょうめかいかん", "元郷新道": "もとごうしんどう", "元郷氷川神社": "もとごうひかわじんじゃ",
+    "元郷第七公園": "もとごうだいななこうえん", "光が丘秋の陽小学校": "ひかりがおかあきのひしょうがっこう", "児童センター入口": "じどうせんたーいりぐち", "児童公園前（町田市）": "じどうこうえんまえ（まちだし）",
+    "児童公園前（高津区）": "じどうこうえんまえ（たかつく）", "入船橋循環": "いりふねばしじゅんかん", "入谷三丁目": "いりやさんちょうめ", "入谷九丁目": "いりやきゅうちょうめ",
+    "入谷五丁目": "いりやごちょうめ", "入谷北": "いりやきた", "入谷南": "いりやみなみ", "入谷四丁目": "いりやよんちょうめ",
+    "入谷新道": "いりやしんどう", "入谷東": "いりやひがし", "入谷東循環": "いりやひがしじゅんかん", "入谷町": "いりやちょう",
+    "入谷西": "いりやにし", "八ツ山橋": "やつやまばし", "八丁畷": "はっちょうなわて", "八千代橋": "やちよばし",
+    "八幡木中学校入口": "はちまんぎちゅうがっこういりぐち", "八枝橋": "はちえだばし", "八潮パークタウン（循環）": "やしおぱーくたうん（じゅんかん）", "公団前": "こうだんまえ",
+    "公団集会場": "こうだんしゅうかいじょう", "六円橋": "ろくえんばし", "六間道路（川口市）": "ろっけんどうろ（かわぐちし）", "内谷田": "うちやだ",
+    "出来野": "できの", "分譲住宅": "ぶんじょうじゅうたく", "別所沼公園": "べっしょぬまこうえん", "前上町": "まえがみちょう",
+    "前川": "まえかわ", "前川一丁目": "まえかわいっちょうめ", "前川三丁目": "まえかわさんちょうめ", "前川住宅": "まえかわじゅうたく",
+    "前川公民館": "まえかわこうみんかん", "前川南公民館": "まえかわみなみこうみんかん", "前川四丁目": "まえかわよんちょうめ", "前川東": "まえかわひがし",
+    "前川通り": "まえかわどおり", "前野町": "まえのちょう", "加賀（足立区）": "かが（あだちく）", "北原台": "きたはらだい",
+    "北原台一丁目": "きたはらだいいっちょうめ", "北原台三丁目": "きたはらだいさんちょうめ", "北団地": "きただんち", "北園住宅": "きたぞのじゅうたく",
+    "北山下橋": "きたやましたばし", "北幸二丁目": "きたさいわいにちょうめ", "北戸田駅": "きたとだえき", "北町一丁目（練馬区）": "きたまちいっちょうめ（ねりまく）",
+    "北町六丁目（練馬区）": "きたまちろくちょうめ（ねりまく）", "北美町": "きたみちょう", "北足立市場南": "きたあだちしじょうみなみ", "千川一丁目": "せんかわいっちょうめ",
+    "千川二丁目": "せんかわにちょうめ", "千川駅": "せんかわえき", "千早四丁目": "ちはやよんちょうめ", "千早高校": "ちはやこうこう",
+    "千石一丁目(せんごくいっちょうめ（こうとうく）)": "せんごくいっちょうめ（こうとうく）", "千石一丁目(せんごくいっちょうめ（ぶんきょうく）)": "せんごくいっちょうめ（ぶんきょうく）", "千石二丁目(せんごくにちょうめ（こうとうく）)": "せんごくにちょうめ（こうとうく）", "千石二丁目(せんごくにちょうめ（ぶんきょうく）)": "せんごくにちょうめ（ぶんきょうく）",
+    "半ヶ谷": "はんがや", "南万騎が原駅": "みなみまきがはらえき", "南中野": "みなみなかの", "南中野中央": "みなみなかのちゅうおう",
+    "南加瀬交番前": "みなみかせこうばんまえ", "南堀の内": "みなみほりのうち", "南希望が丘": "みなみきぼうがおか", "南平福祉会館": "なんぺいふくしかいかん",
+    "南本宿": "みなみほんじゅく", "南本宿インター前": "みなみほんじゅくいんたーまえ", "南本宿交差点": "みなみほんじゅくこうさてん", "南田柄": "みなみたがら",
+    "南町仲通り": "みなみちょうなかどおり", "南町住宅（板橋区）": "みなみちょうじゅうたく（いたばしく）", "南町庚申通り": "みなみちょうこうしんどおり", "南町（川口市）": "みなみちょう（かわぐちし）",
+    "南町（板橋区）": "みなみちょう（いたばしく）", "南部公民館": "なんぶこうみんかん", "南部領辻": "なんぶりょうつじ", "南鳩ヶ谷七丁目": "みなみはとがやななちょうめ",
+    "南鳩ヶ谷二丁目": "みなみはとがやにちょうめ", "南鳩ヶ谷四丁目": "みなみはとがやよんちょうめ", "南鳩ヶ谷駅": "みなみはとがやえき", "南鳩ヶ谷駅入口": "みなみはとがやえきいりぐち",
+    "双葉町": "ふたばちょう", "吉岡（安行吉岡）": "よしおか（あんぎょうよしおか）", "吉祥寺駅（循環）": "きちじょうじえき（じゅんかん）", "向井町四丁目": "むかいちょうよんちょうめ",
+    "向原（川口市）": "むかいはら（かわぐちし）", "吹上新道": "ふきあげしんどう", "味の素前": "あじのもとまえ", "和土": "わど",
+    "和土郵便局": "わどゆうびんきょく", "品川埠頭（循環）": "しながわふとう（じゅんかん）", "品濃町(側道)": "しなのまち（そくどう）", "哲学堂公園入口": "てつがくどうこうえんいりぐち",
+    "哲学堂東": "てつがくどうひがし", "善部夕日が丘": "ぜんぶゆうひがおか", "善部第1": "ぜんぶだいいち", "善部第2": "ぜんぶだいに",
+    "善部第3": "ぜんぶだいさん", "喜沢一丁目": "きざわいっちょうめ", "四ツ角": "よつかど", "四季の森小学校": "しきのもりしょうがっこう",
+    "団地南（足立区舎人）": "だんちみなみ（あだちくとねり）", "地下鉄検車場": "ちかてつけんしゃじょう", "地蔵橋": "じぞうばし", "坂下二丁目": "さかしたにちょうめ",
+    "坂口": "さかぐち", "城南小学校入口": "じょうなんしょうがっこういりぐち", "埠頭公園入口": "ふとうこうえんいりぐち", "埼玉会館": "さいたまかいかん",
+    "堀の内一丁目": "ほりのうちいっちょうめ", "塚越小学校入口": "つかごししょうがっこういりぐち", "塚越町": "つかごしちょう", "塩浜営業所": "しおはまえいぎょうしょ",
+    "境": "さかい", "変電所": "へんでんしょ", "変電所前（三鷹市）": "へんでんしょまえ（みたかし）", "変電所前（川崎区）": "へんでんしょまえ（かわさきく）",
+    "大塚南": "おおつかみなみ", "大宮大門町": "おおみやだいもんちょう", "大山東町": "おおやまひがしちょう", "大島一丁目（川崎区）": "おおしまいっちょうめ（かわさきく）",
+    "大島一丁目（江東区）": "おおしまいっちょうめ（こうとうく）", "大川橋": "おおかわばし", "大師高校前": "だいしこうこうまえ", "大谷口上町": "おおやぐちかみちょう",
+    "大谷口二丁目": "おおやぐちにちょうめ", "大谷橋": "おおやばし", "大門坂下": "だいもんさかした", "天沼一丁目": "あまぬまいっちょうめ",
+    "天沼町": "あまぬまちょう", "天神橋（川口市）": "てんじんばし（かわぐちし）", "安行": "あんぎょう", "安行花山下": "あんぎょうはなやました",
+    "安行領家": "あんぎょうりょうけ", "宗岡": "むねおか", "宗岡公民館": "むねおかこうみんかん", "宗岡小学校": "むねおかしょうがっこう",
+    "宗岡循環": "むねおかじゅんかん", "宗岡蓮田": "むねおかはすだ", "宮下橋": "みやしたばし", "宮城循環": "みやぎじゅんかん",
+    "富士町": "ふじまち", "富士神社入口": "ふじじんじゃいりぐち", "富士見町都営住宅": "ふじみちょうとえいじゅうたく", "富士道入口": "ふじみちいりぐち",
+    "富士電機循環": "ふじでんきじゅんかん", "富岡一丁目(とみおかいっちょうめ（おうめし）)": "とみおかいっちょうめ（おうめし）", "寺下": "てらした", "小倉下町": "おぐらしもちょう",
+    "小倉神社前": "おぐらじんじゃまえ", "小倉陸橋": "おぐらりっきょう", "小土呂橋": "ことろばし", "小学校前": "しょうがっこうまえ",
+    "小島町（川崎区）": "こじまちょう（かわさきく）", "小島町（調布市）": "こじまちょう（ちょうふし）", "小松製作所前": "こまつせいさくしょまえ", "小田一丁目": "おだいっちょうめ",
+    "小田三丁目": "おださんちょうめ", "小田二丁目": "おだにちょうめ", "小田五丁目": "おだごちょうめ", "小田公園前": "おだこうえんまえ",
+    "小田六丁目": "おだろくちょうめ", "小田小学校前": "おだしょうがっこうまえ", "小田踏切": "おだふみきり", "小田郵便局前": "おだゆうびんきょくまえ",
+    "小茂根三丁目": "こもねさんちょうめ", "小茂根中央": "こもねちゅうおう", "小茂根五丁目": "こもねごちょうめ", "小谷島": "こやじま",
+    "小豆沢": "あずさわ", "尾ヶ崎": "おがさき", "山宮橋": "やまみやばし", "山村": "やまむら",
+    "岩槻駅": "いわつきえき", "岩槻高校入口": "いわつきこうこういりぐち", "峯": "みね", "峰谷": "みねや",
+    "川中島": "かわなかじま", "川口二丁目": "かわぐちにちょうめ", "川口元郷駅": "かわぐちもとごうえき", "川口工業高校入口": "かわぐちこうぎょうこうこういりぐち",
+    "川口市立高校南": "かわぐちしりつこうこうみなみ", "川口西中学校": "かわぐちにしちゅうがっこう", "川口警察署": "かわぐちけいさつしょ", "川口駅西口": "かわぐちえきにしぐち",
+    "川口高校入口": "かわぐちこうこういりぐち", "左近山第1": "さこんやまだいいち", "左近山第3": "さこんやまだいさん", "左近山第4": "さこんやまだいよん",
+    "左近山第5": "さこんやまだいご", "左近山第6": "さこんやまだいろく", "差間中央": "さしまちゅうおう", "差間北": "さしまきた",
+    "差間南": "さしまみなみ", "市営集会場前": "しえいしゅうかいじょうまえ", "市場坂上": "いちばさかうえ", "市役所前（川口市）": "しやくしょまえ（かわぐちし）",
+    "市役所東口（川口市）": "しやくしょひがしぐち（かわぐちし）", "市民医療センター（戸田市）": "しみんいりょうせんたー（とだし）", "市沢上町": "いちさわかみちょう", "市沢住宅": "いちさわじゅうたく",
+    "市沢団地入口": "いちさわだんちいりぐち", "市沢町": "いちさわちょう", "常盤台一丁目": "ときわだいいっちょうめ", "常盤台郵便局": "ときわだいゆうびんきょく",
+    "幡ヶ谷駅前": "はたがやえきまえ", "平安町一丁目": "へいあんちょういっちょうめ", "平安町二丁目": "へいあんちょうにちょうめ", "幸町三丁目（川口市）": "さいわいちょうさんちょうめ（かわぐちし）",
+    "幸町（板橋区）": "さいわいちょう（いたばしく）", "庚申塚（さいたま市）": "こうしんづか（さいたまし）", "弥平三丁目": "やへいさんちょうめ", "弥平二丁目": "やへいにちょうめ",
+    "弥平新田": "やへいしんでん", "弥平町": "やへいちょう", "弥平町循環": "やへいちょうじゅんかん", "御楯橋": "みたてばし",
+    "御殿橋": "ごてんばし", "徳丸橋": "とくまるばし", "志木市役所": "しきしやくしょ", "志木駅東口": "しきえきひがしぐち",
+    "志木高校入口": "しきこうこういりぐち", "志村一里塚": "しむらいちりづか", "志村橋": "しむらばし", "慈林": "じりん",
+    "成城学園前駅〔南口〕": "せいじょうがくえんまええき（みなみぐち）", "成増三丁目": "なりますさんちょうめ", "成増四丁目": "なりますよんちょうめ", "成増団地入口": "なりますだんちいりぐち",
+    "成田空港": "なりたくうこう", "戸塚スポーツセンター南": "とつかすぽーつせんたーみなみ", "戸塚東四丁目": "とづかひがしよんちょうめ", "戸塚柳": "とづかやなぎ",
+    "戸塚西公民館": "とづかにしこうみんかん", "戸田公園駅西口": "とだこうえんえきにしぐち", "戸田市役所入口": "とだしやくしょいりぐち", "戸田第一小学校": "とだだいいちしょうがっこう",
+    "戸田翔陽高校": "とだしょうようこうこう", "戸田車庫": "とだしゃこ", "戸田駅入口": "とだえきいりぐち", "新井薬師前駅": "あらいやくしまええき",
+    "新井薬師前駅北口降車場": "あらいやくしえきまえきたぐちこうしゃじょう", "新井薬師口": "あらいやくしぐち", "新井薬師梅照院前": "あらいやくしばいしょういんまえ", "新川崎駅": "しんかわさきえき",
+    "新川（三鷹市）": "しんかわ（みたかし）", "新川（中央区）": "しんかわ（ちゅうおうく）", "新曽芦原": "にいぞあしはら", "新桜ケ丘保育園": "しんさくらがおかほいくえん",
+    "新河岸都営住宅入口": "しんがしとえいじゅうたくいりぐち", "新町東": "しんちょうひがし", "新開入口": "しびらきいりぐち", "日の出桟橋入口": "ひのでさんばしいりぐち",
+    "日出町": "ひのでちょう", "日吉小学校前": "ひよししょうがっこうまえ", "日東亜鉛前": "にっとうあえんまえ", "日清製粉前": "にっしんせいふんまえ",
+    "旭町口": "あさひちょうぐち", "昭和二丁目": "しょうわにちょうめ", "昭和新道": "しょうわしんどう", "有明橋": "ありあけばし",
+    "朝日三丁目北": "あさひさんちょうめきた", "朝日五丁目": "あさひごちょうめ", "朝日五丁目南": "あさひごちょうめみなみ", "朝日五丁目循環": "あさひごちょうめじゅんかん",
+    "朝日六丁目": "あさひろくちょうめ", "朝日四丁目": "あさひよんちょうめ", "朝日町住宅入口": "あさひちょうじゅうたくいりぐち", "朝日町公団": "あさひちょうこうだん",
+    "木曽呂": "きぞろ", "木曽呂中": "きぞろなか", "木曽呂南": "きぞろみなみ", "末広交差点": "すえひろこうさてん",
+    "本宿町": "ほんじゅくちょう", "本町ロータリー": "ほんちょうろーたりー", "本町一丁目（川崎区）": "ほんちょういっちょうめ（かわさきく）", "本町一丁目（渋谷区）": "ほんちょういっちょうめ（しぶやく）",
+    "本町三丁目(ほんちょうさんちょうめ（ちゅうおうく）)": "ほんちょうさんちょうめ（ちゅうおうく）", "本町三丁目(ほんちょうさんちょうめ（なかのく）)": "ほんちょうさんちょうめ（なかのく）", "本町四丁目（岩槻区）": "ほんちょうよんちょうめ（いわつきく）", "杉並芸術会館・座・高円寺前": "すぎなみげいじゅつかいかんざこうえんじまえ",
+    "東スポーツセンター": "ひがしすぽーつせんたー", "東万騎ヶ原": "ひがしまきがはら", "東京タワー（公園下）": "とうきょうたわー（こうえんした）", "東京北部病院": "とうきょうほくぶびょういん",
+    "東内野町会会館北": "ひがしうちのちょうかいかいかんきた", "東十条六丁目": "ひがしじゅうじょうろくちょうめ", "東坂下二丁目": "ひがしさかしたにちょうめ", "東小倉小学校": "ひがしおぐらしょうがっこう",
+    "東川口五丁目": "ひがしかわぐちごちょうめ", "東川口六丁目": "ひがしかわぐちろくちょうめ", "東川口駅北口": "ひがしかわぐちえききたぐち", "東新町一丁目": "とうしんちょういっちょうめ",
+    "東浦和団地入口": "ひがしうらわだんちいりぐち", "東浦和駅": "ひがしうらわえき", "東町一丁目（大宮区）": "あずまちょういっちょうめ（おおみやく）", "東町二丁目（岩槻区）": "ひがしちょうにちょうめ（いわつきく）",
+    "東町（志木市）": "あずまちょう（しきし）", "東芝浜川崎工場前": "とうしばはまかわさきこうじょうまえ", "東陽一丁目": "とうよういっちょうめ", "東陽五丁目": "とうようごちょうめ",
+    "東陽六丁目": "とうようろくちょうめ", "東領家四丁目": "ひがしりょうけよんちょうめ", "東領家循環": "ひがしりょうけじゅんかん", "板橋区役所": "いたばしくやくしょ",
+    "板橋特別支援学校": "いたばしとくべつしえんがっこう", "板橋第五小学校": "いたばしだいごしょうがっこう", "板橋高校入口": "いたばしこうこういりぐち", "染谷入口": "そめやいりぐち",
+    "染谷新道": "そめやしんどう", "柳崎": "やなぎさき", "柳崎県営住宅": "やなぎさきけんえいじゅうたく", "柳沢": "やぎさわ",
+    "栄町二丁目（川口市）": "さかえちょうにちょうめ（かわぐちし）", "栗田病院前": "くりたびょういんまえ", "根下": "ねした", "根岸小学校": "ねぎししょうがっこう",
+    "根木輪": "ねぎわ", "桃源台": "とうげんだい", "桐が作入口": "きりがさくいりぐち", "桐ヶ丘二丁目": "きりがおかにちょうめ",
+    "桐ヶ丘循環": "きりがおかじゅんかん", "桐ヶ丘高校": "きりがおかこうこう", "桜ヶ丘（川口市）": "さくらがおか（かわぐちし）", "桜川": "さくらがわ",
+    "桜木町駅": "さくらぎちょうえき", "梛木の橋": "なぎのはし", "椎名町駅北口": "しいなまちえききたぐち", "椎名町駅南口": "しいなまちえきみなみぐち",
+    "椿二丁目北": "つばきにちょうめきた", "榎木橋": "えのきばし", "樋の爪": "ひのつめ", "横浜ゴルフ場下(側道)": "よこはまごるふじょうした（そくどう）",
+    "横浜旭陵高校前": "よこはまきょくりょうこうこうまえ", "横浜旭陵高校坂下": "よこはまきょくりょうこうこうさかした", "樹源寺": "じゅげんじ", "櫃沼": "ひつぬま",
+    "武南警察署入口": "ぶなんけいさつしょいりぐち", "武蔵境駅北口（循環）": "むさしさかいえききたぐち（じゅんかん）", "武蔵境駅南口（境南循環）": "むさしさかいえきみなみぐち（きょうなんじゅんかん）", "武蔵野病院": "むさいのびょういん",
+    "殿町一丁目": "とのまちいっちょうめ", "殿町三丁目": "とのまちさんちょうめ", "殿町二丁目": "とのまちにちょうめ", "水道タンク前": "すいどうたんくまえ",
+    "水道タンク裏": "すいどうたんくうら", "氷川前（志木市）": "ひかわまえ（しきし）", "氷川参道": "ひかわさんどう", "江川一丁目": "えがわいっちょうめ",
+    "江戸二丁目": "えどにちょうめ", "江東橋一丁目": "こうとうばしいっちょうめ", "江東橋五丁目": "こうとうばしごちょうめ", "池田一丁目": "いけだいっちょうめ",
+    "池田町": "いけだちょう", "池袋二丁目": "いけぶくろにちょうめ", "池袋二又交番": "いけぶくろふたまたこうばん", "池袋小学校": "いけぶくろしょうがっこう",
+    "池袋車庫": "いけぶくろしゃこ", "池袋駅西口": "いけぶくろえきにしぐち", "法泉下": "ほうせんした", "法泉町": "ほうせんちょう",
+    "流通センター入口": "りゅうつうせんたーいりぐち", "浅田一丁目": "あさだいっちょうめ", "浅田三丁目": "あさださんちょうめ", "浅田二丁目": "あさだにちょうめ",
+    "浅田小学校前": "あさだしょうがっこうまえ", "浅間前": "せんげんまえ", "浜川崎営業所": "はまかわさきえいぎょうしょ", "浜川崎駅前": "はまかわさきえきまえ",
+    "浜松町駅前": "はままつちょうえきまえ", "浜路橋": "はまじばし", "浦和大学入口": "うらわだいがくいりぐち", "浦和学院高校入口": "うらわがくいんこうこういりぐち",
+    "浦和東高校": "うらわひがしこうこう", "浦和東高校入口": "うらわひがしこうこういりぐち", "浦和美園駅": "うらわみそのえき", "浦和美園駅西口": "うらわみそのえきにしぐち",
+    "浦和駅西口": "うらわえきにしぐち", "浮島橋交番前": "うきしまばしこうばんまえ", "浮島町五番地": "うきしまちょうごばんち", "浮島町公園入口": "うきしまちょうこうえんいりぐち",
+    "浮島町十番地": "うきしまちょうじゅうばんち", "浮谷": "うきや", "浮谷下": "うきやしも", "海岸一丁目": "かいがんいっちょうめ",
+    "海岸三丁目": "かいがんさんちょうめ", "海岸二丁目": "かいがんにちょうめ", "海岸通り裏": "かいがんどおりうら", "消防局入口": "しょうぼうきょくいりぐち",
+    "深川第八中学校前": "ふかがわだいはちちゅうがっこうまえ", "渋谷駅前": "しぶやえきまえ", "渡田中学入口": "わたりだちゅうがくいりぐち", "渡田二丁目": "わたりだにちょうめ",
+    "渡田四丁目": "わたりだよんちょうめ", "渡田第二公園": "わたりだだいにこうえん", "港南一丁目": "こうなんいっちょうめ", "港南三丁目": "こうなんさんちょうめ",
+    "源左衛門新田": "げんざえもんしんでん", "潮見一丁目": "しおみいっちょうめ", "潮路橋": "しおじばし", "瀬谷警察入口": "せやけいさついりぐち",
+    "熊野町循環": "くまのちょうじゅんかん", "片柳小学校": "かたやなぎしょうがっこう", "片柳支所": "かたやなぎししょ", "片柳郵便局": "かたやなぎゆうびんきょく",
+    "猫橋": "ねこばし", "猿江一丁目": "さるえいっちょうめ", "玄蕃新田": "げんばしんでん", "王子第三小学校": "おうじだいさんしょうがっこう",
+    "環2今井": "かんにいまい", "環2市沢上町": "かんにいちさわかみちょう", "環2市沢下町": "かんにいちさわしもちょう", "環八高速下": "かんぱちこうそくした",
+    "産業道路": "さんぎょうどうろ", "産業道路東（足立区鹿浜）": "さんぎょうどうろひがし（あだちくしかはま）", "田島": "たじま", "田柄一丁目": "たがらいっちょうめ",
+    "田柄中学校": "たがらちゅうがっこう", "田柄町": "たがらちょう", "田町駅東口前": "たまちえきひがしぐちまえ", "畷橋": "なわてばし",
+    "白根アパート": "しらねあぱーと", "白根台第1": "しらねだいだいいち", "白根台第2": "しらねだいだいに", "白根小学校前": "しらねしょうがっこうまえ",
+    "白石橋": "しらいしばし", "白石町": "しらいしちょう", "白石駅前": "しらいしえきまえ", "目白大学": "めじろだいがく",
+    "目白大学入口": "めじろだいがくいりぐち", "県営埋立地入口": "けんえいうめたてちいりぐち", "県庁前": "けんちょうまえ", "県庁通り": "けんちょうどおり",
+    "県税事務所": "けんぜいじむしょ", "石島": "いしじま", "砂子一丁目": "いさごいっちょうめ", "神根小学校": "かみねしょうがっこう",
+    "秋ヶ瀬橋": "あきがせばし", "稲荷神社入口": "いなりじんじゃいりぐち", "稲荷神社前(いなりじんじゃまえ（えどがわく）)": "いなりじんじゃまえ（えどがわく）", "稲荷神社前(いなりじんじゃまえ（おうめし）)": "いなりじんじゃまえ（おうめし）",
+    "立丁場": "たっちょうば", "立教大学": "りっきょうだいがく", "競技場入口": "きょうぎじょういりぐち", "竹芝桟橋入口": "たけしばさんばしいりぐち",
+    "第三団地入口": "だいさんだんちいりぐち", "第五中学校裏（足立区）": "だいごちゅうがっこううら（あだちく）", "笹久保": "ささくぼ", "笹久保上": "ささくぼかみ",
+    "笹久保新田": "ささくぼしんでん", "笹塚駅前": "ささづかえきまえ", "笹目四丁目": "ささめよんちょうめ", "筑池": "つくいけ",
+    "経堂赤堤通り団地": "きょうどうあかつつみどおりだんち", "網代橋": "あじろばし", "網代橋循環": "あじろばしじゅんかん", "締切橋": "しめきりばし",
+    "美しの森循環": "うつくしのもりじゅんかん", "美女木三丁目": "びじょぎさんちょうめ", "美女木二丁目": "びじょぎにちょうめ", "美女木小学校": "びじょぎしょうがっこう",
+    "美女木東": "びじょぎひがし", "羽沢（新桜台駅）": "はざわ（しんさくらだいえき）", "羽田空港": "はねだくうこう", "臨港中学校前": "りんこうちゅうがっこうまえ",
+    "舎人公園駅": "とねりこうえんえき", "舟渡四丁目": "ふなどよんちょうめ", "舟渡小学校": "ふなどしょうがっこう", "舟渡水辺公園": "ふなどみずべこうえん",
+    "舟渡町": "ふなどちょう", "船堀七丁目": "ふなぼりななちょうめ", "船堀中組": "ふなぼりなかぐみ", "芝下町": "しばしもちょう",
+    "芝南公民館": "しばみなみこうみんかん", "芝川新橋": "しばかわしんばし", "芝川橋": "しばかわばし", "芝浦二丁目": "しばうらにちょうめ",
+    "芝浦四丁目": "しばうらよんちょうめ", "芝浦埠頭": "しばうらふとう", "芝浦水再生センター前": "しばうらみずさいせいせんたーまえ", "花と緑の振興センター": "はなとみどりのしんこうせんたー",
+    "花の枝橋": "はなのえばし", "若宮八幡前": "わかみやはちまんまえ", "若潮橋": "わかしおばし", "草津温泉": "くさつおんせん",
+    "落合南長崎駅": "おちあいみなみながさきえき", "蓮根二丁目": "はすねにちょうめ", "薬王寺入口": "やくおうじいりぐち", "藤塚小学校": "ふじづかしょうがっこう",
+    "藤崎二丁目": "ふじさきにちょうめ", "藻塩橋": "もしおばし", "虹が丘営業所（保木経由）": "にじがおかえいぎょうしょ（ほきけいゆ）", "西中野": "にしなかの",
+    "西原住宅入口": "にしはらじゅうたくいりぐち", "西口通り": "にしぐちどおり", "西台中学校": "にしだいちゅうがっこう", "西台交差点南": "にしだいこうさてんみなみ",
+    "西台駅": "にしだいえき", "西川口三丁目": "にしかわぐちさんちょうめ", "西川口二丁目": "にしかわぐちにちょうめ", "西川口五丁目": "にしかわぐちごちょうめ",
+    "西川口六丁目": "にしかわぐちろくちょうめ", "西川口駅東口": "にしかわぐちえきひがしぐち", "西川口駅西口": "にしかわぐちえきにしぐち", "西新井三丁目": "にしあらいさんちょうめ",
+    "西新井五丁目": "にしあらいごちょうめ", "西新井大師": "にしあらいだいし", "西新井車庫（東武バス）": "にしあらいしゃこ（とうぶばす）", "西池袋通り": "にしいけぶくろどおり",
+    "西浦和車庫": "にしうらわしゃこ", "西立野中央": "にしたてのちゅうおう", "西谷妙福寺前": "にしやみょうふくじまえ", "西青木二丁目": "にしあおきにちょうめ",
+    "西高島平駅": "にしたかしまだいらえき", "要小学校": "かなめしょうがっこう", "要町三丁目": "かなめちょうさんちょうめ", "要町二丁目": "かなめちょうにちょうめ",
+    "要町循環": "かなめちょうじゅんかん", "要町駅": "かなめちょうえき", "観音二丁目": "かんのんにちょうめ", "観音橋（川口市）": "かんのんばし（かわぐちし）",
+    "観音橋（川崎区）": "かんのんばし（かわさきく）", "谷在家駅循環": "やざいけえきじゅんかん", "谷戸入口": "やといりぐち", "豊島区役所": "としまくやくしょ",
+    "赤井一丁目": "あかいいっちょうめ", "赤井二丁目": "あかいにちょうめ", "赤井台": "あかいだい", "赤井氷川神社": "あかいひかわじんじゃ",
+    "赤井田畑": "あかいたばた", "赤坂アークヒルズ": "あかさかあーくひるず", "赤堤小学校前": "あかつつみしょうがっこうまえ", "赤塚公園": "あかつかこうえん",
+    "赤塚四丁目": "あかつかよんちょうめ", "赤羽南一丁目": "あかばねみなみいっちょうめ", "赤羽南二丁目": "あかばねみなみにちょうめ", "赤羽岩淵駅": "あかばねいわぶちえき",
+    "赤芝入口": "あかしばいりぐち", "足立入谷小学校": "あだちいりやしょうがっこう", "足立工業高校南": "あだちこうぎょうこうこうみなみ", "軽井沢７２ゴルフ": "かるいざわ７２ごるふ",
+    "辻（川口市）": "つじ（かわぐちし）", "道合": "みちあい", "道場": "どうじょう", "都岡町": "つおかちょう",
+    "都岡辻": "つおかつじ", "都庁循環": "とちょうじゅんかん", "野台団地西": "のだいだんちにし", "野方駅入口": "のがたえきいりぐち",
+    "野球場前": "やきゅうじょうまえ", "野球場裏（川口市）": "やきゅうじょううら（かわぐちし）", "野球場裏（川崎区）": "やきゅうじょううら（かわさきく）", "野田宝永": "のだほうえい",
+    "野田小学校": "のだしょうがっこう", "金井窪": "かないくぼ", "金剛寺": "こんごうじ", "釣上": "かぎあげ",
+    "釣上上組": "かぎあげかみぐみ", "釣上中組": "かぎあげなかぐみ", "釣上北": "かぎあげきた", "釣上高岡": "かぎあげたかおか",
+    "鋼管循環": "こうかんじゅんかん", "鋼管病院前": "こうかんびょういんまえ", "鋼管通二丁目": "こうかんどおりにちょうめ", "長崎六丁目": "ながさきろくちょうめ",
+    "長崎第二豊寿園前": "ながさきだいにほうじゅえんまえ", "関": "せき", "附属中学校": "ふぞくちゅうがっこう", "隼人中学・高校": "はやとちゅうがく・こうこう",
+    "青木三丁目": "あおきさんちょうめ", "青木中央小学校入口": "あおきちゅうおうしょうがっこういりぐち", "青木中央通り": "あおきちゅうおうどおり", "青木中学校": "あおきちゅうがっこう",
+    "青木中学校入口": "あおきちゅうがっこういりぐち", "青木公園": "あおきこうえん", "青木公民館": "あおきこうみんかん", "青木橋（川口市）": "あおきばし（かわぐちし）",
+    "青木橋（神奈川区）": "あおきばし（かながわく）", "青陵高校北": "せいりょうこうこうきた", "領家一丁目（川口市）": "りょうけいっちょうめ（かわぐちし）", "領家三丁目（川口市）": "りょうけさんちょうめ（かわぐちし）",
+    "領家小学校裏": "りょうけしょうがっこううら", "領家工場街": "りょうけこうじょうがい", "領家花野井": "りょうけはなのい", "領家（川口市）": "りょうけ（かわぐちし）",
+    "飯塚一丁目": "いいづかいっちょうめ", "飯塚三丁目": "いいづかさんちょうめ", "飯塚二丁目": "いいづかにちょうめ", "駅前通り（岩槻駅）": "えきまえどおり（いわつきえき）",
+    "駅前通り（西川口駅）": "えきまえどおり（にしかわぐちえき）", "高円寺中学校": "こうえんじちゅうがっこう", "高島平九丁目": "たかしまだいらきゅうちょうめ", "高島平四丁目": "たかしまだいらよんちょうめ",
+    "高島平警察署": "たかしまだいらけいさつしょ", "高島平駅": "たかしまだいらえき", "高島第一中学校": "たかしまだいいちちゅうがっこう", "高島第三小裏": "たかしまだいさんしょううら",
+    "高島高校": "たかしまこうこう", "高松小学校": "たかまつしょうがっこう", "高松郵便局": "たかまつゆうびんきょく", "高畠": "たかはた",
+    "鬼沢橋": "おにざわばし", "鳩ヶ谷庁舎": "はとがやちょうしゃ", "鳩ヶ谷緑町": "はとがやみどりちょう", "鳩ヶ谷車庫": "はとがやしゃこ",
+    "鶴ケ峯小学校前": "つるがみねしょうがっこうまえ", "鶴ヶ峰中学校前": "つるがみねちゅうがっこうまえ", "鶴ヶ峰駅北口": "つるがみねえききたぐち", "鶴ヶ峰駅南口": "つるがみねえきみなみぐち",
+    "鶴中入口": "つるちゅういりぐち", "鶴屋町三丁目": "つるやちょうさんちょうめ", "鶴見中央四丁目": "つるみちゅうおうよんちょうめ", "鹿浜六丁目": "しかはまろくちょうめ",
+    "鹿浜十字路": "しかはまじゅうじろ", "鹿浜四丁目北": "しかはまよんちょうめきた", "鹿浜領家循環": "しかはまりょうけじゅんかん", "ＳＫＩＰシティ東": "すきっぷしてぃひがし",
+    "ＺＡＣＲＯＳ前": "ざくろすまえ",
+    "池袋サンシャインシティ": "いけぶくろさんしゃいんしてぃ", "駒込病院": "こまごめびょういん"
+  });
   /* Fixed, deliberate line breaks for long stop names on the monitor
      (user request 2026-12-06): 田園調布学園大学キャンパス did wrap onto
      two lines, but at an arbitrary character position, which looked
@@ -27782,8 +28184,12 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     var nd = dayType(new Date());
     if(nd !== lastDia){ lastDia = nd; ttDia = nd; }
     if(!leaveAnimActive(Date.now())) renderBoard();
-    renderTimetable();
-    if(aiLastQuery) aiRun(aiLastQuery, true);
+    /* Timetable + search-answer refreshes run as their own
+       deferred tasks, not in the same synchronous block as the
+       board render: one long block landing just as typing
+       resumes is what reorders flick input. */
+    deferWhileTyping("tt30s", renderTimetable);
+    if(aiLastQuery) deferWhileTyping("ai30s", function(){ aiRun(aiLastQuery, true); });
   }
   setInterval(function(){ deferWhileTyping("board30s", boardHalfMinTick); }, 30000);
   /* When a realtime fetch lands (Toei / Yokohama / Kawasaki),
@@ -35203,6 +35609,164 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     });
     return op + "|" + route + "|" + folded.join("\u0002");
   }
+  /* ===== Exact per-trip stop times (user reports 2026-12-15) =====
+     Intermediate-stop times used to come from ONE representative
+     offset list per pattern (a collected representative trip, or
+     the feed median), so a night bus inherited morning-peak
+     running times: 恵32 用賀駅22:10発 showed 目黒区総合庁舎前
+     22:57 when the published time is 22:33, and the 21:48 bus
+     showed 22:35 against the real 22:13. The feeds now carry each
+     trip's own published offsets, grouped into profiles
+     (gtfs_convert.encode_exact): pattern[10] = [profiles,
+     weekday/sat/hol profile assignments], a profile encoded per
+     stop as its difference from the median offset over this
+     92-symbol alphabet (last symbol = no published time there).
+     Registration attaches the exact sequence to every catalogue
+     entry of the same pattern (origin and intermediate boards
+     alike), keyed by diagram + the entry's own boarding minute;
+     seqForDep then returns it ahead of the representative offsets
+     and the anchor interpolation. Patterns without an exact block
+     (Keikyu ekitan samples, collected-only operators) keep the
+     old behaviour and are counted in __exactCoverage as
+     uncollected rather than silently estimated. */
+  var EXACT_ALPHA = (function(){
+    var s = "";
+    for(var c = 33; c < 127; c++) if(c !== 34 && c !== 92) s += String.fromCharCode(c);
+    return s;
+  })();
+  function exactProfilesOf(p){
+    if(!p || p.length <= 10 || !p[10]) return null;
+    if(p._exactDecoded) return p._exactDecoded;
+    var med = p[5], enc = p[10];
+    var profiles = (enc[0] || []).map(function(prof){
+      if(Array.isArray(prof)) return prof.slice();
+      var offs = [];
+      for(var i = 0; i < prof.length; i++){
+        var ix = EXACT_ALPHA.indexOf(prof.charAt(i));
+        offs.push(ix === 91 || ix < 0 ? null : med[i] + ix - 45);
+      }
+      return offs;
+    });
+    var assigns = [1, 2, 3].map(function(k){
+      var a = enc[k];
+      if(!a) return null;
+      if(Array.isArray(a)) return a.slice();
+      var out = [];
+      for(var i = 0; i < a.length; i++) out.push(EXACT_ALPHA.indexOf(a.charAt(i)));
+      return out;
+    });
+    p._exactDecoded = { profiles: profiles, assigns: assigns };
+    return p._exactDecoded;
+  }
+  /* Align a collected sequence onto a feed sequence by folded stop
+     name (the signature fold): both must fold to the same group
+     sequence. Returns collectedIdx -> feedIdx (the last feed pole
+     of a folded group, i.e. the departure pole), or null. */
+  function exactAlign(collectedNames, feedNames){
+    function groups(names){
+      var g = [];
+      names.forEach(function(nm, i){
+        var f = gtfsSigName(nm);
+        if(g.length && g[g.length - 1].f === f) g[g.length - 1].idxs.push(i);
+        else g.push({ f: f, idxs: [i] });
+      });
+      return g;
+    }
+    var cg = groups(collectedNames), fg = groups(feedNames);
+    if(cg.length !== fg.length) return null;
+    var map = {};
+    for(var i = 0; i < cg.length; i++){
+      if(cg[i].f !== fg[i].f) return null;
+      var feedIdx = fg[i].idxs[fg[i].idxs.length - 1];
+      cg[i].idxs.forEach(function(ci){ map[ci] = feedIdx; });
+    }
+    return map;
+  }
+  /* Attach one pattern's exact profiles to one catalogue entry for
+     one diagram. depsTimes/depsProfs are the feed's origin
+     departures and their profile indices; the entry is keyed by
+     its own boarding minute (origin + the profile's offset at the
+     entry's boarding stop), so intermediate boards get the same
+     exact sequence as the origin board. A boarding minute claimed
+     by two different profiles is dropped as ambiguous. */
+  function attachExact(entry, dia, collectedNames, bi, feedNames,
+                       depsTimes, depsProfs, profiles){
+    if(!entry || bi < 0 || !depsTimes || !depsTimes.length) return 0;
+    var map = exactAlign(collectedNames, feedNames);
+    if(!map || map[bi] == null) return 0;
+    var feedBi = map[bi];
+    var mapped = {};
+    function mappedSeq(profIdx){
+      if(mapped[profIdx]) return mapped[profIdx];
+      var prof = profiles[profIdx];
+      if(!prof) return null;
+      var offs = collectedNames.map(function(_nm, ci){
+        var v = prof[map[ci]];
+        return v == null ? null : v;
+      });
+      /* Published times never run backwards; a decrease is a feed
+         artefact (segment recovery) and would break every
+         consumer's arithmetic, so hold the previous minute. */
+      var prev = null;
+      offs = offs.map(function(v){
+        if(v == null) return null;
+        if(prev != null && v < prev) v = prev;
+        prev = v;
+        return v;
+      });
+      mapped[profIdx] = { names: collectedNames, offs: offs };
+      return mapped[profIdx];
+    }
+    entry._exact = entry._exact || {};
+    entry._exactBad = entry._exactBad || {};
+    var attached = 0;
+    depsTimes.forEach(function(t, i){
+      var profIdx = depsProfs ? depsProfs[i] : null;
+      if(profIdx == null || profIdx < 0 || !profiles[profIdx]) return;
+      var boardOff = profiles[profIdx][feedBi];
+      if(boardOff == null) return;
+      var boardMins = toMins(t) + boardOff;
+      var seq = mappedSeq(profIdx);
+      if(!seq) return;
+      [boardMins, boardMins - 1440].forEach(function(bm, k){
+        if(k && boardMins < 1440) return;
+        var key = dia + "|" + bm;
+        if(entry._exactBad[key]) return;
+        var cur = entry._exact[key];
+        if(cur && cur !== seq){
+          /* Same boarding minute, different published profile:
+             cannot tell which bus the entry means — drop it. */
+          var same = cur.offs.length === seq.offs.length &&
+            cur.offs.every(function(v, j){ return v === seq.offs[j]; });
+          if(!same){ delete entry._exact[key]; entry._exactBad[key] = true; return; }
+        }
+        if(!cur){ entry._exact[key] = seq; attached++; }
+      });
+    });
+    return attached;
+  }
+  /* The exact sequence for a departure, or null. The destination
+     guard keeps a mixed-destination entry's short workings from
+     inheriting a through pattern's full sequence: the exact
+     sequence must end at (or pass) the departure's destination,
+     and is truncated there for a short working. */
+  function exactSeqForDep(d){
+    var seq = d && d._exactSeq;
+    if(!seq || !seq.names || !seq.offs) return null;
+    var dest = gtfsSigName(d.dest || "");
+    var last = gtfsSigName(seq.names[seq.names.length - 1]);
+    if(dest && last && (dest === last ||
+        dest.indexOf(last) >= 0 || last.indexOf(dest) >= 0)) return seq;
+    if(dest){
+      for(var i = 1; i < seq.names.length; i++){
+        if(gtfsSigName(seq.names[i]) === dest){
+          return { names: seq.names.slice(0, i + 1),
+                   offs: seq.offs.slice(0, i + 1) };
+        }
+      }
+    }
+    return null;
+  }
   function registerGtfsRoutes(feeds){
     if(!feeds || !feeds.length) return;
     /* Catalogue spellings first, as when the dictionaries were
@@ -35212,6 +35776,11 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
        the real timetable (probing each entry's sequence). */
     var existing = {};
     var existingBySig = {};
+    /* Every catalogue entry of a pattern (origin board and
+       intermediate boards, per diagram), so exact profiles attach
+       to all of them, not only the first entry the trip_id merge
+       uses. */
+    var existingListBySig = {};
     ROUTES.forEach(function(r){
       if(!r.op || r._gtfs) return;
       ["weekday", "sat", "hol"].forEach(function(dia){
@@ -35225,8 +35794,14 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         if(!seq || !seq.names || seq.names.length < 2) return;
         var sig = gtfsSig(r.op, r.route, seq.names);
         if(!existing[sig]){ existing[sig] = true; existingBySig[sig] = r; }
+        var bi = -1;
+        try { bi = boardingIndex(d0, seq); } catch(e){}
+        (existingListBySig[sig] || (existingListBySig[sig] = []))
+          .push({ r: r, dia: dia, names: seq.names, bi: bi });
       });
     });
+    var exactStats = { patterns: 0, exactPatterns: 0, attached: 0,
+      exactOnlyUnmatched: 0, byOp: {} };
     var addedStops = 0, addedPatterns = 0, mergedTripIds = 0, addedReadings = 0;
     /* A stop name whose official reading differs between feeds (or
        between places in one feed) cannot go into the name-keyed
@@ -35296,14 +35871,23 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         }
         var sig = gtfsSig(feed.op, route, names);
         var dias = ["weekday", "sat", "hol"];
+        var exact = exactProfilesOf(p);
+        exactStats.patterns++;
+        if(exact) exactStats.exactPatterns++;
+        var opStats = exactStats.byOp[feed.op] ||
+          (exactStats.byOp[feed.op] = { patterns: 0, exactPatterns: 0 });
+        opStats.patterns++;
+        if(exact) opStats.exactPatterns++;
         function depsOf(di){
           var cell = p[6 + di];
-          if(!cell) return { times: [], ids: [] };
-          var times = [], ids = [], seenAt = {};
+          if(!cell) return { times: [], ids: [], profs: [] };
+          var times = [], ids = [], profs = [], seenAt = {};
           var packed = cell[0], prefix = cell[1], suffixes = cell[2] ? cell[2].split(",") : [];
+          var assign = exact ? exact.assigns[di] : null;
           for(var i = 0; i + 4 <= packed.length; i += 4){
             var t = packed.slice(i, i + 2) + ":" + packed.slice(i + 2, i + 4);
             var id = prefix + (suffixes[i / 4] || "");
+            var prof = assign ? assign[i / 4] : null;
             /* One physical bus can appear twice in a pattern's
                weekday cell under two alternative service calendars
                (Kawasaki City Bus service ids …_01_… and …_11_… carry
@@ -35314,12 +35898,17 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
                Keep one departure per time; the later trip_id wins,
                as it did when the duplicate merge below overwrote
                byTime, so realtime trip matching is unchanged. */
-            if(seenAt[t] !== undefined){ ids[seenAt[t]] = id; continue; }
+            if(seenAt[t] !== undefined){
+              ids[seenAt[t]] = id;
+              profs[seenAt[t]] = prof;
+              continue;
+            }
             seenAt[t] = times.length;
             times.push(t);
             ids.push(id);
+            profs.push(prof);
           }
-          return { times: times, ids: ids };
+          return { times: times, ids: ids, profs: profs };
         }
         if(existing[sig]){
           /* Duplicate of a collected pattern (or of a GTFS pattern
@@ -35332,10 +35921,24 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
              under another route_id: the merged entry no longer has
              one origin platform, so it stops claiming one. A
              collected entry keeps its own platform data. */
-          if(r0._gtfs && (p.length > 9 ? p[9] : null) !== r0.platform) r0.platform = null;
+          if(r0._gtfs && !feed.exactOnly &&
+             (p.length > 9 ? p[9] : null) !== r0.platform) r0.platform = null;
           dias.forEach(function(dia, di){
             var deps = depsOf(di);
             if(!deps.times.length) return;
+            /* Exact per-trip stop times onto EVERY catalogue entry
+               of this pattern (origin + intermediate boards). */
+            if(exact){
+              (existingListBySig[sig] || []).forEach(function(tg){
+                if(tg.dia !== dia) return;
+                exactStats.attached += attachExact(
+                  tg.r, dia, tg.names, tg.bi, names,
+                  deps.times, deps.profs, exact.profiles);
+              });
+            }
+            /* An exactOnly feed (Toei) lends stop times only: it
+               never merges trip_ids or adds departures. */
+            if(feed.exactOnly) return;
             var byTime = {};
             deps.times.forEach(function(t, i){ byTime[t] = deps.ids[i]; });
             var cur = r0[dia] || (r0[dia] = []);
@@ -35355,6 +35958,10 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
           });
           return;
         }
+        /* exactOnly (Toei): a pattern the collected catalogue does
+           not carry registers nothing — its stop times have no
+           catalogue entry to lend to. Counted as unmatched. */
+        if(feed.exactOnly){ exactStats.exactOnlyUnmatched++; return; }
         existing[sig] = true;
         var viaKey = "gtfs-" + feed.op + "-" + pi;
         GTFS_SEQ[viaKey] = { names: names, offs: offs };
@@ -35406,6 +36013,15 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
           var deps = depsOf(di);
           entry[dia] = deps.times;
           if(deps.ids.length) entry[dia + "TripIds"] = deps.ids;
+          if(exact && deps.times.length){
+            exactStats.attached += attachExact(
+              entry, dia, names, 0, names,
+              deps.times, deps.profs, exact.profiles);
+          }
+          if(deps.times.length){
+            (existingListBySig[sig] || (existingListBySig[sig] = []))
+              .push({ r: entry, dia: dia, names: names, bi: 0 });
+          }
         });
         ROUTES.push(entry);
         existingBySig[sig] = entry;
@@ -35430,7 +36046,60 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         else (window.__catalogGtfsPending = window.__catalogGtfsPending || []).push(catalogRow);
       });
     });
-    if(addedPatterns || mergedTripIds || addedReadings){
+    /* Prune exact attachments that cover under half of an entry's
+       diagram: the feed timetable and the collected one disagree
+       (a revision between collections), so the few coincidental
+       boarding-minute matches cannot be trusted as the same buses.
+       Those entries keep the representative offsets and are counted
+       uncovered below. */
+    var prunedExact = 0;
+    ROUTES.forEach(function(r){
+      if(!r._exact) return;
+      ["weekday", "sat", "hol"].forEach(function(dia){
+        var times = r[dia] || [];
+        if(times.length < 4) return;
+        var matched = 0;
+        times.forEach(function(t){
+          if(r._exact[dia + "|" + toMins(t)]) matched++;
+        });
+        if(matched && matched * 2 < times.length){
+          Object.keys(r._exact).forEach(function(k){
+            if(k.indexOf(dia + "|") === 0){ delete r._exact[k]; prunedExact++; }
+          });
+        }
+      });
+    });
+    /* Coverage audit (2026-12-15): how many catalogue departures
+       now carry published per-trip stop times, per operator, and
+       which entries still rely on representative offsets. Read by
+       the build audit; not shown in the UI. */
+    var coverage = { patterns: exactStats.patterns,
+      exactPatterns: exactStats.exactPatterns,
+      attached: exactStats.attached,
+      exactOnlyUnmatched: exactStats.exactOnlyUnmatched,
+      prunedExact: prunedExact, byOp: {}, uncovered: [] };
+    ROUTES.forEach(function(r){
+      var op = r.op || "(none)";
+      var c = coverage.byOp[op] ||
+        (coverage.byOp[op] = { entries: 0, deps: 0, exactDeps: 0 });
+      c.entries++;
+      var entryDeps = 0, entryExact = 0;
+      ["weekday", "sat", "hol"].forEach(function(dia){
+        (r[dia] || []).forEach(function(t){
+          entryDeps++;
+          if(r._exact && r._exact[dia + "|" + toMins(t)]) entryExact++;
+        });
+      });
+      c.deps += entryDeps;
+      c.exactDeps += entryExact;
+      if(entryDeps && !entryExact){
+        coverage.uncovered.push({ op: op, route: r.route, dest: r.dest,
+          stop: r.stop || "shinyuri", deps: entryDeps, gtfs: !!r._gtfs });
+      }
+    });
+    coverage.feedByOp = exactStats.byOp;
+    window.__exactCoverage = coverage;
+    if(addedPatterns || mergedTripIds || addedReadings || exactStats.attached){
       /* Caches built from the pre-registration catalogue. The
          English hyphenation components are derived from
          STOP_YOMI, so they rebuild with the readings this
@@ -35438,6 +36107,10 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       rmapCatalog = null;
       aiCandEntries = null;
       tfYomiEntries = null;
+      /* Departure pools built before registration carry neither
+         the GTFS entries nor the exact sequences (2026-12-15). */
+      try { AI_POOL_CACHE = {}; } catch(e){}
+      try { extraDepsCache = {}; } catch(e){}
       relayDepCandCache = {};
       relayAssignCache = {};
       if(typeof relayTripIdCache !== "undefined") relayTripIdCache = {};
@@ -36625,7 +37298,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
      Every on-demand asset is requested with this stamp, so a
      new build never reuses a previous build's cached files.
      Bump it whenever an asset file changes. */
-  var ASSET_V = "20261215a";
+  var ASSET_V = "20261215b";
   var fileDone = {};   /* src -> true once loaded (or failed) */
   var groupState = {}; /* name -> "loading" | "done" */
   var groupQueue = {}; /* name -> [callbacks] */
@@ -36659,7 +37332,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
   var FILE_KB = {
     "assets/busstop-poles.js": 1287, "assets/odakyu-gtfs-routes.js": 317,
     "assets/toei-gtfs-routes.js": 266, "assets/catalog-patterns.js": 1015,
-    "assets/gtfs-routes.js": 4313, "assets/route-shapes.js": 618,
+    "assets/gtfs-routes.js": 6134, "assets/route-shapes.js": 618,
     "assets/catalog-shapes.js": 1213, "assets/gtfs-shapes.js": 550,
     "assets/pole-map.js": 24, "assets/gmap.js": 71,
     "assets/allmap.js": 42, "assets/hatch-maps.js": 1329,
@@ -36729,8 +37402,56 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     hideMapWait();
     updateWaitUI();
   });
+  var preloadText = {};
   function loadFiles(files, i, done, attempt, group){
     if(i >= files.length){ done(); return; }
+    var src = files[i];
+    if(fileDone[src]){ loadFiles(files, i + 1, done, 0, group); return; }
+    /* Preload path: fetch the bytes now (network only, no
+       main-thread block) but execute them only when no typing
+       is in the way. A src script executes the moment its
+       download lands — for the 6 MB GTFS asset that parse +
+       registration block could land mid-flick-burst and
+       reorder characters, even though the preload itself had
+       waited for blur. A tapped action (groupUrgent) executes
+       at once: the user has finished typing and asked. */
+    if(group && !groupUrgent[group] && window.fetch && preloadText[src] !== false){
+      if(!preloadText[src]){
+        preloadText[src] = fetch(src + "?v=" + ASSET_V)
+          .then(function(r){ if(!r.ok) throw new Error(r.status); return r.text(); });
+      }
+      preloadText[src].then(function(text){
+        var inject = function(){
+          if(fileDone[src]){ loadFiles(files, i + 1, done, 0, group); return; }
+          if(!groupUrgent[group] && typingInWay()){
+            setTimeout(inject, 400);
+            return;
+          }
+          fileDone[src] = true;
+          var sc = document.createElement("script");
+          sc.textContent = text + "\n//# sourceURL=" + src;
+          document.body.appendChild(sc);
+          if(src === "assets/catalog-patterns.js" && window.CATALOG_GTFS_ROUTES && window.__catalogGtfsPending){
+            window.__catalogGtfsPending.forEach(function(row){ window.CATALOG_GTFS_ROUTES.push(row); });
+            window.__catalogGtfsPending = null;
+          }
+          updateWaitUI();
+          setTimeout(function(){ loadFiles(files, i + 1, done, 0, group); }, 0);
+        };
+        inject();
+      }).catch(function(){
+        delete preloadText[src];
+        if((attempt || 0) < 3){
+          setTimeout(function(){ loadFiles(files, i, done, (attempt || 0) + 1, group); }, 800);
+        } else {
+          /* Fetch unavailable (e.g. file://): fall back to the
+             plain script path rather than skipping the file. */
+          preloadText[src] = false;
+          loadFiles(files, i, done, 0, group);
+        }
+      });
+      return;
+    }
     /* Between files of a preload, wait out any typing that
        started after the preload began; a tapped action that
        needs the group (groupUrgent) overrides the wait. */
@@ -36738,8 +37459,6 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       setTimeout(function(){ loadFiles(files, i, done, attempt, group); }, 400);
       return;
     }
-    var src = files[i];
-    if(fileDone[src]){ loadFiles(files, i + 1, done, 0, group); return; }
     var sc = document.createElement("script");
     sc.src = src + "?v=" + ASSET_V + (attempt ? "&r=" + attempt : "");
     sc.onerror = function(){
