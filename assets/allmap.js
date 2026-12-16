@@ -378,8 +378,7 @@
     var visPats = 0, visOps = 0;
     pats.forEach(function(p){ if(patVisible(p)) visPats++; });
     ops.forEach(function(o){ if(opEnabled[o.name]) visOps++; });
-    var t = visOps + "事業者・" + visPats.toLocaleString("ja-JP") + "系統を表示中（収録全" +
-      pats.length.toLocaleString("ja-JP") + "系統）";
+    var t = visOps + "事業者・" + visPats.toLocaleString("ja-JP") + "系統";
     /* No 「バスの位置を取得中」 indicator (user request
        2026-12-15): while positions refresh in the background
        the previous count/time simply stays, so the status

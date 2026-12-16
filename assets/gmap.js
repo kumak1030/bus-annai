@@ -253,17 +253,17 @@
     var hits = matchRoutes();
     if(sub) sub.textContent = !ROUTES.length ? "路線データを読み込めませんでした" :
       hits.length === 0 ? "見つかりませんでした" :
-      "全" + hits.length + "系統" + (hits.length > MAXL ? "（先頭" + MAXL + "件を表示）" : "") + " ・ 系統をタップすると地図に線を描きます";
+      "全" + hits.length + "系統" + (hits.length > MAXL ? "（先頭" + MAXL + "件）" : "");
     if(list){
       if(!hits.length){
-        list.innerHTML = '<div class="gmap-msg">該当する系統が見つかりませんでした。系統番号（例：新17）や区間名の一部で試してください。</div>';
+        list.innerHTML = '<div class="gmap-msg">該当する系統が見つかりません（例：新17）</div>';
       } else {
         list.innerHTML = hits.slice(0, MAXL).map(function(h){
           var r = h.r;
           return '<button type="button" class="gmap-route-btn" data-gmaproute="' + esc(r[0]) + '">' +
             (r[1] ? '<span class="route-badge ' + (HACHI_CLS[r[1]] || (r[1] === "あかいくつ" ? "rAKAI" : (opName(r).indexOf("横浜市営") >= 0 ? "rYOKO" : "rS01"))) + '">' + esc(r[1]) + "</span>" : "") +
             '<span class="gmap-route-main"><span class="gmap-route-name">' + esc(r[2]) + "</span>" +
-            '<span class="gmap-route-sub">' + esc(opDisp(r)) + " ・ 停留所 " + r[5].length + "か所" + (r[3] ? " ・ 新百合ヶ丘駅を通ります" : "") + "</span></span>" +
+            '<span class="gmap-route-sub">' + esc(opDisp(r)) + " ・ 停留所 " + r[5].length + "か所" + "</span></span>" +
             '<span class="gmap-route-arrow">›</span></button>';
         }).join("");
       }
@@ -360,31 +360,24 @@
     });
     function emptyMsg(e){
       if(e && e.fallback)
-        return "現在、時刻表の上では運行中の" + (e.rtOpName || rtOpName) + "のバスはありません。";
+        return "運行中の" + (e.rtOpName || rtOpName) + "のバスはありません（時刻表）。";
       if(e && (e.rtOnly || e.cityRtOnly))
-        return "現在、リアルタイムで位置が取れている" + (e.rtOpName || rtOpName) +
-          "のバスはありません（時刻表からの推定のバスは表示しません）。";
-      return e && e.realtime ? "現在、リアルタイム情報では運行中のバスはありません。" : "現在、時刻表の上では運行中のバスはありません。";
+        return "リアルタイムで取れている" + (e.rtOpName || rtOpName) + "のバスはありません。";
+      return e && e.realtime ? "運行中のバスはありません（リアルタイム）。" : "運行中のバスはありません（時刻表）。";
     }
     var h = '<div class="gmap-busbox-head"><span class="gmap-busbox-ico">' + GMAP_BUS_SVG + '</span><span class="gmap-busbox-title">' + (anyRt ? "今のバスの位置（リアルタイム）" : "今のバスの位置（時刻表からの推定）") + '</span></div>' +
-      (anyRt
-        ? '<p class="gmap-busbox-note">' + (rtOpName === "小田急バス"
-            ? "小田急バスの接近情報です。バスの位置は、何個前の停留所を通過したかをもとにした停留所単位の位置で、GPSの正確な位置ではありません。"
-            : esc(rtOpName) + 'のリアルタイム情報（公共交通オープンデータセンター）です。バスの位置は、' + (rtOpName === "都営バス" ? "最後に通過した停留所" : "GPSの実位置") + 'をもとに表示しています。') +
-          '道路沿いの線の上に' + (pair ? "バスで表示しています（この方向は黄色、反対方向は青色）。" : "黄色いバスで表示しています。") +
-          esc(rtOpName) + "はリアルタイムで位置が取れたバスだけを表示し、時刻表からの推定のバスは出しません（取得できないときは表示しません）。" +
-          (suppressedNames.length ? "共同運行の" + esc(suppressedNames.join("・")) + "のバスも推定では表示しません。" : "") + "</p>"
-        : '<p class="gmap-busbox-note">' + (fbName
-            ? esc(fbName) + "のリアルタイム情報が取得できないため、時刻表どおりに走った場合の推定位置を表示しています（復旧したら自動でリアルタイム表示に戻ります）。"
-            : "リアルタイムの位置情報ではありません。縦路線図と同じく、時刻表どおりに走った場合の推定位置を、道路沿いの線の上に" + (pair ? "バスで表示しています（この方向は黄色、反対方向は青色）。" : "黄色いバスで表示しています。")) +
-          (suppressedNames.length ? "共同運行の" + esc(suppressedNames.join("・")) + "のバスは、リアルタイムで位置が取れたバスだけを表示するため、ここには推定で出しません。" : "") + "</p>");
+      (fbName
+        ? '<p class="gmap-busbox-note">' + esc(fbName) + 'リアルタイム取得不可・時刻表推定</p>'
+        : (suppressedNames.length
+          ? '<p class="gmap-busbox-note">共同運行の' + esc(suppressedNames.join("・")) + 'はリアルタイムのみ表示</p>'
+          : ""));
     var anyOk = (est && est.status === "ok") || (estOpp && estOpp.status === "ok");
     if(pair && anyOk){
       h += '<div class="gmap-dirtoggle" role="group" aria-label="表示する方向">' +
         dirBtn("both", "両方向") + dirBtn("main", dirLabelFor(state.route)) + dirBtn("opp", dirLabelFor(pair)) + "</div>";
     }
     if(!anyOk){
-      h += '<p class="gmap-busbox-msg">この系統は時刻表データを収録していないため、推定位置は表示できません。</p>';
+      h += '<p class="gmap-busbox-msg">時刻表は未収録です</p>';
     } else if(!pair){
       if(!est.buses.length){
         h += '<p class="gmap-busbox-msg">' + emptyMsg(est) + '</p>';
@@ -556,10 +549,10 @@
       }
     }
     h += '<p class="rmap-bd-note">' + (b.rt ? (b.rt.approach
-      ? '小田急バスの接近情報による位置です。何個前の停留所を通過したかをもとにした停留所単位の位置で、GPSの正確な位置ではありません。次の停留所の到着時刻は時刻表による予定です。'
+      ? '接近情報による位置（停留所単位）'
       : (b.rt.gps
-        ? esc(b.rt.opName || "") + 'のリアルタイム位置情報（公共交通オープンデータセンター）です。バスの位置はGPSの実位置をもとに表示しています。次の停留所の到着時刻は時刻表による予定です。'
-        : '都営バスのリアルタイム位置情報（公共交通オープンデータセンター）です。バスの位置は、最後に通過した停留所をもとに表示しています。次の停留所の到着時刻は時刻表による予定です。')) : '時刻表どおり走った場合の推定位置です。') + '</p>';
+        ? esc(b.rt.opName || "") + ' リアルタイム位置（GPS）'
+        : '都営バス リアルタイム位置（最後に通過した停留所）')) : '時刻表からの推定位置') + '</p>';
     pop.className = "gmap-bus-popup" + (opp ? " is-opp" : "");
     pop.innerHTML = h;
     pop.style.visibility = "hidden";
@@ -845,7 +838,7 @@
                 (estOpp && (estOpp.realtime || estOpp.rtOnly || estOpp.cityRtOnly)));
     if(est.status === "ok" || (estOpp && estOpp.status === "ok")){
       if(fbName2){
-        estNote = " ・ " + fbName2 + "はリアルタイム取得不可のため時刻表推定を表示中" +
+        estNote = " ・ " + fbName2 + "リアルタイム取得不可・時刻表推定" +
           " ・ 運行中 " + ((est.buses || []).length + (estOpp ? (estOpp.buses || []).length : 0)) +
           "台（推定" + (pair ? "・両方向" : "") + "）";
       } else if(anyRt){
@@ -858,19 +851,19 @@
           if(b.rt) rtCount++; else estCount++;
         });
         if(!rtTs && !rtCount){
-          estNote = " ・ " + rtOpName2 + "はリアルタイムで位置が取れたバスだけ表示します（時刻表からの推定のバスは出しません）";
+          estNote = " ・ " + rtOpName2 + "はリアルタイムのみ表示";
         } else {
-          estNote = " ・ バスの位置は" + rtOpName2 + (rtOpName2 === "小田急バス" ? "の接近情報です" : "のリアルタイム情報です") + (rtHM ? "（" + rtHM + " 時点）" : "") +
+          estNote = " ・ " + rtOpName2 + (rtOpName2 === "小田急バス" ? "接近情報" : "リアルタイム") + (rtHM ? "（" + rtHM + " 時点）" : "") +
             " ・ 運行中 " + rtCount + "台（リアルタイム" + (pair ? "・両方向" : "") + "）" +
             (estCount ? " ・ 共同運行の他事業者 " + estCount + "台（推定）" : "");
         }
       } else {
-        estNote = " ・ バスの位置は時刻表からの推定です（リアルタイムではありません）";
+        estNote = " ・ 時刻表推定";
         if(pair) estNote += " ・ 運行中 " + (est.buses.length + (estOpp ? estOpp.buses.length : 0)) + "台（推定・両方向）";
         else if(est.buses.length) estNote += " ・ 運行中 " + est.buses.length + "台（推定）";
       }
     }
-    if(sub) sub.textContent = opDisp(r) + " ・ 停留所 " + r[5].length + "か所" + (hasShape ? " ・ 線は道路に沿って引いています（計算できなかった区間は直線です）" : " ・ 停留所を順番に直線で結んでいます") + estNote;
+    if(sub) sub.textContent = opDisp(r) + " ・ 停留所 " + r[5].length + "か所" + estNote;
     state.sel = -1;
     /* Visible bus points for BOTH directions, in panel order
        (this direction first, then the opposite), honouring the
@@ -970,8 +963,8 @@
         fb.style.display = "";
         if(fbImg) fbImg.style.display = isShin17 ? "" : "none";
         if(fbNote) fbNote.innerHTML = isShin17
-          ? "この環境では地図コントロールを表示できないため、静止画で新17の線を表示しています。下の一覧で停留所の順番を表示しています。<br><a href=\"https://www.facebook.com/maps/attribution_terms\" target=\"_blank\" rel=\"noopener\">© OpenStreetMap contributors, Map Data Legal Notices</a>"
-          : "この環境では地図コントロールを表示できないため、下の一覧で停留所の順番を表示しています。";
+          ? "地図を表示できません（静止画）<br><a href=\"https://www.facebook.com/maps/attribution_terms\" target=\"_blank\" rel=\"noopener\">© OpenStreetMap contributors, Map Data Legal Notices</a>"
+          : "地図を表示できません";
       }
     };
     /* Bus points for both directions were built above with

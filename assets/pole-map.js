@@ -231,7 +231,7 @@
     }
     if(list){
       if(!state.rows.length){
-        list.innerHTML = '<div class="pmap-msg">該当するバス停が見つかりませんでした。バス停名や読みを変えて試してください。</div>';
+        list.innerHTML = '<div class="pmap-msg">該当するバス停が見つかりません</div>';
       } else {
         list.innerHTML = state.rows.map(function(h, i){
           var r = h.r;
@@ -277,8 +277,8 @@
         fb.style.display = "";
         if(fbImg) fbImg.style.display = state.mode === "near" ? "" : "none";
         if(fbNote) fbNote.innerHTML = state.mode === "gps"
-          ? "この環境では地図コントロールを表示できないため、下の一覧で現在地に近いバス停を表示しています。"
-          : "この環境では地図コントロールを表示できないため、地図は静止画（新百合ヶ丘駅周辺）で、下の一覧でバス停を表示しています。<br><a href=\"https://www.facebook.com/maps/attribution_terms\" target=\"_blank\" rel=\"noopener\">© OpenStreetMap contributors, Map Data Legal Notices</a>";
+          ? "地図を表示できません"
+          : "地図を表示できません（静止画）<br><a href=\"https://www.facebook.com/maps/attribution_terms\" target=\"_blank\" rel=\"noopener\">© OpenStreetMap contributors, Map Data Legal Notices</a>";
       }
     };
     if(!window.MapHelpers || !window.HatchMaps){ onUnavailable(); return; }
@@ -374,7 +374,7 @@
   function pmapOpenGps(){
     var barBtn = document.getElementById("pmapGpsBtn");
     if(!navigator.geolocation){
-      state.gpsMsg = "この端末・ブラウザでは現在地を取得できません。新百合ヶ丘駅の近くのバス停を表示しています。";
+      state.gpsMsg = "現在地を取得できません（新百合ヶ丘駅の近くを表示）";
       pmapOpen("near", "", state.op);
       return;
     }
@@ -392,7 +392,7 @@
     }, function(){
       if(window.__waitTop) window.__waitTop.done("gps");
       if(barBtn){ barBtn.disabled = false; barBtn.textContent = "現在地から近くのバス停を探す"; }
-      state.gpsMsg = "現在地を取得できませんでした（位置情報の許可が必要です）。新百合ヶ丘駅の近くのバス停を表示しています。";
+      state.gpsMsg = "現在地を取得できませんでした（新百合ヶ丘駅の近くを表示）";
       pmapOpen("near", "", state.op);
     }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
   }
