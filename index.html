@@ -138,11 +138,17 @@
     display:flex;align-items:center;justify-content:space-between;gap:12px;
     padding:16px 2px 0;flex-wrap:wrap;
   }
-  .station-name{font-size:14px;font-weight:700;letter-spacing:.06em;color:var(--muted)}
-  .station-name strong{color:var(--amber);font-size:clamp(26px,7vw,34px);font-weight:900;letter-spacing:.03em;line-height:1.15;border-bottom:3px solid var(--amber);padding-bottom:2px}
+  .station-name{font-size:14px;font-weight:700;letter-spacing:.06em;color:var(--muted);min-width:0;flex:1 1 auto}
+  .station-name strong{display:block;color:var(--amber);font-size:clamp(26px,7vw,34px);font-weight:900;letter-spacing:.03em;line-height:1.15}
+  /* The name itself never wraps (user report 2026-12-16): a long
+     name （百合ヶ丘カントリー倶楽部前） shrinks to one line in
+     syncStopUI, the gold rule sits only under that one line, and
+     the depot subtitle flows below the rule — an inline border on
+     a wrapping name struck through the second line and subtitle. */
+  .station-name .st-name-main{display:inline-block;max-width:100%;white-space:nowrap;border-bottom:3px solid var(--amber);padding-bottom:2px}
   /* Furigana above the board's stop name (user request 2026-12-07):
      the collected reading (STOP_YOMI) as a small line over the name. */
-  .station-name .st-yomi{display:block;font-size:11.5px;font-weight:700;letter-spacing:.1em;line-height:1.25;color:#d6c07a;margin-bottom:1px}
+  .station-name .st-yomi{display:block;font-size:11.5px;font-weight:700;letter-spacing:.1em;line-height:1.25;color:#d6c07a;margin-bottom:1px;white-space:nowrap;overflow:hidden}
   /* Reading above a DESTINATION name on the board, like stop names
      (user request 2026-12-07). */
   .dest-yomi{display:block;font-size:10.5px;font-weight:700;letter-spacing:.08em;color:#d6c07a;line-height:1.25}
@@ -1343,7 +1349,7 @@
      (user request 2026-12-10), same gold as the next-stop screen's
      reading. */
   .rm-diagram .rm-sname-yomi{font-size:11.5px;font-weight:700;color:#d8cfa5;letter-spacing:.06em;line-height:1.25}
-  .rm-diagram .rm-sname-ja{font-size:21px;font-weight:700;color:#fff;line-height:1.3;border-bottom:2px solid var(--rm-accent,#e60012);padding-bottom:4px;overflow-wrap:break-word;text-wrap:balance}
+  .rm-diagram .rm-sname-ja{font-size:21px;font-weight:700;color:#fff;line-height:1.3;border-bottom:2px solid var(--rm-accent,#e60012);padding-bottom:4px;white-space:nowrap;overflow:hidden}
   .rm-diagram .rm-sname-sub{display:flex;align-items:baseline;justify-content:space-between;gap:10px;border-bottom:1px solid #3a3a3a;padding-bottom:4px}
   .rm-diagram .rm-sname-en{font-size:14.5px;font-weight:500;color:#e8e8e8;letter-spacing:.01em;overflow-wrap:break-word}
   .rm-diagram .rm-stime{font-size:13.5px;color:#bbb}
@@ -1353,7 +1359,7 @@
   .rm-nextbar-ja{font-size:21px;font-weight:900;color:#fff;line-height:1.3}
   .rm-nextbar-main{display:flex;align-items:baseline;gap:4px}
   .rm-nextbar-label{flex:none;white-space:nowrap;font-size:15px;font-weight:700;color:#fff}
-  .rm-nextbar-name{min-width:0;font-size:clamp(22px,6.4vw,32px);font-weight:900;color:#fff;line-height:1.2;overflow-wrap:break-word;text-wrap:balance}
+  .rm-nextbar-name{min-width:0;font-size:clamp(22px,6.4vw,32px);font-weight:900;color:#fff;line-height:1.2;white-space:nowrap;overflow:hidden}
   .rm-nextbar-name.long{font-size:clamp(18px,5.4vw,25px)}
   .rm-nextbar-enrow{display:flex;align-items:baseline;gap:8px;margin-top:3px}
   .rm-nextbar-enlabel{flex:none;font-size:13px;font-weight:700;color:#fff;letter-spacing:.08em}
@@ -1732,7 +1738,7 @@
      only needs the left margin dropped to line up under the name.
      Inline contexts (sentences, buttons, the board title) keep
      the subtitle beside the name. */
-  .tfd-sname .stop-note,.tfd-name .stop-note,.rm-diagram .rm-sname-ja .stop-note{display:block;margin-left:0;line-height:1.3}
+  .tfd-sname .stop-note,.tfd-name .stop-note,.rm-diagram .rm-sname > .stop-note{display:block;margin-left:0;line-height:1.3}
   .rmap-smain > .stop-note{margin-left:0}
   /* Depot subtitles (user request 2026-12-16): long notes
      （小田急バス新百合ヶ丘営業所 / 東急バス目黒営業所） always sit
@@ -1742,7 +1748,7 @@
      (transfer waits, the open-board button) keep them inline. */
   .stop-note-block{display:block;margin-left:0;line-height:1.3}
   .tf-wait .stop-note-block,.ai-top-main .stop-note-block{display:inline;margin-left:4px}
-  .station-name .stop-note-block{font-size:13px;letter-spacing:.04em}
+  .station-name .stop-note-block{font-size:13px;letter-spacing:.04em;margin-top:5px}
   .tf-note{margin-top:5px;font-size:11.5px;color:var(--muted);line-height:1.45}
   .tf-itin{cursor:pointer}
   .tf-more{margin-top:5px;font-size:11.5px;font-weight:800;color:#22c55e}
@@ -3238,7 +3244,8 @@
 
   /* Board head: stop name, furigana, clock — normal sizes */
   html[data-kids="on"] #appView .station-name .st-yomi{color:#7048e8}
-  html[data-kids="on"] #appView .station-name strong{color:#1971c2;border-bottom:4px solid #ffd23e;overflow-wrap:anywhere}
+  html[data-kids="on"] #appView .station-name strong{color:#1971c2}
+  html[data-kids="on"] #appView .station-name .st-name-main{border-bottom:4px solid #ffd23e}
   html[data-kids="on"] #appView .platform-chip{border:2px solid #f08c00;white-space:normal;overflow-wrap:anywhere;height:auto}
   html[data-kids="on"] #appView .clock-wrap{border:2px solid #74c0fc;border-radius:16px;background:#ffffff}
   html[data-kids="on"] #appView .clock-time{color:#17324a}
@@ -3904,7 +3911,7 @@
       <span class="area-chip" style="--ac:#f472b6">南観光交通</span>
     </div>
     <p class="ai-areas-note">対応社局でも非対応の停留所･系統があります</p>
-    <p style="margin:10px 2px 0;font-size:11.5px"><a href="privacy.html" style="color:var(--muted);text-decoration:underline">プライバシーポリシー</a><a href="about.html" style="color:var(--muted);text-decoration:underline;margin-left:10px">運営者情報・お問い合わせ</a><span style="color:var(--muted);margin-left:10px">バージョン 2026.12.16 10:52</span></p>
+    <p style="margin:10px 2px 0;font-size:11.5px"><a href="privacy.html" style="color:var(--muted);text-decoration:underline">プライバシーポリシー</a><a href="about.html" style="color:var(--muted);text-decoration:underline;margin-left:10px">運営者情報・お問い合わせ</a><span style="color:var(--muted);margin-left:10px">バージョン 2026.12.16 11:42</span></p>
   </div>
 
   <div id="settingsBar" aria-label="設定">
@@ -7368,8 +7375,8 @@
   { route: "川28", dest: "京町循環", via: "臨港バス ・ 京町 経由", cls: "rRK28", platform: 4, stop: "kawasaki_east", op: "rinko", aiOnly: true, weekday: ["06:02","06:23","06:43","06:50","07:00","07:10","07:20","07:30","07:40","07:50","08:00","08:10","08:20","08:30","08:40","08:57","09:15","09:24","09:36","09:54","10:12","10:24","10:42","10:54","11:12","11:24","11:42","11:54","12:12","12:24","12:42","12:54","13:12","13:24","13:42","13:54","14:12","14:24","14:42","14:54","15:12","15:24","15:33","15:42","15:54","16:03","16:12","16:24","16:33","16:42","16:53","17:07","17:14","17:30","17:37","17:44","17:53","18:07","18:14","18:30","18:37","18:44","18:54","19:12","19:24","19:42","19:54","20:24","20:42","20:51","21:10","21:37","21:51","22:20"], sat: ["06:02","06:24","06:46","07:08","07:30","07:52","08:09","08:22","08:35","08:49","09:00","09:11","09:24","09:33","09:42","09:54","10:03","10:12","10:24","10:42","10:54","11:12","11:24","11:42","11:54","12:12","12:24","12:42","12:54","13:12","13:24","13:42","13:54","14:12","14:24","14:42","14:54","15:12","15:24","15:42","15:54","16:12","16:24","16:42","16:54","17:12","17:24","17:42","18:03","18:12","18:24","18:42","19:03","19:12","19:24","19:33","20:03","20:15","20:30","20:45","21:00","21:20","21:34","22:20"], hol: ["06:02","06:24","06:46","07:08","07:30","07:52","08:09","08:22","08:35","08:49","09:00","09:11","09:24","09:33","09:42","09:54","10:03","10:12","10:24","10:42","10:54","11:12","11:24","11:42","11:54","12:12","12:24","12:42","12:54","13:12","13:24","13:42","13:54","14:12","14:24","14:42","14:54","15:12","15:24","15:42","15:54","16:12","16:24","16:42","16:54","17:12","17:24","17:42","18:03","18:12","18:24","18:42","19:03","19:12","19:24","19:33","20:03","20:15","20:30","20:45","21:00","21:20","21:34","22:20"] },
   { route: "川28", dest: "浜川崎営業所", via: "臨港バス ・ 京町 経由", cls: "rRK28", platform: 4, stop: "kawasaki_east", op: "rinko", aiOnly: true, weekday: ["08:48","09:06","09:30","09:42","10:03","10:33","11:03","11:33","12:03","12:33","13:03","13:33","14:03","14:33","15:03","17:00","17:23","18:00","18:23","19:03","19:33","20:03","20:12","20:33","21:00","21:25","22:05","22:35","22:50","23:05","23:18"], sat: ["10:33","11:03","11:33","12:03","12:33","13:03","13:33","14:03","14:33","15:03","15:33","16:03","16:33","17:03","17:33","17:54","18:33","18:54","19:42","19:54","21:48","22:02","22:41","23:02","23:18"], hol: ["10:33","11:03","11:33","12:03","12:33","13:03","13:33","14:03","14:33","15:03","15:33","16:03","16:33","17:03","17:33","17:54","18:33","18:54","19:42","19:54","21:48","22:02","22:41","23:02","23:18"] },
   { route: "川25", dest: "富士電機前", via: "臨港バス ・ 小田 経由", cls: "rRK25", platform: 3, stop: "kawasaki_east", op: "rinko", aiOnly: true, weekday: ["07:30","08:54","19:05","19:45","22:19","22:58"], sat: ["17:08","17:40","19:40","21:36","22:16","22:58"], hol: ["17:08","17:40","19:40","21:36","22:16","22:58"] },
-  { route: "川25", dest: "川崎駅", via: "臨港バス ・ 小田踏切 経由", cls: "rRK25", platform: null, stop: "fujidenki", op: "rinko", aiOnly: true, weekday: ["07:52"], sat: [], hol: [] },
-  { route: "川26", dest: "富士電機循環", via: "臨港バス ・ 小田 経由", cls: "rRK26", platform: 3, stop: "kawasaki_east", op: "rinko", aiOnly: true, weekday: ["06:05","06:30","06:42","06:54","07:06","07:18","07:42","07:54","08:06","08:18","08:30","08:42","09:06","09:18","09:32","09:48","10:04","10:20","10:36","10:52","11:08","11:24","11:40","11:56","12:12","12:28","12:44","13:00","13:16","13:32","13:48","14:04","14:20","14:36","14:52","15:08","15:24","15:40","15:56","16:12","16:25","16:35","16:45","16:55","17:05","17:15","17:25","17:35","17:45","17:55","18:05","18:15","18:25","18:35","18:45","18:55","19:15","19:25","19:35","19:55","20:10","20:25","20:40","20:55","21:10","21:25","21:40","21:56","22:37"], sat: ["06:05","06:36","06:52","07:08","07:24","07:40","07:56","08:12","08:28","08:44","09:00","09:16","09:32","09:48","10:04","10:20","10:36","10:52","11:08","11:24","11:40","11:56","12:12","12:28","12:44","13:00","13:16","13:32","13:48","14:04","14:20","14:36","14:52","15:08","15:24","15:40","15:56","16:12","16:28","16:44","17:00","17:16","17:32","17:48","18:04","18:20","18:36","18:52","19:08","19:24","19:56","20:12","20:28","20:44","21:00","21:16","21:56","22:37","23:00"], hol: ["06:05","06:36","06:52","07:08","07:24","07:40","07:56","08:12","08:28","08:44","09:00","09:16","09:32","09:48","10:04","10:20","10:36","10:52","11:08","11:24","11:40","11:56","12:12","12:28","12:44","13:00","13:16","13:32","13:48","14:04","14:20","14:36","14:52","15:08","15:24","15:40","15:56","16:12","16:28","16:44","17:00","17:16","17:32","17:48","18:04","18:20","18:36","18:52","19:08","19:24","19:56","20:12","20:28","20:44","21:00","21:16","21:56","22:37","23:00"] },
+  { route: "川25", dest: "川崎駅", via: "臨港バス ・ 小田踏切 経由", cls: "rRK25", platform: null, stop: "fujidenki", op: "rinko", aiOnly: true, weekday: ["07:51"], sat: [], hol: [] },
+  { route: "川26", dest: "富士電機循環", via: "臨港バス ・ 小田 経由", cls: "rRK26", platform: 3, stop: "kawasaki_east", op: "rinko", aiOnly: true, weekday: ["06:05","06:30","06:42","06:54","07:06","07:18","07:42","07:54","08:06","08:18","08:30","08:42","09:06","09:18","09:32","09:48","10:04","10:20","10:36","10:52","11:08","11:24","11:40","11:56","12:12","12:28","12:44","13:00","13:16","13:32","13:48","14:04","14:20","14:36","14:52","15:08","15:24","15:40","15:56","16:12","16:25","16:35","16:45","16:55","17:05","17:15","17:25","17:35","17:45","17:55","18:05","18:15","18:25","18:35","18:45","18:55","19:15","19:25","19:35","19:55","20:10","20:25","20:40","20:55","21:10","21:25","21:40","21:56","22:37"], sat: ["06:05","06:36","06:52","07:08","07:24","07:40","07:56","08:12","08:28","08:44","09:00","09:16","09:32","09:48","10:04","10:20","10:36","10:52","11:08","11:24","11:40","11:56","12:12","12:28","12:44","13:00","13:16","13:32","13:48","14:04","14:20","14:36","14:52","15:08","15:24","15:40","15:56","16:12","16:28","16:44","17:00","17:16","17:32","17:48","18:04","18:20","18:36","18:52","19:08","19:24","19:56","20:12","20:28","20:44","21:00","21:16","21:56","22:37"], hol: ["06:05","06:36","06:52","07:08","07:24","07:40","07:56","08:12","08:28","08:44","09:00","09:16","09:32","09:48","10:04","10:20","10:36","10:52","11:08","11:24","11:40","11:56","12:12","12:28","12:44","13:00","13:16","13:32","13:48","14:04","14:20","14:36","14:52","15:08","15:24","15:40","15:56","16:12","16:28","16:44","17:00","17:16","17:32","17:48","18:04","18:20","18:36","18:52","19:08","19:24","19:56","20:12","20:28","20:44","21:00","21:16","21:56","22:37"] },
   { route: "川27", dest: "日清製粉前", via: "臨港バス ・ 小田 経由", cls: "rRK27", platform: 10, stop: "kawasaki_east", op: "rinko", aiOnly: true, weekday: ["06:46","07:07","07:28","07:49","08:10","08:25","08:40","09:11","09:40","10:40","11:40","12:40","13:40","14:40","15:40","16:36","16:57","17:18","17:39","18:00","18:21","18:42","19:03","19:24","20:10","21:08","22:06"], sat: ["06:46","07:44","08:42","09:40","10:40","11:40","12:40","13:40","14:40","15:40","16:40","17:16","18:14","19:12","20:10","21:08","22:06"], hol: ["06:46","07:44","08:42","09:40","10:40","11:40","12:40","13:40","14:40","15:40","16:40","17:16","18:14","19:12","20:10","21:08","22:06"] },
   { route: "川27", dest: "川崎駅", via: "臨港バス ・ 大川町ループ 経由", cls: "rRK27", platform: null, stop: "nisshin", op: "rinko", aiOnly: true, weekday: ["06:27","06:57","07:18","07:39","08:00","08:21","08:42","09:12","10:12","11:12","12:12","13:12","14:12","15:12","16:12","16:47","17:08","17:29","17:50","18:11","18:32","18:53","19:14","19:41","20:41","21:39"], sat: ["07:18","08:16","09:14","10:12","11:12","12:12","13:12","14:12","15:12","16:12","17:12","17:48","18:46","19:44","20:42","21:39"], hol: ["07:18","08:16","09:14","10:12","11:12","12:12","13:12","14:12","15:12","16:12","17:12","17:48","18:46","19:44","20:42","21:39"] },
   { route: "急行", dest: "日興スクエア", via: "臨港バス ・ 急行（平安町一丁目から各停）", cls: "rRKEXP", platform: 9, stop: "kawasaki_east", op: "rinko", aiOnly: true, weekday: ["08:17"], sat: [], hol: [] },
@@ -7794,7 +7801,7 @@ ROUTES.push(
   { route: "西川05", dest: "西川口駅東口", via: "国際興業バス ・ 西川05-3と合同", cls: "rNISHI05", platform: 2, stop: "asahi5", op: "kokusai", aiOnly: true,
     weekday: ["06:29","06:44","06:59","07:14","07:28","07:44","07:59","08:14","08:29","08:44","08:55","09:10","09:25","09:46","10:04","11:01","11:52","12:46","13:40","14:37","15:17","15:28","15:54","16:08","16:29","16:49","17:09","17:33","17:49","18:09","18:29","18:49","19:12","19:29","20:04","20:29","20:53","21:39"], sat: ["06:36","06:59","07:23","07:44","08:11","08:34","08:59","09:26","09:53","10:40","11:06","11:28","11:58","12:21","12:46","13:11","13:36","14:01","14:27","14:51","15:16","15:41","16:06","16:31","16:56","17:21","17:46","18:11","18:36","19:05","19:24","19:49","20:09","20:34","21:19"], hol: ["06:36","06:59","07:23","07:44","08:13","08:36","09:01","09:26","09:53","10:40","11:06","11:28","11:58","12:21","12:46","13:11","13:36","14:01","14:27","14:51","15:16","15:41","16:06","16:31","16:56","17:21","17:46","18:11","18:36","19:05","19:24","19:49","20:09","20:34","21:19"] },
   { route: "西川05-3", dest: "西川口駅東口", via: "国際興業バス", cls: "rNISHI053", platform: 1, stop: "nanpei_fukushi", op: "kokusai", aiOnly: true,
-    weekday: ["06:26","06:41","06:56","07:11","09:58","14:34","15:14","15:51","17:30","19:09"], sat: ["06:33","06:56","09:50","14:24","19:02"], hol: ["06:33","06:56","09:50","14:24","19:02"] },
+    weekday: ["06:26","06:41","06:56","07:11","10:58","14:34","15:14","15:51","17:30","19:09"], sat: ["06:33","06:56","09:50","14:24","19:02"], hol: ["06:33","06:56","09:50","14:24","19:02"] },
   { route: "西川06", dest: "西川口駅東口", via: "国際興業バス ・ 川口市立医療センター 経由", cls: "rNISHI06", platform: 1, stop: "araijuku", op: "kokusai", aiOnly: true,
     weekday: ["05:52","06:17","06:45","18:02"], sat: [], hol: [] },
   { route: "西川07", dest: "西川口駅東口", via: "国際興業バス", cls: "rNISHI07", platform: 1, stop: "higashiurawa", op: "kokusai", aiOnly: true,
@@ -24313,7 +24320,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       var yomiJ = stopYomi(seq.names[j]);
       var timeJ = seq.offs[j]==null ? '' : fmtMins(Math.round(tAt(j)));
       return '<li class="' + cls + '"' + (isHere ? ' data-here="1"' : '') + '><span class="rm-dot" aria-hidden="true"></span>' +
-        '<span class="rm-sname">' + (yomiJ ? '<span class="rm-sname-yomi">' + plainYomiHtml(seq.names[j], yomiJ) + '</span>' : '') + '<span class="rm-sname-ja">' + esc(seq.names[j]) + stopNoteHtml(seq.names[j], opInfoForDep(d).key) + '</span>' +
+        '<span class="rm-sname">' + (yomiJ ? '<span class="rm-sname-yomi">' + plainYomiHtml(seq.names[j], yomiJ) + '</span>' : '') + '<span class="rm-sname-ja">' + esc(seq.names[j]) + '</span>' + stopNoteHtml(seq.names[j], opInfoForDep(d).key) +
         '<span class="rm-sname-sub"><span class="rm-sname-en">' + esc(enJ) + '</span>' + (timeJ ? '<span class="rm-stime mono">' + timeJ + '</span>' : '') + '</span></span>' +
         tag + '</li>';
     }
@@ -24452,12 +24459,13 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
        nowrap by CSS — shrink each one's font until it fits its box
        on a single line, like a real display scaling a long name,
        instead of ever wrapping mid-word. */
-    var fitEls = mon.querySelectorAll(".rm-next-name, .rm-next-yomi, .rm-next-en, .rm-depart-text");
+    var fitEls = mon.querySelectorAll(".rm-next-name, .rm-next-yomi, .rm-next-en, .rm-depart-text, .rm-diagram .rm-sname-ja, .rm-nextbar-name");
     for(var fi2 = 0; fi2 < fitEls.length; fi2++){
       var fEl = fitEls[fi2];
       var fSize = parseFloat(window.getComputedStyle(fEl).fontSize) || 16;
+      var fFloor = fEl.classList.contains("rm-sname-ja") ? 9 : 11;
       var fGuard = 0;
-      while(fEl.scrollWidth > fEl.clientWidth + 1 && fSize > 11 && fGuard < 80){
+      while(fEl.scrollWidth > fEl.clientWidth + 1 && fSize > fFloor && fGuard < 80){
         fSize -= 1; fEl.style.fontSize = fSize + "px"; fGuard++;
       }
     }
@@ -26339,8 +26347,21 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
          without a collected reading keep the plain name. */
       var snName = stopName();
       var snYomi = STOP_YOMI[snName] || STOP_YOMI[aiNameCore(aiNorm(snName))];
-      if(snYomi && snYomi !== snName) sn.innerHTML = '<span class="st-yomi">' + plainYomiHtml(snName, snYomi) + '</span>' + esc(snName) + stopNoteHtml(snName);
-      else sn.innerHTML = esc(snName) + stopNoteHtml(snName);
+      var snMain = '<span class="st-name-main">' + esc(snName) + '</span>';
+      if(snYomi && snYomi !== snName) sn.innerHTML = '<span class="st-yomi">' + plainYomiHtml(snName, snYomi) + '</span>' + snMain + stopNoteHtml(snName);
+      else sn.innerHTML = snMain + stopNoteHtml(snName);
+      /* One-line fit: shrink the name (and its reading) until each
+         fits the bar on a single line, never wrapping under the
+         gold rule or into the subtitle. */
+      [".st-name-main", ".st-yomi"].forEach(function(sel){
+        var el = sn.querySelector(sel);
+        if(!el) return;
+        var size = parseFloat(window.getComputedStyle(el).fontSize) || 16;
+        var guard = 0;
+        while(el.scrollWidth > sn.clientWidth + 1 && size > 12 && guard < 60){
+          size -= 1; el.style.fontSize = size + "px"; guard++;
+        }
+      });
     }
     var chip=document.getElementById("stationChip");
     if(chip){
@@ -36891,19 +36912,101 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
      entry's boarding stop), so intermediate boards get the same
      exact sequence as the origin board. A boarding minute claimed
      by two different profiles is dropped as ambiguous. */
+  /* Loose alignment for the second exact pass (2026-12-16, the
+     3,136 unlinked departures): the catalogue sequence is often a
+     contiguous part of the feed pattern (an intermediate board's
+     sequence starts at the boarding stop — 高01 at 西高島平駅, 池07
+     is half of its loop, 空51 boards at 羽田空港第1ターミナル), or
+     differs by one stop (the catalogue omits さいか屋前 on 臨港
+     川21, the feed omits 志村坂上 on holiday-daytime 赤56/池20
+     workings, 笹野台商店街 on 相鉄 旭34), or names the same place
+     differently （旭営業所 = 旭高校入口（旭営業所）, ENEOS・NUC前 =
+     ENEOS NUC前). Anchored on the boarding stop, matched stops
+     must run in order and cover (nearly) everything from the
+     boarding stop to the destination; a feed pattern that is a
+     strict prefix (a short working, Kバス evening trips ending at
+     赤羽台高台) or suffix (the 07:22 駒込始発） of the catalogue
+     sequence also aligns, truncated to the part it actually runs.
+     The boarding minute must still match a published trip exactly
+     (attachExact), so no time is ever guessed — only the stop
+     correspondence is loosened, never the clock. */
+  var EXACT_NAME_ALIAS = { "旭営業所": "旭高校入口" };
+  function exactFoldName(nm){
+    var s = gtfsSigName(nm).replace(/・/g, "");
+    return EXACT_NAME_ALIAS[s] || s;
+  }
+  function exactAlignLooseAll(collectedNames, feedNames, bi){
+    if(bi < 0 || bi >= collectedNames.length) return [];
+    var cf = collectedNames.map(exactFoldName);
+    var ff = feedNames.map(exactFoldName);
+    var out = [];
+    for(var fj = 0; fj < ff.length; fj++){
+      if(ff[fj] !== cf[bi]) continue;
+      var map = {};
+      map[bi] = fj;
+      var p = fj + 1, fwdMatched = 1;
+      for(var ci = bi + 1; ci < cf.length; ci++){
+        var q = p;
+        while(q < ff.length && ff[q] !== cf[ci]) q++;
+        if(q < ff.length){ map[ci] = q; p = q + 1; fwdMatched++; }
+      }
+      var feedFwdMatched = 0;
+      Object.keys(map).forEach(function(k){
+        if(map[k] >= fj) feedFwdMatched++;
+      });
+      p = fj - 1;
+      for(var cj = bi - 1; cj >= 0; cj--){
+        var q2 = p;
+        while(q2 >= 0 && ff[q2] !== cf[cj]) q2--;
+        if(q2 >= 0){ map[cj] = q2; p = q2 - 1; }
+      }
+      var idxs = Object.keys(map).map(Number);
+      var lo = Math.min.apply(null, idxs), hi = Math.max.apply(null, idxs);
+      var fwdTotal = cf.length - bi;
+      var feedFwdTotal = ff.length - fj;
+      var prefix = feedFwdMatched === feedFwdTotal && hi < cf.length - 1;
+      var ok = fwdMatched >= 2 &&
+        (fwdMatched / fwdTotal >= 0.85 || prefix);
+      if(!ok) continue;
+      var score = fwdMatched * 100 - (hi - lo + 1 - idxs.length) * 10 -
+        Math.abs(fj - bi);
+      out.push({ map: map, lo: lo, hi: hi, score: score });
+    }
+    /* Every anchor is tried, not just the best-scoring one: on a
+       loop the boarding stop occurs twice and the catalogue
+       departure is the second visit （川27 日清製粉前， 川105
+       安行出羽， 池07 池袋駅西口の2つののりば), which scores
+       worse than the first. The exact boarding minute decides
+       which anchor is the real bus. */
+    return out.sort(function(a, b){ return b.score - a.score; });
+  }
   function attachExact(entry, dia, collectedNames, bi, feedNames,
-                       depsTimes, depsProfs, profiles){
+                       depsTimes, depsProfs, profiles, loose, onlyMins){
     if(!entry || bi < 0 || !depsTimes || !depsTimes.length) return 0;
-    var map = exactAlign(collectedNames, feedNames);
-    if(!map || map[bi] == null) return 0;
+    var alignments;
+    if(loose){
+      alignments = exactAlignLooseAll(collectedNames, feedNames, bi);
+      if(!alignments.length) return 0;
+    } else {
+      var strictMap = exactAlign(collectedNames, feedNames);
+      if(!strictMap || strictMap[bi] == null) return 0;
+      alignments = [{ map: strictMap, lo: 0,
+                      hi: collectedNames.length - 1 }];
+    }
+    var attached = 0;
+    alignments.forEach(function(al){
+    var map = al.map, rangeLo = al.lo, rangeHi = al.hi;
+    if(map[bi] == null) return;
     var feedBi = map[bi];
+    var outNames = collectedNames.slice(rangeLo, rangeHi + 1);
     var mapped = {};
     function mappedSeq(profIdx){
       if(mapped[profIdx]) return mapped[profIdx];
       var prof = profiles[profIdx];
       if(!prof) return null;
-      var offs = collectedNames.map(function(_nm, ci){
-        var v = prof[map[ci]];
+      var offs = outNames.map(function(_nm, k){
+        var ci = rangeLo + k;
+        var v = map[ci] == null ? null : prof[map[ci]];
         return v == null ? null : v;
       });
       /* Published times never run backwards; a decrease is a feed
@@ -36916,18 +37019,19 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         prev = v;
         return v;
       });
-      mapped[profIdx] = { names: collectedNames, offs: offs };
+      mapped[profIdx] = { names: outNames, offs: offs };
       return mapped[profIdx];
     }
     entry._exact = entry._exact || {};
     entry._exactBad = entry._exactBad || {};
-    var attached = 0;
     depsTimes.forEach(function(t, i){
       var profIdx = depsProfs ? depsProfs[i] : null;
       if(profIdx == null || profIdx < 0 || !profiles[profIdx]) return;
       var boardOff = profiles[profIdx][feedBi];
       if(boardOff == null) return;
       var boardMins = toMins(t) + boardOff;
+      if(onlyMins && !onlyMins[boardMins] && !onlyMins[boardMins - 1440])
+        return;
       var seq = mappedSeq(profIdx);
       if(!seq) return;
       [boardMins, boardMins - 1440].forEach(function(bm, k){
@@ -36945,6 +37049,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         if(!cur){ entry._exact[key] = seq; attached++; }
       });
     });
+    });
     return attached;
   }
   /* The exact sequence for a departure, or null. The destination
@@ -36959,9 +37064,15 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     var last = gtfsSigName(seq.names[seq.names.length - 1]);
     if(dest && last && (dest === last ||
         dest.indexOf(last) >= 0 || last.indexOf(dest) >= 0)) return seq;
-    if(dest){
+    /* Loop workings name the destination after a stop on the loop
+       （入船橋循環） or after the origin the loop returns to
+       (Kバス 赤羽駅循環， whose evening short workings end at
+       赤羽台高台）: the sequence is the bus's own either way. */
+    var destCore = dest.replace(/循環$/, "");
+    if(destCore && destCore === gtfsSigName(seq.names[0])) return seq;
+    if(destCore){
       for(var i = 1; i < seq.names.length; i++){
-        if(gtfsSigName(seq.names[i]) === dest){
+        if(gtfsSigName(seq.names[i]) === destCore){
           return { names: seq.names.slice(0, i + 1),
                    offs: seq.offs.slice(0, i + 1) };
         }
@@ -36984,6 +37095,13 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
        to all of them, not only the first entry the trip_id merge
        uses. */
     var existingListBySig = {};
+    /* Feed patterns with exact profiles, pooled by operator for
+       the loose second pass below; and which entry/diagrams the
+       sequence probe actually covered (an entry with no collected
+       sequence at all — 川77 05:03 from 大師橋下 — still gets its
+       published stop times from the feed pattern itself). */
+    var exactPoolByOp = {};
+    var probedEntryDia = new Map();
     ROUTES.forEach(function(r){
       if(!r.op || r._gtfs) return;
       ["weekday", "sat", "hol"].forEach(function(dia){
@@ -37040,6 +37158,8 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         }
         (existingListBySig[sig] || (existingListBySig[sig] = []))
           .push({ r: r, dia: dia, names: seq.names, bi: bi });
+        if(!probedEntryDia.has(r)) probedEntryDia.set(r, {});
+        probedEntryDia.get(r)[dia] = true;
         });
       });
     });
@@ -37152,6 +37272,12 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
             profs.push(prof);
           }
           return { times: times, ids: ids, profs: profs };
+        }
+        if(exact){
+          (exactPoolByOp[feed.op] || (exactPoolByOp[feed.op] = []))
+            .push({ route: route, names: names, profiles: exact.profiles,
+              ff: names.map(exactFoldName),
+              dias: [depsOf(0), depsOf(1), depsOf(2)] });
         }
         if(existing[sig]){
           /* Duplicate of a collected pattern (or of a GTFS pattern
@@ -37289,12 +37415,168 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         else (window.__catalogGtfsPending = window.__catalogGtfsPending || []).push(catalogRow);
       });
     });
-    /* Prune exact attachments that cover under half of an entry's
-       diagram: the feed timetable and the collected one disagree
-       (a revision between collections), so the few coincidental
-       boarding-minute matches cannot be trusted as the same buses.
-       Those entries keep the representative offsets and are counted
-       uncovered below. */
+    /* Loose second pass (2026-12-16): departures still without a
+       published per-trip sequence try every exact feed pattern of
+       the same operator and route (川24南町 counts as 川24) under
+       exactAlignLoose, attaching only the missing boarding
+       minutes. Entries the sequence probe never covered (no
+       collected sequence) take the feed pattern's own sequence
+       from their boarding stop onward. */
+    (function(){
+      var dias3 = ["weekday", "sat", "hol"];
+      function routeOk(a, b){
+        return a === b || a.indexOf(b) === 0 || b.indexOf(a) === 0;
+      }
+      function missingMins(r, dia){
+        var miss = {}, any = false;
+        (r[dia] || []).forEach(function(t){
+          var m = toMins(t);
+          if(!(r._exact && r._exact[dia + "|" + m]) &&
+             !(r._exactBad && r._exactBad[dia + "|" + m])){
+            miss[m] = true; any = true;
+          }
+        });
+        return any ? miss : null;
+      }
+      var seenTarget = new Map(), targets = [];
+      Object.keys(existingListBySig).forEach(function(sig){
+        existingListBySig[sig].forEach(function(tg){
+          var key = tg.dia + "|" + tg.bi + "|" + tg.names.join("\u0002");
+          var perEntry = seenTarget.get(tg.r);
+          if(!perEntry){ perEntry = {}; seenTarget.set(tg.r, perEntry); }
+          if(perEntry[key]) return;
+          perEntry[key] = true;
+          targets.push(tg);
+          var miss = missingMins(tg.r, tg.dia);
+          if(!miss) return;
+          var pool = exactPoolByOp[tg.r.op] || [];
+          pool.forEach(function(pat){
+            if(!routeOk(pat.route, tg.r.route)) return;
+            var deps = pat.dias[dias3.indexOf(tg.dia)];
+            if(!deps.times.length) return;
+            exactStats.attached += attachExact(
+              tg.r, tg.dia, tg.names, tg.bi, pat.names,
+              deps.times, deps.profs, pat.profiles, true, miss);
+          });
+        });
+      });
+      /* Merged boards: some catalogue entries mix trips the feed
+         files under another route name （川21 at 水江町/エリーパワー
+         前 includes BRT快速 trips, 快速/急行 swap labels by
+         diagram, 川29 includes a 急行 ヨコハマアイランドガーデン
+         trip). For minutes still missing, any exact pattern of
+         the same operator may claim the departure when it serves
+         the boarding stop at that exact minute and either passes
+         the entry's destination or shares the corridor ahead.
+         The attached sequence is the trip's own published one. */
+      targets.forEach(function(tg){
+        if(tg.bi < 0 || tg.bi >= tg.names.length) return;
+        var miss = missingMins(tg.r, tg.dia);
+        if(!miss) return;
+        var boardFold = exactFoldName(tg.names[tg.bi]);
+        var destFold = exactFoldName(tg.r.dest || "")
+          .replace(/循環$/, "");
+        var catFwd = tg.names.slice(tg.bi).map(exactFoldName);
+        /* Same-route patterns claim first; the missing set is
+           refreshed after each pattern so a different route's bus
+           departing the same minute （川28 vs 川24南町 at 09:30)
+           cannot knock out the right attachment as ambiguous. */
+        var pool = (exactPoolByOp[tg.r.op] || []).slice().sort(
+          function(a, b){
+            return (routeOk(b.route, tg.r.route) ? 1 : 0) -
+                   (routeOk(a.route, tg.r.route) ? 1 : 0);
+          });
+        pool.forEach(function(pat){
+          miss = missingMins(tg.r, tg.dia);
+          if(!miss) return;
+          var deps = pat.dias[dias3.indexOf(tg.dia)];
+          if(!deps.times.length) return;
+          for(var fj = 0; fj < pat.ff.length - 1; fj++){
+            if(pat.ff[fj] !== boardFold) continue;
+            var destIdx = -1;
+            for(var k = fj + 1; k < pat.ff.length; k++)
+              if(pat.ff[k] === destFold) destIdx = k;
+            var compat = destIdx > fj ||
+              catFwd.indexOf(pat.ff[pat.ff.length - 1]) > 0;
+            if(!compat){
+              var p = fj + 1, shared = 0,
+                  look = Math.min(8, catFwd.length - 1);
+              for(var ci = 1; ci <= look; ci++){
+                var q = p;
+                while(q < pat.ff.length && pat.ff[q] !== catFwd[ci]) q++;
+                if(q < pat.ff.length){ shared++; p = q + 1; }
+              }
+              /* Express variants skip most stops （川29 board's
+                 急行 trips share only 平安町一丁目/平安小学校前
+                 of the first eight), so two shared stops in order
+                 plus the exact minute is the corridor test. */
+              compat = look >= 4 && shared >= 2;
+            }
+            if(!compat) continue;
+            exactStats.attached += attachExact(
+              tg.r, tg.dia, pat.names.slice(fj), 0, pat.names,
+              deps.times, deps.profs, pat.profiles, true, miss);
+          }
+        });
+      });
+      ROUTES.forEach(function(r){
+        if(!r.op || r._gtfs) return;
+        var pool = exactPoolByOp[r.op] || [];
+        if(!pool.length) return;
+        dias3.forEach(function(dia, di){
+          /* Runs for every entry still missing minutes, probed or
+             not: a merged board （川21 at 水江町） probes to a
+             sequence that never mentions the boarding stop, so the
+             target-based passes cannot see its BRT快速 trips. */
+          var miss = missingMins(r, dia);
+          if(!miss) return;
+          var boardName = null;
+          try { boardName = stopNameFor(r.stop || "shinyuri"); } catch(e){}
+          if(!boardName) return;
+          var boardFold = exactFoldName(boardName);
+          var destFold = exactFoldName(r.dest || "")
+            .replace(/循環$/, "");
+          var sortedPool = pool.slice().sort(function(a, b){
+            return (routeOk(b.route, r.route) ? 1 : 0) -
+                   (routeOk(a.route, r.route) ? 1 : 0);
+          });
+          sortedPool.forEach(function(pat){
+            miss = missingMins(r, dia);
+            if(!miss) return;
+            var deps = pat.dias[di];
+            if(!deps.times.length) return;
+            var ff = pat.ff;
+            for(var fj = 0; fj < ff.length; fj++){
+              if(ff[fj] !== boardFold) continue;
+              var destIdx = -1;
+              for(var k = fj + 1; k < ff.length; k++)
+                if(ff[k] === destFold) destIdx = k;
+              /* A same-route short working whose destination the
+                 board folds into a longer one （川21 17:38
+                 塩浜二丁目行き on the 塩浜営業所 board) still
+                 claims its minute with its own sequence. */
+              var shortWorking = destIdx < 0 && routeOk(pat.route, r.route) &&
+                destFold.length >= 2 &&
+                ff[ff.length - 1].indexOf(destFold.slice(0, 2)) === 0;
+              if(destIdx < 0 && !shortWorking) continue;
+              var names = destIdx >= 0 ? pat.names.slice(fj, destIdx + 1)
+                                       : pat.names.slice(fj);
+              exactStats.attached += attachExact(
+                r, dia, names, 0, pat.names,
+                deps.times, deps.profs, pat.profiles, true, miss);
+            }
+          });
+        });
+      });
+    })();
+    /* Prune exact attachments that cover under a quarter of an
+       entry's diagram: the feed timetable and the collected one
+       disagree (a revision between collections), so the few
+       coincidental boarding-minute matches cannot be trusted as
+       the same buses. A quarter is enough for joint-operation
+       entries where this operator runs only some trips （池11
+       国際興業分は約4割）. Those entries keep the representative
+       offsets and are counted uncovered below. */
     var prunedExact = 0;
     ROUTES.forEach(function(r){
       if(!r._exact) return;
@@ -37305,7 +37587,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         times.forEach(function(t){
           if(r._exact[dia + "|" + toMins(t)]) matched++;
         });
-        if(matched && matched * 2 < times.length){
+        if(matched && matched * 4 < times.length){
           Object.keys(r._exact).forEach(function(k){
             if(k.indexOf(dia + "|") === 0){ delete r._exact[k]; prunedExact++; }
           });
@@ -38541,7 +38823,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
      Every on-demand asset is requested with this stamp, so a
      new build never reuses a previous build's cached files.
      Bump it whenever an asset file changes. */
-  var ASSET_V = "20261215b";
+  var ASSET_V = "20261216a";
   var fileDone = {};   /* src -> true once loaded (or failed) */
   var groupState = {}; /* name -> "loading" | "done" */
   var groupQueue = {}; /* name -> [callbacks] */
@@ -38575,7 +38857,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
   var FILE_KB = {
     "assets/busstop-poles.js": 1287, "assets/odakyu-gtfs-routes.js": 317,
     "assets/toei-gtfs-routes.js": 266, "assets/catalog-patterns.js": 1015,
-    "assets/gtfs-routes.js": 6134, "assets/route-shapes.js": 618,
+    "assets/gtfs-routes.js": 7027, "assets/route-shapes.js": 618,
     "assets/catalog-shapes.js": 1213, "assets/gtfs-shapes.js": 550,
     "assets/pole-map.js": 24, "assets/gmap.js": 71,
     "assets/allmap.js": 42, "assets/hatch-maps.js": 1329,
