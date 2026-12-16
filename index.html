@@ -1021,6 +1021,14 @@
   .tt-final{font-size:9.5px;background:var(--red);color:#fff;font-weight:900;border-radius:4px;padding:1px 4px;margin-left:2px;vertical-align:2px;letter-spacing:.05em}
   .hero-arr{font-size:13px;color:var(--amber);font-weight:700;margin-top:5px}
   .row-arr{font-size:12px;color:var(--amber);font-weight:700;margin-top:3px}
+  /* Arrival at the picked 降りるバス停 on each board row (user
+     request 2026-12-17): amber and bold like the terminus-arrival
+     line, with the arrival minute larger so it reads at a glance
+     next to the departure time. */
+  .row-alight-arr{font-size:14px;color:var(--amber);font-weight:900;margin-top:4px;line-height:1.4;overflow-wrap:anywhere}
+  .row-alight-arr .alight-arr-time{font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .past-strip .ps-alight-arr{flex:none;font-size:12px;font-weight:900;color:var(--amber);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .tt-alight-arr{font-size:11.5px;font-weight:900;color:var(--amber);white-space:nowrap;font-variant-numeric:tabular-nums}
   .tt-arr{font-size:10.5px;color:var(--amber);font-weight:700;word-spacing:0;margin-left:1px}
   .plat{font-size:13px;color:var(--muted);font-weight:700;border:1px solid var(--line2);border-radius:999px;padding:5px 10px;white-space:nowrap}
   .loc-btn{display:inline-flex;align-items:center;gap:4px;background:#10231a;color:#7be495;border:1px solid #2f5d3f;border-radius:999px;padding:6px 11px;font-size:12.5px;font-weight:900;text-decoration:none;white-space:nowrap;line-height:1.2;min-height:32px}
@@ -1566,6 +1574,12 @@
   .stop-item .s-tag.board{background:#1e5c38;color:#a9e8c3}
   .stop-item .s-tag.term{background:#3d3200;color:var(--amber)}
   .stop-item .s-tag.before{background:#2a2a2a;color:#a8a8a0}
+  /* The picked 降りるバス停 inside the stops panel: amber dot,
+     name and time, with a 降りる tag (2026-12-17). */
+  .stop-item.is-alight .s-dot{background:var(--amber-fill)}
+  .stop-item.is-alight .s-name{font-weight:900;color:var(--amber)}
+  .stop-item.is-alight .s-time{color:var(--amber);font-weight:900}
+  .stop-item .s-tag.alight{background:var(--amber-fill);color:#111}
   .stop-item .s-time{flex:0 0 auto;font-size:15px;font-weight:700;color:#e8e8e0;white-space:nowrap;text-align:right}
   .stop-item.is-term .s-time{color:var(--amber)}
   /* Stops the bus passes BEFORE the boarding stop (shown when boarding
@@ -3959,7 +3973,7 @@
       <span class="area-chip" style="--ac:#f472b6">iバス</span>
     </div>
     <p class="ai-areas-note">対応会社でも非対応の停留所･系統があります</p>
-    <p style="margin:10px 2px 0;font-size:11.5px"><a href="privacy.html" style="color:var(--muted);text-decoration:underline">プライバシーポリシー</a><a href="about.html" style="color:var(--muted);text-decoration:underline;margin-left:10px">運営者情報・お問い合わせ</a><span style="color:var(--muted);margin-left:10px">バージョン 2026.12.17 02:35</span></p>
+    <p style="margin:10px 2px 0;font-size:11.5px"><a href="privacy.html" style="color:var(--muted);text-decoration:underline">プライバシーポリシー</a><a href="about.html" style="color:var(--muted);text-decoration:underline;margin-left:10px">運営者情報・お問い合わせ</a><span style="color:var(--muted);margin-left:10px">バージョン 2026.12.17 02:42</span></p>
   </div>
 
   <div id="settingsBar" aria-label="設定">
@@ -13115,6 +13129,80 @@ ROUTES.push(
   function depStopsAtAlight(d){
     return !alightStopCore || !!depAlightStops(d).set[alightStopCore];
   }
+  /* Arrival time at the picked 降りるバス停 for one departure
+     (user request 2026-12-17: 降りるバス停入れたら到着時刻
+     でるようにして). Computed exactly like the stops panel:
+     boarding minute + (alighting offset - boarding offset), plus
+     any realtime delay so it agrees with 発車見込み. The first
+     call at that stop after boarding is the alighting call (loop
+     workings may call twice). A published terminus arrival
+     (d.arr at d.arrStop) outranks the offset arithmetic. When
+     the trip has no per-trip published stop times (the exact
+     tables seqForDep consults first), the offset is a
+     representative one, so the arrival is flagged estimate and
+     rendered with the red 時刻は目安 note, same rule as the
+     custom board's passing times. mins is null when the stop is
+     served but its time was never confirmed (null offset / no
+     sequence), so the row can say 到着時刻不明 instead of
+     inventing a minute. */
+  function alightArrivalInfo(d){
+    if(!alightStopCore || !d || d._termArr || d.mins == null) return null;
+    var delay = d._rtDelay || 0;
+    var name = alightStopName || "";
+    if(d.arr && d.arrStop && aiNameCore(aiNorm(d.arrStop)) === alightStopCore)
+      return { name: name || d.arrStop, mins: toMins(d.arr) + delay,
+        estimate: false, delay: delay };
+    var seq = null;
+    try { seq = seqForDep(d); } catch(e){}
+    if(seq && seq.names && seq.offs){
+      var bi = boardingIndex(d, seq);
+      if(bi >= 0 && seq.offs[bi] != null){
+        for(var i = bi + 1; i < seq.names.length; i++){
+          if(aiNameCore(aiNorm(seq.names[i])) !== alightStopCore) continue;
+          if(seq.offs[i] == null)
+            return { name: name || seq.names[i], mins: null,
+              estimate: false, delay: delay };
+          var estimate = true;
+          try { if(shin25ExactSeq(d)) estimate = false; } catch(e){}
+          if(estimate){ try { if(exactSeqForDep(d)) estimate = false; } catch(e){} }
+          if(estimate){ try { if(iku01ExactSeq(d)) estimate = false; } catch(e){} }
+          return { name: name || seq.names[i],
+            mins: d.mins + delay + seq.offs[i] - seq.offs[bi],
+            estimate: estimate, delay: delay };
+        }
+      }
+    }
+    return { name: name, mins: null, estimate: false, delay: delay };
+  }
+  /* Arrival line for a board row (mode "row"), a 発車済み strip
+     (mode "past") or a full-timetable minute (mode "tt", name
+     omitted — the 降りるバス停 status above the board names it).
+     Empty when no alighting stop is picked. */
+  function alightArrivalHtml(d, mode){
+    var info = alightArrivalInfo(d);
+    if(!info) return "";
+    var kids = kidsOn();
+    if(info.mins == null){
+      if(mode === "tt") return ' <span class="tt-alight-arr">' +
+        (kids ? 'つく時間は わからないよ' : '到着時刻不明') + '</span>';
+      if(mode === "past") return '<span class="ps-alight-arr">' +
+        esc(info.name) + ' ' + (kids ? 'つく時間は わからないよ' : '到着時刻不明') + '</span>';
+      return '<div class="row-alight-arr">' + destYomiHtml(info.name) + ' ' +
+        (kids ? 'つく時間は わからないよ' : '到着時刻不明') + '</div>';
+    }
+    var t = fmtMins(info.mins);
+    var est = info.estimate
+      ? ' <span class="estimate-note">' + (mode === "row" ? '時刻は目安' : '目安') + '</span>' : '';
+    var seen = info.delay ? (kids ? '（おくれてるよ）' : '見込み') : '';
+    if(mode === "tt")
+      return ' <span class="tt-alight-arr">\u2192' + t + (kids ? 'に つく' : '着') + seen + '</span>' + est;
+    if(mode === "past")
+      return '<span class="ps-alight-arr">' + esc(info.name) + ' ' + t +
+        (kids ? 'に つく' : '着') + seen + est + '</span>';
+    return '<div class="row-alight-arr">' + destYomiHtml(info.name) + ' ' +
+      '<span class="alight-arr-time mono">' + t + '</span>' +
+      (kids ? 'に つくよ' : '着') + seen + est + '</div>';
+  }
   /* Does any departure of this timetable route entry (on the given
      diagram) stop at the picked alighting stop? Keeps the full
      timetable's route tabs to routes that can actually serve it. */
@@ -13225,7 +13313,7 @@ ROUTES.push(
     bar.style.display = "";
     if(status){
       if(alightStopName){
-        status.textContent = "「" + alightStopName + "」に止まるバスのみ";
+        status.textContent = "「" + alightStopName + "」に止まるバスのみ・到着時刻つき";
         status.style.display = "";
       } else status.style.display = "none";
     }
@@ -19728,7 +19816,7 @@ var TOEI88_SEQ = {
         if(en.idx === nextI) cl.push("next-min"); else if(past) cl.push("past");
         if(en.d.last) cl.push("final-min");
         var dMark = (g.mergedDests && en.d.dest !== g.baseDest) ? ttDestMark(en.d.dest) : "";
-        var inner = (g.routes.length > 1 ? '<span class="tt-mark">' + esc(en.d.route) + '</span>' : '') + mm + ttOpHtml(en.d) + (en.d._rtDelay ? '<span class="rt-delay">+' + en.d._rtDelay + '分遅れ</span>' : (en.d._rtLive ? '<span class="rt-live">リアルタイム</span>' : '')) + (dMark ? '<span class="tt-mark">' + dMark + '</span>' : '') + ((opts.showStart && (en.d.start || en.d.sekishitaOrg)) ? '<span class="tt-start">' + (en.d.sekishitaOrg ? '堰下始発' : '始発') + '</span>' : '') + (en.d.mark ? '<span class="tt-night">深夜</span>' : '') + (en.d.rinji ? '<span class="tt-rinji">臨</span>' : '') + mizo18OrgTtHtml(en.d) + miyamaeTtViaHtml(en.d) + (en.d.last ? '<span class="tt-final">最終</span>' : '');
+        var inner = (g.routes.length > 1 ? '<span class="tt-mark">' + esc(en.d.route) + '</span>' : '') + mm + ttOpHtml(en.d) + (en.d._rtDelay ? '<span class="rt-delay">+' + en.d._rtDelay + '分遅れ</span>' : (en.d._rtLive ? '<span class="rt-live">リアルタイム</span>' : '')) + (dMark ? '<span class="tt-mark">' + dMark + '</span>' : '') + ((opts.showStart && (en.d.start || en.d.sekishitaOrg)) ? '<span class="tt-start">' + (en.d.sekishitaOrg ? '堰下始発' : '始発') + '</span>' : '') + (en.d.mark ? '<span class="tt-night">深夜</span>' : '') + (en.d.rinji ? '<span class="tt-rinji">臨</span>' : '') + mizo18OrgTtHtml(en.d) + miyamaeTtViaHtml(en.d) + (en.d.last ? '<span class="tt-final">最終</span>' : '') + alightArrivalHtml(en.d, "tt");
         var cs = cl.join(" ");
         var btn = ttMinBtnHtml(en.d, dia, inner, cs);
         if(btn && expandedTtKey === ttKeyFor(dia, en.d)) cardOpen = true;
@@ -19959,6 +20047,8 @@ var TOEI88_SEQ = {
        times, so the whole run from its origin is visible. */
     for(var i=0; i<seq.names.length; i++){
       var isB = i===bi && !d._termArr, isT = i===seq.names.length-1, isBefore = i<bi && !d._termArr;
+      var isAlight = !!alightStopCore && i>bi && !d._termArr &&
+        aiNameCore(aiNorm(seq.names[i])) === alightStopCore;
       var jt = stopJumpFor(seq.names[i], d);
       var sDisp = seq.names[i];
       if(!jt){
@@ -19979,9 +20069,10 @@ var TOEI88_SEQ = {
       nameHtml += stopNoteHtml(seq.names[i], opInfoForDep(d).key);
       /* Name and subtitle stack in .s-main (subtitle under the
          name — see the .s-main CSS note, user report 2026-12-15). */
-      html += '<div class="stop-item'+(isB?' is-board':'')+(isT?' is-term':'')+(isBefore?' is-before':'')+'">' +
+      html += '<div class="stop-item'+(isB?' is-board':'')+(isT?' is-term':'')+(isBefore?' is-before':'')+(isAlight?' is-alight':'')+'">' +
         '<span class="s-dot" aria-hidden="true"></span>' +
         '<span class="s-main">' + nameHtml + '</span>' +
+        (isAlight ? '<span class="s-tag alight">降りる</span>' : '') +
         (isB ? '<span class="s-tag board">乗車</span>' : (isT ? '<span class="s-tag term">終点</span>' : (isBefore ? '<span class="s-tag before">乗車前</span>' : ''))) +
         /* null offset = this stop's time was never confirmed (the
            Sekishita-route Mizo11 services): show the name only. */
@@ -25823,6 +25914,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         (d.last?'<span class="ps-final">最終</span>':'') +
         (d.rinji?'<span class="ps-rinji">臨</span>':'') +
         (d._rtDelay?'<span class="ps-delay">+'+d._rtDelay+'分遅れ</span>':'') +
+        alightArrivalHtml(d, "past") +
         '<span class="ps-elapsed">'+esc(pastInfo(d, now))+'</span>' +
         (dRide ? (function(){ rideRegistry[depKey(d)] = d; return '<button type="button" class="ride-btn ride-btn-past" data-ride="'+esc(depKey(d))+'" aria-label="このバスに乗った">'+(kidsOn() ? '🚌 のった！' : '▶ 乗った')+'</button>'; })() : '') +
         (dTap?'<span class="ps-arrow" aria-hidden="true">'+(dOpen?'&#9650;':'&#9660;')+'</span>':'') + '</div>' +
@@ -26285,7 +26377,8 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         (d.route==="新13" ? '<div class="s13-alert" role="alert">このバスは田園調布学園大学前を通りません</div>' : '') +
         (currentStop==="yurigaoka" && d.route==="百02" ? '<div class="s13-alert" role="alert">このバスは原店前･東百合丘4丁目には行きません</div>' : '') +
         (currentStop==="yurigaoka" && d.route==="百01" ? '<div class="y01-note">このバスは原店前を通ります</div>' : '') +
-        (d.arr ? '<div class="row-arr">'+esc(arrText(d))+'</div>' : '') + '</div>' +
+        alightArrivalHtml(d, "row") +
+        ((d.arr && !(alightStopCore && d.arrStop && aiNameCore(aiNorm(d.arrStop)) === alightStopCore)) ? '<div class="row-arr">'+esc(arrText(d))+'</div>' : '') + '</div>' +
         '<div class="row-right">'+(opts.hideRoute ? '' : '<span class="route-badge '+d.cls+'">'+esc(d.route)+'</span>')+(isMiyamaeRow ? '' : platHtml(d))+(dNext ? rmapBtnForDep(d) : '')+(dTap ? '<span class="tap-hint">'+(kidsOn() ? (dOpen?'とじる':'タップで とまるところ') : (dOpen?'停留所を閉じる':'タップで途中停留所'))+'</span>' : '')+((dTap && rideBtnVisible(d, now, true)) ? (function(){ rideRegistry[depKey(d)] = d; return '<button type="button" class="ride-btn ride-btn-past" data-ride="'+esc(depKey(d))+'" aria-label="このバスに乗った">'+(kidsOn() ? '🚌 のった！' : '▶ 乗った')+'</button>'; })() : '')+'</div>' +
         (dOpen ? '<div class="row-stops">'+stopsPanelHtml(d)+'</div>' : '') +
         '</div>';
