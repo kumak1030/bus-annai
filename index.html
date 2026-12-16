@@ -163,19 +163,39 @@
     text-align:center;padding:12px 14px;border-radius:10px;
   }
 
+  /* Big clock (user requests 2026-12-16: 「右のスペースが勿体ない
+     から時計もっとでかでかと表示できないかな」, then 「枠の大きさは
+     変えないで欲しかった」, 「『本日は平日ダイヤ』のバッジはもっと
+     小さく」 and 「まだなんかわくデカくね？」): the frame itself is
+     now compact — 90px tall (was 118px) with tighter padding, a
+     smaller date/badge top row, and the time still spanning most of
+     the panel width, sized in cqw (panel-width units) with a tight
+     line-height so the numerals fit the shorter frame, capped so
+     wide screens cannot outgrow the frame height either. The element
+     IDs the exact-second clock engine writes to are unchanged. */
   .clock-wrap{
-    margin-top:10px;background:#0d0d0d;
-    border:1px solid var(--line);border-radius:12px;padding:10px 14px;
-    display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+    margin-top:10px;background:#0d0d0d;height:90px;
+    border:1px solid var(--line);border-radius:14px;padding:6px 14px 7px;
     cursor:pointer;-webkit-tap-highlight-color:transparent;
+    container-type:inline-size;display:flex;align-items:center;
   }
   .clock-wrap:active{background:#171204}
   .clock-wrap:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
-  .clock-date{font-size:12px;color:var(--muted);font-weight:500;margin-bottom:1px}
-  .clock-time-row{display:flex;align-items:center;gap:10px}
-  .clock-time-row .live-dot{margin-right:0;flex:none;width:10px;height:10px}
-  .clock-time{font-size:clamp(28px,7vw,38px);font-weight:700;line-height:1;color:#e8e8e0;letter-spacing:.01em}
-  .clock-time .sec{font-size:.5em;color:var(--muted);font-weight:500}
+  .clock-main{width:100%;min-width:0}
+  .clock-top{display:flex;align-items:center;justify-content:space-between;gap:6px 8px;flex-wrap:nowrap}
+  .clock-date{font-size:13.5px;font-size:clamp(11px,3.9cqw,13.5px);line-height:1.2;color:var(--muted);font-weight:600;letter-spacing:.02em;white-space:nowrap;flex:0 1 auto;min-width:0;overflow:hidden}
+  /* Badge stays on one line (user request 2026-12-16: 「本日は平日
+     ダイヤってやつ1行に出来んじゃね？」— it was wrapping 「ヤ」
+     onto a second line): never wraps or shrinks, and both it and
+     the date scale with panel width (cqw) so the pair always fits
+     side by side. The longer year-end variant (.long, set in
+     tickClock) drops a size so it fits one line too. */
+  .clock-wrap .dia-badge{margin-top:0 !important;font-size:10.5px;font-size:clamp(9px,3cqw,10.5px);line-height:1.25;padding:1px 7px;white-space:nowrap;text-align:center;flex:none;letter-spacing:0}
+  .clock-wrap .dia-badge.long{font-size:8.5px;font-size:clamp(8px,2.4cqw,9px);padding:1px 5px}
+  .clock-time-row{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:1px}
+  .clock-time-row .live-dot{margin-right:0;flex:none;width:12px;height:12px;width:clamp(10px,3.4cqw,15px);height:clamp(10px,3.4cqw,15px)}
+  .clock-time{font-size:clamp(44px,18vw,72px);font-size:clamp(44px,21cqw,72px);font-weight:700;line-height:.82;color:#e8e8e0;letter-spacing:.01em;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .clock-time .sec{font-size:.52em;color:var(--muted);font-weight:500;margin-left:.07em}
   .clock-side{text-align:right}
   .clock-side .big{font-size:13px;font-weight:700;color:var(--muted)}
   .clock-side .small{font-size:11px;color:var(--muted);margin-top:2px;line-height:1.45}
@@ -898,6 +918,10 @@
   .s13-alert{display:block;background:#cc0000;color:#fff;font-weight:900;font-size:13.5px;line-height:1.45;letter-spacing:.02em;text-align:center;padding:8px 10px;border-radius:8px;margin-top:8px}
   .s13-alert-hero{font-size:15px;padding:10px 12px;margin-top:10px}
   .tt-card .s13-alert{width:100%;margin-top:2px}
+  /* 「時刻は目安」where an estimate remains (user request 2026-12-17):
+     red background, font size unchanged (inherit from its label). */
+  .estimate-note{background:#cc0000;color:#fff;font-size:inherit;font-weight:inherit;border-radius:4px;padding:1px 4px;white-space:nowrap}
+  html[data-kids="on"] .estimate-note ruby.kf-ruby rt{color:#fff}
   /* Yurigaoka Sta. only: 百01 passes Haratenmae (green confirmation, mirrors the red s13 alert) */
   .y01-note{display:block;background:#14532d;color:#bbf7d0;font-weight:900;font-size:13.5px;line-height:1.45;letter-spacing:.02em;text-align:center;padding:8px 10px;border-radius:8px;margin-top:8px;border:1px solid #2f7a4e}
   .y01-note-hero{font-size:15px;padding:10px 12px;margin-top:10px}
@@ -1582,23 +1606,41 @@
   /* The AI search sits INSIDE the stop-picker frame, right under
      the "どこから乗りますか？" heading (user request 2026-12-12). */
   .ai-bar{
-    margin:0 0 12px;border:1px solid #5a4a00;background:#131003;border-radius:12px;padding:9px 11px 8px;
+    margin:0 0 8px;border:1px solid #5a4a00;background:#131003;border-radius:12px;padding:7px 9px 7px;
   }
-  .ai-head{display:flex;gap:8px;align-items:center}
+  .ai-head{display:flex;gap:7px;align-items:center}
   .ai-spark{
-    flex:none;width:26px;height:26px;border-radius:8px;background:var(--amber-fill);color:#111;
+    flex:none;width:22px;height:22px;border-radius:7px;background:var(--amber-fill);color:#111;
     display:flex;align-items:center;justify-content:center;
   }
-  .ai-spark svg{width:15px;height:15px;display:block}
-  .ai-title{font-size:13.5px;font-weight:900;letter-spacing:.03em;line-height:1.25}
+  .ai-spark svg{width:13px;height:13px;display:block}
+  .ai-title{font-size:13.5px;font-weight:900;letter-spacing:.03em;line-height:1.25;white-space:nowrap}
   .ai-title .ai-tag{font-size:9.5px;font-weight:900;background:#241c00;color:var(--amber);border:1px solid #5a4a00;border-radius:999px;padding:1px 6px;vertical-align:2px;margin-left:5px;letter-spacing:.06em;white-space:nowrap}
   .ai-form{display:flex;gap:6px;margin-top:8px}
+  /* Compact search frame (user request 2026-12-17): tighter
+     vertical rhythm inside this frame only. */
+  #aiBar .ai-form{margin-top:6px}
+  #aiBar .ai-input{min-height:36px;padding-top:6px;padding-bottom:6px}
+  #aiBar .ai-btn{min-height:36px;padding-top:6px;padding-bottom:6px}
+  #aiBar .ai-close-btn{min-height:30px;padding:4px 11px}
   .ai-input{
     flex:1 1 auto;min-width:0;background:#0a0a0a;border:1px solid var(--line2);border-radius:9px;
     color:var(--text);font-family:inherit;font-size:16px;font-weight:500;padding:8px 11px;min-height:40px;
     -webkit-appearance:none;appearance:none;
   }
   .ai-input::placeholder{color:var(--faint);font-size:13.5px}
+  /* Every search example must fit whole at phone width (user
+     reports 2026-12-17: the AI-search example was cut off
+     mid-word, then the other inputs' examples too): placeholders
+     scale with the viewport and input/button side padding
+     tightens, so each full example stays visible. #appView in
+     the selector keeps this ahead of the kids-display fixed
+     placeholder size. */
+  @media (max-width:520px){
+    .ai-input{padding-left:8px;padding-right:8px}
+    #appView .ai-input::placeholder{font-size:min(13.5px,2.95vw);letter-spacing:-.03em}
+    .ai-form .ai-btn,.rmap-form .ai-btn,.pmap-form .ai-btn{padding-left:10px;padding-right:10px}
+  }
   .ai-input:focus{outline:2px solid var(--amber);outline-offset:1px;border-color:var(--amber)}
   .ai-btn{
     flex:none;appearance:none;border:1px solid var(--amber);background:var(--amber-fill);color:#111;
@@ -1608,18 +1650,25 @@
   .ai-btn:disabled{opacity:.55;cursor:default}
   .ai-close-btn{margin-left:auto;flex:none;appearance:none;border:1px solid var(--line2);background:var(--panel2);color:var(--text);border-radius:999px;padding:6px 13px;font-size:12.5px;font-weight:900;cursor:pointer;min-height:36px;line-height:1.2}
   .ai-close-btn:active{background:#1d1800}
-  /* Supported operators （対応社局） under the search box: each company /
+  /* Supported operators （対応会社） under the search box: each company /
      bureau is framed in its own colour (--ac per chip). */
   .ai-areas{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}
   .ai-areas-label{font-size:11px;font-weight:800;color:var(--faint);letter-spacing:.06em;margin-right:2px}
   .area-chip{border:1.5px solid var(--ac);color:var(--ac);background:color-mix(in srgb,var(--ac) 10%,transparent);font-size:12px;font-weight:800;border-radius:999px;padding:3px 10px;line-height:1.5;white-space:nowrap}
+  /* Realtime-supported operators carry a tiny リアルタイム対応 line
+     under the company name inside the same chip (user request
+     2026-12-17): really small, tight leading and trimmed padding
+     so the chip stays about the same height and the two-row
+     layout gains no extra row. */
+  .area-chip.has-rt{padding:1px 10px;line-height:1.1;text-align:center}
+  .area-chip .chip-rt{display:block;font-size:9px;line-height:1.1;font-weight:700;letter-spacing:.04em;opacity:.9;text-align:center}
   .ai-areas-note{margin:6px 2px 0;font-size:11.5px;color:var(--muted);line-height:1.5}
   /* Supported operators in their OWN box below the transfer guide,
      shown only on the pick-a-stop screen (user request 2026-12-07;
-     changed from 対応エリア areas to 対応社局 operators 2026-12-12). */
+     changed from 対応エリア areas to 対応会社 operators 2026-12-12). */
   #areasBar{display:none;margin-top:10px;border:1px solid var(--line2);background:var(--panel);border-radius:12px;padding:9px 11px 8px}
   html.stop-unselected #areasBar{display:block}
-  /* 対応社局 chips: two rows, scroll sideways (user request 2026-12-15).
+  /* 対応会社 chips: two rows, scroll sideways (user request 2026-12-15).
      The label stays pinned at the left while the chips scroll under it. */
   #areasBar .ai-areas{margin-top:2px;display:grid;grid-template-rows:repeat(2,auto);grid-auto-flow:column;grid-auto-columns:max-content;justify-content:start;align-items:center;column-gap:6px;row-gap:6px;overflow-x:auto;overflow-y:hidden;padding-bottom:4px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
   #areasBar .ai-areas-label{grid-row:1/3;position:sticky;left:0;z-index:1;background:var(--panel);padding-right:6px;align-self:center}
@@ -3642,12 +3691,12 @@
       <div class="ai-head">
         <span class="ai-spark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5c.6 3.9 1.7 5.9 3.4 7.1 1.2.9 3 1.5 6.1 2.4-3.1.9-4.9 1.5-6.1 2.4C13.7 15.6 12.6 17.6 12 21.5c-.6-3.9-1.7-5.9-3.4-7.1-1.2-.9-3-1.5-6.1-2.4 3.1-.9 4.9-1.5 6.1-2.4C10.3 8.4 11.4 6.4 12 2.5Z"/></svg></span>
         <div>
-          <div class="ai-title">AIに聞く・バス停から時間を調べる</div>
+          <div class="ai-title">バス停時刻表検索</div>
         </div>
         <button class="ai-close-btn" id="aiCloseBtn" type="button" aria-label="検索を閉じて入力と結果を消す">✕ 閉じる</button>
       </div>
       <form class="ai-form" id="aiForm">
-        <input class="ai-input" id="aiInput" type="text" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="例：王禅寺公園から原店前 / 新17 次" aria-label="調べたい内容を文字で入力">
+        <input class="ai-input" id="aiInput" type="text" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="例：王禅寺公園/原店前から西長沢" aria-label="調べたい内容を文字で入力">
         <button class="ai-btn" type="submit">調べる</button>
       </form>
       <div class="tf-sug" id="aiSug"></div>
@@ -3711,7 +3760,7 @@
       <button class="ai-close-btn" id="rmapCloseBtn" type="button" aria-label="路線図検索（バス位置情報）を閉じて入力と路線図を消す">✕ 閉じる</button>
     </div>
     <form class="rmap-form" id="rmapForm">
-      <input class="ai-input" id="rmapInput" type="text" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="系統番号・系統名（例：新17 / 溝11 / 都02）" aria-label="系統番号や系統名を入力">
+      <input class="ai-input" id="rmapInput" type="text" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="例：新17/百01/渋71" aria-label="系統番号や系統名を入力">
       <button class="ai-btn" type="submit">表示</button>
     </form>
     <div class="rmap-sug" id="rmapSug"></div>
@@ -3724,7 +3773,7 @@
       <button class="ai-close-btn" id="pmapCloseBtn" type="button" aria-label="バス停マップを閉じて入力と地図を消す">✕ 閉じる</button>
     </div>
     <form class="pmap-form" id="pmapForm">
-      <input class="ai-input" id="pmapInput" type="text" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="バス停名・読み（例：王禅寺 / おうぜんじ）" aria-label="地図で見たいバス停名を入力">
+      <input class="ai-input" id="pmapInput" type="text" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="バス停名（例：王禅寺/おうぜんじ）" aria-label="地図で見たいバス停名を入力">
       <button class="ai-btn" type="submit">地図で見る</button>
     </form>
     <button class="pmap-gps-btn" id="pmapGpsBtn" type="button">現在地から近くのバス停を探す</button>
@@ -3744,7 +3793,7 @@
       <button class="ai-close-btn" id="vehCloseBtn" type="button" aria-label="車両検索を閉じて入力と結果を消す">✕ 閉じる</button>
     </div>
     <form class="rmap-form" id="vehForm">
-      <input class="ai-input" id="vehInput" type="text" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="車番（例：H854 / 2845 / 21302）" aria-label="車両番号を入力">
+      <input class="ai-input" id="vehInput" type="text" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="車番（例：H854/2850/21302）" aria-label="車両番号を入力">
       <button class="ai-btn" type="submit">検索</button>
     </form>
     <div class="veh-results" id="vehResults" aria-live="polite"></div>
@@ -3760,11 +3809,11 @@
     <div class="tf-maintenance" id="tfMaintenance" role="alert" hidden>バス専用乗換案内はメンテナンス中です</div>
     <form id="tfForm">
       <div class="tf-row">
-        <input class="ai-input" id="tfFrom" type="text" autocorrect="off" autocapitalize="off" spellcheck="false" autocomplete="off" placeholder="出発のバス停（例：宮前平駅）" aria-label="出発のバス停">
+        <input class="ai-input" id="tfFrom" type="text" autocorrect="off" autocapitalize="off" spellcheck="false" autocomplete="off" placeholder="出発のバス停（例：原店前）" aria-label="出発のバス停">
       </div>
       <div class="tf-sug" id="tfFromSug"></div>
       <div class="tf-row">
-        <input class="ai-input" id="tfTo" type="text" autocorrect="off" autocapitalize="off" spellcheck="false" autocomplete="off" placeholder="目的地のバス停（例：生田駅）" aria-label="目的地のバス停">
+        <input class="ai-input" id="tfTo" type="text" autocorrect="off" autocapitalize="off" spellcheck="false" autocomplete="off" placeholder="目的地のバス停（例：若葉台駅）" aria-label="目的地のバス停">
         <button class="tf-swap" id="tfSwapBtn" type="button" title="出発と目的地を入れ替える" aria-label="出発と目的地を入れ替える">⇅</button>
       </div>
       <div class="tf-sug" id="tfToSug"></div>
@@ -3881,21 +3930,20 @@
     <div class="amap-panel" id="amapPanel" style="display:none"></div>
   </div>
 
-  <div id="areasBar" aria-label="対応社局">
+  <div id="areasBar" aria-label="対応会社">
     <div class="ai-areas" id="opsChips">
-      <span class="ai-areas-label">対応社局</span>
-      <span class="area-chip" style="--ac:#ff6b6b">小田急バス</span>
-      <span class="area-chip" style="--ac:#57b6ea">川崎市バス</span>
-      <span class="area-chip" style="--ac:#c084fc">東急バス</span>
-      <span class="area-chip" style="--ac:#a3e635">都営バス</span>
-      <span class="area-chip" style="--ac:#e879f9">京王バス</span>
-      <span class="area-chip" style="--ac:#3ddc84">西武バス</span>
+      <span class="ai-areas-label">対応会社</span>
+      <span class="area-chip has-rt" style="--ac:#ff6b6b">小田急バス<span class="chip-rt">リアルタイム対応</span></span>
+      <span class="area-chip has-rt" style="--ac:#57b6ea">川崎市バス<span class="chip-rt">リアルタイム対応</span></span>
+      <span class="area-chip has-rt" style="--ac:#c084fc">東急バス<span class="chip-rt">リアルタイム対応</span></span>
+      <span class="area-chip has-rt" style="--ac:#a3e635">都営バス<span class="chip-rt">リアルタイム対応</span></span>
+      <span class="area-chip has-rt" style="--ac:#e879f9">京王バス<span class="chip-rt">リアルタイム対応</span></span>
+      <span class="area-chip has-rt" style="--ac:#3ddc84">西武バス<span class="chip-rt">リアルタイム対応</span></span>
       <span class="area-chip" style="--ac:#60a5fa">京急バス</span>
       <span class="area-chip" style="--ac:#38bdf8">相鉄バス</span>
-      <span class="area-chip" style="--ac:#fbbf24">横浜市営バス</span>
-      <span class="area-chip" style="--ac:#e8e8e0">空港バス</span>
+      <span class="area-chip has-rt" style="--ac:#fbbf24">横浜市営バス<span class="chip-rt">リアルタイム対応</span></span>
+      <span class="area-chip" style="--ac:#e8e8e0">羽田･成田空港バス</span>
       <span class="area-chip" style="--ac:#fb7185">あじさい号</span>
-      <span class="area-chip" style="--ac:#facc15">コミュニティバス</span>
       <span class="area-chip" style="--ac:#fde68a">山ゆり号</span>
       <span class="area-chip" style="--ac:#fb923c">神奈川中央交通</span>
       <span class="area-chip" style="--ac:#2dd4bf">国際興業バス</span>
@@ -3908,10 +3956,10 @@
       <span class="area-chip" style="--ac:#93c5fd">JRバス関東</span>
       <span class="area-chip" style="--ac:#fca5a5">JR東海バス</span>
       <span class="area-chip" style="--ac:#6ee7b7">日立自動車交通</span>
-      <span class="area-chip" style="--ac:#f472b6">南観光交通</span>
+      <span class="area-chip" style="--ac:#f472b6">iバス</span>
     </div>
-    <p class="ai-areas-note">対応社局でも非対応の停留所･系統があります</p>
-    <p style="margin:10px 2px 0;font-size:11.5px"><a href="privacy.html" style="color:var(--muted);text-decoration:underline">プライバシーポリシー</a><a href="about.html" style="color:var(--muted);text-decoration:underline;margin-left:10px">運営者情報・お問い合わせ</a><span style="color:var(--muted);margin-left:10px">バージョン 2026.12.16 11:42</span></p>
+    <p class="ai-areas-note">対応会社でも非対応の停留所･系統があります</p>
+    <p style="margin:10px 2px 0;font-size:11.5px"><a href="privacy.html" style="color:var(--muted);text-decoration:underline">プライバシーポリシー</a><a href="about.html" style="color:var(--muted);text-decoration:underline;margin-left:10px">運営者情報・お問い合わせ</a><span style="color:var(--muted);margin-left:10px">バージョン 2026.12.17 02:35</span></p>
   </div>
 
   <div id="settingsBar" aria-label="設定">
@@ -4001,7 +4049,7 @@
       var mt = document.getElementById("modeTrainBtn");
       if(mt) mt.textContent = s.kids ? "でんしゃの じかん" : "電車時刻表";
       var at = document.querySelector(".ai-title");
-      if(at) at.textContent = s.kids ? "のるばすていを いれてね" : "AIに聞く・バス停から時間を調べる";
+      if(at) at.textContent = s.kids ? "のるばすていを いれてね" : "バス停時刻表検索";
       var st = document.querySelector(".settings-title");
       if(st) st.textContent = s.kids ? "せってい" : "設定";
       var tn = document.getElementById("themeModeNote");
@@ -4210,12 +4258,71 @@
   <!-- FAV-ALARM-END -->
 
   <div class="clock-wrap" id="clockWrap" role="button" tabindex="0" aria-label="タップで次のバス表示へ移動" title="タップで次のバス表示へ">
-    <div>
-      <div class="clock-date" id="clockDate">—</div>
-      <div class="clock-time-row"><span class="live-dot" aria-hidden="true"></span><div class="clock-time mono" id="clockTime">--:--<span class="sec">--</span></div></div>
-      <div><span class="dia-badge" id="diaBadge">本日は —</span></div>
+    <div class="clock-main">
+      <div class="clock-top">
+        <div class="clock-date" id="clockDate">—</div>
+        <span class="dia-badge" id="diaBadge">本日は —</span>
+      </div>
+      <div class="clock-time-row"><span class="live-dot" aria-hidden="true"></span><div class="clock-time mono" id="clockTime"><span id="clockHM">--:--</span><span class="sec" id="clockSec">--</span></div></div>
     </div>
   </div>
+  <script id="clockEarlyWire">
+  /* CLOCK-EARLY-WIRE (user requests 2026-12-16: 「時刻ずれる」
+     「ずれを0秒に」「これからもずっと維持」「将来の変更でも
+     ずれない仕組み」). The main script boots in chunks and used
+     to start the clock only deep into that boot, so the face sat
+     blank (and its 1-second interval then flipped at whatever
+     phase boot finished, up to ~1 s behind the wall clock, worse
+     when a heavy render or iOS timer throttling delayed a tick).
+     This small script paints the date/time face from first paint
+     and keeps it exact on its own: every tick recomputes the
+     delay to the NEXT wall-clock second boundary from Date.now()
+     (+6 ms so the new second has begun), so error can never
+     accumulate, and it resyncs immediately when the page becomes
+     visible / is shown / gains focus. When the main clock engine
+     starts it sets window.__clockMainOn and this script hands
+     over; if the main script ever fails to start, this engine
+     keeps the clock exact by itself. The dia badge needs the
+     main script's holiday logic and stays its job. Do not remove
+     this script or replace its boundary-aligned schedule with a
+     plain setInterval — that is exactly the drift the user
+     reported. */
+  (function(){
+    var WEEK = ["日","月","火","水","木","金","土"];
+    var shownSec = -1, timer = null, cache = {};
+    function pad2(n){ return (n < 10 ? "0" : "") + n; }
+    function write(id, str){
+      if(cache[id] === str) return;
+      var el = document.getElementById(id);
+      if(!el) return;
+      cache[id] = str;
+      el.textContent = str;
+    }
+    function paint(){
+      if(window.__clockMainOn) return false;
+      var now = new Date();
+      var sec = Math.floor(now.getTime() / 1000);
+      if(sec !== shownSec){
+        shownSec = sec;
+        write("clockDate", now.getFullYear() + "年" + (now.getMonth() + 1) + "月" + now.getDate() + "日（" + WEEK[now.getDay()] + "）");
+        write("clockHM", pad2(now.getHours()) + ":" + pad2(now.getMinutes()));
+        write("clockSec", pad2(now.getSeconds()));
+      }
+      return true;
+    }
+    function schedule(){
+      if(timer) clearTimeout(timer);
+      timer = setTimeout(function(){ timer = null; if(paint()) schedule(); },
+        1000 - (Date.now() % 1000) + 6);
+    }
+    function resync(){ if(paint()) schedule(); }
+    paint();
+    schedule();
+    document.addEventListener("visibilitychange", function(){ if(!document.hidden) resync(); });
+    window.addEventListener("pageshow", resync);
+    window.addEventListener("focus", resync);
+  })();
+  </script>
 
   <div class="delay-banner" id="miyamaeBanner" role="alert" style="display:none">バスによりのりばが異なります</div>
 
@@ -4827,12 +4934,17 @@
 
   /* ===== Timetable data (Shinyurigaoka Sta., platform 7, 2026-04-01 revision) =====
      weekday: existing weekday data. sat / hol: data supplied 2026-12-05
-     (Odakyu Bus Navi / NAVITIME). Times are used exactly as supplied. */
+     (Odakyu Bus Navi / NAVITIME). Times are used exactly as supplied.
+     Every entry carries its operator (op): registerGtfsRoutes keys
+     the published per-trip stop times by operator, so an op-less
+     entry silently kept representative-offset (目安) intermediate
+     times even where the feed had the official ones (user report
+     2026-12-17: 新17・新19・溝11 at 王禅寺公園). */
   await window.__bootYield(1);
   var ROUTES = [];
   ROUTES.push(
     {
-      route: "新17", dest: "聖マリアンナ医科大学", via: "日本映画大学 経由", cls: "r17", platform: 7, arrStop: "原店前",
+      route: "新17", dest: "聖マリアンナ医科大学", via: "日本映画大学 経由", cls: "r17", platform: 7, op: "odakyu", arrStop: "原店前",
       weekday: ["06:35","06:55","07:05","07:16","07:25","07:32","07:39","07:46","07:52","07:58","08:05","08:12","08:20","08:30","08:42","08:50","08:57","09:06","09:18","09:30","09:42","09:54","10:06","10:18","10:30","10:42","10:54","11:06","11:18","11:30","11:42","11:54","12:06","12:18","12:30","12:42","12:54","13:06","13:18","13:30","13:42","13:54","14:07","14:18","14:30","14:42","14:54","15:06","15:18","15:32","15:42","15:54","16:05","16:21","16:36","16:51","17:06","17:21","17:33","17:50","18:06","18:22","18:36","18:51","19:07","19:26","19:40","19:55","20:10","20:26","20:47","21:02","21:25"],
       weekdayArr: ["06:46","07:06","07:16","07:27","07:36","07:43","07:50","07:57","08:03","08:09","08:16","08:23","08:31","08:41","08:53","09:01","09:08","09:17","09:29","09:41","09:53","10:05","10:17","10:29","10:41","10:53","11:05","11:17","11:29","11:41","11:53","12:05","12:17","12:29","12:41","12:53","13:05","13:17","13:29","13:41","13:53","14:05","14:18","14:29","14:41","14:53","15:05","15:17","15:29","15:43","15:53","16:05","16:16","16:32","16:47","17:02","17:17","17:32","17:44","18:01","18:17","18:33","18:47","19:02","19:18","19:37","19:51","20:06","20:21","20:37","20:58","21:13","21:36"],
       sat: ["06:40","07:00","07:20","07:35","07:52","08:07","08:20","08:35","08:50","09:07","09:22","09:38","09:54","10:10","10:26","10:42","10:58","11:13","11:31","11:47","12:02","12:18","12:34","12:50","13:06","13:22","13:38","13:54","14:10","14:26","14:42","14:58","15:13","15:30","15:47","16:02","16:18","16:34","16:50","17:05","17:21","17:36","17:49","18:06","18:21","18:36","18:51","19:06","19:24","19:36","19:51","20:07","20:25","20:47","21:05","21:25"],
@@ -4841,7 +4953,7 @@
       holArr: ["06:51","07:11","07:31","07:46","08:04","08:21","08:37","08:52","09:07","09:22","09:37","09:52","10:07","10:22","10:37","10:53","11:09","11:24","11:41","11:58","12:12","12:28","12:44","13:00","13:16","13:32","13:49","14:05","14:21","14:37","14:53","15:09","15:24","15:43","15:58","16:12","16:29","16:45","17:02","17:19","17:34","17:46","18:02","18:18","18:35","18:49","19:02","19:16","19:37","19:56","20:14","20:41","20:58","21:13","21:41"]
     },
     {
-      route: "新17", dest: "盛源寺", via: "日本映画大学 経由", cls: "r17", platform: 7, arrStop: "原店前",
+      route: "新17", dest: "盛源寺", via: "日本映画大学 経由", cls: "r17", platform: 7, op: "odakyu", arrStop: "原店前",
       weekday: ["21:45","22:12","22:50"],
       weekdayArr: ["21:56","22:23","23:01"],
       sat: ["21:45","22:10","22:43"],
@@ -4850,7 +4962,7 @@
       holArr: ["21:56","22:21","22:54"]
     },
     {
-      route: "新19", dest: "田園調布学園大学", via: "日本映画大学 経由", cls: "r19", platform: 7, arrStop: "田園調布学園大学",
+      route: "新19", dest: "田園調布学園大学", via: "日本映画大学 経由", cls: "r19", platform: 7, op: "odakyu", arrStop: "田園調布学園大学",
       weekday: ["13:15","14:45","15:30","18:40","19:50","20:35","21:15","22:30"],
       weekdayArr: ["13:31","15:01","15:46","18:56","20:06","20:51","21:31","22:45"],
       sat: ["13:30","14:30","15:28","16:30","17:30","18:30","19:30","20:15","21:15","22:00","22:30"],
@@ -4859,7 +4971,7 @@
       holArr: ["13:45","14:45","15:43","16:45","17:45","18:45","19:45","20:29","21:28","22:13","22:43"]
     },
     {
-      route: "新20", dest: "田園調布学園大学", via: "吹込 経由", cls: "r20", platform: 7, arrStop: "田園調布学園大学",
+      route: "新20", dest: "田園調布学園大学", via: "吹込 経由", cls: "r20", platform: 7, op: "odakyu", arrStop: "田園調布学園大学",
       weekday: ["08:23","08:35","10:10","10:40","12:40"],
       weekdayArr: ["08:39","08:51","10:26","10:56","12:56"],
       sat: ["08:38","09:30","10:30","11:28","12:30"],
@@ -4868,7 +4980,7 @@
       holArr: ["08:54","09:46","10:46","11:44","12:46"]
     },
     {
-      route: "新25", dest: "たまプラーザ駅", via: "吹込・田園調布学園大学前 経由", cls: "r25", platform: 7, arrStop: "田園調布学園大学前",
+      route: "新25", dest: "たまプラーザ駅", via: "吹込・田園調布学園大学前 経由", cls: "r25", platform: 7, op: "odakyu", arrStop: "田園調布学園大学前",
       weekday: ["06:32","07:02","07:28","07:55","08:25","09:00","09:40","10:20","11:00","11:40","12:20","13:00","13:40","14:25","15:10","15:50","16:25","17:00","17:30","18:00","18:30","19:00","19:33","20:15","20:55","21:35"],
       weekdayArr: ["06:42","07:12","07:38","08:05","08:35","09:10","09:50","10:30","11:10","11:50","12:30","13:10","13:50","14:35","15:20","16:00","16:35","17:10","17:40","18:10","18:40","19:10","19:43","20:25","21:05","21:45"],
       sat: ["06:55","07:45","08:30","09:15","09:45","10:15","10:45","11:15","11:45","12:15","12:45","13:15","13:45","14:15","14:45","15:15","15:45","16:15","16:45","17:15","17:45","18:15","19:00","19:45","20:35","21:35"],
@@ -4880,7 +4992,7 @@
       /* Kawasaki City Bus, platform 2. Departures + Den-en-chofu Gakuen Univ.-mae arrivals
          supplied 2026-12-05 (NAVITIME / Kawasaki City Transportation Bureau official),
          paired 1-to-1 in order. */
-      route: "溝11", dest: "溝口駅南口", via: "川崎市バス ・ 田園調布学園大学前 経由", cls: "rM11", platform: 2, arrStop: "田園調布学園大学前",
+      route: "溝11", dest: "溝口駅南口", via: "川崎市バス ・ 田園調布学園大学前 経由", cls: "rM11", platform: 2, op: "city", arrStop: "田園調布学園大学前",
       weekday: ["06:47","07:02","07:27","07:54","08:15","09:08","10:05","11:05","12:15","13:05","14:05","15:00","16:00","16:34","17:14","17:52","18:29","18:48","19:14","20:00","20:49","21:59"],
       weekdayArr: ["07:03","07:18","07:43","08:11","08:32","09:24","10:21","11:20","12:30","13:20","14:20","15:15","16:16","16:50","17:31","18:09","18:45","19:04","19:29","20:15","21:04","22:13"],
       sat: ["07:13","07:57","08:39","09:18","09:52","10:26","11:04","12:11","13:04","14:01","15:09","16:16","16:39","17:13","17:48","18:09","18:38","19:22","19:58","20:55"],
@@ -4889,7 +5001,7 @@
       holArr: ["07:28","08:12","08:56","09:39","10:05","10:36","11:28","12:21","13:21","14:18","15:24","16:27","16:56","17:33","17:54","18:31","19:01","19:37","20:09","21:10"]
     },
     {
-      route: "新12", dest: "鷲ヶ峰営業所前", via: "川崎市バス ・ 王禅寺口 経由", cls: "rS12", platform: 2, arrStop: "田園調布学園大学前",
+      route: "新12", dest: "鷲ヶ峰営業所前", via: "川崎市バス ・ 王禅寺口 経由", cls: "rS12", platform: 2, op: "city", arrStop: "田園調布学園大学前",
       weekday: ["08:54","10:10","11:10","13:20","13:50","14:45","15:45","16:40","18:55","20:00"],
       weekdayArr: ["09:16","10:32","11:32","13:42","14:12","15:07","16:07","17:02","19:17","20:20"],
       sat: ["07:10","08:13","09:10","12:46","13:45","14:59","15:42","17:09","18:59","19:38"],
@@ -4901,7 +5013,7 @@
       /* Nagasawa Junior High School stop (Kawasaki City Bus), no platform number in source.
          Iku01 Miyamaedaira direction: destination varies per departure, paired 1-to-1 via *Dest arrays.
          Supplied 2026-12-05 (NAVITIME), transcribed as shown. */
-      route: "生01", dest: "宮前平駅", via: "川崎市バス ・ 宮前平駅方面", cls: "rI01", platform: null, stop: "nagasawa", dir: "miyamae",
+      route: "生01", dest: "宮前平駅", via: "川崎市バス ・ 宮前平駅方面", cls: "rI01", platform: null, stop: "nagasawa", dir: "miyamae", op: "city",
       weekday: ["05:55","06:14","06:47","07:05","07:16","07:30","07:47","08:05","08:39","09:04","09:42","10:09","10:51","11:28","12:14","13:28","14:28","15:28","16:28","17:20","18:00","18:30","18:54","19:27","20:20","21:35","22:40"],
       weekdayDest: ["宮前平駅","宮前平駅","宮前平駅","宮前平駅","宮前平駅","宮前平駅・宮前区役所前","宮前平駅・宮前区役所前","宮前平駅","鷲ヶ峰営業所前","宮前平駅","宮前平駅・宮前区役所前","宮前平駅","宮前平駅・宮前区役所前","宮前平駅","宮前平駅・宮前区役所前","宮前平駅・宮前区役所前","宮前平駅","宮前平駅・宮前区役所前","宮前平駅","宮前平駅・宮前区役所前","宮前平駅","宮前平駅・宮前区役所前","鷲ヶ峰営業所前","宮前平駅","宮前平駅・宮前区役所前","宮前平駅","鷲ヶ峰営業所前"],
       sat: ["05:55","06:20","07:01","07:26","07:52","08:27","08:55","09:18","10:16","11:13","12:12","13:14","14:12","15:16","16:13","16:43","17:19","17:45","18:21","19:13","20:12","21:12","22:17"],
@@ -4910,7 +5022,7 @@
       holDest: ["宮前平駅","宮前平駅","宮前平駅","宮前平駅・宮前区役所前","宮前平駅・宮前区役所前","宮前平駅","宮前平駅・宮前区役所前","宮前平駅","宮前平駅・宮前区役所前","宮前平駅","宮前平駅・宮前区役所前","宮前平駅","宮前平駅・宮前区役所前","宮前平駅","宮前平駅・宮前区役所前","宮前平駅","宮前平駅・宮前区役所前","宮前平駅","鷲ヶ峰営業所前"]
     },
     {
-      route: "生01", dest: "生田駅", via: "川崎市バス ・ 生田駅方面", cls: "rI01", platform: null, stop: "nagasawa", dir: "ikuta",
+      route: "生01", dest: "生田駅", via: "川崎市バス ・ 生田駅方面", cls: "rI01", platform: null, stop: "nagasawa", dir: "ikuta", op: "city",
       weekday: ["05:47","06:20","06:47","07:16","07:34","07:56","08:16","08:41","08:57","09:24","10:10","10:46","11:21","11:59","12:35","13:23","14:35","15:33","16:31","17:38","18:33","19:08","19:37","20:27","21:23","22:30"],
       sat: ["05:55","06:26","06:47","07:16","07:37","08:00","08:28","09:01","09:29","10:02","10:29","11:29","12:18","13:19","14:19","15:19","16:25","17:26","18:02","18:31","18:57","19:30","20:15","21:20","22:12"],
       hol: ["05:57","06:46","07:15","07:39","08:30","08:57","09:44","10:39","11:27","12:31","13:18","14:16","15:19","16:15","17:17","18:18","19:12","20:15","21:19","22:12"]
@@ -8629,6 +8741,14 @@ ROUTES.push(
 { route: "東京BRT", dest: "国際展示場", via: "東京BRT ・ 幹線ルート", cls: "rBRT1", platform: null, stop: "brt_toranomon", op: "brt", aiOnly: true, weekday: ["07:59","08:15","08:32","08:49","09:00","09:21"], sat: [], hol: [] },
 { route: "東京BRT", dest: "新橋", via: "東京BRT ・ 幹線ルート", cls: "rBRT1", platform: null, stop: "brt_kokusai", op: "brt", aiOnly: true, weekday: ["06:44","06:51","07:02","07:12","07:32","07:43","07:51","07:59","08:07","08:15","08:22","08:35","08:55","09:04","09:13","09:21","09:31","09:40","09:49","09:53","10:03","10:11","10:21","10:29","10:38","10:46","10:55","11:04","11:10","11:18","11:25","11:33","11:40","11:48","11:56","12:03","12:10","12:18","12:25","12:33","12:40","12:48","12:56","13:04","13:10","13:18","13:25","13:33","13:40","13:45","13:55","14:04","14:11","14:18","14:25","14:33","14:40","14:49","14:57","15:04","15:09","15:14","15:21","15:27","15:34","15:41","15:48","15:54","16:02","16:08","16:13","16:19","16:25","16:31","16:38","16:47","16:51","16:57","17:03","17:09","17:15","17:22","17:27","17:32","17:38","17:43","17:47","17:56","18:04","18:09","18:14","18:18","18:26","18:34","18:43","18:55","19:04","19:15","19:27","19:38","19:52","20:06","20:21","20:34","20:46","21:01","21:17","21:31","21:51","22:13","22:33"], sat: ["06:45","06:59","07:14","07:27","07:40","07:53","08:05","08:17","08:27","08:39","08:50","08:59","09:08","09:17","09:26","09:34","09:42","09:51","09:59","10:08","10:16","10:25","10:33","10:41","10:50","10:59","11:08","11:16","11:26","11:33","11:42","11:51","11:59","12:08","12:16","12:25","12:33","12:41","12:51","12:59","13:08","13:16","13:25","13:33","13:41","13:50","13:59","14:08","14:16","14:24","14:33","14:41","14:51","14:59","15:09","15:16","15:26","15:33","15:42","15:51","15:59","16:09","16:16","16:24","16:33","16:42","16:51","16:59","17:08","17:16","17:24","17:33","17:42","17:51","17:59","18:08","18:19","18:35","18:45","18:57","19:12","19:26","19:39","19:52","20:04","20:16","20:29","20:49","21:10","21:31","21:52","22:12"], hol: ["06:45","06:59","07:14","07:27","07:40","07:53","08:05","08:17","08:27","08:39","08:50","08:59","09:08","09:17","09:26","09:34","09:42","09:51","09:59","10:08","10:16","10:25","10:33","10:41","10:50","10:59","11:08","11:16","11:26","11:33","11:42","11:51","11:59","12:08","12:16","12:25","12:33","12:41","12:51","12:59","13:08","13:16","13:25","13:33","13:41","13:50","13:59","14:08","14:16","14:24","14:33","14:41","14:51","14:59","15:09","15:16","15:26","15:33","15:42","15:51","15:59","16:09","16:16","16:24","16:33","16:42","16:51","16:59","17:08","17:16","17:24","17:33","17:42","17:51","17:59","18:08","18:19","18:35","18:45","18:57","19:12","19:26","19:39","19:52","20:04","20:16","20:29","20:49","21:10","21:31","21:52","22:12"] },
 { route: "東京BRT", dest: "虎ノ門ヒルズ", via: "東京BRT ・ 幹線ルート", cls: "rBRT1", platform: null, stop: "brt_kokusai", op: "brt", aiOnly: true, weekday: ["07:24","07:40","07:55","08:11","08:27","08:44"], sat: [], hol: [] },
+/* 東京テレポート始発・新橋行き (user report 2026-12-16: 表示されない).
+   The teleport-origin trips were missing entirely: only the
+   新橋→東京テレポート direction was collected, so the stop showed
+   no departures. Times from the official Tokyo BRT B06 stop page
+   (2026-09-16 timetable, same revision as the 新橋 page the rest
+   of the BRT data came from); each trip passes 国際展示場 10
+   minutes later, matching the brt_kokusai list. */
+{ route: "東京BRT", dest: "新橋", via: "東京BRT ・ 幹線ルート", cls: "rBRT1", platform: null, stop: "brt_teleport", op: "brt", aiOnly: true, weekday: ["11:23","12:30","13:35","14:23","15:24","16:41"], sat: ["07:55","08:49","09:49","10:23","10:49","11:16","11:49","12:23","12:49","13:23","13:49","14:23","14:49","15:23","16:23","17:23","18:35","20:06"], hol: ["07:55","08:49","09:49","10:23","10:49","11:16","11:49","12:23","12:49","13:23","13:49","14:23","14:49","15:23","16:23","17:23","18:35","20:06"] },
 { route: "東京BRT", dest: "国際展示場", via: "東京BRT ・ 幹線ルート", cls: "rBRT1", platform: null, stop: "brt_harumi_flag", op: "brt", aiOnly: true, weekday: ["10:52","11:23","12:15","13:35","13:51","14:50","15:52","16:06","18:24","18:42","19:33","20:43"], sat: ["10:50","11:20","12:50","14:05","14:50","15:20","16:05","17:05","17:35","18:55"], hol: ["10:50","11:20","12:50","14:05","14:50","15:20","16:05","17:05","17:35","18:55"] },
 { route: "東京BRT", dest: "HARUMI FLAG", via: "東京BRT ・ 幹線ルート", cls: "rBRT1", platform: null, stop: "brt_kokusai", op: "brt", aiOnly: true, weekday: ["08:28","09:35","09:55","10:13","11:27","12:42","14:23","15:34","18:00","18:21","18:39","19:17"], sat: ["10:30","10:55","13:00","13:30","14:30","15:30","16:17","19:17","19:31"], hol: ["10:30","10:55","13:00","13:30","14:30","15:30","16:17","19:17","19:31"] },
 { route: "東京BRT", dest: "豊洲", via: "東京BRT ・ 晴海・豊洲ルート", cls: "rBRT2", platform: null, stop: "brt_toranomon", op: "brt", aiOnly: true, weekday: ["06:56","07:11","07:26","07:48","08:05","08:20","08:35","08:55","09:10","09:30","10:20","10:40","10:55","11:15","11:30","11:45","12:45","13:05","13:25","13:45","14:05","14:45","14:55","15:17","15:30","15:55","16:10","16:30","16:45","17:05","17:20","17:40","17:55","18:15","18:30","18:50","19:20","19:35","19:50"], sat: ["08:09","09:31","12:11","13:11","13:31","14:51","15:51","16:11","16:31","16:56","17:11","18:46","19:11","19:31","19:51","21:31","22:11","22:33"], hol: ["08:09","09:31","12:11","13:11","13:31","14:51","15:51","16:11","16:31","16:56","17:11","18:46","19:11","19:31","19:51","21:31","22:11","22:33"] },
@@ -10513,10 +10633,19 @@ ROUTES.push(
     var url = locUrlForDep(d);
     return hero ? locBtnHtml(url, true) : locBtnSmallHtml(url);
   }
-  /* Departure is treated as 2 seconds early (at :58 of the previous
-     minute) to compensate for a slight clock lag: a bus counts as
-     departed from that moment, with no "まもなく発車" state. */
-  var EARLY_SEC = 2;
+  /* Departure judgement is EXACT (user requests 2026-12-16:
+     「バスが時刻表から消えるタイミングも、その時間になった
+     瞬間に」 and the ride monitor switching at 0 seconds, not
+     10). A bus counts as departed at the scheduled second
+     itself — diffSecTo hits 0 at :00 of the departure minute,
+     never before — so the board row, the full-timetable past
+     marking, every countdown and the ride monitor all flip at
+     the same instant the clock shows that minute. This used to
+     be 2 (departed at :58) to compensate for clock lag; the
+     exact-second clock engine (see tickClock / #clockEarlyWire)
+     removed that lag, so the compensation must stay 0. Do not
+     raise it again without the user asking. */
+  var EARLY_SEC = 0;
   function diffSecTo(dep, now){
     var nowMins = now.getHours()*60 + now.getMinutes();
     return (dep.mins - nowMins)*60 - now.getSeconds() - EARLY_SEC;
@@ -10530,22 +10659,23 @@ ROUTES.push(
     var ds = diffSecTo(dep, now);
     return ds > 0 && ds <= 5*60;
   }
-  /* Ride （このバスに乗った） button windows (user rules 2026-12-06):
-     - Next-bus hero: from 15 minutes before departure until departure.
-     - Board rows at an ORIGIN stop (the bus starts at this stop):
-       also shown, from 10 minutes before departure (forRow).
-     - Intermediate stops: once the bus has left its origin stop it is
-       on the road to this stop, so the button is out from that moment
-       until the bus departs this stop (the hero keeps its plain
-       15-minute window as well).
-     Never inside the途中停留所 panel. The board re-renders at least
-     every 30 s, so the button appears on its own once its window
-     opens. */
+  /* Ride （このバスに乗った） button windows (user rule
+     2026-12-16: 「乗ったボタンが始発停留所発車してからしか
+     表示されないけど、始発停留所の場合は発車する5分前から
+     表示して」):
+     - Intermediate stops: the button appears once the bus has
+       left its origin stop, and stays until it departs this stop.
+     - At the ORIGIN stop itself (the bus starts at this stop)
+       there is no earlier departure to wait for, so the button
+       appears from 5 minutes before departure instead — the
+       rider boards before the bus leaves, and the monitor's
+       「ただいま」pre-departure display needs the button then.
+     Never inside the途中停留所 panel. The board re-renders at
+     least every 30 s (every second once the next bus is under
+     five minutes away), so the button appears on its own the
+     moment its window opens. */
   var RIDE_BTN_WINDOW_SEC = 15*60;
-  /* Rows are the only ride-button host since the hero card was
-     removed (2026-12-12), so origin rows keep the hero's full
-     15-minute window instead of the old 10. */
-  var RIDE_ROW_ORIGIN_WINDOW_SEC = 15*60;
+  var RIDE_ORIGIN_WINDOW_SEC = 5*60;
   function rideBtnVisible(dep, now, forRow){
     if(!dep || !now || dep._termArr) return false;
     var ds = diffSecTo(dep, now);
@@ -10553,13 +10683,18 @@ ROUTES.push(
     var seq = seqForDep(dep);
     var bi = seq ? boardingIndex(dep, seq) : -1;
     var isOrigin = bi === 0 || !!dep.start || !!dep.campus || !!dep.ustart;
-    if(isOrigin) return ds <= (forRow ? RIDE_ROW_ORIGIN_WINDOW_SEC : RIDE_BTN_WINDOW_SEC);
-    if(seq && bi > 0 && seq.offs && seq.offs.length > bi){
+    if(isOrigin) return ds <= RIDE_ORIGIN_WINDOW_SEC;
+    if(seq && bi > 0 && seq.offs && seq.offs.length > bi &&
+       seq.offs[bi] != null && seq.offs[0] != null){
       /* The bus leaves its origin at dep.mins minus the ride time from
-         the origin to this stop; from that moment it counts as running. */
+         the origin to this stop; the button is out from that moment
+         (and not before it). */
       var originMins = dep.mins - (seq.offs[bi] - seq.offs[0]);
-      if(diffSecToMins(originMins, now) <= 0) return true;
+      return diffSecToMins(originMins, now) <= 0;
     }
+    /* No usable sequence, so the origin departure cannot be worked
+       out: keep the plain 15-minute window rather than never
+       showing the button. */
     return ds <= RIDE_BTN_WINDOW_SEC;
   }
   /* Departed buses （発車済み strips) also get the ride button — the
@@ -10758,12 +10893,16 @@ ROUTES.push(
   var MAX_PAST = 15;
   var PAST_PREVIEW = 3;
   var showPastAll = false;
-  /* Slide-out animation for a bus that has just departed: renderBoard
-     keeps the departed bus on the board for LEAVE_MS marked with
-     data-leaving, animateLeaving() slides/collapses it, then a timer
-     re-render removes it for real. animatedLeft stops the same bus
-     being re-detected as "just left" once its ghost has expired. */
-  var LEAVE_MS = 1600;
+  /* A departed bus leaves the board at the departure instant
+     itself (user request 2026-12-16: 「バスが時刻表から消える
+     タイミングも、その時間になった瞬間に」). LEAVE_MS used to
+     keep it as a sliding ghost for 1.6 s after departure; it is
+     now 0, so renderBoard's ghost entry expires in the same
+     render that detects the departure and the row is gone (into
+     発車済み) at :00. Do not raise it without the user asking.
+     animatedLeft still stops the same bus being re-detected as
+     "just left" on later renders. */
+  var LEAVE_MS = 0;
   var leavingMap = {};
   var animatedLeft = {};
   var prevDisplayKeys = null;
@@ -11183,6 +11322,42 @@ ROUTES.push(
      board, timetable, route selector and destination bar all ask
      for them on every render and the pool scan is the expensive
      part. */
+  /* Which same-name place a registered board belongs to, for a
+     bare name shared by different places （清水 = Tokyu Bus in
+     Meguro vs Yokohama City Bus vs Sotetsu Bus): the board's own
+     weekday departures all resolve to ONE place label
+     (aiWardOfDep) — 東急バス for the 清水 board, whose own list is
+     Tokyu only. "" when the name is not a same-name name, when no
+     own departure resolves, or when they resolve to more than one
+     place (a genuinely joint board is never pinned to one side).
+     Used to keep a bare-name board's passing-service merge and
+     its stop-name jumps on its own place only (user report
+     2026-12-16: tapping 清水 in a stops panel opened a board
+     mixing Yokohama City and Tokyu buses). */
+  var boardPlaceLabelCache = {};
+  function boardPlaceLabel(boardId, nm){
+    var core = aiNameCore(aiNorm(nm || ""));
+    if(!boardId || !core) return "";
+    var ambig = (typeof TF_AMBIG_WARDS !== "undefined" && TF_AMBIG_WARDS[core]) ||
+      (typeof TF_PLACE_CLUSTERS !== "undefined" && TF_PLACE_CLUSTERS[core]);
+    if(!ambig) return "";
+    if(!boardPlaceLabelCache) boardPlaceLabelCache = {};
+    var key = boardId + "|" + core;
+    if(key in boardPlaceLabelCache) return boardPlaceLabelCache[key];
+    var label = "", mixed = false;
+    try {
+      buildList("weekday", boardId).forEach(function(d){
+        if(mixed) return;
+        var w = aiWardOfDep(d, nm);
+        if(!w) return;
+        if(!label) label = w;
+        else if(w !== label) mixed = true;
+      });
+    } catch(e){ label = ""; }
+    if(mixed) label = "";
+    boardPlaceLabelCache[key] = label;
+    return label;
+  }
   var extraDepsCache = {};
   function extraSearchDeps(dia){
     if(!boardFromSearch) return [];
@@ -11193,29 +11368,46 @@ ROUTES.push(
     var base = buildList(dia, currentStop);
     var nearBy = {};
     /* Destination spelling variants of one terminus （聖マリアンナ
-       医科大学 vs 同・前, ○○駅 vs ○○駅前) are the same bus for
-       near-duplicate purposes: the collected catalogue and the
-       GTFS registration spell several termini differently, and
-       without this the merged board showed those buses twice. */
-    function nearKey(route, dest){
-      return route + "|" + destVariantKey(route, dest);
-    }
+       医科大学 vs 同・前, ○○駅 vs ○○駅前, 渋谷駅 vs 渋谷駅(西口))
+       are the same bus for near-duplicate purposes: the collected
+       catalogue and the GTFS registration spell several termini
+       differently, and without this the merged board showed those
+       buses twice. destVariantEq is pairwise (a plain station
+       equals its exit-labelled form, but 東口 never equals 西口),
+       so the seen list is kept per route with destinations. */
     function nearDup(route, dest, mins){
-      var arr = nearBy[nearKey(route, dest)] || [];
-      for(var i = 0; i < arr.length; i++) if(Math.abs(arr[i] - mins) <= 2) return true;
+      var arr = nearBy[route] || [];
+      for(var i = 0; i < arr.length; i++)
+        if(Math.abs(arr[i].mins - mins) <= 2 &&
+           destVariantEq(route, arr[i].dest, dest)) return true;
       return false;
     }
     function nearAdd(route, dest, mins){
-      var k = nearKey(route, dest);
-      (nearBy[k] = nearBy[k] || []).push(mins);
+      (nearBy[route] = nearBy[route] || []).push({ dest: dest, mins: mins });
     }
     base.forEach(function(d){ nearAdd(d.route, d.dest, d.mins); });
     var p = { origin: null, originPhrase: aiNorm(stopName()), routes: [], unknownRoutes: [], destPhrase: "", destStop: null, isDestSet: false, stopOnly: null, mode: "next", _dia: dia };
     var wq = aiWardQualifier(stopName()); if(wq) p.wardFilter = wq;
+    /* A bare same-name board （清水, whose own list is Tokyu Bus
+       only) carries no qualifier in its name, so the merge above
+       used to pull in every namesake's buses — Yokohama City
+       73/318 at their own 清水 alongside the Tokyu services (user
+       report 2026-12-16). Pin the merge to the place the board's
+       own departures belong to; unlike the typed-qualifier
+       fallback below, an empty pinned result never falls back to
+       the merged namesakes. */
+    var derivedPin = false;
+    if(!wq){
+      var boardLabel = boardPlaceLabel(currentStop, stopName());
+      if(boardLabel){
+        p.wardFilter = { name: aiNameCore(aiNorm(stopName())), ward: boardLabel };
+        derivedPin = true;
+      }
+    }
     var copies = aiApplyParsed(aiPoolFor(dia, null), p);
     var wqFallback = false;
     if(wq && !copies.length){ p.wardFilter = null; copies = aiApplyParsed(aiPoolFor(dia, null), p); wqFallback = true; }
-    if((!wq || wqFallback) && typeof AI_STOP_VARIANTS !== "undefined"){
+    if(!derivedPin && (!wq || wqFallback) && typeof AI_STOP_VARIANTS !== "undefined"){
       var cCore = aiNameCore(aiNorm(stopName()));
       var variants = AI_STOP_VARIANTS[cCore];
       if(variants && Object.keys(variants).length > 1 && variants[stopName()] &&
@@ -11666,6 +11858,7 @@ ROUTES.push(
     if(s==="brt_shinbashi") return "新橋";
     if(s==="brt_toranomon") return "虎ノ門ヒルズ";
     if(s==="brt_kokusai") return "国際展示場";
+    if(s==="brt_teleport") return "東京テレポート";
     if(s==="brt_harumi_flag") return "HARUMI FLAG（晴海五丁目ターミナル）";
     if(s==="brt_toyosu") return "豊洲";
     if(s==="brt_tokyo_yaesu") return "東京駅八重洲";
@@ -12213,6 +12406,51 @@ ROUTES.push(
   function destSuffix(){
     return (boardDestFilter!=="all" && selectedRouteForDest()) ? (" ・ " + boardDestFilter + "ゆきのみ") : "";
   }
+  /* 「時刻は目安」note (user request 2026-12-17): shown only where a
+     passing time is still derived from representative offsets. A
+     re-based departure whose trip carries published per-trip stop
+     times (exactSeqForDep, plus the embedded Shin25 / Iku01 exact
+     tables seqForDep consults first) shows the official minute at
+     this stop, and an origin departure (_aiSeqIdx 0) is the stop's
+     own timetable time — neither is an estimate, so the note comes
+     off boards / cards where every shown bus is one of those. */
+  function depPassTimeIsEstimate(d){
+    if(!d || !d._aiFromPass || d._aiSeqIdx === 0) return false;
+    try { if(shin25ExactSeq(d)) return false; } catch(e){}
+    try { if(exactSeqForDep(d)) return false; } catch(e){}
+    try { if(iku01ExactSeq(d)) return false; } catch(e){}
+    return true;
+  }
+  function listHasEstimate(list){
+    return (list || []).some(depPassTimeIsEstimate);
+  }
+  /* Render a label with its 「時刻は目安」/「通過時刻は目安」part on a
+     red background at the label's own font size (2026-12-17). */
+  function estimateNoteHtml(s){
+    return esc(String(s)).replace(/(通過時刻は目安|時刻は目安)/g,
+      '<span class="estimate-note">$1</span>');
+  }
+  /* Whether the custom (intermediate-stop) board, under the current
+     filters, still shows any estimated passing time. Cached per
+     stop / diagram / filter set; the exact-attachment count in the
+     key invalidates it when the deferred GTFS asset registers its
+     per-trip times and estimates turn official. */
+  var customEstimateCache = {};
+  function customBoardHasEstimate(dia, routeFilter){
+    var key = [customStopName, dia, routeFilter || "all", boardRouteFilter,
+      opFilter, destSelFilter, boardDestFilter, platChipFilter,
+      alightStopCore, ROUTES.length,
+      (window.__exactCoverage ? window.__exactCoverage.attached : -1),
+      new Date().toDateString()].join("|");
+    if(key in customEstimateCache) return customEstimateCache[key];
+    var list = [];
+    try { list = applyFilter(customDeps(dia)); } catch(e){}
+    if(routeFilter && routeFilter !== "all")
+      list = list.filter(function(d){ return d.route === routeFilter; });
+    var v = listHasEstimate(list);
+    customEstimateCache[key] = v;
+    return v;
+  }
   function platLabel(){
     var s = platLabelBase();
     return s + opDestSuffix() + destSuffix();
@@ -12229,7 +12467,7 @@ ROUTES.push(
     if(currentStop==="yurigaoka") return yuriFilter==="all" ? "百01・百02・山ゆり号" : (yuriFilter+" のみ表示");
     if(currentStop==="nagasawa") return dirLabel();
     if(isCombinedStop(currentStop)) return dirLabelB();
-    if(currentStop==="custom") return customStopName+" ・ 途中停留所（時刻は目安）"+(boardRouteFilter!=="all" ? " ・ "+boardRouteFilter+" のみ" : "");
+    if(currentStop==="custom") return customStopName+" ・ 途中停留所"+(customBoardHasEstimate(ttDia, ttRouteFilter) ? "（時刻は目安）" : "")+(boardRouteFilter!=="all" ? " ・ "+boardRouteFilter+" のみ" : "");
     if(VALID_STOPS.indexOf(currentStop)<0) return "全便";
     if(platFilter!=="all") return platFilter+"番のりば";
     return "2番・7番のりば";
@@ -12266,7 +12504,7 @@ ROUTES.push(
     if(currentStop==="yurigaoka") return yuriFilter==="all" ? "百合ヶ丘駅 ・ 百01 聖マリアンナ医科大学・盛源寺ゆき（2番のりば）／百02 新百合ヶ丘駅ゆき（1番のりば）／山ゆり号 高石団地前ゆき（循環・月・火・木・金のみ運行）" : ("百合ヶ丘駅（小田急バス） ・ "+yuriFilter+" のみ表示");
     if(currentStop==="nagasawa") return "長沢中学校下（川崎市バス・生01） ・ "+dirLabel();
     if(isCombinedStop(currentStop)) return stopName()+" ・ "+dirLabelB();
-    if(currentStop==="custom") return customStopName+"（途中停留所・時刻は目安）"+(boardRouteFilter!=="all" ? " ・ "+boardRouteFilter+" のみ" : "");
+    if(currentStop==="custom") return customStopName+"（途中停留所"+(customBoardHasEstimate(dayType(new Date())) ? "・時刻は目安" : "")+"）"+(boardRouteFilter!=="all" ? " ・ "+boardRouteFilter+" のみ" : "");
     if(VALID_STOPS.indexOf(currentStop)<0) return stopName()+" ・ "+stopRoutesLabel(currentStop);
     if(platFilter!=="all") return platFilter+"番のりば（"+operatorForPlat(+platFilter)+"）";
     return "2番・7番のりば";
@@ -12413,6 +12651,21 @@ ROUTES.push(
      joined with ・ are read part by part only when EVERY part has a
      reading; otherwise the plain name is returned — a reading is
      never invented. Returns HTML. */
+  /* Furigana is always hiragana (user request 2026-12-17): a reading
+     collected with katakana parts （ヴィレッジひがし, かわぐちりょっか
+     センター) prints as hiragana （ゔぃれっじひがし, かわぐちりょっか
+     せんたー). ヴ becomes the single character ゔ, not う + dakuten.
+     The stop NAME keeps its own script; only the reading converts.
+     STOP_YOMI itself is normalised in place after its last
+     Object.assign below, and feed readings are normalised when they
+     register, so search-by-reading and the English derivation see the
+     same hiragana; this helper is the display safety net for any
+     reading that reaches a screen by another route. */
+  function hiraYomi(s){
+    return String(s == null ? "" : s).replace(/[ァ-ヶ]/g, function(ch){
+      return String.fromCharCode(ch.charCodeAt(0) - 0x60);
+    });
+  }
   function plainYomiHtml(name, yomi){
     return esc(yomi == null ? "" : String(yomi));
   }
@@ -12428,7 +12681,7 @@ ROUTES.push(
       }
       if(ok) y = ys.join("・");
     }
-    if(y && y !== name) return '<span class="dest-yomi">' + plainYomiHtml(name, y) + '</span>' + esc(name);
+    if(y && hiraYomi(y) !== hiraYomi(name)) return '<span class="dest-yomi">' + plainYomiHtml(name, y) + '</span>' + esc(name);
     return esc(name);
   }
   function dispDest(d){
@@ -12927,7 +13180,7 @@ ROUTES.push(
     });
     var qCore = aiNameCore(aiNorm(q));
     var qKana = alightKana(q);
-    var kanaQuery = /^[ぁ-んー]+$/.test(qKana);
+    var kanaQuery = /^[ぁ-ゖー]+$/.test(qKana);
     var matched = [];
     Object.keys(byCore).forEach(function(core){
       var en = byCore[core], score = -1;
@@ -13346,7 +13599,7 @@ ROUTES.push(
     return { text: kids ? t+"で来るよ" : t, cls:"later", short:t };
   }
 
-  /* Elapsed label for a bus that has already departed (same :58-early
+  /* Elapsed label for a bus that has already departed (same exact
      departure definition as diffSecTo). Under a minute it just says
      発車したばかり so the label never looks stale between re-renders. */
   function pastInfo(dep, now){
@@ -13363,24 +13616,129 @@ ROUTES.push(
     return rm===0 ? (h+" 時間前に発車") : (h+" 時間 "+rm+" 分前に発車");
   }
 
-  /* ===== Clock ===== */
+  /* ===== Clock: exact-second engine (user requests 2026-12-16:
+     「たまに時刻ずれる」「2～3秒ズレてる時ある」「ずれを0秒に」
+     「これからもこの先もずっと維持」「将来の変更でもずれない
+     仕組みに」) =====
+     INVARIANT: the displayed second is always the wall-clock
+     second, flipping within a frame of the second boundary —
+     never 1-3 seconds stale. The old setInterval(tickClock,1000)
+     broke this three ways: its phase was wherever boot happened
+     to finish (flipping at e.g. :00.85 of every second), a heavy
+     render (board / timetable / ride monitor) landing across a
+     boundary delayed the callback by seconds, and iOS timer
+     throttling / suspension left a stale face on return. Do NOT
+     go back to a plain interval for the clock, and do not add
+     heavy work to tickClock. The mechanism is layered so no
+     single failure can drift it:
+       1. Self-correcting schedule: every tick recomputes the
+          delay to the NEXT wall-clock second boundary from
+          Date.now() (+6 ms so the new second has begun). Error
+          never accumulates; a tick delayed by a heavy render
+          realigns on the very next boundary.
+       2. requestAnimationFrame watchdog: while the page is
+          visible, any frame that finds the shown second behind
+          the wall clock repaints at once, even if timers were
+          throttled.
+       3. Immediate resync on visibilitychange / pageshow /
+          focus, so returning to the app never shows a stale
+          second.
+       4. The face paint is write-on-change textContent only (no
+          innerHTML rebuild), and the ride monitor's per-second
+          render runs in its own task AFTER the face paints,
+          once per second, so it can never hold the clock back.
+       5. Heavy periodic work (board 1 s / 30 s ticks)
+          runs through scheduleAligned() at a fixed
+          offset AFTER the boundary, starting only once the
+          clock has flipped instead of straddling the boundary.
+       6. #clockEarlyWire (right after the clock markup) paints
+          the same face from first paint until this engine
+          starts, so boot chunking can never leave a blank or
+          stale clock; if this script ever fails to start, the
+          early engine keeps the clock exact on its own.
+     Departure judgement matches this exactness (EARLY_SEC = 0):
+     a bus leaves the board / timetable and the ride monitor
+     switches at the scheduled second itself. */
   var WEEK = ["日","月","火","水","木","金","土"];
+  var clockShownSec = -1;   /* epoch second currently on the face */
+  var clockTimer = null;
+  var clockStarted = false;
+  var clockFaceCache = {};  /* last string written, per element id */
+  var clockRideSec = -1;    /* last second the monitor rendered for */
+  function clockWrite(id, str){
+    if(clockFaceCache[id] === str) return;
+    var el = document.getElementById(id);
+    if(!el) return;
+    clockFaceCache[id] = str;
+    el.textContent = str;
+  }
   function tickClock(){
     var now = new Date();
-    var dEl = document.getElementById("clockDate");
-    if(dEl) dEl.textContent = now.getFullYear()+"年"+(now.getMonth()+1)+"月"+now.getDate()+"日（"+WEEK[now.getDay()]+"）";
-    var tEl = document.getElementById("clockTime");
-    if(tEl) tEl.innerHTML = pad(now.getHours())+":"+pad(now.getMinutes())+'<span class="sec">'+pad(now.getSeconds())+"</span>";
+    var sec = Math.floor(now.getTime() / 1000);
+    clockShownSec = sec;
+    clockWrite("clockDate", now.getFullYear()+"年"+(now.getMonth()+1)+"月"+now.getDate()+"日（"+WEEK[now.getDay()]+"）");
+    clockWrite("clockHM", pad(now.getHours())+":"+pad(now.getMinutes()));
+    clockWrite("clockSec", pad(now.getSeconds()));
     var bEl = document.getElementById("diaBadge");
     if(bEl){
       var dia = dayType(now);
-      bEl.textContent = kidsOn()
-        ? "きょうは "+diaLabel(dia)+"だよ"+(nyBannerText(now) ? " ・ 年末年始ダイヤ" : "")
-        : "本日は "+diaLabel(dia)+(nyBannerText(now) ? " ・ 年末年始ダイヤ期間" : "");
-      bEl.className = "dia-badge"+(dia==="sat"?" sat":(dia==="hol"?" hol":""));
+      var ny = nyBannerText(now);
+      var badge = kidsOn()
+        ? "きょうは "+diaLabel(dia)+"だよ"+(ny ? " ・ 年末年始ダイヤ" : "")
+        : "本日は "+diaLabel(dia)+(ny ? " ・ 年末年始ダイヤ期間" : "");
+      if(clockFaceCache.diaBadge !== badge){
+        clockFaceCache.diaBadge = badge;
+        bEl.textContent = badge;
+        bEl.className = "dia-badge"+(dia==="sat"?" sat":(dia==="hol"?" hol":""))+(ny?" long":"");
+      }
     }
-    /* The ride monitor （このバスに乗った） follows the run every second. */
-    if(typeof renderRideMonitor === "function") renderRideMonitor(false);
+    /* The ride monitor （このバスに乗った） follows the run every
+       second — in its own task after the face has painted, and
+       only once per second even when the boundary timer and the
+       rAF watchdog both fire, so the monitor switches at the
+       departure second itself without ever delaying the clock. */
+    if(clockRideSec !== sec){
+      clockRideSec = sec;
+      setTimeout(function(){
+        if(typeof renderRideMonitor === "function") renderRideMonitor(false);
+      }, 0);
+    }
+  }
+  function scheduleClockTick(){
+    if(clockTimer) clearTimeout(clockTimer);
+    clockTimer = setTimeout(function(){
+      clockTimer = null;
+      tickClock();
+      scheduleClockTick();
+    }, 1000 - (Date.now() % 1000) + 6);
+  }
+  function clockWatchdog(){
+    if(Math.floor(Date.now() / 1000) !== clockShownSec) tickClock();
+    requestAnimationFrame(clockWatchdog);
+  }
+  function startClockEngine(){
+    if(clockStarted) return;
+    clockStarted = true;
+    window.__clockMainOn = true; /* #clockEarlyWire hands over */
+    tickClock();
+    scheduleClockTick();
+    if(window.requestAnimationFrame) requestAnimationFrame(clockWatchdog);
+    var resync = function(){ tickClock(); scheduleClockTick(); };
+    document.addEventListener("visibilitychange", function(){ if(!document.hidden) resync(); });
+    window.addEventListener("pageshow", resync);
+    window.addEventListener("focus", resync);
+  }
+  /* Aligned periodic scheduler for heavy refresh work: fires at
+     offsetMs past each wall-clock period boundary, recomputed
+     from Date.now() every cycle so it can never drift into the
+     clock's boundary slot (layer 5 above). offsetMs < periodMs. */
+  function scheduleAligned(fn, periodMs, offsetMs){
+    var step = function(){
+      var delay = periodMs - (Date.now() % periodMs) + offsetMs;
+      if(delay > periodMs) delay -= periodMs;
+      setTimeout(function(){ fn(); step(); }, delay);
+    };
+    step();
   }
 
   /* ===== Tap navigation: clock -> next-bus board ===== */
@@ -13739,12 +14097,33 @@ ROUTES.push(
      聖マリアンナ医科大学 vs 同・前. Without the ヶ fold, Tama-Plaza's
      Ta83 board merged the GTFS copies in beside the collected ones:
      every trip appeared twice, the GTFS copy always labelled
-     東急バス便 — even the Kawasaki City trips (2026-12-15). */
+     東急バス便 — even the Kawasaki City trips (2026-12-15).
+     A bracketed station exit is the same exit unbracketed:
+     渋谷駅(西口) = 渋谷駅西口. */
   function destVariantKey(route, dest){
     return iku01DestKey(route, dest || "")
       .replace(/[ヶヵケ]/g, "")
+      .replace(/[（(〔](東口|西口|南口|北口|中央口)[）)〕]$/, "$1")
       .replace(/駅前$/, "駅")
       .replace(/前$/, "");
+  }
+  /* Same-bus destination equivalence: a plain station name and the
+     same station with an exit suffix are one terminus — the feeds
+     name the Shibuya terminus plain 渋谷駅 where the collected
+     catalogue writes 渋谷駅(西口), so the Shimizu-origin 渋41 (and
+     every other 渋谷駅(西口)-bound route whose feed pattern escaped
+     the signature merge) showed each departure twice, once as
+     渋谷駅(西口)ゆき and once as 渋谷駅ゆき (user report
+     2026-12-17). Two DIFFERENT exits stay different buses
+     （溝06 向丘遊園駅南口 vs 同・北口 are separate workings), so
+     this is a pairwise check, not a key fold: 東口 never equals
+     西口, each only equals the plain station name. */
+  function destVariantEq(route, a, b){
+    var ka = destVariantKey(route, a), kb = destVariantKey(route, b);
+    if(ka === kb) return true;
+    var exitRe = /駅(東口|西口|南口|北口|中央口)$/;
+    return ka.replace(exitRe, "駅") === kb ||
+           kb.replace(exitRe, "駅") === ka;
   }
   function iku01BoardingIndex(d, seq){
     if(d._aiOriginName){
@@ -14720,7 +15099,15 @@ ROUTES.push(
   const SEQ_SB41_OUT_AM = S(["渋谷駅(西口)","道玄坂上","大坂上（東京都）","大橋（目黒区）","菅刈小学校","東山一丁目","中目黒駅","正覚寺前（東京都）","東京共済病院前","目黒警察署前","田道小学校入口","大鳥神社前（東京都）","不動尊参道","不動前駅入口","大崎郵便局","大崎広小路（バス）","大崎警察署前","大崎駅","居木橋","第一三共前（東京都）","新馬場駅前","南馬場","南品川五丁目","青物横丁（バス）","仙台坂","大井町駅東口","大井町駅"],[0,2,3,5,6,7,11,11,12,13,14,18,18,19,23,24,25,29,30,30,34,35,36,37,38,39,40]);
   const SEQ_SB41_OUT_PM = S(["渋谷駅(西口)","道玄坂上","大坂上（東京都）","大橋（目黒区）","菅刈小学校","東山一丁目","中目黒駅","正覚寺前（東京都）","東京共済病院前","目黒警察署前","田道小学校入口","大鳥神社前（東京都）","不動尊参道","不動前駅入口","大崎郵便局","大崎広小路（バス）","大崎警察署前","大崎駅","居木橋","第一三共前（東京都）","新馬場駅前","南馬場","南品川五丁目","青物横丁（バス）","仙台坂","大井町駅東口","大井町駅"],[0,2,3,5,6,7,14,14,15,16,17,24,24,25,29,30,31,38,39,39,43,44,45,46,47,48,51]);
   const SEQ_SB41_IN = S(["大井町駅","大井町駅東口","ゼームス坂上","品川銀座","南馬場","新馬場駅前","第一三共前（東京都）","居木橋","大崎駅","大崎警察署前","大崎広小路（バス）","大崎郵便局","不動前駅入口","不動尊参道","大鳥神社前（東京都）","田道小学校入口","目黒警察署前","東京共済病院前","正覚寺前（東京都）","中目黒駅","東山一丁目","菅刈小学校","大橋（目黒区）","大坂上（東京都）","道玄坂上","渋谷駅(西口)"],[0,1,2,3,5,8,9,9,13,14,15,16,17,18,22,23,24,25,26,29,30,31,32,33,34,41]);
-  const SEQ_SB41_SHIMIZU_IN = S(["清水","目黒消防署","元競馬場前","大鳥神社前（東京都）","田道小学校入口","目黒警察署前","中目黒駅","東山一丁目","菅刈小学校","大橋（目黒区）","大坂上（東京都）","道玄坂上","渋谷駅(西口)"],[0,1,2,4,5,6,12,13,14,15,16,17,24]);
+  /* Shimizu-origin 渋41 to Shibuya: 東京共済病院前・正覚寺前 were
+     missing between 目黒警察署前 and 中目黒駅 (the Tokyu feed
+     pattern calls at both, as SEQ_SB41_IN does), so the sequence
+     never signature-matched the feed pattern and it registered as
+     a second 渋谷駅ゆき service beside this 渋谷駅(西口)ゆき one —
+     every Shimizu departure showed twice (user report 2026-12-17).
+     Offsets are the collected representative working's, with the
+     two restored stops at the feed's published +7 / +8. */
+  const SEQ_SB41_SHIMIZU_IN = S(["清水","目黒消防署","元競馬場前","大鳥神社前（東京都）","田道小学校入口","目黒警察署前","東京共済病院前","正覚寺前（東京都）","中目黒駅","東山一丁目","菅刈小学校","大橋（目黒区）","大坂上（東京都）","道玄坂上","渋谷駅(西口)"],[0,1,2,4,5,6,7,8,12,13,14,15,16,17,24]);
   const SEQ_SB41_NAKAMEGURO = S(["渋谷駅(西口)","道玄坂上","大坂上（東京都）","大橋（目黒区）","菅刈小学校","東山一丁目","中目黒駅"],[0,2,3,5,6,7,11]);
   const SEQ_SB42_OUT = S(["渋谷駅(西口)","道玄坂上","大坂上","大橋（目黒区）","菅刈小学校","東山一丁目","中目黒駅","正覚寺前","東京共済病院前","目黒警察署前","田道小学校入口","大鳥神社前","不動尊参道","不動前駅入口","大崎郵便局","大崎広小路","大崎警察署前","大崎駅西口バスターミナル"],[0,2,3,5,6,7,14,14,15,16,17,24,24,25,29,30,31,41]);
   const SEQ_SB42_IN = S(["大崎駅西口バスターミナル","大崎警察署前","大崎広小路","大崎郵便局","不動前駅入口","不動尊参道","大鳥神社前","田道小学校入口","目黒警察署前","東京共済病院前","正覚寺前","中目黒駅","東山一丁目","菅刈小学校","大橋（目黒区）","大坂上","道玄坂上","渋谷駅(西口)"],[0,3,4,6,7,8,15,16,17,18,19,26,28,29,30,31,32,45]);
@@ -15473,6 +15860,10 @@ const SEQ_BRT_K4 = S(["国際展示場","有明テニスの森","豊洲市場前
 const SEQ_BRT_K5 = S(["国際展示場","有明テニスの森","豊洲市場前","勝どきBRT","新橋","虎ノ門ヒルズ"],[0,4,8,14,18,30]);
 const SEQ_BRT_K6 = S(["HARUMI FLAG（晴海五丁目ターミナル）","はるみらい","豊洲市場前","有明テニスの森","国際展示場"],[0,2,6,9,13]);
 const SEQ_BRT_K7 = S(["国際展示場","有明テニスの森","豊洲市場前","はるみらい","HARUMI FLAG（晴海五丁目ターミナル）"],[0,4,7,11,13]);
+/* 東京テレポート→新橋 (added 2026-12-16 with the missing
+   teleport-origin departures): 10 minutes to 国際展示場, then the
+   K4 standard offsets to 新橋. */
+const SEQ_BRT_K8 = S(["東京テレポート","国際展示場","有明テニスの森","豊洲市場前","勝どきBRT","新橋"],[0,10,14,18,22,26]);
 const SEQ_BRT_H1 = S(["虎ノ門ヒルズ","新橋","勝どきBRT","晴海中央","晴海BRTターミナル","豊洲"],[0,10,14,18,20,26]);
 const SEQ_BRT_H2 = S(["虎ノ門ヒルズ","新橋","勝どきBRT","晴海中央","晴海BRTターミナル","豊洲","ミチノテラス豊洲（豊洲市場前）"],[0,10,14,null,20,24,null]);
 const SEQ_BRT_H3 = S(["虎ノ門ヒルズ","新橋","勝どきBRT","晴海中央","晴海BRTターミナル"],[0,10,14,null,null]);
@@ -17858,6 +18249,7 @@ var TOEI88_SEQ = {
     if(d.op==="brt" && d.stop==="brt_kokusai" && d.dest==="虎ノ門ヒルズ") return SEQ_BRT_K5;
     if(d.op==="brt" && d.stop==="brt_harumi_flag" && d.dest==="国際展示場") return SEQ_BRT_K6;
     if(d.op==="brt" && d.stop==="brt_kokusai" && d.dest==="HARUMI FLAG") return SEQ_BRT_K7;
+    if(d.op==="brt" && d.stop==="brt_teleport" && d.dest==="新橋") return SEQ_BRT_K8;
     if(d.op==="brt" && d.stop==="brt_toranomon" && d.dest==="豊洲") return d.time === "06:56" ? SEQ_BRT_H1_EARLY : SEQ_BRT_H1;
     if(d.route==="ベイサイドブルー") return SEQ_BAYSIDE;
     if(d.op==="enoden" && d.route==="F1") return SEQ_F1;
@@ -19321,7 +19713,7 @@ var TOEI88_SEQ = {
       (allUniv ? '<span class="univ-badge">大学始発</span>' : '') + (allCampus ? '<span class="campus-badge">キャンパス始発</span>' : '') +
       (anyDiffPole ? '<span class="pole-badge">のりばが異なります</span>' : '') +
       '<span class="tt-loc">' + ttLocHtml + '</span>' +
-      ((noteText || platsHtml || ta83Joint) ? '<span class="via">' + [noteText ? esc(noteText) : '', platsHtml, ta83Joint ? '東急・市バス共同運行' : ''].filter(Boolean).join(' ・ ') + '</span>' : '') +
+      ((noteText || platsHtml || ta83Joint) ? '<span class="via">' + [noteText ? estimateNoteHtml(noteText) : '', platsHtml, ta83Joint ? '東急・市バス共同運行' : ''].filter(Boolean).join(' ・ ') + '</span>' : '') +
       (isShinyuriFamily(currentStop) && g.routes.some(function(r){ return r.route === "新13"; }) ? '<div class="s13-alert" role="alert">このバスは田園調布学園大学前を通りません</div>' : '') +
       (currentStop === "yurigaoka" && g.routes.some(function(r){ return r.route === "百02"; }) ? '<div class="s13-alert" role="alert">このバスは原店前･東百合丘4丁目には行きません</div>' : '') +
       (currentStop === "yurigaoka" && g.routes.some(function(r){ return r.route === "百01"; }) ? '<div class="y01-note">このバスは原店前を通ります</div>' : '') +
@@ -19479,10 +19871,33 @@ var TOEI88_SEQ = {
         }
         if(nmQ && boardQ !== nmQ) boardOk = false;
       }
+      /* A bare same-name board （清水 = the Tokyu Bus board, while
+         Yokohama City Bus and Sotetsu Bus have their own 清水
+         elsewhere): the core-name board id is only THIS bus's
+         place when the tapped call resolves to the same place
+         the board's own departures belong to. A Yokohama City
+         73/318 panel's 清水 falls through to the custom
+         清水（横浜市営バス） board below instead of opening the
+         Tokyu board, and a call whose place cannot be pinned
+         offers no jump at all rather than the wrong place's
+         board (user report 2026-12-16). */
+      var jumpDisp = null;
+      if(boardOk && !nmWq && !nmQ){
+        var ambigB = (typeof TF_AMBIG_WARDS !== "undefined" && TF_AMBIG_WARDS[core0]) ||
+          (typeof TF_PLACE_CLUSTERS !== "undefined" && TF_PLACE_CLUSTERS[core0]);
+        if(ambigB){
+          var boardLabelB = boardPlaceLabel(ex.board, nm);
+          if(boardLabelB){
+            var jwB = d ? aiWardOfDep(d, nm) : "";
+            if(jwB !== boardLabelB) boardOk = false;
+            else jumpDisp = core0 + "（" + jwB + "）";
+          }
+        }
+      }
       if(boardOk){
         if(ex.board === currentStop) return null;
         if((ex.board === "shinyuri" || ex.board === "shinyuri-all") && (currentStop === "shinyuri" || currentStop === "shinyuri-all")) return null;
-        return { id: ex.board };
+        return { id: ex.board, disp: jumpDisp };
       }
     }
     /* Same-name stops in different places are separate boards
@@ -19538,7 +19953,7 @@ var TOEI88_SEQ = {
     var rtDelay = d._rtDelay || 0;
     var html = '<div class="stops-panel"><div class="stops-title">途中停留所 ・ '+esc(d.route)+' '+esc(d.dest)+'ゆき（'+(d.route === "た83" ? esc(opDispNameForDep(d))+' ・ ' : '')+d.time+(d._termArr ? '着' : '発')+(rtDelay ? ' ・ <span class="rt-delay">約'+rtDelay+'分遅れ ・ 見込み時刻</span>' : '')+'）</div>';
     /* No ride （乗った） button inside the stops panel (user request
-       2026-12-06): the button lives only on the next-bus hero. */
+       2026-12-06): the button lives only on the board row itself. */
     /* Boarding at an intermediate stop: the stops BEFORE the boarding
        stop are shown too (dimmed, 乗車前 tag) with their passing
        times, so the whole run from its origin is visible. */
@@ -19579,8 +19994,10 @@ var TOEI88_SEQ = {
   }
 
   /* ===== Ride monitor （このバスに乗った） =====
-     Tapping the button (shown only on the next-bus hero, and only
-     from 15 minutes before departure) opens a PORTRAIT full-screen
+     Tapping the button (on the board row: from 5 minutes before
+     departure at the origin stop, or once the bus has left its
+     origin at an intermediate stop — see rideBtnVisible) opens a
+     PORTRAIT full-screen
      in-bus monitor, modelled on the Odakyu bus on-board announcement
      screen in the reference video: black ground, a red frame around
      the next stop, thin double rules above and below its name, then
@@ -19594,7 +20011,7 @@ var TOEI88_SEQ = {
      (no reading entry, or reading identical to the name) render as
      plain text. A segment name (「A ～ B」, the bus running between
      two stops) gets a reading over each part. */
-var STOP_YOMI = {"叺原":"かますはら","東川口駅南口":"ひがしかわぐちえきみなみぐち","安行藤八":"あんぎょうとうはち","後峯":"うしろみね","戸塚一丁目":"とづかいっちょうめ","東内野住宅":"ひがしうちのじゅうたく","東内野団地":"ひがしうちのだんち","東内野ふるさとの森":"ひがしうちのふるさとのもり","木曽呂北":"きぞろきた","埼玉協同病院入口":"さいたまきょうどうびょういんいりぐち","通船堀大橋":"つうせんぼりおおはし","附島橋":"つきしまばし","柳崎五丁目":"やなぎさきごちょうめ","戸塚消防分署":"とづかしょうぼうぶんしょ","戸塚三丁目":"とづかさんちょうめ","戸塚スポーツセンター":"とづかすぽーつせんたー","西立野西":"にしたての・にし","神戸":"かんべ","神根公民館":"かみねこうみんかん","神根支所":"かみねししょ","笹根":"ささね","戸塚榎戸公園":"とづかえのきどこうえん","綾瀬川岸":"あやせがわぎし","平沼ふれあい公園":"ひらぬまふれあいこうえん","戸塚佐藤公園":"とづかさとうこうえん","綾瀬新橋":"あやせしんばし","伝右川":"でんうがわ","戸塚団地":"とづかだんち","戸塚境町":"とづかさかいちょう","長蔵二丁目":"ながくらにちょうめ","長蔵一丁目":"ながくらいっちょうめ","戸塚鋏":"とづかはさみ","舟堀橋":"ふなぼりばし","門下町":"もんげちょう","曲輪":"くるわ","赤山みどりの丘団地":"あかやまみどりのおかだんち","安行領家南":"あんぎょうりょうけみなみ","前野宿緑ヶ丘公園":"まえのしゅくみどりがおかこうえん","旭幼稚園":"あさひようちえん","新郷図書館":"しんごうとしょかん","緑ヶ丘公園":"みどりがおかこうえん","前野宿":"まえのしゅく","戸塚東二丁目":"とづかひがしにちょうめ","戸塚東三丁目":"とづかひがしさんちょうめ","戸塚中学校入口":"とづかちゅうがっこういりぐち","六間道路":"ろっけんどうろ","トクホンプラザ前":"とくほんぷらざまえ","JR王子駅":"おうじえき","王子本町交番":"おうじほんちょうこうばん","障害者福祉センター":"しょうがいしゃふくしせんたー","中央図書館":"ちゅうおうとしょかん","王子アパート":"おうじあぱーと","紅葉橋":"もみじばし","飛鳥山公園":"あすかやまこうえん","一里塚":"いちりづか","花と森の東京病院":"はなともりのとうきょうびょういん","旧古河庭園":"きゅうふるかわていえん","滝野川小学校":"たきのがわしょうがっこう","霜降橋":"しもふりばし","JR駒込駅":"こまごめえき","駒込一丁目":"こまごめいっちょうめ","田端三丁目":"たばたさんちょうめ","田端区民センター":"たばたくみんせんたー","田端二丁目":"たばたにちょうめ","JR田端駅":"たばたえき","田端五丁目":"たばたごちょうめ","富士見橋エコー広場館":"ふじみばしえこーひろばかん","中里保育園":"なかざとほいくえん","女子聖学院":"じょしせいがくいん","滝野川会館":"たきのがわかいかん","赤羽駅":"あかばねえき","師団坂通り":"しだんざかどおり","東京北医療センター":"とうきょうきたいりょうせんたー","北赤羽駅赤羽口":"きたあかばねえきあかばねぐち","北赤羽駅浮間口":"きたあかばねえきうきまぐち","浮間三丁目アパート":"うきまさんちょうめあぱーと","浮間小学校":"うきましょうがっこう","新河岸大橋北":"しんがしおおはしきた","浮間つり堀公園":"うきまつりぼりこうえん","新河岸橋東":"しんがしばしひがし","浮間水再生センター南":"うきまみずさいせいせんたーみなみ","浮間五丁目交差点":"うきまごちょうめこうさてん","浮間中央通り":"うきまちゅうおうどおり","浮間四丁目交差点":"うきまよんちょうめこうさてん","浮間二丁目":"うきまにちょうめ","浮間二丁目アパート":"うきまにちょうめあぱーと","浮間舟渡駅":"うきまふなどえき","新河岸東公園":"しんがしひがしこうえん","浮間水再生センター":"うきまみずさいせいせんたー","赤羽台高台":"あかばねだいこうだい","中野駅北口":"なかのえききたぐち","中野区役所":"なかのくやくしょ","劇場通り中央":"げきじょうどおりちゅうおう","上十条三丁目":"かみじゅうじょうさんちょうめ","上十条四丁目":"かみじゅうじょうよんちょうめ","上十条郵便局":"かみじゅうじょうゆうびんきょく","上宿":"かみじゅく","上青木交番":"かみあおきこうばん","上青木小学校":"かみあおきしょうがっこう","上青木西五丁目":"かみあおきにしごちょうめ","中丸町坂上":"なかまるちょうさかうえ","中台二丁目":"なかだいにちょうめ","中央通り（板橋区常盤台）":"ちゅうおうどおり（いたばしくときわだい）","中青木三丁目":"なかあおきさんちょうめ","中青木四丁目":"なかあおきよんちょうめ","仙元橋":"せんげんばし","仲町区民事務所":"なかちょうくみんじむしょ","仲町（板橋区）":"なかちょう（いたばしく）","体育館（北区桐ヶ丘）":"たいいくかん（きたくきりがおか）","八幡坂":"はちまんざか","八幡小学校北":"はちまんしょうがっこうきた","八幡木":"はちまんぎ","六道の辻":"ろくどうのつじ","前野小学校":"まえのしょうがっこう","前野町三丁目":"まえのちょうさんちょうめ","前野町六丁目":"まえのちょうろくちょうめ","前野町四丁目":"まえのちょうよんちょうめ","北区役所":"きたくやくしょ","北赤羽駅入口":"きたあかばねえきいりぐち","区境（北区赤羽北・板橋区小豆沢）":"くざかい（きたくあかばねきた・いたばしくあずさわ）","十条駅":"じゅうじょうえき","南公園（川口市安行出羽）":"みなみこうえん（かわぐちしあんぎょうでわ）","南山梨":"みなみやまなし","南橋":"みなみばし","原坂上":"はらさかうえ","四葉町":"よつばちょう","坂下一丁目":"さかしたいっちょうめ","大和町（板橋本町駅）":"やまとちょう（いたばしほんちょうえき）","大山":"おおやま","大山西町":"おおやまにしちょう","大竹入口":"おおたけいりぐち","安行北谷":"あんぎょうきたや","安行原":"あんぎょうはら","安行原久保":"あんぎょうはらくぼ","安行原交差点":"あんぎょうはらこうさてん","安行原団地":"あんぎょうはらだんち","安行原坂下":"あんぎょうはらさかした","安行小山":"あんぎょうこやま","安行川口青果市場":"あんぎょうかわぐちせいかいちば","安行支所":"あんぎょうししょ","安行診療所入口":"あんぎょうしんりょうじょいりぐち","安行出羽":"あんぎょうでわ","宮脇":"みやわき","小山":"こやま","小豆沢一丁目":"あずさわいっちょうめ","小豆沢二丁目":"あずさわにちょうめ","小豆沢住宅":"あずさわじゅうたく","小豆沢公園":"あずさわこうえん","小豆沢通り":"あずさわどおり","山王橋際":"さんのうばしぎわ","峯後":"みねうしろ","峯（川口市）":"みね（かわぐちし）","川口市立高校":"かわぐちしりつこうこう","川口税務署入口":"かわぐちぜいむしょいりぐち","川口緑化センター":"かわぐちりょっかセンター","川口郵便局":"かわぐちゆうびんきょく","市役所第三庁舎（川口市）":"しやくしょだいさんちょうしゃ（かわぐちし）","市役所西口（川口市）":"しやくしょにしぐち（かわぐちし）","帝京大学病院正面":"ていきょうだいがくびょういんしょうめん","常盤台三丁目":"ときわだいさんちょうめ","平和台二丁目":"へいわだいにちょうめ","幸町一丁目（川口市）":"さいわいちょういっちょうめ（かわぐちし）","徳丸七丁目":"とくまるななちょうめ","徳丸西":"とくまるにし","志村一丁目":"しむらいっちょうめ","志村二丁目":"しむらにちょうめ","志村二中":"しむらにちゅう","志村健康福祉センター入口":"しむらけんこうふくしセンターいりぐち","志村四中":"しむらよんちゅう","志村四小":"しむらよんしょう","志村坂上":"しむらさかうえ","志村坂上区民事務所":"しむらさかうえくみんじむしょ","志村坂下":"しむらさかした","志村小学校":"しむらしょうがっこう","志村消防署":"しむらしょうぼうしょ","新堀（川口市）":"しんぼり（かわぐちし）","新郷公民館":"しんごうこうみんかん","新郷支所":"しんごうししょ","新郷農協":"しんごうのうきょう","春日町":"かすがちょう","春日町一丁目":"かすがちょういっちょうめ","春日野":"かすがの","昭和橋":"しょうわばし","昭和橋（川口市）":"しょうわばし（かわぐちし）","昭和橋（品川区）":"しょうわばし（しながわく）","朝日一丁目":"あさひいっちょうめ","朝日環境センター":"あさひかんきょうセンター","本町通り（北区王子本町）":"ほんちょうどおり（きたくおうじほんちょう）","本蓮三丁目":"もとすわさんちょうめ","本蓮沼駅":"もとすわぬまえき","本郷橋":"ほんごうばし","東中学校入口（練馬区）":"ひがしちゅうがっこういりぐち（ねりまく）","東京北医療センター入口":"とうきょうきたいりょうセンターいりぐち","板橋三中":"いたばしさんちゅう","栄町（板橋区）":"さかえちょう（いたばしく）","桐ヶ丘一丁目":"きりがおかいっちょうめ","桜町一丁目":"さくらちょういっちょうめ","桜町二丁目":"さくらちょうにちょうめ","榛松":"はんまつ","榛松東":"はんまつひがし","横道":"よこみち","氷川町（板橋区）":"ひかわちょう（いたばしく）","氷川町（草加市）":"ひかわちょう（そうかし）","江戸袋":"えどぶくろ","池袋四丁目":"いけぶくろよんちょうめ","法善寺交番":"ほうぜんじこうばん","清水町":"しみずちょう","熊野町":"くまのちょう","王子本町一丁目":"おうじほんちょういっちょうめ","環八若木二丁目":"かんぱちわかぎにちょうめ","相生橋":"あいおいばし","第六小学校（板橋区）":"だいろくしょうがっこう（いたばしく）","紅梅小学校":"こうばいしょうがっこう","練馬一丁目":"ねりまいっちょうめ","練馬北町車庫":"ねりまきたまちしゃこ","練馬区役所入口":"ねりまくやくしょいりぐち","練馬春日町駅":"ねりまかすがちょうえき","自衛隊南":"じえいたいみなみ","花栗":"はなぐり","苗塚町":"なえづかちょう","草加園":"そうかえん","草加神社":"そうかじんじゃ","草加西町":"そうかにしちょう","荒川大橋":"あらかわおおはし","蓮根一丁目":"はすねいっちょうめ","蓮沼":"はすぬま","西が丘三丁目":"にしがおかさんちょうめ","西台交差点":"にしだいこうさてん","西台公園":"にしだいこうえん","西氷川":"にしひかわ","西町（草加市）":"にしちょう（そうかし）","豊島園":"としまえん","豊島清掃事務所":"としませいそうじむしょ","豊島病院":"としまびょういん","貝塚":"かいづか","赤塚八丁目":"あかつかはっちょうめ","赤塚小学校":"あかつかしょうがっこう","赤塚庁舎":"あかつかちょうしゃ","赤塚高台":"あかつかたかだい","赤羽北三丁目":"あかばねきたさんちょうめ","赤羽台三丁目":"あかばねだいさんちょうめ","赤羽台坂下":"あかばねだいさかした","赤羽自然観察公園":"あかばねしぜんかんさつこうえん","赤羽西六丁目":"あかばねにしろくちょうめ","赤羽郷":"あかばねごう","赤羽都営住宅":"あかばねとえいじゅうたく","農協前（練馬区）":"のうきょうまえ（ねりまく）","道内":"どうない","里・屋敷添":"さと・やしきぞえ","銀座通り（川口市）":"ぎんざどおり（かわぐちし）","門樋下":"もんぴした","青木会館入口":"あおきかいかんいりぐち","青木公園入口":"あおきこうえんいりぐち","領家二丁目（川口市）":"りょうけにちょうめ（かわぐちし）","領家四丁目（川口市）":"りょうけよんちょうめ（かわぐちし）","領家小学校西入口":"りょうけしょうがっこうにしいりぐち","領家第九公園入口":"りょうけだいきゅうこうえんいりぐち","駅入口（草加駅）":"えきいりぐち（そうかえき）","高畑":"たかばたけ","鳩ヶ谷本町一丁目":"はとがやほんちょういっちょうめ","鳩ヶ谷本町二丁目":"はとがやほんちょうにちょうめ","鳩ヶ谷駅西口":"はとがやえきにしぐち","鳩ヶ谷駅（ＪＡ前）":"はとがやえき（ジェーエーまえ）","鳩ヶ谷高校":"はとがやこうこう","鹿浜":"しかはま","ＨＰＳＣ北門":"エイチピーエスシーきたもん","HARUMI FLAG（晴海五丁目ターミナル）":"ハルミフラッグ（はるみごちょうめターミナル）","まないた橋":"まないたばし","グランド坂下":"グランドざかした","ミチノテラス豊洲（豊洲市場前）":"ミチノテラスとよす（とよすしじょうまえ）","一口坂":"ひとくちざか","上野公園":"うえのこうえん","上野広小路":"うえのひろこうじ","中台三丁目":"なかだいさんちょうめ","中央道路":"ちゅうおうどうろ","九段三丁目":"くだんさんちょうめ","九段上":"くだんうえ","九段下":"くだんした","伝通院前":"でんづういんまえ","勝どきBRT":"かちどきビーアールティー","原":"はら","国際展示場":"こくさいてんじじょう","大曲":"おおまがり","大竹":"おおたけ","富坂上":"とみざかうえ","小滝橋":"こたきばし","小滝橋車庫前":"こたきばししゃこまえ","川口工業総合病院":"かわぐちこうぎょうそうごうびょういん","市ヶ谷駅前":"いちがやえきまえ","常盤台教会":"ときわだいきょうかい","弁天坂下":"べんてんざかした","弁天通り":"べんてんどおり","新宿スポーツセンター入口":"しんじゅくスポーツセンターいりぐち","新宿区社会福祉協議会前":"しんじゅくくしゃかいふくしきょうぎかいまえ","新橋":"しんばし","早稲田":"わせだ","春日駅前":"かすがえきまえ","晴海BRTターミナル":"はるみビーアールティーターミナル","晴海ふ頭公園":"はるみふとうこうえん","晴海中央":"はるみちゅうおう","有明テニスの森":"ありあけテニスのもり","末広一丁目":"すえひろいっちょうめ","本郷三丁目駅前":"ほんごうさんちょうめえきまえ","東五軒町":"ひがしごけんちょう","東京テレポート":"とうきょうテレポート","東京駅八重洲":"とうきょうえきやえす","東銀座":"ひがしぎんざ","栄町一丁目（川口市）":"さかえちょういっちょうめ（かわぐちし）","湯島三丁目":"ゆしまさんちょうめ","湯島四丁目":"ゆしまよんちょうめ","真砂坂上":"まさござかうえ","石切橋":"いしきりばし","築地場外市場":"つきじじょうがいしじょう","虎ノ門ヒルズ":"とらのもんヒルズ","西が丘":"にしがおか","西早稲田":"にしわせだ","豊洲":"とよす","豊洲市場前":"とよすしじょうまえ","赤羽西四丁目":"あかばねにしよんちょうめ","赤羽駅西口（駅前通り降車場）":"あかばねえきにしぐち（えきまえどおりこうしゃじょう）","関口一丁目":"せきぐちいっちょうめ","防衛省前":"ぼうえいしょうまえ","飯田橋":"いいだばし","飯田橋一丁目":"いいだばしいっちょうめ","飯田橋駅前":"いいだばしえきまえ","高田馬場三丁目":"たかだのばばさんちょうめ","高田馬場四丁目":"たかだのばばよんちょうめ","高田馬場駅前":"たかだのばばえきまえ","高田馬場駅通り":"たかだのばばえきどおり","鳩ヶ谷浄水場入口":"はとがやじょうすいじょういりぐち","鶴巻町":"つるまきちょう","ＨＰＳＣ南":"エイチピーエスシーみなみ","ＨＰＳＣ陸上門":"エイチピーエスシーりくじょうもん","足立小台駅前":"あだちおだいえきまえ","足立区役所前":"あだちくやくしょまえ","江北駅前":"こうほくえきまえ","荒川土手操車所前":"あらかわどてそうしゃじょまえ",
+var STOP_YOMI = {"叺原":"かますはら","東川口駅南口":"ひがしかわぐちえきみなみぐち","安行藤八":"あんぎょうとうはち","後峯":"うしろみね","戸塚一丁目":"とづかいっちょうめ","東内野住宅":"ひがしうちのじゅうたく","東内野団地":"ひがしうちのだんち","東内野ふるさとの森":"ひがしうちのふるさとのもり","木曽呂北":"きぞろきた","埼玉協同病院入口":"さいたまきょうどうびょういんいりぐち","通船堀大橋":"つうせんぼりおおはし","附島橋":"つきしまばし","柳崎五丁目":"やなぎさきごちょうめ","戸塚消防分署":"とづかしょうぼうぶんしょ","戸塚三丁目":"とづかさんちょうめ","戸塚スポーツセンター":"とづかすぽーつせんたー","西立野西":"にしたての・にし","神戸":"かんべ","神根公民館":"かみねこうみんかん","神根支所":"かみねししょ","笹根":"ささね","戸塚榎戸公園":"とづかえのきどこうえん","綾瀬川岸":"あやせがわぎし","平沼ふれあい公園":"ひらぬまふれあいこうえん","戸塚佐藤公園":"とづかさとうこうえん","綾瀬新橋":"あやせしんばし","伝右川":"でんうがわ","戸塚団地":"とづかだんち","戸塚境町":"とづかさかいちょう","長蔵二丁目":"ながくらにちょうめ","長蔵一丁目":"ながくらいっちょうめ","戸塚鋏":"とづかはさみ","舟堀橋":"ふなぼりばし","門下町":"もんげちょう","曲輪":"くるわ","赤山みどりの丘団地":"あかやまみどりのおかだんち","安行領家南":"あんぎょうりょうけみなみ","前野宿緑ヶ丘公園":"まえのしゅくみどりがおかこうえん","旭幼稚園":"あさひようちえん","新郷図書館":"しんごうとしょかん","緑ヶ丘公園":"みどりがおかこうえん","前野宿":"まえのしゅく","戸塚東二丁目":"とづかひがしにちょうめ","戸塚東三丁目":"とづかひがしさんちょうめ","戸塚中学校入口":"とづかちゅうがっこういりぐち","六間道路":"ろっけんどうろ","トクホンプラザ前":"とくほんぷらざまえ","JR王子駅":"おうじえき","王子本町交番":"おうじほんちょうこうばん","障害者福祉センター":"しょうがいしゃふくしせんたー","中央図書館":"ちゅうおうとしょかん","王子アパート":"おうじあぱーと","紅葉橋":"もみじばし","飛鳥山公園":"あすかやまこうえん","一里塚":"いちりづか","花と森の東京病院":"はなともりのとうきょうびょういん","旧古河庭園":"きゅうふるかわていえん","滝野川小学校":"たきのがわしょうがっこう","霜降橋":"しもふりばし","JR駒込駅":"こまごめえき","駒込一丁目":"こまごめいっちょうめ","田端三丁目":"たばたさんちょうめ","田端区民センター":"たばたくみんせんたー","田端二丁目":"たばたにちょうめ","JR田端駅":"たばたえき","田端五丁目":"たばたごちょうめ","富士見橋エコー広場館":"ふじみばしえこーひろばかん","中里保育園":"なかざとほいくえん","女子聖学院":"じょしせいがくいん","滝野川会館":"たきのがわかいかん","赤羽駅":"あかばねえき","師団坂通り":"しだんざかどおり","東京北医療センター":"とうきょうきたいりょうせんたー","北赤羽駅赤羽口":"きたあかばねえきあかばねぐち","北赤羽駅浮間口":"きたあかばねえきうきまぐち","浮間三丁目アパート":"うきまさんちょうめあぱーと","浮間小学校":"うきましょうがっこう","新河岸大橋北":"しんがしおおはしきた","浮間つり堀公園":"うきまつりぼりこうえん","新河岸橋東":"しんがしばしひがし","浮間水再生センター南":"うきまみずさいせいせんたーみなみ","浮間五丁目交差点":"うきまごちょうめこうさてん","浮間中央通り":"うきまちゅうおうどおり","浮間四丁目交差点":"うきまよんちょうめこうさてん","浮間二丁目":"うきまにちょうめ","浮間二丁目アパート":"うきまにちょうめあぱーと","浮間舟渡駅":"うきまふなどえき","新河岸東公園":"しんがしひがしこうえん","浮間水再生センター":"うきまみずさいせいせんたー","赤羽台高台":"あかばねだいこうだい","中野駅北口":"なかのえききたぐち","中野区役所":"なかのくやくしょ","劇場通り中央":"げきじょうどおりちゅうおう","上十条三丁目":"かみじゅうじょうさんちょうめ","上十条四丁目":"かみじゅうじょうよんちょうめ","上十条郵便局":"かみじゅうじょうゆうびんきょく","上宿":"かみじゅく","上青木交番":"かみあおきこうばん","上青木小学校":"かみあおきしょうがっこう","上青木西五丁目":"かみあおきにしごちょうめ","中丸町坂上":"なかまるちょうさかうえ","中台二丁目":"なかだいにちょうめ","中央通り（板橋区常盤台）":"ちゅうおうどおり（いたばしくときわだい）","中青木三丁目":"なかあおきさんちょうめ","中青木四丁目":"なかあおきよんちょうめ","仙元橋":"せんげんばし","仲町区民事務所":"なかちょうくみんじむしょ","仲町（板橋区）":"なかちょう（いたばしく）","体育館（北区桐ヶ丘）":"たいいくかん（きたくきりがおか）","八幡坂":"はちまんざか","八幡小学校北":"はちまんしょうがっこうきた","八幡木":"はちまんぎ","六道の辻":"ろくどうのつじ","前野小学校":"まえのしょうがっこう","前野町三丁目":"まえのちょうさんちょうめ","前野町六丁目":"まえのちょうろくちょうめ","前野町四丁目":"まえのちょうよんちょうめ","北区役所":"きたくやくしょ","北赤羽駅入口":"きたあかばねえきいりぐち","区境（北区赤羽北・板橋区小豆沢）":"くざかい（きたくあかばねきた・いたばしくあずさわ）","十条駅":"じゅうじょうえき","南公園（川口市安行出羽）":"みなみこうえん（かわぐちしあんぎょうでわ）","南山梨":"みなみやまなし","南橋":"みなみばし","原坂上":"はらさかうえ","四葉町":"よつばちょう","坂下一丁目":"さかしたいっちょうめ","大和町（板橋本町駅）":"やまとちょう（いたばしほんちょうえき）","大山":"おおやま","大山西町":"おおやまにしちょう","大竹入口":"おおたけいりぐち","安行北谷":"あんぎょうきたや","安行原":"あんぎょうはら","安行原久保":"あんぎょうはらくぼ","安行原交差点":"あんぎょうはらこうさてん","安行原団地":"あんぎょうはらだんち","安行原坂下":"あんぎょうはらさかした","安行小山":"あんぎょうこやま","安行川口青果市場":"あんぎょうかわぐちせいかいちば","安行支所":"あんぎょうししょ","安行診療所入口":"あんぎょうしんりょうじょいりぐち","安行出羽":"あんぎょうでわ","宮脇":"みやわき","小山":"こやま","小豆沢一丁目":"あずさわいっちょうめ","小豆沢二丁目":"あずさわにちょうめ","小豆沢住宅":"あずさわじゅうたく","小豆沢公園":"あずさわこうえん","小豆沢通り":"あずさわどおり","山王橋際":"さんのうばしぎわ","峯後":"みねうしろ","峯（川口市）":"みね（かわぐちし）","川口市立高校":"かわぐちしりつこうこう","川口税務署入口":"かわぐちぜいむしょいりぐち","川口緑化センター":"かわぐちりょっかセンター","川口郵便局":"かわぐちゆうびんきょく","市役所第三庁舎（川口市）":"しやくしょだいさんちょうしゃ（かわぐちし）","市役所西口（川口市）":"しやくしょにしぐち（かわぐちし）","帝京大学病院正面":"ていきょうだいがくびょういんしょうめん","常盤台三丁目":"ときわだいさんちょうめ","平和台二丁目":"へいわだいにちょうめ","幸町一丁目（川口市）":"さいわいちょういっちょうめ（かわぐちし）","徳丸七丁目":"とくまるななちょうめ","徳丸西":"とくまるにし","志村一丁目":"しむらいっちょうめ","志村二丁目":"しむらにちょうめ","志村二中":"しむらにちゅう","志村健康福祉センター入口":"しむらけんこうふくしセンターいりぐち","志村四中":"しむらよんちゅう","志村四小":"しむらよんしょう","志村坂上":"しむらさかうえ","志村坂上区民事務所":"しむらさかうえくみんじむしょ","志村坂下":"しむらさかした","志村小学校":"しむらしょうがっこう","志村消防署":"しむらしょうぼうしょ","新堀（川口市）":"しんぼり（かわぐちし）","新郷公民館":"しんごうこうみんかん","新郷支所":"しんごうししょ","新郷農協":"しんごうのうきょう","春日町":"かすがちょう","春日町一丁目":"かすがちょういっちょうめ","春日野":"かすがの","昭和橋":"しょうわばし","昭和橋（川口市）":"しょうわばし（かわぐちし）","昭和橋（品川区）":"しょうわばし（しながわく）","朝日一丁目":"あさひいっちょうめ","朝日環境センター":"あさひかんきょうセンター","本町通り（北区王子本町）":"ほんちょうどおり（きたくおうじほんちょう）","本蓮三丁目":"もとすわさんちょうめ","本蓮沼駅":"もとすわぬまえき","本郷橋":"ほんごうばし","東中学校入口（練馬区）":"ひがしちゅうがっこういりぐち（ねりまく）","東京北医療センター入口":"とうきょうきたいりょうセンターいりぐち","板橋三中":"いたばしさんちゅう","栄町（板橋区）":"さかえちょう（いたばしく）","桐ヶ丘一丁目":"きりがおかいっちょうめ","桜町一丁目":"さくらちょういっちょうめ","桜町二丁目":"さくらちょうにちょうめ","榛松":"はんまつ","榛松東":"はんまつひがし","横道":"よこみち","氷川町（板橋区）":"ひかわちょう（いたばしく）","氷川町（草加市）":"ひかわちょう（そうかし）","江戸袋":"えどぶくろ","池袋四丁目":"いけぶくろよんちょうめ","法善寺交番":"ほうぜんじこうばん","清水町":"しみずちょう","熊野町":"くまのちょう","王子本町一丁目":"おうじほんちょういっちょうめ","環八若木二丁目":"かんぱちわかぎにちょうめ","相生橋":"あいおいばし","第六小学校（板橋区）":"だいろくしょうがっこう（いたばしく）","紅梅小学校":"こうばいしょうがっこう","練馬一丁目":"ねりまいっちょうめ","練馬北町車庫":"ねりまきたまちしゃこ","練馬区役所入口":"ねりまくやくしょいりぐち","練馬春日町駅":"ねりまかすがちょうえき","自衛隊南":"じえいたいみなみ","花栗":"はなぐり","苗塚町":"なえづかちょう","草加園":"そうかえん","草加神社":"そうかじんじゃ","草加西町":"そうかにしちょう","荒川大橋":"あらかわおおはし","蓮根一丁目":"はすねいっちょうめ","蓮沼":"はすぬま","西が丘三丁目":"にしがおかさんちょうめ","西台交差点":"にしだいこうさてん","西台公園":"にしだいこうえん","西氷川":"にしひかわ","西町（草加市）":"にしちょう（そうかし）","豊島園":"としまえん","豊島清掃事務所":"としませいそうじむしょ","豊島病院":"としまびょういん","貝塚":"かいづか","赤塚八丁目":"あかつかはっちょうめ","赤塚小学校":"あかつかしょうがっこう","赤塚庁舎":"あかつかちょうしゃ","赤塚高台":"あかつかたかだい","赤羽北三丁目":"あかばねきたさんちょうめ","赤羽台三丁目":"あかばねだいさんちょうめ","赤羽台坂下":"あかばねだいさかした","赤羽自然観察公園":"あかばねしぜんかんさつこうえん","赤羽西六丁目":"あかばねにしろくちょうめ","赤羽郷":"あかばねごう","赤羽都営住宅":"あかばねとえいじゅうたく","農協前（練馬区）":"のうきょうまえ（ねりまく）","道内":"どうない","里・屋敷添":"さと・やしきぞえ","銀座通り（川口市）":"ぎんざどおり（かわぐちし）","門樋下":"もんぴした","青木会館入口":"あおきかいかんいりぐち","青木公園入口":"あおきこうえんいりぐち","領家二丁目（川口市）":"りょうけにちょうめ（かわぐちし）","領家四丁目（川口市）":"りょうけよんちょうめ（かわぐちし）","領家小学校西入口":"りょうけしょうがっこうにしいりぐち","領家第九公園入口":"りょうけだいきゅうこうえんいりぐち","駅入口（草加駅）":"えきいりぐち（そうかえき）","高畑":"たかばたけ","鳩ヶ谷本町一丁目":"はとがやほんちょういっちょうめ","鳩ヶ谷本町二丁目":"はとがやほんちょうにちょうめ","鳩ヶ谷駅西口":"はとがやえきにしぐち","鳩ヶ谷駅（ＪＡ前）":"はとがやえき（ジェーエーまえ）","鳩ヶ谷高校":"はとがやこうこう","鹿浜":"しかはま","ＨＰＳＣ北門":"エイチピーエスシーきたもん","HARUMI FLAG（晴海五丁目ターミナル）":"ハルミフラッグ（はるみごちょうめターミナル）","まないた橋":"まないたばし","グランド坂下":"グランドざかした","ミチノテラス豊洲（豊洲市場前）":"ミチノテラスとよす（とよすしじょうまえ）","一口坂":"ひとくちざか","上野公園":"うえのこうえん","上野広小路":"うえのひろこうじ","中台三丁目":"なかだいさんちょうめ","中央道路":"ちゅうおうどうろ","九段三丁目":"くだんさんちょうめ","九段上":"くだんうえ","九段下":"くだんした","伝通院前":"でんづういんまえ","勝どきBRT":"かちどきビーアールティー","原":"はら","国際展示場":"こくさいてんじじょう","大曲":"おおまがり","大竹":"おおたけ","富坂上":"とみざかうえ","小滝橋":"おたきばし","小滝橋車庫前":"おたきばししゃこまえ","川口工業総合病院":"かわぐちこうぎょうそうごうびょういん","市ヶ谷駅前":"いちがやえきまえ","常盤台教会":"ときわだいきょうかい","弁天坂下":"べんてんざかした","弁天通り":"べんてんどおり","新宿スポーツセンター入口":"しんじゅくスポーツセンターいりぐち","新宿区社会福祉協議会前":"しんじゅくくしゃかいふくしきょうぎかいまえ","新橋":"しんばし","早稲田":"わせだ","春日駅前":"かすがえきまえ","晴海BRTターミナル":"はるみビーアールティーターミナル","晴海ふ頭公園":"はるみふとうこうえん","晴海中央":"はるみちゅうおう","有明テニスの森":"ありあけテニスのもり","末広一丁目":"すえひろいっちょうめ","本郷三丁目駅前":"ほんごうさんちょうめえきまえ","東五軒町":"ひがしごけんちょう","東京テレポート":"とうきょうテレポート","東京駅八重洲":"とうきょうえきやえす","東銀座":"ひがしぎんざ","栄町一丁目（川口市）":"さかえちょういっちょうめ（かわぐちし）","湯島三丁目":"ゆしまさんちょうめ","湯島四丁目":"ゆしまよんちょうめ","真砂坂上":"まさござかうえ","石切橋":"いしきりばし","築地場外市場":"つきじじょうがいしじょう","虎ノ門ヒルズ":"とらのもんヒルズ","西が丘":"にしがおか","西早稲田":"にしわせだ","豊洲":"とよす","豊洲市場前":"とよすしじょうまえ","赤羽西四丁目":"あかばねにしよんちょうめ","赤羽駅西口（駅前通り降車場）":"あかばねえきにしぐち（えきまえどおりこうしゃじょう）","関口一丁目":"せきぐちいっちょうめ","防衛省前":"ぼうえいしょうまえ","飯田橋":"いいだばし","飯田橋一丁目":"いいだばしいっちょうめ","飯田橋駅前":"いいだばしえきまえ","高田馬場三丁目":"たかだのばばさんちょうめ","高田馬場四丁目":"たかだのばばよんちょうめ","高田馬場駅前":"たかだのばばえきまえ","高田馬場駅通り":"たかだのばばえきどおり","鳩ヶ谷浄水場入口":"はとがやじょうすいじょういりぐち","鶴巻町":"つるまきちょう","ＨＰＳＣ南":"エイチピーエスシーみなみ","ＨＰＳＣ陸上門":"エイチピーエスシーりくじょうもん","足立小台駅前":"あだちおだいえきまえ","足立区役所前":"あだちくやくしょまえ","江北駅前":"こうほくえきまえ","荒川土手操車所前":"あらかわどてそうしゃじょまえ",
 "Hareza池袋":"はれざいけぶくろ","NYファーマシー前":"えぬわいふぁーましーまえ","あざみ野ガーデンズ":"あざみのがーでんず","あざみ野ガーデンズ北":"あざみのがーでんずきた","あざみ野三丁目":"あざみのさんちょうめ","あざみ野二丁目":"あざみのにちょうめ","あざみ野南":"あざみのみなみ","あざみ野南三丁目":"あざみのみなみさんちょうめ",
 "あざみ野南四丁目":"あざみのみなみよんちょうめ","あざみ野四丁目":"あざみのよんちょうめ","あざみ野団地":"あざみのだんち","あざみ野駅":"あざみのえき","あじさい寺":"あじさいでら","おし沼":"おしぬま","かわさき記念病院前":"かわさききねんびょういんまえ","くすのき公園":"くすのきこうえん",
 "けこぼ坂上":"けこぼざかうえ","さくらの丘":"さくらのおか","さくらの丘公園入口":"さくらのおかこうえんいりぐち","しばられ松":"しばられまつ","すすき野一丁目":"すすきのいっちょうめ","すすき野二丁目":"すすきのにちょうめ","すすき野入口":"すすきのいりぐち","すすき野団地":"すすきのだんち",
@@ -20329,7 +20746,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       var broken = brokenYomiHtml(parts[i]);
       if(broken != null){ parts[i] = broken; continue; }
       var y = STOP_YOMI[parts[i]];
-      parts[i] = (!y || y === parts[i]) ? esc(parts[i]) : "<ruby>" + esc(parts[i]) + "<rt>" + plainYomiHtml(parts[i], y) + "</rt></ruby>";
+      parts[i] = (!y || hiraYomi(y) === hiraYomi(parts[i])) ? esc(parts[i]) : "<ruby>" + esc(parts[i]) + "<rt>" + plainYomiHtml(parts[i], y) + "</rt></ruby>";
     }
     return parts.join(" ～ ");
   }
@@ -20350,7 +20767,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     for(var i = 0; i < parts.length; i++){
       var y = STOP_YOMI[parts[i]];
       var brokenName = brokenNameHtml(parts[i]);
-      if(!y || y === parts[i]){ parts[i] = brokenName != null ? brokenName : esc(parts[i]); continue; }
+      if(!y || hiraYomi(y) === hiraYomi(parts[i])){ parts[i] = brokenName != null ? brokenName : esc(parts[i]); continue; }
       if(parts[i].length >= 10){
         var nameHtml = brokenName != null ? brokenName : esc(parts[i]);
         var nameCls = brokenName != null ? "rm-next-name is-broken" : "rm-next-name";
@@ -20437,7 +20854,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
   function stopYomi(name){
     if(name == null) return "";
     var y = STOP_YOMI[name] || STOP_YOMI[aiNameCore(aiNorm(name))] || "";
-    return (y && y !== name) ? y : "";
+    return (y && hiraYomi(y) !== hiraYomi(name)) ? hiraYomi(y) : "";
   }
   var KANA1 = {"あ":"a","い":"i","う":"u","え":"e","お":"o","か":"ka","き":"ki","く":"ku","け":"ke","こ":"ko","さ":"sa","し":"shi","す":"su","せ":"se","そ":"so","た":"ta","ち":"chi","つ":"tsu","て":"te","と":"to","な":"na","に":"ni","ぬ":"nu","ね":"ne","の":"no","は":"ha","ひ":"hi","ふ":"fu","へ":"he","ほ":"ho","ま":"ma","み":"mi","む":"mu","め":"me","も":"mo","や":"ya","ゆ":"yu","よ":"yo","ら":"ra","り":"ri","る":"ru","れ":"re","ろ":"ro","わ":"wa","を":"o","ん":"n","が":"ga","ぎ":"gi","ぐ":"gu","げ":"ge","ご":"go","ざ":"za","じ":"ji","ず":"zu","ぜ":"ze","ぞ":"zo","だ":"da","ぢ":"ji","づ":"zu","で":"de","ど":"do","ば":"ba","び":"bi","ぶ":"bu","べ":"be","ぼ":"bo","ぱ":"pa","ぴ":"pi","ぷ":"pu","ぺ":"pe","ぽ":"po","ゔ":"vu"};
   var KANA2 = {"きゃ":"kya","きゅ":"kyu","きょ":"kyo","しゃ":"sha","しゅ":"shu","しょ":"sho","ちゃ":"cha","ちゅ":"chu","ちょ":"cho","にゃ":"nya","にゅ":"nyu","にょ":"nyo","ひゃ":"hya","ひゅ":"hyu","ひょ":"hyo","みゃ":"mya","みゅ":"myu","みょ":"myo","りゃ":"rya","りゅ":"ryu","りょ":"ryo","ぎゃ":"gya","ぎゅ":"gyu","ぎょ":"gyo","じゃ":"ja","じゅ":"ju","じょ":"jo","ぢゃ":"ja","ぢゅ":"ju","ぢょ":"jo","びゃ":"bya","びゅ":"byu","びょ":"byo","ぴゃ":"pya","ぴゅ":"pyu","ぴょ":"pyo","ふぁ":"fa","ふぃ":"fi","ふぇ":"fe","ふぉ":"fo","うぃ":"wi","うぇ":"we","うぉ":"wo","てぃ":"ti","でぃ":"di","とぅ":"tu","どぅ":"du","しぇ":"she","ちぇ":"che","じぇ":"je","にぇ":"nye","ひぇ":"hye","みぇ":"mye","りぇ":"rye","ぎぇ":"gye","びぇ":"bye","ぴぇ":"pye","ゔぁ":"va","ゔぃ":"vi","ゔぇ":"ve","ゔぉ":"vo"};
@@ -22536,7 +22953,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     var mt = document.getElementById("modeTrainBtn");
     if(mt) mt.textContent = settings.kids ? "でんしゃの じかん" : "電車時刻表";
     var at = document.querySelector(".ai-title");
-    if(at) at.textContent = settings.kids ? "のるばすていを いれてね" : "AIに聞く・バス停から時間を調べる";
+    if(at) at.textContent = settings.kids ? "のるばすていを いれてね" : "バス停時刻表検索";
     var st = document.querySelector(".settings-title");
     if(st) st.textContent = settings.kids ? "せってい" : "設定";
     var tn = document.getElementById("themeModeNote");
@@ -22642,7 +23059,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       "系統":"けいとう","系統番号":"けいとうばんごう","系統名":"けいとうめい","方面":"ほうめん","方向":"ほうこう",
       "行き先":"ゆきさき","行先":"ゆきさき","行き":"ゆき","行方":"ゆくえ",
       "運行会社":"うんこうかいしゃ","運行":"うんこう","会社":"かいしゃ","事業者":"じぎょうしゃ","社局":"しゃきょく",
-      "対応":"たいおう","対応社局":"たいおうしゃきょく","非対応":"ひたいおう","表示":"ひょうじ","非表示":"ひひょうじ","表示中":"ひょうじちゅう",
+      "対応":"たいおう","対応会社":"たいおうかいしゃ","非対応":"ひたいおう","表示":"ひょうじ","非表示":"ひひょうじ","表示中":"ひょうじちゅう",
       "設定":"せってい","選択":"せんたく","選択中":"せんたくちゅう","検索中":"けんさくちゅう","工事中":"こうじちゅう","準備中":"じゅんびちゅう","切り替え":"きりかえ","切替":"きりかえ","検索":"けんさく",
       "調べる":"しらべる","聞く":"きく","閉じる":"とじる","開く":"ひらく","戻る":"もどる","進む":"すすむ",
       "最初":"さいしょ","最初から":"さいしょから","最後":"さいご","終了":"しゅうりょう","開始":"かいし",
@@ -23464,7 +23881,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       }
       stage = rideState.alightStage || 0;
       if(stage === 1 && effNext === idx - 1){
-        banner = '<div class="rm-alight-banner pre" role="alert"><span>まもなく降車：<b>' + esc(seq.names[idx]) + '</b> は次の次です</span>' +
+        banner = '<div class="rm-alight-banner pre" role="alert"><span>まもなく降車：<b>' + esc(seq.names[idx]) + '</b> はそのつぎです</span>' +
           '<button type="button" data-alight-stop="1">止める</button></div>';
       } else if(stage === 2 && effNext >= idx){
         banner = '<div class="rm-alight-banner final" role="alert"><span>' +
@@ -23788,7 +24205,13 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     var mon = document.getElementById("rideMonitor");
     if(!mon) return;
     bindRmScrollGuard();
-    if(!rideState){ rmMapTeardown(); mon.className = "ride-monitor"; mon.innerHTML = ""; return; }
+    if(!rideState){
+      /* Called every second by the clock engine: when the monitor
+         is already empty this must stay a no-op, so the per-second
+         tick never does DOM work that could hold the clock back. */
+      if(mon.innerHTML === "" && mon.className === "ride-monitor" && !rmMap.handle && !rmMap.dock) return;
+      rmMapTeardown(); mon.className = "ride-monitor"; mon.innerHTML = ""; return;
+    }
     /* Preserve the stop list's scroll position across the 1-second
        re-renders (bug fix 2026-12-06: the list used to jump back to
        the top on every tick, making it impossible to scroll down). */
@@ -23813,13 +24236,14 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     /* Departure countdown for the origin / boarding stop (user
        requests 2026-12-06): 「あと〇分で発車します」, switching to
        「あと〇分〇秒で発車します」 under 3 minutes. The remaining
-       seconds come from diffSecToMins, so the departure judgement is
-       the board's same :58 rule (EARLY_SEC = 2: the bus counts as
-       departed 2 seconds early) — the monitor flips away from
-       「ただいま」 at exactly :58, like every other display. */
+       seconds come from diffSecToMins, so the countdown reaches 0
+       at the departure second itself (EARLY_SEC = 0) and the
+       monitor flips away from 「ただいま」 at that same instant
+       (user request 2026-12-16: switch at 0 seconds, not after a
+       10-second hold). */
     function depCountHtml(targetMins){
       var rs = diffSecToMins(Math.round(targetMins), nowD);
-      if(rs < 0) rs = 0; /* 10-second hold after the countdown hits 0 */
+      if(rs < 0) rs = 0; /* never negative; the flip itself is isBefore below */
       if(rs >= 180) return "あと <b>" + Math.floor(rs / 60) + " 分</b>で発車します";
       var mm = Math.floor(rs / 60), ss = rs % 60;
       return "あと <b>" + mm + " 分 " + ss + " 秒</b>で発車します";
@@ -23827,8 +24251,9 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     /* Arrival countdown for INTERMEDIATE stops (user request
        2026-12-06): same treatment as the origin departure above —
        「あと約〇分」, switching to 「あと約〇分〇秒」 under 3 minutes.
-       Seconds come from diffSecToMins, so the :58 rule
-       (EARLY_SEC = 2) matches every other display. Used both for
+       Seconds come from diffSecToMins, so the countdown reaches 0
+       at the pass second itself (EARLY_SEC = 0), matching every
+       other display. Used both for
        the rider's boarding stop while the bus is still on its way
        there (isPreBoard) and for the next stop once riding. */
     function remainCountHtml(targetMins){
@@ -23839,23 +24264,24 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       return "あと約 <b>" + mm2 + " 分 " + ss2 + " 秒</b>";
     }
     var last = seq.names.length - 1;
-    /* Next-stop pointer (user requests 2026-12-06): once a stop's
-       countdown reaches 0 seconds, keep showing that stop for about
-       10 more seconds before updating to the following stop. The
-       countdown hits 0 at the :58 rule (EARLY_SEC = 2), so the stop
-       stays "next" until 8 seconds past its pass time — the
+    /* Next-stop pointer: the display switches to the following
+       stop at the pass second itself — 0 seconds after departure
+       from that stop, with no hold (user request 2026-12-16,
+       replacing the old ~10-second hold that kept the stop up
+       until 8 seconds past its pass time). Judged against the
        sub-minute pass time tAtS, so same-minute consecutive stops
-       update at :08, :43, ... instead of all at once. */
+       still update one by one (:00, :35, ...) instead of all at
+       once, each exactly at its own second. */
     var nextIdx = -1;
-    for(var i = bi + 1; i <= last; i++){ if(tAtS(i) + 8/60 > nowM){ nextIdx = i; break; } }
+    for(var i = bi + 1; i <= last; i++){ if(tAtS(i) > nowM){ nextIdx = i; break; } }
     var label, big, subHtml, focusIdx;
-    /* Same 10-second hold as the next-stop pointer: the boarding
-       stop's countdown reaching 0 does not flip the display for
-       about 10 seconds. Judged in seconds against the sub-minute
-       pass time tAtS(bi), so a boarding stop that is the second of
-       a same-minute run counts as reached at :35 (+ the hold). */
+    /* Same 0-second switch as the next-stop pointer: the boarding
+       stop's display flips at its departure second itself, the
+       moment the countdown reaches 0. Judged in seconds against
+       the sub-minute pass time tAtS(bi), so a boarding stop that
+       is the second of a same-minute run flips at :35 exactly. */
     var nowSecTotal = nowD.getHours()*3600 + nowD.getMinutes()*60 + nowD.getSeconds();
-    var isBefore = tAtS(bi) * 60 + 8 > nowSecTotal;
+    var isBefore = tAtS(bi) * 60 > nowSecTotal;
     /* Boarding at an INTERMEDIATE stop before that bus has got there
        (user requests 2026-12-06): the header is unified with the
        riding display — 「つぎは」 plus the next stop the bus will
@@ -23920,7 +24346,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       big = seq.names[nextIdx]; focusIdx = nextIdx;
       var after = nextIdx < last ? seq.names[nextIdx + 1] : null;
       subHtml = "到着予定 <b>" + fmtMins(Math.round(tAt(nextIdx))) + "</b> ・ " + remainCountHtml(tAt(nextIdx)) +
-        (after ? "<br>つぎのつぎ：<b>" + esc(after) + "</b>" + (seq.offs[nextIdx + 1]==null ? "" : " " + fmtMins(Math.round(tAt(nextIdx + 1)))) : (nextIsTerm ? "" : "<br>この先は終点です"));
+        (after ? "<br>そのつぎ：<b>" + esc(after) + "</b>" + (seq.offs[nextIdx + 1]==null ? "" : " " + fmtMins(Math.round(tAt(nextIdx + 1)))) : (nextIsTerm ? "" : "<br>この先は終点です"));
     } else {
       label = "終点"; big = seq.names[last]; focusIdx = last;
       subHtml = nowM >= tAt(last) ? "到着しました。ご乗車ありがとうございました。" : "まもなく到着します。";
@@ -24040,7 +24466,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
               : (rtBus.gps
                 ? "<br>" + esc(rtBus.opName || "") + " リアルタイム位置：" + rtPhraseHtml
                 : "<br>都営バス リアルタイム位置・最後に通過：<b>" + esc(seq.names[rtBus.idx]) + "</b>")) +
-            (rtNext < last ? "<br>つぎのつぎ：<b>" + esc(seq.names[rtNext + 1]) + "</b>" + (seq.offs[rtNext + 1] == null ? "" : " " + fmtMins(Math.round(tAt(rtNext + 1)))) : "");
+            (rtNext < last ? "<br>そのつぎ：<b>" + esc(seq.names[rtNext + 1]) + "</b>" + (seq.offs[rtNext + 1] == null ? "" : " " + fmtMins(Math.round(tAt(rtNext + 1)))) : "");
           pct = rtTerm ? 100 : Math.round((Math.max(0, rtNext - bi - 1) + 0.5) / totalSpan * 100);
         }
       }
@@ -24082,7 +24508,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         big = seq.names[vIdx]; focusIdx = vIdx;
         subHtml = "到着予定 <b>" + fmtMins(Math.round(tAt(vIdx))) + "</b>" + (vDelayHtml ? " ・ " + vDelayHtml : "") + " ・ " + remainCountHtml(tAt(vIdx)) +
           "<br>車内放送の音声認識で <b>" + esc(seq.names[vIdx]) + "</b> を聞き取りました" +
-          (seq.offs[vIdx + 1] == null ? "" : "<br>つぎのつぎ：<b>" + esc(seq.names[vIdx + 1]) + "</b> " + fmtMins(Math.round(tAt(vIdx + 1))));
+          (seq.offs[vIdx + 1] == null ? "" : "<br>そのつぎ：<b>" + esc(seq.names[vIdx + 1]) + "</b> " + fmtMins(Math.round(tAt(vIdx + 1))));
         pct = Math.round((Math.max(0, vIdx - bi - 1) + 0.5) / totalSpan * 100);
       }
     }
@@ -24132,7 +24558,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         big = seq.names[gIdx]; focusIdx = gIdx;
         subHtml = "到着予定 <b>" + fmtMins(Math.round(tAt(gIdx))) + "</b>" + (gpsDelayHtml ? " ・ " + gpsDelayHtml : "") + " ・ " + remainCountHtml(tAt(gIdx)) +
           "<br>GPSで判定中" +
-          (seq.offs[gIdx + 1] == null ? "" : "<br>つぎのつぎ：<b>" + seq.names[gIdx + 1] + "</b> " + fmtMins(Math.round(tAt(gIdx + 1))));
+          (seq.offs[gIdx + 1] == null ? "" : "<br>そのつぎ：<b>" + seq.names[gIdx + 1] + "</b> " + fmtMins(Math.round(tAt(gIdx + 1))));
         pct = Math.round((Math.max(0, gIdx - bi - 1) + 0.5) / totalSpan * 100);
       }
     }
@@ -24169,7 +24595,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       big = seq.names[manNext]; focusIdx = manNext;
       subHtml = "到着予定 <b>" + fmtMins(Math.round(tAt(manNext))) + "</b> ・ " + remainCountHtml(tAt(manNext)) +
         "<br>手動で戻し中" +
-        (manNext < last && seq.offs[manNext + 1] != null ? "<br>つぎのつぎ：<b>" + esc(seq.names[manNext + 1]) + "</b> " + fmtMins(Math.round(tAt(manNext + 1))) : "");
+        (manNext < last && seq.offs[manNext + 1] != null ? "<br>そのつぎ：<b>" + esc(seq.names[manNext + 1]) + "</b> " + fmtMins(Math.round(tAt(manNext + 1))) : "");
       pct = manNext === last ? 100 : Math.round((Math.max(0, manNext - bi - 1) + 0.5) / totalSpan * 100);
     }
     /* FAV-ALARM-START */
@@ -25683,10 +26109,12 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     });
     upcoming.sort(function(a, b){ return (a.mins + (a._rtDelay || 0)) - (b.mins + (b._rtDelay || 0)); });
     var past = list.filter(function(d){ return !boardRtIsUpcoming(d, now); });
-    /* Departure slide-out: a bus that was on the board last render and has
-       since departed (same stop/filters, within the last 30 seconds) is
-       kept as a ghost for LEAVE_MS so it slides away instead of popping
-       off. display = ghosts (in their previous order) + upcoming. */
+    /* Departure removal: a bus that was on the board last render and
+       has since departed (same stop/filters, within the last 30
+       seconds) is recorded in leavingMap/animatedLeft, but with
+       LEAVE_MS = 0 its ghost expires in this same render, so the
+       row disappears at the departure instant (user request
+       2026-12-16). display = ghosts (none at LEAVE_MS 0) + upcoming. */
     var sig = boardSig(dia);
     var nowMs = now.getTime();
     if(sig !== prevBoardSig) leavingMap = {};
@@ -25701,8 +26129,9 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         if(dep){
           /* Recency is judged by the ACTUAL departure minute, so a
              delayed bus leaving at its expected minute (or one
-             confirmed departed just now) slides out the same way
-             an on-time bus does, then settles in 発車済み. */
+             confirmed departed just now) leaves the board at that
+             instant the same way an on-time bus does, settling in
+             発車済み. */
           var ds = diffSecToMins(boardRtDepMins(dep), now);
           if(ds <= 0 && ds > -30){ leavingMap[k] = { dep: dep, until: nowMs + LEAVE_MS }; animatedLeft[aKey] = true; }
         }
@@ -25750,7 +26179,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       var endScope = (currentStop==="shinyuri" && filter!=="all") ? (filter+"（"+platScopeLabel()+"）") : ((currentStop==="shinyuri-all" && !allBusAllChecked()) ? (allBusLabelText()+"（"+platScopeLabel()+"）") : (((currentStop==="tamaplaza" || currentStop==="azamino") && !cfAllChecked(currentStop)) ? (cfLabelText(currentStop)+"（"+platScopeLabel()+"）") : (stopName()+" "+platScopeLabel())));
       boardSlot.innerHTML = list.length===0
         ? '<div class="end-box"><div class="end-title">'+(kidsOn() ? 'このバスは ないよ' : 'この条件のバスはありません')+'</div>' +
-          '<p>'+esc(platScopeLabel())+' ・ きょう（'+diaLabel(dia)+'）</p></div>'
+          '<p>'+estimateNoteHtml(platScopeLabel())+' ・ きょう（'+diaLabel(dia)+'）</p></div>'
         : '<div class="end-box"><div class="end-title">'+(kidsOn() ? 'きょうのバスは おわったよ' : '本日の運行は終了しました')+'</div>' +
           firstHtml + '</div>';
       if(boardRestSlot) boardRestSlot.innerHTML = "";
@@ -25767,7 +26196,8 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
        tap a row for its intermediate stops (with the route-map
        button inside that panel, and on the next row itself),
        the live-location button within 35 minutes, and the
-       ride button within 15. Only the warning banners that
+       ride button (see rideBtnVisible for its windows). Only
+       the warning banners that
        shared the hero slot remain above the list. */
     heroSlot.innerHTML = yamaWedWarn + nyBanner + noRideBanner;
 
@@ -25930,9 +26360,9 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       tabs[i].innerHTML = base + (d===todayDia ? '<span class="today-mark">' + (kidsOn() ? "きょう" : "今日") + '</span>' : "");
     }
     var tt=document.getElementById("ttTitle");
-    if(tt) tt.textContent = kidsOn()
+    if(tt) tt.innerHTML = estimateNoteHtml(kidsOn()
       ? (currentStop==="none" ? "ぜんぶの じかん" : "ぜんぶの じかん（"+diaShort(ttDia)+"・"+platLabel()+"）")
-      : (currentStop==="none" ? "全時刻表（バス停未選択）" : "全時刻表（"+diaShort(ttDia)+"・"+platLabel()+"）");
+      : (currentStop==="none" ? "全時刻表（バス停未選択）" : "全時刻表（"+diaShort(ttDia)+"・"+platLabel()+"）"));
   }
   /* Route chips for the full timetable: shown only when the current
      stop (under the board's own filters) has 2+ routes to pick from. */
@@ -26044,7 +26474,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
          times belong in one card. */
       var cHtml = "";
       mergeMariannaGroups(ttDestGroups(cDeps)).forEach(function(g){
-        cHtml += ttGroupCardHtml(g, ttDia, now, isToday, customStopName + "（途中停留所・時刻は目安）");
+        cHtml += ttGroupCardHtml(g, ttDia, now, isToday, customStopName + "（途中停留所" + (listHasEstimate(g.list) ? "・時刻は目安" : "") + "）");
       });
       if(SEQ_YAMA_FULL.names.indexOf(customStopName) >= 0 || cDeps.some(function(d){ return d.route==="山ゆり号"; })){
         var yamaCTtNote = ttDia === "weekday"
@@ -26182,7 +26612,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       if(boardDestFilter!=="all") exTt = exTt.filter(function(d){ return destKeyFor(d)===boardDestFilter; });
       if(ttRouteFilter!=="all") exTt = exTt.filter(function(d){ return d.route===ttRouteFilter; });
       mergeMariannaGroups(ttDestGroups(exTt)).forEach(function(g){
-        html += ttGroupCardHtml(g, ttDia, now, isToday, stopName() + "（通過バス・通過時刻は目安）");
+        html += ttGroupCardHtml(g, ttDia, now, isToday, stopName() + "（通過バス" + (listHasEstimate(g.list) ? "・通過時刻は目安" : "") + "）");
       });
     }
     grid.innerHTML = html;
@@ -26346,9 +26776,17 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
          2026-12-07), from the collected furigana dictionary; stops
          without a collected reading keep the plain name. */
       var snName = stopName();
+      /* A bare same-name board （清水） is titled with its place
+         label — 清水（東急バス） — so the opened board never reads
+         as the merged namesakes (user report 2026-12-16). The
+         custom boards already carry the label in their name. */
+      if(currentStop !== "custom" && snName === aiNameCore(aiNorm(snName))){
+        var snLabel = boardPlaceLabel(currentStop, snName);
+        if(snLabel) snName = snName + "（" + snLabel + "）";
+      }
       var snYomi = STOP_YOMI[snName] || STOP_YOMI[aiNameCore(aiNorm(snName))];
       var snMain = '<span class="st-name-main">' + esc(snName) + '</span>';
-      if(snYomi && snYomi !== snName) sn.innerHTML = '<span class="st-yomi">' + plainYomiHtml(snName, snYomi) + '</span>' + snMain + stopNoteHtml(snName);
+      if(snYomi && hiraYomi(snYomi) !== hiraYomi(snName)) sn.innerHTML = '<span class="st-yomi">' + plainYomiHtml(snName, snYomi) + '</span>' + snMain + stopNoteHtml(snName);
       else sn.innerHTML = snMain + stopNoteHtml(snName);
       /* One-line fit: shrink the name (and its reading) until each
          fits the bar on a single line, never wrapping under the
@@ -27680,7 +28118,14 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     "七丁目児童公園前": "ななちょうめじどうこうえんまえ", "松見ヶ丘北": "まつみがおかきた", "松見ヶ丘西": "まつみがおかにし", "松見ヶ丘南": "まつみがおかみなみ",
     "松見ヶ丘尾根": "まつみがおかおね", "松見ヶ丘東": "まつみがおかひがし", "無窮坂上": "むきゅうざかうえ", "のらくろ坂下": "のらくろざかした"
   });
-  var AI_STOP_IDS = ["shinyuri","higashiyuri","mochizaka","haraten","nagasawa","miyamaedaira","ikuta","mizoguchi","denmae","yurigaoka","yomiuriland","yomiurimae","keioyomiuri","teraodai","yanokuchi","washimine","kakio","kakio_kita","toin","ichigao","kodomonokuni","nijigaoka","tamaplaza","utsukushi","socola","wakabadai","marianna","kuyakusho","shinjo","ida_hosp","ida_depot","kajigaya","shiminplaza","takatacho","arima","kanigaya","sugao","mukogaoka","oshinuma","nogawadai","toranomon","ikuta_orikaeshi","noborito_depot","mukogaoka_sta","azamino","mukogaoka_north","mizoguchi_eki","senshu_mae","senshu_9","meiji_seimon","noborito_ikuta","noborito_tamagawa","muko_office","nishisuge","tama_kuyakusho","shiroshita","museum","ikuta_ryokuchi","kuchi","ajisaiji","caritas","nakanojima","shin_funajimabashi","yamayuri","yamayuri_p","saginuma","shibuya_higashi","senzoku","shimizu","ebisu","yoga","meguro_chosha","meguro","shibuya","ooimachi","osaki_west","shinjuku_west","shinagawa_takanawa","waseda","nerima_depot","oji","shindaita","joshiidai","miyakesaka","yamatocho","suginami_depot","omori_sousha","azamino_gardens_kita","center_kita","sumiregaoka","eda","susukino","tsunashima","azamino_gardens","tama_seminar","nippa","haneda_t3","narita_t3","disney_sea","kawaguchiko","kusatsu_onsen","grinpa","futakotamagawa","shin_hirasebashi","takatsu_eigyo","ookayama","shimouma","tsurumaki","sangenjaya","tokyo_sta","seijo","seijo_west","komazawa_daigaku","tamagawa_sta","seta_eigyo","kinuta_honmura","iryo_center","seiku_center","chofu_minami","meguro_higashi","hiraodanchi","komazawa_gakuen","inagi","inagi_hosp","shinden1","kitasenju","senjushako","adachikuyakusho","kohoku_eki","ikebukuro","toshima5","akabane","asakusa","arakawa4","togenuki","nishiarai","kitashako","enanchu","miyagi2","heartto","kamimachi","soshigaya","den_en_chofu","wakabayashi","setagaya_kuminkan","todoroki","gotanda","shinbashi","roppongi_hills","nisseki","arkhills","akabane_bashi","tamachi","soda_seimon","asagaya","shibuya_kuyakusho","shibuya_hachiko","shibuya_nishiguchi","sasazuka","yoyogi_uehara","sendagaya","tsurukawa","nara_kita","mitsubishi","tsuru_danchi","shinko_park","kichijoji","kitano","chitose_karasuyama","musashisakai","osawa","sengawa","shinkawa_danchi","jindaiji","nogaya","chofu_kita","kyorin_inokashira","mure_danchi","kosugi_mae","kosugi_higashi","yokosuka_kosugi","kawasaki_lazona","kawasaki_east","haneda_t1","haneda_t2","tenkubashi","haneda_shako","morigasaki","daishibashishita","yokohama_higashi","sugita_heiwacho","yokohama_ycat","yokohama_sta","shibuya_markcity","tokyo_yaesu_tekko","shinyokohama","fujisan_sta","shinagawa_higashi","kisarazu_higashi","kawasaki_nishi","shiei_futo","daiwa","higashiogishima","fuzz","mizuecho","shiohama","shiohama_depot","ogimachi","hamacho2","jfe","kawasaki_hs","island_suite","toshiba_komukai","ebara_depot","nakahara","kamihirama","michinaka","higashiyamada","nogawa_park","takatsu","toyoko_kosugi","shimin_museum","kamiki","shiminplaza_mizo","kawaguchi","toneri_danchi","toneri","warabi","asahi3","santepia","araijuku","nishiarai_sta","nishiaraidaishi","shikahama5","hatogaya_danchi","kawaguchi_med","koenji_kita","akabane_west","takashimadaira","takadanobaba","kudanshita","kotakibashi","ueno_koen","brt_shinbashi","brt_toranomon","brt_kokusai","brt_harumi_flag","brt_toyosu","brt_tokyo_yaesu","angyo_dewa","kawaguchi_hara","shinagawa_konan","shinagawa_shako","ooikeiba","tennozu_isle","ota_shijo","tamachi_higashi","sendagaya_eki","kinshicho","otsuka","nippori","aoto","shin_yotsugi","minamisenju","harumi","toyosu_eki","fukagawa_shako","shinkiba","miraikan","monzen","tokyo_marunouchi","toyocho","higashiojima","kasai","ryogoku","kasaibashi","tsukiji","kameido","soka_west","mine_hachiman","juni_denchu","tokiwadai","nichidai_byoin","nakadai3","oji_station","akabane_shako","narimasu_kita","daito_bunka","shimura3","nerima_eki","heiwadai_eki","mitaka","chofu_hikojo","myojo_gakuen","shinkoganei","sakai_eigyo","kokka_gakuen","tamaeki","musashisakai_kita","hocco","danchi_josuidan","icu","icu_hs","komae_kita","koma_eigyo","komae_minami","kokuryo","kitami_jutaku","unane","tamagawa_jutaku","jikei","higashi_kawaguchi","totsuka_angyo","shingo_nokyo","komagome","akabane_kbus","ikebukuro_west","hikarigaoka","nerima_kitacho","komone5","nakano_kitaguchi","ekoda_futamata","sunshine_south","takashimadaira_eki","yokohama_nishi","shintsunashima","nakayama","mitsukyo","tsurugamine","zoorasia","futamata_minami","futamata_kita","sakonyama6","tsurugamine_minami","higashitotsuka_nishi","kibogaoka","hodogaya_higashi","mitatebashi","asahi_hs","asahi_hs_depot","tonomachi","kingsky_east","ukishima_bt","shiohama2","eripower","ukishima_nishi","mitsui_futo","daishi","tsurumi_higashi","kawasaki_hosp","hamakawasaki_depot","daie_process","fujidenki","nisshin","egawacho","nikko_square","yokohama_island","kawasaki_port_po","tokyo_minami","toyomi","bigsight","ariake1","yotsuya","harumi5t","arakawa_sousha","arakawa_dote","komagome_byoin","tabata","ekita","tokyo_yaesu","sumitomo_twin","shinmaru","tokyo_yaesu_s","busta_shinjuku","tomei_mukogaoka","tomei_eda","shizuoka_sta","hamamatsu_sta","nagoya_sta","aoi","ayase2","tokyo_yaesu_n","harumi_triton","iwatsuki","higashikawaguchi_kita","urawa_higashi","nishikawaguchi_higashi","nishikawaguchi_nishi","hatogaya_shako","asahi5","nanpei_fukushi","higashiurawa","hatogaya_nishi","kitatoda","todakoen_nishi","kawaguchi_nishi","akatsuka_koen","nishitakashimadaira","nozawa_ryuunji","miyamae_kuyakusho","yokohama_mae","mitsuike","koyasu_sho","minamitama","inagi_memorial","haruhino","tamagawagakuen","tamagawagakuen_minami","kanai_sho","showa_yakka","adachi_seiso_kojo","adachi_umedacho","akihabara_eki","asakusa_kaminarimon","asakusa_kotobukicho","canal_court3","chuo_bohatei","ebisu_ekimae","edogawa_rinkai_yubin","edogawa_shako","ekoda2","fukagawa_shako_iri","funabori_eki","hanakoganei_kitaguchi","hashiba2","higashiikebukuro1","higashikanda","higashikomatsugawa1","higashikomatsugawa_shako","higashiome_eki","higashishinkoiwa4","higashisuna4","higashisuna5","higashiyamato_eki","hirai_eki","hirai_soshajo","hitotsubashi","horie_danchi","ichinoe_bashi_nishizume","ichinoe_eki","imai_t29","iwaido","joshi_dai_homei","kabe_kitaguchi","kabe_minamiguchi","kachidoki_eki","kaga_danchi","kaminarimon1","kaminaruki","kanamachi_eki","kasai_mizusaisei","kasai_rinkai_eki","kasuga_eki","keiyo_kosaten","kiba_eki","kikukawa_eki","kodaira_eki","kohoku6_danchi","koiwa_eki","kokuritsu_iryo_center","komagome_minamiguchi","koshaheim_minamikasai","kyu_kasaibashi","matsue_daiichi_chu","matsue_t21","mejiro_eki","minamisenju_nishiguchi","minamisenju_shako","minamisuna4_jutaku","minamisunacho_eki","minumadai_shinsui","morishita_eki","nagashimacho_kosaten","nagisa_newtown","namidabashi","nishikasai_eki","ochanomizu_eki","ome_eki","ome_shako","ooi_suisan_futo","ooimachi_higashi","otsuka2","otsuka_ekimae","rinkai_shako","rinkai_shako_mae","rinkaicho2_danchi","sendagi3","shijomae_eki","shin_tokyo_yubin","shinagawa_fukushi","shinkiba_meiji","shinkoiwa_eki","shinozaki_eki","shiomi_eki","showa_dai_toyosu","skytree_ekimae","sugamo_eki","sumidagawa_kamotsu","takenotsuka_eki","todai_konai","toei_iidabashi","tokyo_dome_city","tokyo_rinkai_byoin","tokyo_teleport_eki","toyosu_shijo","ueno_koen_yamashita","ueno_matsuzakaya","uguisudani_eki","uminomori_suijo","urajukucho","wakasu_camp","yahiro2","yamato_soshajo","yanagawa_ome","yoshino_ome","fujisawa_minami","kamakura_higashi","sakuragicho","honmoku_shako","honmoku","yamate_eki","yamashita_futo","motomachi_iri","shiden_hozonkan","kowan_college","umiduri_sanbashi","symbol_tower","honmoku_toc","hodogaya_shako","shinkenchomae","kuboyama_reido","isogo_shako","minato_akajuji","heiwadai","kannai_kita","minami_kuyakusho","ipponmatsu_sho","negishi_eki","sakaki_chu","honmoku_port","daiichi_tsumon","takigashira","pacifico_yokohama","asama_shako","hammerhead","sankeien","omiya_higashi","urawa_misono_nishi","shiki_higashi","urawa_nishi"];
+  /* Hiragana unification (user request 2026-12-17): every collected
+     reading above is normalised in place, so the board, monitor,
+     route diagram, transfer guide, search-by-reading, kids furigana
+     and the pole map all read the same hiragana （ヴィレッジ東 →
+     ゔぃれっじひがし). Feed readings registered later are normalised
+     at registration; plainYomiHtml converts at print time as well. */
+  Object.keys(STOP_YOMI).forEach(function(nm){ STOP_YOMI[nm] = hiraYomi(STOP_YOMI[nm]); });
+  var AI_STOP_IDS = ["shinyuri","higashiyuri","mochizaka","haraten","nagasawa","miyamaedaira","ikuta","mizoguchi","denmae","yurigaoka","yomiuriland","yomiurimae","keioyomiuri","teraodai","yanokuchi","washimine","kakio","kakio_kita","toin","ichigao","kodomonokuni","nijigaoka","tamaplaza","utsukushi","socola","wakabadai","marianna","kuyakusho","shinjo","ida_hosp","ida_depot","kajigaya","shiminplaza","takatacho","arima","kanigaya","sugao","mukogaoka","oshinuma","nogawadai","toranomon","ikuta_orikaeshi","noborito_depot","mukogaoka_sta","azamino","mukogaoka_north","mizoguchi_eki","senshu_mae","senshu_9","meiji_seimon","noborito_ikuta","noborito_tamagawa","muko_office","nishisuge","tama_kuyakusho","shiroshita","museum","ikuta_ryokuchi","kuchi","ajisaiji","caritas","nakanojima","shin_funajimabashi","yamayuri","yamayuri_p","saginuma","shibuya_higashi","senzoku","shimizu","ebisu","yoga","meguro_chosha","meguro","shibuya","ooimachi","osaki_west","shinjuku_west","shinagawa_takanawa","waseda","nerima_depot","oji","shindaita","joshiidai","miyakesaka","yamatocho","suginami_depot","omori_sousha","azamino_gardens_kita","center_kita","sumiregaoka","eda","susukino","tsunashima","azamino_gardens","tama_seminar","nippa","haneda_t3","narita_t3","disney_sea","kawaguchiko","kusatsu_onsen","grinpa","futakotamagawa","shin_hirasebashi","takatsu_eigyo","ookayama","shimouma","tsurumaki","sangenjaya","tokyo_sta","seijo","seijo_west","komazawa_daigaku","tamagawa_sta","seta_eigyo","kinuta_honmura","iryo_center","seiku_center","chofu_minami","meguro_higashi","hiraodanchi","komazawa_gakuen","inagi","inagi_hosp","shinden1","kitasenju","senjushako","adachikuyakusho","kohoku_eki","ikebukuro","toshima5","akabane","asakusa","arakawa4","togenuki","nishiarai","kitashako","enanchu","miyagi2","heartto","kamimachi","soshigaya","den_en_chofu","wakabayashi","setagaya_kuminkan","todoroki","gotanda","shinbashi","roppongi_hills","nisseki","arkhills","akabane_bashi","tamachi","soda_seimon","asagaya","shibuya_kuyakusho","shibuya_hachiko","shibuya_nishiguchi","sasazuka","yoyogi_uehara","sendagaya","tsurukawa","nara_kita","mitsubishi","tsuru_danchi","shinko_park","kichijoji","kitano","chitose_karasuyama","musashisakai","osawa","sengawa","shinkawa_danchi","jindaiji","nogaya","chofu_kita","kyorin_inokashira","mure_danchi","kosugi_mae","kosugi_higashi","yokosuka_kosugi","kawasaki_lazona","kawasaki_east","haneda_t1","haneda_t2","tenkubashi","haneda_shako","morigasaki","daishibashishita","yokohama_higashi","sugita_heiwacho","yokohama_ycat","yokohama_sta","shibuya_markcity","tokyo_yaesu_tekko","shinyokohama","fujisan_sta","shinagawa_higashi","kisarazu_higashi","kawasaki_nishi","shiei_futo","daiwa","higashiogishima","fuzz","mizuecho","shiohama","shiohama_depot","ogimachi","hamacho2","jfe","kawasaki_hs","island_suite","toshiba_komukai","ebara_depot","nakahara","kamihirama","michinaka","higashiyamada","nogawa_park","takatsu","toyoko_kosugi","shimin_museum","kamiki","shiminplaza_mizo","kawaguchi","toneri_danchi","toneri","warabi","asahi3","santepia","araijuku","nishiarai_sta","nishiaraidaishi","shikahama5","hatogaya_danchi","kawaguchi_med","koenji_kita","akabane_west","takashimadaira","takadanobaba","kudanshita","kotakibashi","ueno_koen","brt_shinbashi","brt_toranomon","brt_kokusai","brt_teleport","brt_harumi_flag","brt_toyosu","brt_tokyo_yaesu","angyo_dewa","kawaguchi_hara","shinagawa_konan","shinagawa_shako","ooikeiba","tennozu_isle","ota_shijo","tamachi_higashi","sendagaya_eki","kinshicho","otsuka","nippori","aoto","shin_yotsugi","minamisenju","harumi","toyosu_eki","fukagawa_shako","shinkiba","miraikan","monzen","tokyo_marunouchi","toyocho","higashiojima","kasai","ryogoku","kasaibashi","tsukiji","kameido","soka_west","mine_hachiman","juni_denchu","tokiwadai","nichidai_byoin","nakadai3","oji_station","akabane_shako","narimasu_kita","daito_bunka","shimura3","nerima_eki","heiwadai_eki","mitaka","chofu_hikojo","myojo_gakuen","shinkoganei","sakai_eigyo","kokka_gakuen","tamaeki","musashisakai_kita","hocco","danchi_josuidan","icu","icu_hs","komae_kita","koma_eigyo","komae_minami","kokuryo","kitami_jutaku","unane","tamagawa_jutaku","jikei","higashi_kawaguchi","totsuka_angyo","shingo_nokyo","komagome","akabane_kbus","ikebukuro_west","hikarigaoka","nerima_kitacho","komone5","nakano_kitaguchi","ekoda_futamata","sunshine_south","takashimadaira_eki","yokohama_nishi","shintsunashima","nakayama","mitsukyo","tsurugamine","zoorasia","futamata_minami","futamata_kita","sakonyama6","tsurugamine_minami","higashitotsuka_nishi","kibogaoka","hodogaya_higashi","mitatebashi","asahi_hs","asahi_hs_depot","tonomachi","kingsky_east","ukishima_bt","shiohama2","eripower","ukishima_nishi","mitsui_futo","daishi","tsurumi_higashi","kawasaki_hosp","hamakawasaki_depot","daie_process","fujidenki","nisshin","egawacho","nikko_square","yokohama_island","kawasaki_port_po","tokyo_minami","toyomi","bigsight","ariake1","yotsuya","harumi5t","arakawa_sousha","arakawa_dote","komagome_byoin","tabata","ekita","tokyo_yaesu","sumitomo_twin","shinmaru","tokyo_yaesu_s","busta_shinjuku","tomei_mukogaoka","tomei_eda","shizuoka_sta","hamamatsu_sta","nagoya_sta","aoi","ayase2","tokyo_yaesu_n","harumi_triton","iwatsuki","higashikawaguchi_kita","urawa_higashi","nishikawaguchi_higashi","nishikawaguchi_nishi","hatogaya_shako","asahi5","nanpei_fukushi","higashiurawa","hatogaya_nishi","kitatoda","todakoen_nishi","kawaguchi_nishi","akatsuka_koen","nishitakashimadaira","nozawa_ryuunji","miyamae_kuyakusho","yokohama_mae","mitsuike","koyasu_sho","minamitama","inagi_memorial","haruhino","tamagawagakuen","tamagawagakuen_minami","kanai_sho","showa_yakka","adachi_seiso_kojo","adachi_umedacho","akihabara_eki","asakusa_kaminarimon","asakusa_kotobukicho","canal_court3","chuo_bohatei","ebisu_ekimae","edogawa_rinkai_yubin","edogawa_shako","ekoda2","fukagawa_shako_iri","funabori_eki","hanakoganei_kitaguchi","hashiba2","higashiikebukuro1","higashikanda","higashikomatsugawa1","higashikomatsugawa_shako","higashiome_eki","higashishinkoiwa4","higashisuna4","higashisuna5","higashiyamato_eki","hirai_eki","hirai_soshajo","hitotsubashi","horie_danchi","ichinoe_bashi_nishizume","ichinoe_eki","imai_t29","iwaido","joshi_dai_homei","kabe_kitaguchi","kabe_minamiguchi","kachidoki_eki","kaga_danchi","kaminarimon1","kaminaruki","kanamachi_eki","kasai_mizusaisei","kasai_rinkai_eki","kasuga_eki","keiyo_kosaten","kiba_eki","kikukawa_eki","kodaira_eki","kohoku6_danchi","koiwa_eki","kokuritsu_iryo_center","komagome_minamiguchi","koshaheim_minamikasai","kyu_kasaibashi","matsue_daiichi_chu","matsue_t21","mejiro_eki","minamisenju_nishiguchi","minamisenju_shako","minamisuna4_jutaku","minamisunacho_eki","minumadai_shinsui","morishita_eki","nagashimacho_kosaten","nagisa_newtown","namidabashi","nishikasai_eki","ochanomizu_eki","ome_eki","ome_shako","ooi_suisan_futo","ooimachi_higashi","otsuka2","otsuka_ekimae","rinkai_shako","rinkai_shako_mae","rinkaicho2_danchi","sendagi3","shijomae_eki","shin_tokyo_yubin","shinagawa_fukushi","shinkiba_meiji","shinkoiwa_eki","shinozaki_eki","shiomi_eki","showa_dai_toyosu","skytree_ekimae","sugamo_eki","sumidagawa_kamotsu","takenotsuka_eki","todai_konai","toei_iidabashi","tokyo_dome_city","tokyo_rinkai_byoin","tokyo_teleport_eki","toyosu_shijo","ueno_koen_yamashita","ueno_matsuzakaya","uguisudani_eki","uminomori_suijo","urajukucho","wakasu_camp","yahiro2","yamato_soshajo","yanagawa_ome","yoshino_ome","fujisawa_minami","kamakura_higashi","sakuragicho","honmoku_shako","honmoku","yamate_eki","yamashita_futo","motomachi_iri","shiden_hozonkan","kowan_college","umiduri_sanbashi","symbol_tower","honmoku_toc","hodogaya_shako","shinkenchomae","kuboyama_reido","isogo_shako","minato_akajuji","heiwadai","kannai_kita","minami_kuyakusho","ipponmatsu_sho","negishi_eki","sakaki_chu","honmoku_port","daiichi_tsumon","takigashira","pacifico_yokohama","asama_shako","hammerhead","sankeien","omiya_higashi","urawa_misono_nishi","shiki_higashi","urawa_nishi"];
   /* Every stop name that appears in any service's stop sequence, plus
      every board stop name and search key — normalised name -> display
      name. Built by probing the real timetable data, so it always covers
@@ -28013,7 +28458,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     var ph = String(phrase || "").replace(/[ァ-ヶ]/g, function(ch){
       return String.fromCharCode(ch.charCodeAt(0) - 0x60);
     }).replace(/[\s・]/g, "");
-    if(ph.length < 3 || !/^[ぁ-んー]+$/.test(ph)) return [];
+    if(ph.length < 3 || !/^[ぁ-ゖー]+$/.test(ph)) return [];
     var exact = [], suffixed = [], prefixed = [], seen = {};
     Object.keys(STOP_YOMI).forEach(function(nm){
       var yomi = String(STOP_YOMI[nm] || "").replace(/[\s・]/g, "");
@@ -28219,9 +28664,21 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         var dupIdx = -1;
         for(var mi = 0; mi < merged.length; mi++){
           var m = merged[mi];
-          if(m.route === c.route && destVariantKey(m.route, m.dest) === destVariantKey(c.route, c.dest) && Math.abs(m.mins - c.mins) <= 2){ dupIdx = mi; break; }
+          if(m.route === c.route && destVariantEq(m.route, m.dest, c.dest) && Math.abs(m.mins - c.mins) <= 2){ dupIdx = mi; break; }
         }
         if(dupIdx < 0) merged.push(c);
+        /* A copy carrying the trip's published per-trip stop times
+           wins over an estimated copy of the same bus (user report
+           2026-12-17): the derived St. Marianna entry's Shin17 copy
+           reached 王禅寺公園 first and deduped away the Mochizaka
+           copy whose passing time is official, so the board kept
+           showing 目安 times the feed had already replaced. The
+           one exception is a collected copy whose operator label
+           a GTFS copy would get wrong (joint operation, below). */
+        else if(depPassTimeIsEstimate(merged[dupIdx]) && !depPassTimeIsEstimate(c) &&
+                !(!merged[dupIdx].gtfs && c.gtfs &&
+                  opNameForDep(merged[dupIdx]) !== opNameForDep(c)))
+          merged[dupIdx] = c;
         /* The collected copy wins over a GTFS-registration copy of
            the same bus: only the collected entry knows the joint
            operator per trip (Ta83's city trips arrive from the
@@ -28564,7 +29021,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       }
       if(ok) y = ys.join("・");
     }
-    return y || "";
+    return hiraYomi(y || "");
   };
   /* Bridge for the map route diagram （マップ型路線図， user request
      2026-12-08): bus positions on the geographic map.
@@ -29312,7 +29769,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
   }
 
   syncStopUI();
-  tickClock();
+  startClockEngine();
   renderBoard();
   /* The full timetable is below the fold and the heaviest startup
      render; build it when the main thread is idle so the board is
@@ -29329,8 +29786,9 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       setTimeout(goToNextBus, 60);
     }
   }catch(e){ if(location.hash==="#next") setTimeout(goToNextBus, 60); }
-  setInterval(tickClock, 1000);
-  /* Under five minutes to departure the board shows a live seconds
+  /* The clock runs on its exact-second engine (startClockEngine
+     above) — never a plain setInterval; see the Clock section.
+     Under five minutes to departure the board shows a live seconds
      countdown, so refresh every second while the next bus is that close
      (the regular board refresh below is every 30 seconds). */
   /* Both periodic board ticks defer while the user is typing in
@@ -29353,17 +29811,40 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
        feed confirms it left) instead of lingering to the 30 s tick
        when the next scheduled bus is far away. */
     var delayedSoon = boardDelayedExpMs && Math.abs(now.getTime() - boardDelayedExpMs) < 305000;
-    if((up.length && diffSecTo(up[0], now) < 305) || delayedSoon) renderBoard();
-    /* Also re-render right after a bus departs (at :58) even when the
-       next bus is far away, so the departed bus never lingers. */
-    else if(all.some(function(d){ var ds = diffSecTo(d, now); return ds <= 0 && ds > -5; })) renderBoard();
+    /* A bus that departed within the last few seconds — scheduled,
+       delayed-expected, or in the search answer: every surface
+       flips at the departure instant itself (user request
+       2026-12-16), even when the next bus is far away. This tick
+       is aligned to just after the second boundary (see
+       scheduleAligned below), so the flip lands at :00, not up to
+       a second late. */
+    var justDeparted =
+      all.some(function(d){ var ds = diffSecTo(d, now); return ds <= 0 && ds > -5; }) ||
+      (boardDelayedExpMs && now.getTime() >= boardDelayedExpMs && now.getTime() - boardDelayedExpMs < 5000) ||
+      (aiLastQuery && aiResults.length && !aiTomorrow &&
+        aiResults.some(function(d){ var ds3 = diffSecTo(d._rtDelay ? boardRtAdjDep(d) : d, now); return ds3 <= 0 && ds3 > -5; }));
+    if((up.length && diffSecTo(up[0], now) < 305) || delayedSoon || justDeparted) renderBoard();
+    if(justDeparted){
+      /* The full timetable's past/next marking and the search
+         answer flip in the same instant, once per departure
+         minute, instead of waiting for the 30 s tick. */
+      var flipMin = Math.floor(now.getTime() / 60000);
+      if(boardSecondTick._flipMin !== flipMin){
+        boardSecondTick._flipMin = flipMin;
+        renderTimetable();
+        if(aiLastQuery && aiResults.length && !aiTomorrow) aiRun(aiLastQuery, true);
+      }
+    }
     /* Keep the text-search answer's countdown live on the same cadence. */
-    if(aiLastQuery && aiResults.length && !aiTomorrow){
+    if(!justDeparted && aiLastQuery && aiResults.length && !aiTomorrow){
       var aiSoon = aiResults.some(function(d){ var ds2 = diffSecTo(d._rtDelay ? boardRtAdjDep(d) : d, now); return ds2 > 0 && ds2 < 305; });
       if(aiSoon) aiRun(aiLastQuery, true);
     }
   }
-  setInterval(function(){ deferWhileTyping("board1s", boardSecondTick); }, 1000);
+  /* Aligned to 120 ms past each second boundary: the clock flips
+     first, then this heavy tick runs, so a departing bus leaves
+     the board at :00 without ever straddling the clock's flip. */
+  scheduleAligned(function(){ deferWhileTyping("board1s", boardSecondTick); }, 1000, 120);
   var lastDia = dayType(new Date());
   function boardHalfMinTick(){
     if(document.hidden) return;
@@ -29378,7 +29859,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     deferWhileTyping("tt30s", renderTimetable);
     if(aiLastQuery) deferWhileTyping("ai30s", function(){ aiRun(aiLastQuery, true); });
   }
-  setInterval(function(){ deferWhileTyping("board30s", boardHalfMinTick); }, 30000);
+  scheduleAligned(function(){ deferWhileTyping("board30s", boardHalfMinTick); }, 30000, 350);
   /* When a realtime fetch lands (Toei / Yokohama / Kawasaki),
      re-render the board at
      once so a delay appears (or clears) without waiting for the
@@ -31995,7 +32476,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
          Katakana input is folded to hiragana for the comparison.
          Only canonical (real) stop names are offered, as above. */
       var kana = v.replace(/[ァ-ヶ]/g, function(ch){ return String.fromCharCode(ch.charCodeAt(0) - 0x60); });
-      if(kana.length >= 2 && /^[ぁ-んー・]+$/.test(kana)){
+      if(kana.length >= 2 && /^[ぁ-ゖー・]+$/.test(kana)){
         var seen = {};
         cands.forEach(function(nm){ seen[aiNameCore(aiNorm(nm))] = true; });
         var byYomi = [];
@@ -32115,16 +32596,31 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
           return '<label class="tf-op"><input type="checkbox" data-tfop="' + esc(nm) + '"' +
             (tfOpOff.has(nm) ? "" : " checked") + '>' + esc(nm) + '</label>';
         }).join("");
-        /* 対応社局 chips (user request 2026-12-12, replacing the old
-           対応エリア area chips): exactly this same operator list, so
-           the first-screen box can never drift from the companies the
-           transfer guide actually offers. The static HTML carries the
-           same names as a no-JS fallback. */
+        /* 対応会社 chips (user request 2026-12-12, replacing the old
+           対応エリア area chips): this same operator list, so the
+           first-screen box can never drift from the companies the
+           transfer guide actually offers — with display-only
+           adjustments (user request 2026-12-17): the generic
+           コミュニティバス chip is dropped （山ゆり号 already names
+           that service), 南観光交通 is shown as iバス, the
+           service it runs here, and 空港バス is shown as
+           羽田･成田空港バス. Operators with realtime positions
+           (the rtOnlyOpName set: 小田急・川崎市・東急・都営・
+           京王・西武・横浜市営） also carry a tiny
+           リアルタイム対応 line under the name inside the chip,
+           small but readable, without adding a row. The
+           transfer-guide checkboxes above keep the operator
+           names unchanged. The static HTML carries the same
+           chips as a no-JS fallback. */
         var chipsEl = document.getElementById("opsChips");
         if(chipsEl){
           var chipPalette = ["#ff6b6b","#57b6ea","#c084fc","#a3e635","#e879f9","#3ddc84","#60a5fa","#38bdf8","#fbbf24","#e8e8e0","#fb7185","#facc15","#fde68a","#fb923c","#2dd4bf","#f97316","#7dd3fc","#00a0e9","#f59e0b","#4ade80","#fda4af","#93c5fd","#fca5a5","#6ee7b7","#f472b6"];
-          chipsEl.innerHTML = '<span class="ai-areas-label">対応社局</span>' + opNames.map(function(nm, i){
-            return '<span class="area-chip" style="--ac:' + chipPalette[i % chipPalette.length] + '">' + esc(nm) + '</span>';
+          var rtChipNames = ["小田急バス", "川崎市バス", "東急バス", "都営バス", "京王バス", "西武バス", "横浜市営バス"];
+          chipsEl.innerHTML = '<span class="ai-areas-label">対応会社</span>' + opNames.map(function(nm, i){
+            return { nm: nm === "南観光交通" ? "iバス" : nm === "空港バス" ? "羽田･成田空港バス" : nm, i: i, drop: nm === "コミュニティバス", rt: rtChipNames.indexOf(nm) >= 0 };
+          }).filter(function(c){ return !c.drop; }).map(function(c){
+            return '<span class="area-chip' + (c.rt ? ' has-rt' : '') + '" style="--ac:' + chipPalette[c.i % chipPalette.length] + '">' + esc(c.nm) +
+              (c.rt ? '<span class="chip-rt">リアルタイム対応</span>' : '') + '</span>';
           }).join("");
         }
         updateTfOpsSummary();
@@ -37090,6 +37586,20 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     var existing = {};
     var existingBySig = {};
     var existingBiBySig = {};
+    /* Sequence-only signatures (operator + stop sequence, no route
+       name): some feed patterns carry an EMPTY route short name
+       (Odakyu's short workings — e.g. the Azamino -> Ozenji-chuo
+       Junior High Shin23 shorts), so their route falls back to the
+       destination name and the route-keyed signature above never
+       matches the collected entry for the same physical buses.
+       They then registered as a second service under the
+       destination's name and every departure showed twice on the
+       search-opened board / in search results (user report
+       2026-12-16: あざみ野駅発 王禅寺中央中学校前行き 21:54・22:59
+       duplicated). An unnumbered pattern whose sequence matches a
+       collected pattern AND whose departure times overlap it is
+       that same service, so it merges there instead. */
+    var existingSigsBySeq = {};
     /* Every catalogue entry of a pattern (origin board and
        intermediate boards, per diagram), so exact profiles attach
        to all of them, not only the first entry the trip_id merge
@@ -37156,6 +37666,10 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         } else if(bi === 0 && existingBiBySig[sig] !== 0){
           existingBySig[sig] = r; existingBiBySig[sig] = 0;
         }
+        var seqSig = gtfsSig(r.op, "", seq.names);
+        var seqSigs = existingSigsBySeq[seqSig] ||
+          (existingSigsBySeq[seqSig] = []);
+        if(seqSigs.indexOf(sig) < 0) seqSigs.push(sig);
         (existingListBySig[sig] || (existingListBySig[sig] = []))
           .push({ r: r, dia: dia, names: seq.names, bi: bi });
         if(!probedEntryDia.has(r)) probedEntryDia.set(r, {});
@@ -37175,8 +37689,12 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     feeds.forEach(function(feed){
       (feed && feed.stops || []).forEach(function(s){
         if(!s[3]) return;
-        if(readingSeen[s[0]] && readingSeen[s[0]] !== s[3]) readingAmbiguous[s[0]] = true;
-        else readingSeen[s[0]] = s[3];
+        /* Hiragana unification (2026-12-17): compare and register the
+           hiragana form, so feeds differing only in kana script are
+           the same reading, not an ambiguity. */
+        var ry = hiraYomi(s[3]);
+        if(readingSeen[s[0]] && readingSeen[s[0]] !== ry) readingAmbiguous[s[0]] = true;
+        else readingSeen[s[0]] = ry;
       });
     });
     feeds.forEach(function(feed){
@@ -37189,7 +37707,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
          (stopEnName, macron long vowels), so it follows at once. */
       stops.forEach(function(s){
         if(s[3] && !readingAmbiguous[s[0]] && !STOP_YOMI[s[0]]){
-          STOP_YOMI[s[0]] = s[3];
+          STOP_YOMI[s[0]] = hiraYomi(s[3]);
           addedReadings++;
         }
       });
@@ -37272,6 +37790,40 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
             profs.push(prof);
           }
           return { times: times, ids: ids, profs: profs };
+        }
+        /* Unnumbered feed pattern (empty short name, route fell
+           back to the destination): if a collected (or already
+           registered) pattern of this operator runs the identical
+           stop sequence and shares departure times with it, it IS
+           that service — adopt its signature and route name so the
+           merge below applies and no duplicate registers under the
+           destination's name. The time-overlap requirement keeps a
+           genuinely separate unnumbered working on the same
+           sequence (different times, no collected counterpart)
+           registering as its own service, as before; a GTFS entry
+           needs no overlap because the merge adds any times it
+           lacked rather than dropping them. */
+        if(!short && !existing[sig]){
+          var candSigs = existingSigsBySeq[gtfsSig(feed.op, "", names)] || [];
+          for(var ci2 = 0; ci2 < candSigs.length; ci2++){
+            var cand = existingBySig[candSigs[ci2]];
+            if(!cand) continue;
+            var overlaps = !!cand._gtfs;
+            for(var di2 = 0; di2 < 3 && !overlaps; di2++){
+              var candTimes = cand[dias[di2]] || [];
+              var feedTimes = depsOf(di2).times;
+              for(var ti2 = 0; ti2 < feedTimes.length; ti2++){
+                if(candTimes.indexOf(feedTimes[ti2]) >= 0){
+                  overlaps = true; break;
+                }
+              }
+            }
+            if(overlaps){
+              sig = candSigs[ci2];
+              route = cand.route;
+              break;
+            }
+          }
         }
         if(exact){
           (exactPoolByOp[feed.op] || (exactPoolByOp[feed.op] = []))
@@ -37394,6 +37946,10 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         });
         ROUTES.push(entry);
         existingBySig[sig] = entry;
+        var regSeqSig = gtfsSig(feed.op, "", names);
+        var regSeqSigs = existingSigsBySeq[regSeqSig] ||
+          (existingSigsBySeq[regSeqSig] = []);
+        if(regSeqSigs.indexOf(sig) < 0) regSeqSigs.push(sig);
         if(typeof AI_ROUTE_NAMES !== "undefined") AI_ROUTE_NAMES[route] = true;
         addedPatterns++;
         /* Search dictionaries: every stop name on the pattern is
