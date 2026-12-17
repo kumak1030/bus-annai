@@ -961,6 +961,7 @@
       el.style.display = "none";
       if(fb){
         fb.style.display = "";
+        if(fbImg && isShin17 && !fbImg.getAttribute("src") && fbImg.dataset.src) fbImg.src = fbImg.dataset.src;
         if(fbImg) fbImg.style.display = isShin17 ? "" : "none";
         if(fbNote) fbNote.innerHTML = isShin17
           ? "地図を表示できません（静止画）<br><a href=\"https://www.facebook.com/maps/attribution_terms\" target=\"_blank\" rel=\"noopener\">© OpenStreetMap contributors, Map Data Legal Notices</a>"

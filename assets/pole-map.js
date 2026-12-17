@@ -275,6 +275,7 @@
       el.style.display = "none";
       if(fb){
         fb.style.display = "";
+        if(fbImg && state.mode === "near" && !fbImg.getAttribute("src") && fbImg.dataset.src) fbImg.src = fbImg.dataset.src;
         if(fbImg) fbImg.style.display = state.mode === "near" ? "" : "none";
         if(fbNote) fbNote.innerHTML = state.mode === "gps"
           ? "地図を表示できません"
