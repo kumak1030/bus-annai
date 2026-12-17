@@ -18,9 +18,12 @@
    Lines get a white casing (fading in with zoom) so different
    operators' lines stay separable where they overlap or cross,
    and operators are layered biggest-first so minority lines sit
-   on top. Each operator is one GeoJSON source, so the map control's own
-   tiling simplifies and culls to the viewport; toggling an
-   operator re-mounts with only the enabled operators' sources,
+   on top. All operators share ONE GeoJSON source (per-feature
+   colour; 22 per-operator sources left the lines unloaded on
+   phones, user report 2026-12-18), so the map control's own
+   tiling simplifies and culls to the viewport in one worker
+   job; toggling an operator re-mounts with only the enabled
+   operators' features,
    keeping the current centre/zoom (recovered from invisible
    anchor markers, the same trick gmap.js uses). Bus positions
    are estimated ONLY for patterns intersecting the current
@@ -156,7 +159,7 @@
     if(liveRoutes.length > ROUTES.length) ROUTES = liveRoutes;
     var liveShapes = Object.assign({}, window.ROUTE_SHAPES || {}, window.CATALOG_SHAPES || {});
     if(Object.keys(liveShapes).length > Object.keys(SHAPES).length) SHAPES = liveShapes;
-    prepared = true;
+    ops = []; opEnabled = {}; pats = []; grid = {};
     var opCount = {};
     ROUTES.forEach(function(r){
       opList(r).forEach(function(o){ opCount[o] = (opCount[o] || 0) + 1; });
@@ -182,6 +185,18 @@
         shape = (window.__roadShapeForStops && window.__roadShapeForStops(r[5])) ||
           r[5].map(function(s){ return [s[2], s[1]]; });
       }
+      /* Drop points with missing / out-of-area coordinates:
+         GTFS-registered patterns (registered into the catalogue
+         after the search data loads, 4,529 patterns vs 1,978
+         before) can carry stops whose coordinates were never
+         resolved, and one null point made prepare() throw on
+         toFixed — the whole all-routes map then opened with no
+         routes at all (root cause, user report 2026-12-18:
+         「全路線マップ路線が表示されない」). */
+      shape = shape.filter(function(pt){
+        return pt && isFinite(pt[0]) && isFinite(pt[1]) &&
+          pt[0] > 129 && pt[0] < 147 && pt[1] > 30 && pt[1] < 47;
+      });
       if(shape.length < 2) return;
       var prim = primOp(r);
       var key = prim + "|" + shape.map(function(p){ return p[0].toFixed(5) + "," + p[1].toFixed(5); }).join(";");
@@ -240,10 +255,11 @@
         pat.feature = {
           type: "Feature",
           geometry: { type: "MultiLineString", coordinates: runs },
-          properties: { label: label(pat.r) + "（" + opLabel(pat.r) + "）" }
+          properties: { label: label(pat.r) + "（" + opLabel(pat.r) + "）", color: opColor(pat.prim) }
         };
       }
     });
+    prepared = true;
   }
   /* Douglas-Peucker at ~12 m for the DRAWN geometry only (tap
      identification keeps the full shape): cuts the vertex count
@@ -402,42 +418,115 @@
   var LINE_W = ["interpolate", ["linear"], ["zoom"], 8, 0.7, 10, 1.1, 12, 1.7, 14, 2.6, 16, 3.6];
   var CASE_W = ["interpolate", ["linear"], ["zoom"], 8, 1.7, 10, 2.7, 12, 3.9, 14, 5.2, 16, 6.6];
   function lineOverlays(){
+    /* ONE GeoJSON source for every operator, coloured per feature
+       (bug fix 2026-12-18, user report: 「全路線マップ路線が表示
+       されない」). This used to hand the map control one source +
+       two layers per operator (22 sources / 44 layers), each tiled
+       by its own worker job; on a phone that fan-out could leave
+       every line source unloaded while the base map showed fine,
+       so the map appeared with no routes on it at all. A single
+       source (1,835 features, ~31k vertices after simplification)
+       tiles in one job. Features are ordered biggest operator
+       first so minority operators' lines paint on top, as before. */
     var byPrim = {};
     pats.forEach(function(p){
       if(!p.feature || !patVisible(p)) return;
       (byPrim[p.prim] || (byPrim[p.prim] = [])).push(p.feature);
     });
-    /* Biggest operator at the bottom, minority operators on top,
-       so a lone line crossing a dense network stays visible. */
     var prims = Object.keys(byPrim).sort(function(a, b){
       return byPrim[b].length - byPrim[a].length;
     });
-    return prims.map(function(prim, i){
-      return {
-        id: "amap-lines-" + i,
-        data: { type: "FeatureCollection", features: byPrim[prim] },
-        layers: [
-          {
-            id: "amap-lines-" + i + "-case", type: "line", source: "amap-lines-" + i, minzoom: 10,
-            layout: { "line-cap": "round", "line-join": "round" },
-            paint: {
-              "line-color": "#ffffff",
-              "line-width": CASE_W,
-              "line-opacity": ["interpolate", ["linear"], ["zoom"], 9, 0, 11, 0.45, 13, 0.6, 15, 0.7]
-            }
-          },
-          {
-            id: "amap-lines-" + i + "-line", type: "line", source: "amap-lines-" + i,
-            layout: { "line-cap": "round", "line-join": "round" },
-            paint: {
-              "line-color": opColor(prim),
-              "line-width": LINE_W,
-              "line-opacity": ["interpolate", ["linear"], ["zoom"], 8, 0.72, 11, 0.88, 14, 0.95]
-            }
-          }
-        ]
-      };
+    var features = [];
+    prims.forEach(function(prim){
+      byPrim[prim].forEach(function(f){ features.push(f); });
     });
+    if(!features.length) return [];
+    return [{
+      id: "amap-lines",
+      data: { type: "FeatureCollection", features: features },
+      layers: [
+        {
+          id: "amap-lines-case", type: "line", source: "amap-lines", minzoom: 10,
+          layout: { "line-cap": "round", "line-join": "round" },
+          paint: {
+            "line-color": "#ffffff",
+            "line-width": CASE_W,
+            "line-opacity": ["interpolate", ["linear"], ["zoom"], 9, 0, 11, 0.45, 13, 0.6, 15, 0.7]
+          }
+        },
+        {
+          id: "amap-lines-line", type: "line", source: "amap-lines",
+          layout: { "line-cap": "round", "line-join": "round" },
+          paint: {
+            "line-color": ["get", "color"],
+            "line-width": LINE_W,
+            "line-opacity": ["interpolate", ["linear"], ["zoom"], 8, 0.72, 11, 0.88, 14, 0.95]
+          }
+        }
+      ]
+    }];
+  }
+  /* Static route drawing for when the map control itself cannot
+     start (no Web Worker / WebGL): the routes still show, as one
+     SVG path per operator colour fitted to the visible patterns'
+     bounds, instead of an empty box (2026-12-18). */
+  function drawFallbackRoutes(){
+    var svg = document.getElementById("amapFallbackSvg");
+    if(!svg) return;
+    /* Fit to the Tokyo/Kanagawa network area and ignore outlier
+       coordinates: GTFS-registered patterns can carry a stop with
+       missing coordinates, and one such point used to stretch the
+       bounds across the whole map, crushing every line into an
+       invisible speck (seen in audit 2026-12-18). */
+    var CLAMP = [138.7, 34.9, 140.35, 36.25];
+    var bb = [CLAMP[2], CLAMP[3], CLAMP[0], CLAMP[1]], byColor = {}, any = false;
+    pats.forEach(function(p){
+      if(!p.feature || !patVisible(p)) return;
+      any = true;
+      var b0 = Math.max(p.bbox[0], CLAMP[0]), b1 = Math.max(p.bbox[1], CLAMP[1]);
+      var b2 = Math.min(p.bbox[2], CLAMP[2]), b3 = Math.min(p.bbox[3], CLAMP[3]);
+      if(b0 <= b2 && b1 <= b3){
+        if(b0 < bb[0]) bb[0] = b0;
+        if(b1 < bb[1]) bb[1] = b1;
+        if(b2 > bb[2]) bb[2] = b2;
+        if(b3 > bb[3]) bb[3] = b3;
+      }
+      var c = opColor(p.prim);
+      (byColor[c] || (byColor[c] = [])).push(p);
+    });
+    if(!any){ svg.innerHTML = ""; return; }
+    if(bb[0] > bb[2] || bb[1] > bb[3]) bb = CLAMP.slice();
+    var W = 800, H = 560, pad = 24;
+    var kx = Math.cos((bb[1] + bb[3]) / 2 * Math.PI / 180);
+    var spanX = Math.max((bb[2] - bb[0]) * kx, 0.001), spanY = Math.max(bb[3] - bb[1], 0.001);
+    var scale = Math.min((W - pad * 2) / spanX, (H - pad * 2) / spanY);
+    var ox = (W - spanX * scale) / 2, oy = (H - spanY * scale) / 2;
+    function pt(p){
+      return (ox + (p[0] - bb[0]) * kx * scale).toFixed(1) + "," +
+             (oy + (bb[3] - p[1]) * scale).toFixed(1);
+    }
+    var parts = [];
+    Object.keys(byColor).forEach(function(c){
+      var d = "";
+      byColor[c].forEach(function(p){
+        p.feature.geometry.coordinates.forEach(function(run){
+          var seg = [];
+          run.forEach(function(q){
+            if(q[0] >= CLAMP[0] && q[0] <= CLAMP[2] &&
+               q[1] >= CLAMP[1] && q[1] <= CLAMP[3]) seg.push(q);
+            else {
+              if(seg.length >= 2) d += "M" + seg.map(pt).join("L");
+              seg = [];
+            }
+          });
+          if(seg.length >= 2) d += "M" + seg.map(pt).join("L");
+        });
+      });
+      if(d) parts.push('<path d="' + d + '" fill="none" stroke="' + c +
+        '" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>');
+    });
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    svg.innerHTML = parts.join("");
   }
   function mount(){
     var wrap = document.querySelector(".amap-mapwrap");
@@ -446,15 +535,24 @@
     if(!wrap || !old) return;
     var tr = transform();
     if(tr) state.view = viewOf(tr);
+    /* Release the previous map before mounting a new one: every
+       open / operator toggle used to leak a MapLibre WebGL
+       context, and after a handful of mounts in one session the
+       browser refuses new contexts, leaving the map (and its
+       routes) blank (bug fix 2026-12-18). */
+    if(state.map && state.map.destroy){
+      try { state.map.destroy(); } catch(e){}
+    }
     var el = document.createElement("div");
     el.id = "allMapEl"; el.className = "amap-map";
     wrap.replaceChild(el, old);
     state.map = null; state.mounted = false;
     if(fb) fb.style.display = "none";
     var onUnavailable = function(){
-      state.map = null;
+      state.map = null; state.mounted = false;
       el.style.display = "none";
       if(fb) fb.style.display = "";
+      drawFallbackRoutes();
     };
     if(!window.MapHelpers || !window.HatchMaps){ onUnavailable(); return; }
     var overlays = lineOverlays();
@@ -676,7 +774,7 @@
       var q = project(tr, b.lng, b.lat);
       if(q[0] < -20 || q[1] < -20 || q[0] > tr.w + 20 || q[1] > tr.h + 20) continue;
       parts.push('<circle cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="' + r +
-        '" fill="' + b.color + '" stroke="#ffffff" stroke-width="1.6" opacity="0.95"/>');
+        '" fill="' + b.color + '" stroke="#ffffff" stroke-width="2.2" opacity="0.95"/>');
     }
     svg.setAttribute("viewBox", "0 0 " + tr.w + " " + tr.h);
     svg.innerHTML = parts.join("");
