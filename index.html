@@ -926,16 +926,19 @@
   .tt-univ{font-size:9.5px;background:var(--amber-fill);color:#111;font-weight:900;border-radius:4px;padding:1px 4px;margin-left:2px;vertical-align:2px;letter-spacing:.03em}
   .campus-badge{display:inline-flex;align-items:center;background:#5c1a1a;color:#ffc9c9;font-weight:900;font-size:12px;border-radius:6px;padding:4px 9px;letter-spacing:.04em;white-space:nowrap;line-height:1.2;border:1px solid #8a3a3a}
   /* Shin13 only: does NOT pass Den-en Chofu Gakuen University-mae — strong red alert */
-  .s13-alert{display:block;background:#cc0000;color:#fff;font-weight:900;font-size:13.5px;line-height:1.45;letter-spacing:.02em;text-align:center;padding:8px 10px;border-radius:8px;margin-top:8px}
-  .s13-alert-hero{font-size:15px;padding:10px 12px;margin-top:10px}
+  .s13-alert{display:block;background:#cc0000;color:#fff;font-weight:900;font-size:12.5px;line-height:1.35;letter-spacing:.02em;text-align:center;padding:5px 8px;border-radius:8px;margin-top:6px;word-break:keep-all}
+  .s13-alert-hero{font-size:13.5px;padding:7px 10px;margin-top:8px}
   .tt-card .s13-alert{width:100%;margin-top:2px}
   /* 「時刻は目安」where an estimate remains (user request 2026-12-17):
      red background, font size unchanged (inherit from its label). */
   .estimate-note{background:#cc0000;color:#fff;font-size:inherit;font-weight:inherit;border-radius:4px;padding:1px 4px;white-space:nowrap}
   html[data-kids="on"] .estimate-note ruby.kf-ruby rt{color:#fff}
   /* Yurigaoka Sta. only: 百01 passes Haratenmae (green confirmation, mirrors the red s13 alert) */
-  .y01-note{display:block;background:#14532d;color:#bbf7d0;font-weight:900;font-size:13.5px;line-height:1.45;letter-spacing:.02em;text-align:center;padding:8px 10px;border-radius:8px;margin-top:8px;border:1px solid #2f7a4e}
-  .y01-note-hero{font-size:15px;padding:10px 12px;margin-top:10px}
+  .y01-note{display:block;background:#14532d;color:#bbf7d0;font-weight:900;font-size:12px;line-height:1.35;letter-spacing:.02em;text-align:center;padding:5px 8px;border-radius:8px;margin-top:6px;border:1px solid #2f7a4e;word-break:keep-all}
+  /* 方面表示の改行は言葉の区切りで (user request 2026-12-18) */
+  .s13-alert,.y01-note{max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}
+  .s13-alert .nb,.y01-note .nb{display:inline-block;max-width:100%;overflow-wrap:anywhere}
+  .y01-note-hero{font-size:13.5px;padding:7px 10px;margin-top:8px}
   .tt-card .y01-note{width:100%;margin-top:2px}
   .tt-start{font-size:9.5px;background:#1e5c38;color:#a9e8c3;font-weight:900;border-radius:4px;padding:1px 4px;margin-left:2px;vertical-align:2px;letter-spacing:.03em}
   .night-badge{display:inline-flex;align-items:center;background:#1d3a6e;color:#cfe2ff;font-weight:900;font-size:12px;border-radius:6px;padding:4px 9px;letter-spacing:.08em;white-space:nowrap;line-height:1.2}
@@ -2228,6 +2231,7 @@
   #amapHl{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
   #amapBuses{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
   .amap-fallback-note{font-size:12.5px;font-weight:700;color:var(--muted);line-height:1.55;margin-top:8px}
+  .amap-fallback-svg{display:block;width:100%;height:auto;max-height:min(62vh,540px);border-radius:12px;border:1px solid var(--line2);background:#e8e4da}
   .amap-panel{margin-top:12px;border:1.5px solid #1d4e66;background:#08141d;border-radius:12px;padding:11px 13px}
   .amap-panel-title{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:900;line-height:1.35}
   .amap-panel-meta{font-size:13px;font-weight:700;color:var(--muted);line-height:1.6;margin-top:4px}
@@ -4188,7 +4192,8 @@
       <svg id="amapBuses" style="display:none" aria-hidden="true"></svg>
       <svg id="amapHl" style="display:none" aria-hidden="true"><polyline id="amapHlCase" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"></polyline><polyline id="amapHlLine" fill="none" stroke="#d21f26" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"></polyline></svg>
       <div id="amapFallback" class="amap-fallback" style="display:none">
-        <p class="amap-fallback-note">地図を表示できません。</p>
+        <svg id="amapFallbackSvg" class="amap-fallback-svg" role="img" aria-label="全路線の路線図（静止画）"></svg>
+        <p class="amap-fallback-note">地図を表示できません。路線だけ表示しています。</p>
       </div>
     </div>
     <div class="amap-panel" id="amapPanel" style="display:none"></div>
@@ -4223,7 +4228,7 @@
       <span class="area-chip" style="--ac:#f472b6">iバス</span>
     </div>
     <p class="ai-areas-note">対応会社でも非対応の停留所･系統があります</p>
-    <p style="margin:8px 2px 0;font-size:11.5px;line-height:1.7"><a href="privacy.html" style="color:var(--muted);text-decoration:underline">プライバシーポリシー</a><a href="about.html" style="color:var(--muted);text-decoration:underline;margin-left:10px">運営者情報・お問い合わせ</a><a href="about.html#terms" style="color:var(--muted);text-decoration:underline;margin-left:10px">著作権・利用条件</a><span style="color:var(--muted);margin-left:10px">バージョン 2026.12.18 01:13</span></p>
+    <p style="margin:8px 2px 0;font-size:11.5px;line-height:1.7"><a href="privacy.html" style="color:var(--muted);text-decoration:underline">プライバシーポリシー</a><a href="about.html" style="color:var(--muted);text-decoration:underline;margin-left:10px">運営者情報・お問い合わせ</a><a href="about.html#terms" style="color:var(--muted);text-decoration:underline;margin-left:10px">著作権・利用条件</a><span style="color:var(--muted);margin-left:10px">バージョン 2026.12.18 02:12</span></p>
   </div>
 
   <div id="shareBar" aria-label="ホーム画面に追加とシェア">
@@ -12135,6 +12140,13 @@ ROUTES.push(
   /* No stop is preselected: the user must pick a stop first so a departure
      board for the wrong stop is never shown by default. */
   var currentStop = "none";
+  /* Public edition hosts (user request 2026-12-18): the built-in
+     arrival annotations (田園調布学園大学〇〇着, 宮前平駅発の
+     長沢中学校下〇〇着, …) are personal to the main app and must
+     not ship in the public edition. There, an arrival time is
+     shown only for a stop the user asked about — the 降りる
+     バス停 filter or a favourite stop (favArrivalHtml). */
+  var IS_PUBLIC_HOST = true; /* public edition: arrival annotations off */
   var dirFilter = "all";
   var dirFilterB = "all";
   /* Operator filter (#opBar, 運行会社で表示を切り替え under the
@@ -14330,10 +14342,15 @@ ROUTES.push(
      sequence), so the row can say 到着時刻不明 instead of
      inventing a minute. */
   function alightArrivalInfo(d){
-    if(!alightStopCore || !d || d._termArr || d.mins == null) return null;
+    if(!alightStopCore) return null;
+    return arrivalInfoForCore(d, alightStopCore, alightStopName || "");
+  }
+  /* Arrival at one named stop (core) for one departure; shared by
+     the 降りるバス停 line and the favourite-stop line below. */
+  function arrivalInfoForCore(d, core, name){
+    if(!core || !d || d._termArr || d.mins == null) return null;
     var delay = d._rtDelay || 0;
-    var name = alightStopName || "";
-    if(d.arr && d.arrStop && aiNameCore(aiNorm(d.arrStop)) === alightStopCore)
+    if(d.arr && d.arrStop && aiNameCore(aiNorm(d.arrStop)) === core)
       return { name: name || d.arrStop, mins: toMins(d.arr) + delay,
         estimate: false, delay: delay };
     var seq = null;
@@ -14342,7 +14359,7 @@ ROUTES.push(
       var bi = boardingIndex(d, seq);
       if(bi >= 0 && seq.offs[bi] != null){
         for(var i = bi + 1; i < seq.names.length; i++){
-          if(aiNameCore(aiNorm(seq.names[i])) !== alightStopCore) continue;
+          if(aiNameCore(aiNorm(seq.names[i])) !== core) continue;
           if(seq.offs[i] == null)
             return { name: name || seq.names[i], mins: null,
               estimate: false, delay: delay };
@@ -14387,6 +14404,55 @@ ROUTES.push(
     return '<div class="row-alight-arr">' + destYomiHtml(info.name) + ' ' +
       '<span class="alight-arr-time mono">' + t + '</span>' +
       (kids ? 'に つくよ' : '着') + seen + est + '</div>';
+  }
+  /* Favourite-stop arrival line (user request 2026-12-18: 調べた
+     バスがお気に入りのバス停を通る場合は到着時刻を書いて). For
+     every registered favourite this bus calls at after boarding,
+     show its arrival time — the one arrival annotation the public
+     edition keeps besides the 降りるバス停 filter, because the
+     user chose those stops. Skips the 降りるバス停 itself (its
+     line already shows) and favourites the bus does not serve. */
+  var favArrCache = { at: 0, list: [] };
+  function favArrivalHtml(d, mode){
+    if(!d || d._termArr || d.mins == null) return "";
+    var nowMs = Date.now();
+    if(nowMs - favArrCache.at > 1000){
+      favArrCache.at = nowMs;
+      try { favArrCache.list = favLoad(); } catch(e){ favArrCache.list = []; }
+    }
+    var favs = favArrCache.list;
+    if(!favs.length) return "";
+    var served = null;
+    var kids = kidsOn();
+    var out = "", shown = 0;
+    for(var fi = 0; fi < favs.length && shown < 3; fi++){
+      var f = favs[fi];
+      var fname = f.name || (f.id ? stopNameFor(f.id) : f.label);
+      if(!fname) continue;
+      var core = aiNameCore(aiNorm(fname));
+      if(!core || core === alightStopCore) continue;
+      if(!served) served = depAlightStops(d).set;
+      if(!served[core]) continue;
+      var info = arrivalInfoForCore(d, core, fname);
+      if(!info || info.mins == null) continue;
+      shown++;
+      var t = fmtMins(info.mins);
+      var est = info.estimate
+        ? ' <span class="estimate-note">' + (mode === "row" ? '時刻は目安' : '目安') + '</span>' : '';
+      var seen = info.delay ? (kids ? '（おくれてるよ）' : '見込み') : '';
+      if(mode === "tt"){
+        out += ' <span class="tt-alight-arr">★' + esc(fname) + ' ' + t +
+          (kids ? 'に つく' : '着') + seen + '</span>' + est;
+      } else if(mode === "past"){
+        out += '<span class="ps-alight-arr">★' + esc(fname) + ' ' + t +
+          (kids ? 'に つく' : '着') + seen + est + '</span>';
+      } else {
+        out += '<div class="row-alight-arr">★' + destYomiHtml(fname) + ' ' +
+          '<span class="alight-arr-time mono">' + t + '</span>' +
+          (kids ? 'に つくよ' : '着') + seen + est + '</div>';
+      }
+    }
+    return out;
   }
   /* Does any departure of this timetable route entry (on the given
      diagram) stop at the picked alighting stop? Keeps the full
@@ -21107,9 +21173,9 @@ var TOEI88_SEQ = {
       (anyDiffPole ? '<span class="pole-badge">のりばが異なります</span>' : '') +
       '<span class="tt-loc">' + ttLocHtml + '</span>' +
       ((noteText || platsHtml || ta83Joint) ? '<span class="via">' + [noteText ? estimateNoteHtml(noteText) : '', platsHtml, ta83Joint ? '東急・市バス共同運行' : ''].filter(Boolean).join(' ・ ') + '</span>' : '') +
-      (isShinyuriFamily(currentStop) && g.routes.some(function(r){ return r.route === "新13"; }) ? '<div class="s13-alert" role="alert">このバスは田園調布学園大学前を通りません</div>' : '') +
-      (currentStop === "yurigaoka" && g.routes.some(function(r){ return r.route === "百02"; }) ? '<div class="s13-alert" role="alert">このバスは原店前･東百合丘4丁目には行きません</div>' : '') +
-      (currentStop === "yurigaoka" && g.routes.some(function(r){ return r.route === "百01"; }) ? '<div class="y01-note">このバスは原店前を通ります</div>' : '') +
+      (isShinyuriFamily(currentStop) && g.routes.some(function(r){ return r.route === "新13"; }) ? '<div class="s13-alert" role="alert"><span class="nb">このバスは</span><span class="nb">田園調布学園大学方面には</span><span class="nb">行きません</span></div>' : '') +
+      (currentStop === "yurigaoka" && g.routes.some(function(r){ return r.route === "百02"; }) ? '<div class="s13-alert" role="alert"><span class="nb">このバスは</span><span class="nb">原店前方面には</span><span class="nb">行きません</span></div>' : '') +
+      (currentStop === "yurigaoka" && g.routes.some(function(r){ return r.route === "百01"; }) ? '<div class="y01-note"><span class="nb">このバスは</span><span class="nb">原店前方面に</span><span class="nb">行きます</span></div>' : '') +
       '</div>';
     var cardOpen = false;
     Object.keys(byH).sort(function(a, b){ return (+a) - (+b); }).forEach(function(h){
@@ -21121,7 +21187,7 @@ var TOEI88_SEQ = {
         if(en.idx === nextI) cl.push("next-min"); else if(past) cl.push("past");
         if(en.d.last) cl.push("final-min");
         var dMark = (g.mergedDests && en.d.dest !== g.baseDest) ? ttDestMark(en.d.dest) : "";
-        var inner = (g.routes.length > 1 ? '<span class="tt-mark">' + esc(en.d.route) + '</span>' : '') + mm + ttOpHtml(en.d) + (en.d._rtDelay ? '<span class="rt-delay">+' + en.d._rtDelay + '分遅れ</span>' : (en.d._rtLive ? '<span class="rt-live">リアルタイム</span>' : '')) + (dMark ? '<span class="tt-mark">' + dMark + '</span>' : '') + ((opts.showStart && (en.d.start || en.d.sekishitaOrg)) ? '<span class="tt-start">' + (en.d.sekishitaOrg ? '堰下始発' : '始発') + '</span>' : '') + (en.d.mark ? '<span class="tt-night">深夜</span>' : '') + (en.d.rinji ? '<span class="tt-rinji">臨</span>' : '') + mizo18OrgTtHtml(en.d) + miyamaeTtViaHtml(en.d) + (en.d.last ? '<span class="tt-final">最終</span>' : '') + alightArrivalHtml(en.d, "tt");
+        var inner = (g.routes.length > 1 ? '<span class="tt-mark">' + esc(en.d.route) + '</span>' : '') + mm + ttOpHtml(en.d) + (en.d._rtDelay ? '<span class="rt-delay">+' + en.d._rtDelay + '分遅れ</span>' : (en.d._rtLive ? '<span class="rt-live">リアルタイム</span>' : '')) + (dMark ? '<span class="tt-mark">' + dMark + '</span>' : '') + ((opts.showStart && (en.d.start || en.d.sekishitaOrg)) ? '<span class="tt-start">' + (en.d.sekishitaOrg ? '堰下始発' : '始発') + '</span>' : '') + (en.d.mark ? '<span class="tt-night">深夜</span>' : '') + (en.d.rinji ? '<span class="tt-rinji">臨</span>' : '') + mizo18OrgTtHtml(en.d) + miyamaeTtViaHtml(en.d) + (en.d.last ? '<span class="tt-final">最終</span>' : '') + alightArrivalHtml(en.d, "tt") + favArrivalHtml(en.d, "tt");
         var cs = cl.join(" ");
         var btn = ttMinBtnHtml(en.d, dia, inner, cs);
         if(btn && expandedTtKey === ttKeyFor(dia, en.d)) cardOpen = true;
@@ -27252,6 +27318,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         (d.rinji?'<span class="ps-rinji">臨</span>':'') +
         (d._rtDelay?'<span class="ps-delay">+'+d._rtDelay+'分遅れ</span>':'') +
         alightArrivalHtml(d, "past") +
+        favArrivalHtml(d, "past") +
         '<span class="ps-elapsed">'+esc(pastInfo(d, now))+'</span>' +
         (dRide ? (function(){ rideRegistry[depKey(d)] = d; return '<button type="button" class="ride-btn ride-btn-past" data-ride="'+esc(depKey(d))+'" aria-label="このバスに乗った">'+(kidsOn() ? '🚌 のった！' : '▶ 乗った')+'</button>'; })() : '') +
         (dTap?'<span class="ps-arrow" aria-hidden="true">'+(dOpen?'&#9650;':'&#9660;')+'</span>':'') + '</div>' +
@@ -27714,11 +27781,12 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         '<div><div class="row-time mono">'+d.time+'</div><div class="row-count '+c.cls+'">'+esc(c.text)+'</div>'+(!dLeaving && dRtR ? '<div class="row-rt-est"><span class="rt-delay">発車見込み '+fmtMins(d._rtExp != null ? d._rtExp : d.mins + dRtR)+' 頃</span></div>' : (!dLeaving && d._rtLive && d._rtExp != null ? '<div class="row-rt-est"><span class="rt-live">発車見込み '+fmtMins(d._rtExp)+' 頃</span></div>' : ''))+'</div>' +
         '<div>'+dDestLine +
         (isMiyamaeRow ? '<div class="row-via-strong">'+viaStrongHtml(d,false)+'</div>' : (dVia ? '<div class="row-via">'+esc(dVia)+'</div>' : '')) +
-        (d.route==="新13" ? '<div class="s13-alert" role="alert">このバスは田園調布学園大学前を通りません</div>' : '') +
-        (currentStop==="yurigaoka" && d.route==="百02" ? '<div class="s13-alert" role="alert">このバスは原店前･東百合丘4丁目には行きません</div>' : '') +
-        (currentStop==="yurigaoka" && d.route==="百01" ? '<div class="y01-note">このバスは原店前を通ります</div>' : '') +
+        (d.route==="新13" ? '<div class="s13-alert" role="alert"><span class="nb">このバスは</span><span class="nb">田園調布学園大学方面には</span><span class="nb">行きません</span></div>' : '') +
+        (currentStop==="yurigaoka" && d.route==="百02" ? '<div class="s13-alert" role="alert"><span class="nb">このバスは</span><span class="nb">原店前方面には</span><span class="nb">行きません</span></div>' : '') +
+        (currentStop==="yurigaoka" && d.route==="百01" ? '<div class="y01-note"><span class="nb">このバスは</span><span class="nb">原店前方面に</span><span class="nb">行きます</span></div>' : '') +
         alightArrivalHtml(d, "row") +
-        ((d.arr && !(alightStopCore && d.arrStop && aiNameCore(aiNorm(d.arrStop)) === alightStopCore)) ? '<div class="row-arr">'+esc(arrText(d))+'</div>' : '') + '</div>' +
+        favArrivalHtml(d, "row") +
+        ((d.arr && !IS_PUBLIC_HOST && !(alightStopCore && d.arrStop && aiNameCore(aiNorm(d.arrStop)) === alightStopCore)) ? '<div class="row-arr">'+esc(arrText(d))+'</div>' : '') + '</div>' +
         '<div class="row-right">'+(opts.hideRoute ? '' : '<span class="route-badge '+d.cls+'">'+esc(d.route)+'</span>')+(isMiyamaeRow ? '' : platHtml(d))+(dNext ? rmapBtnForDep(d) : '')+(dTap ? '<span class="tap-hint">'+(kidsOn() ? (dOpen?'とじる':'タップで とまるところ') : (dOpen?'停留所を閉じる':'タップで途中停留所'))+'</span>' : '')+((dTap && rideBtnVisible(d, now, true)) ? (function(){ rideRegistry[depKey(d)] = d; return '<button type="button" class="ride-btn ride-btn-past" data-ride="'+esc(depKey(d))+'" aria-label="このバスに乗った">'+(kidsOn() ? '🚌 のった！' : '▶ 乗った')+'</button>'; })() : '')+'</div>' +
         (dOpen ? '<div class="row-stops">'+stopsPanelHtml(d)+'</div>' : '') +
         '</div>';
@@ -30281,9 +30349,10 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       '<div><div class="ai-row-stop">'+esc(d._aiOriginName || stopNameFor(d.stop))+' 発</div>' +
       '<div class="row-dest">'+destYomiHtml(d.dest)+' ゆき'+(!isTomorrow && d._rtDelay ? ' <span class="rt-delay">+'+d._rtDelay+'分遅れ</span>' : (!isTomorrow && d._rtLive ? ' <span class="rt-live">リアルタイム</span>' : ''))+(d.last ? ' <span class="final-badge">最終</span>' : '')+rinjiBadgeHtml(d)+startBadgeHtml(d)+(d.ustart ? ' <span class="univ-badge">大学始発</span>' : '')+(d.mark ? ' <span class="night-badge">深夜</span>' : '')+mizo18OrgBadgeHtml(d)+'</div>' +
       (dVia ? '<div class="row-via">'+esc(dVia)+'</div>' : '') +
-      (d.route === "新13" ? '<div class="s13-alert" role="alert">このバスは田園調布学園大学前を通りません</div>' : '') +
-      (d.arr ? '<div class="row-arr">'+esc(arrText(d))+'</div>' : '') +
+      (d.route === "新13" ? '<div class="s13-alert" role="alert"><span class="nb">このバスは</span><span class="nb">田園調布学園大学方面には</span><span class="nb">行きません</span></div>' : '') +
+      ((d.arr && !IS_PUBLIC_HOST) ? '<div class="row-arr">'+esc(arrText(d))+'</div>' : '') +
       passHtml +
+      favArrivalHtml(d, "row") +
       '</div>' +
       '<div class="row-right"><span class="route-badge '+d.cls+'">'+esc(d.route)+'</span>'+platHtml(d)+(dTap ? '<span class="tap-hint">'+(dOpen ? '停留所を閉じる' : 'タップで途中停留所')+'</span>' : '')+'</div>' +
       (dOpen ? '<div class="row-stops">'+stopsPanelHtml(d)+'</div>' : '') +
@@ -30366,6 +30435,9 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     saveLastStop();
     syncStopUI();
     if(closedQuery) aiFullClosedQuery = closedQuery;
+    /* Searched-stop counting (public edition only, 2026-12-18):
+       stop name + count only, see the counting script. */
+    if(window.__countStop) window.__countStop(stopNameFor(stopId));
     syncPlatTabs();
     syncRouteTabs();
     renderBoard();
@@ -30430,6 +30502,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     aiClearSearch();
     syncStopUI();
     if(closedQuery2) aiFullClosedQuery = closedQuery2;
+    if(window.__countStop) window.__countStop(name);
     syncPlatTabs();
     syncRouteTabs();
     renderBoard();
@@ -41201,6 +41274,8 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     if(!rdet || !pos || !pos.coords) return;
     var c = pos.coords;
     if(c.accuracy != null && c.accuracy > 200 && rdet.fixes.length) return;
+    if(!rdet.fixes.length && window.__countArea)
+      window.__countArea(c.latitude, c.longitude);
     rdet.fixes.push({ lat: c.latitude, lng: c.longitude,
       acc: c.accuracy || null,
       speed: (c.speed != null && isFinite(c.speed)) ? c.speed : null,
@@ -41871,7 +41946,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
      Every on-demand asset is requested with this stamp, so a
      new build never reuses a previous build's cached files.
      Bump it whenever an asset file changes. */
-  var ASSET_V = "20261216a";
+  var ASSET_V = "20261218b";
   var fileDone = {};   /* src -> true once loaded (or failed) */
   var groupState = {}; /* name -> "loading" | "done" */
   var groupQueue = {}; /* name -> [callbacks] */
@@ -42460,6 +42535,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     try {
       navigator.geolocation.getCurrentPosition(function(p){
         pos = { lat: p.coords.latitude, lng: p.coords.longitude };
+        if(window.__countArea) window.__countArea(pos.lat, pos.lng);
         maybeDone();
       }, function(err){
         if(my !== seq) return;
@@ -42508,6 +42584,105 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
      reopening within two minutes shows it without a new fix). */
   var closeBtn = document.getElementById("aiCloseBtn");
   if(closeBtn) closeBtn.addEventListener("click", function(){ setOpen(false); });
+})();
+</script>
+
+<script>
+/* ===== Anonymous usage counting (public edition, user requests
+   2026-12-18: share-button taps, searched bus stops, and the
+   chome-level area location features are used from) =====
+   Counts ONLY, no personal information: each event is one short
+   key ("share:x" / "share:line" / "share:home", "stop:<stop
+   name>", "area:<prefecture+city/ward+town/chome>") POSTed to
+   the relay worker's /count endpoint, which increments that
+   key in KV (see ~/workspace/bus_app/relay/worker.js; totals are
+   read back from its /stats endpoint). Nothing else is sent: no
+   identifier, no cookie, no exact coordinates. The area is
+   resolved on the device through the Geospatial Information
+   Authority of Japan reverse geocoder (mreversegeocoder.gsi.go.jp,
+   which receives the coordinates for that lookup only) and only
+   the resulting town/chome label is counted; the coordinates
+   themselves are never sent to the operator's server or stored.
+   Counting runs only on the public hosts, so the main app never
+   counts its owner's own taps. Failures are silent. */
+(function(){
+  "use strict";
+  var host = location.hostname;
+  if(host !== "buskuru.pages.dev" && host !== "kumak1030.github.io") return;
+  var ENDPOINT = "https://bus-relay.keigokuma1326.workers.dev/count";
+  function send(key){
+    try {
+      var body = JSON.stringify({ k: key });
+      if(navigator.sendBeacon){
+        navigator.sendBeacon(ENDPOINT,
+          new Blob([body], { type: "text/plain" }));
+      } else if(window.fetch){
+        fetch(ENDPOINT, { method: "POST", body: body, keepalive: true,
+          headers: { "Content-Type": "text/plain" } }).catch(function(){});
+      }
+    } catch(e){}
+  }
+  /* Share buttons (both copies: first screen + above 全時刻表). */
+  document.addEventListener("click", function(e){
+    var t = e.target;
+    if(!t || !t.closest) return;
+    if(t.closest(".share-btn-x")) send("share:x");
+    else if(t.closest(".share-btn-line")) send("share:line");
+    else if(t.closest(".share-btn-home")) send("share:home");
+  }, true);
+  /* Searched bus stop: same stop re-opened within 10 s (back
+     navigation restoring the board, double taps) counts once. */
+  var lastStop = "", lastStopAt = 0;
+  window.__countStop = function(name){
+    name = String(name || "").trim();
+    if(!name || name.length > 60) return;
+    var now = Date.now();
+    if(name === lastStop && now - lastStopAt < 10000) return;
+    lastStop = name; lastStopAt = now;
+    send("stop:" + name);
+  };
+  /* Area at town/chome level: at most once per area per 30
+     minutes in a session, so watchPosition features and refresh
+     taps do not inflate the count. */
+  var areaSeen = {};
+  var muniText = null, muniPromise = null;
+  function muniName(code){
+    if(!muniPromise){
+      muniPromise = fetch("https://maps.gsi.go.jp/js/muni.js")
+        .then(function(r){ return r.ok ? r.text() : ""; })
+        .then(function(t){ muniText = t; })
+        .catch(function(){ muniText = ""; });
+    }
+    return muniPromise.then(function(){
+      if(!muniText) return "";
+      var m = muniText.match(new RegExp(
+        'GSI\\.MUNI_ARRAY\\["' + code + '"\\] = \'([^\']*)\''));
+      if(!m) return "";
+      var parts = m[1].split(",");
+      return (parts[1] || "") + (parts[3] || "");
+    });
+  }
+  window.__countArea = function(lat, lng){
+    if(!isFinite(lat) || !isFinite(lng) || !window.fetch) return;
+    fetch("https://mreversegeocoder.gsi.go.jp/reverse-geocoder/LonLatToAddress?lat=" +
+          encodeURIComponent(lat) + "&lon=" + encodeURIComponent(lng))
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(j){
+        var res = j && j.results;
+        if(!res || !res.lv01Nm) return null;
+        return muniName(String(res.muniCd || "")).then(function(city){
+          return city + res.lv01Nm;
+        });
+      })
+      .then(function(area){
+        if(!area || area.length > 60) return;
+        var now = Date.now();
+        if(areaSeen[area] && now - areaSeen[area] < 30 * 60 * 1000) return;
+        areaSeen[area] = now;
+        send("area:" + area);
+      })
+      .catch(function(){});
+  };
 })();
 </script>
 
