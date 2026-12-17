@@ -41,10 +41,17 @@
       if (meta) meta.setAttribute("content", theme === "light" ? "light" : "dark");
     })();
   </script>
-<link rel="icon" href="assets/icon.webp" />
-<meta name="description" content="バスナビ Byしんゆりは、新百合ヶ丘（しんゆり）・百合ヶ丘・王禅寺・長沢・東百合丘周辺のバス時刻表と発車時刻を調べられるページです。小田急バス・川崎市バスなどのリアルタイム運行情報や遅れ、乗換案内、路線図に対応し、原店前・長沢中学校下・東百合丘四丁目・田園調布学園大学前・餅坂・弘法の松など主要バス停の時刻表も確認できます。" />
+<!-- Home-screen icon = the バスクル！ logo (user request 2026-12-17, all editions) -->
+<link rel="icon" type="image/png" sizes="192x192" href="assets/buskuru-icon-192.png" />
+<link rel="icon" type="image/png" sizes="512x512" href="assets/buskuru-icon-512.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="assets/buskuru-apple-touch-icon.png" />
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="description" content="バスクル！は、新百合ヶ丘（しんゆり）・百合ヶ丘・王禅寺・長沢・東百合丘周辺のバス時刻表と発車時刻を調べられるページです。小田急バス・川崎市バスなどのリアルタイム運行情報や遅れ、乗換案内、路線図に対応し、原店前・長沢中学校下・東百合丘四丁目・田園調布学園大学前・餅坂・弘法の松など主要バス停の時刻表も確認できます。" />
 <meta name="google-adsense-account" content="ca-pub-3588004737970975">
-<title>バスナビ Byしんゆり｜新百合ヶ丘 バス 時刻表・リアルタイム発車時刻</title>
+<meta name="theme-color" content="#000326" />
+<meta name="apple-mobile-web-app-title" content="バスクル！" />
+<meta name="mobile-web-app-capable" content="yes" />
+<title>バスクル！｜新百合ヶ丘 バス 時刻表・リアルタイム発車時刻</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -118,20 +125,19 @@
   #appView{max-width:880px;margin:0 auto;padding:0 14px 40px}
   html[data-hatch-target="tv"] #appView{max-width:1400px}
 
-  /* Logo, 案2 (user choice 2026-12-15): a light-blue line drawing
-     of a bus front on the left, the two-line wordmark
-     (バスナビ / Byしんゆり) in bold on the right. Top of the
-     first (pick-a-stop) screen only — hidden once a board opens.
-     The wordmark uses --text (near-white on dark) and the mark a
-     deeper blue in white mode, so both stay readable either way.
-     The public edition ships this same header from the source. */
-  #appLogo{margin:10px 2px 4px}
-  .logo-lockup{display:flex;align-items:center;gap:8px;margin:0}
-  .logo-mark{flex:0 0 auto;width:36px;height:36px;color:#4dc3ff}
-  html[data-theme="light"] .logo-mark{color:#0277bd}
-  .logo-words{display:flex;flex-direction:column;line-height:1.14;color:var(--text)}
-  .logo-main{font-size:19px;font-weight:900;letter-spacing:.04em}
-  .logo-sub{font-size:11.5px;font-weight:900;letter-spacing:.07em}
+  /* Logo バスクル！ (user choice 2026-12-17, all editions): the
+     wide lockup — wordmark on the left, route bus (01 百合ヶ丘駅)
+     on the right — cropped from the approved artwork into dark
+     and white variants, switched by the dark/white setting.
+     Wide and short to save vertical space at the very top of the
+     first (pick-a-stop) screen; hidden once a board opens. The
+     public editions ship this same header from the source. */
+  #appLogo{margin:8px auto 4px;max-width:520px}
+  .logo-lockup{margin:0;line-height:0}
+  .logo-img{display:block;width:100%;height:auto;border-radius:14px}
+  .logo-img-light{display:none}
+  html[data-theme="light"] .logo-img-dark{display:none}
+  html[data-theme="light"] .logo-img-light{display:block}
   html:not(.stop-unselected) #appLogo{display:none}
 
   .station-bar{
@@ -562,7 +568,7 @@
      The monitor is position:fixed and only ever shown while a
      ride is active, so exempting it changes nothing on the
      unselected start screen itself. */
-  html.stop-unselected #appView > *:not(#appLogo):not(#stopBar):not(#tfBar):not(#areasBar):not(#routeMapBar):not(#vehBar):not(#rideDetectBar):not(#routeMapView):not(#poleMapBar):not(#poleMapView):not(#gmapBar):not(#gmapView):not(#allMapBar):not(#allMapView):not(#backBar):not(#rideMonitor):not(#settingsBar){display:none !important}
+  html.stop-unselected #appView > *:not(#appLogo):not(#stopBar):not(#tfBar):not(#areasBar):not(#routeMapBar):not(#vehBar):not(#rideDetectBar):not(#routeMapView):not(#poleMapBar):not(#poleMapView):not(#gmapBar):not(#gmapView):not(#allMapBar):not(#allMapView):not(#backBar):not(#rideMonitor):not(#shareBar):not(#settingsBar){display:none !important}
   /* The stop selector, the text search and the transfer guide live
      ONLY on the first (pick-a-stop) screen — same treatment as the
      coverage areas (user request 2026-12-07). Once a departure board
@@ -576,6 +582,7 @@
   html:not(.stop-unselected) #rideDetectBar,
   html:not(.stop-unselected) #poleMapBar,
   html:not(.stop-unselected) #allMapBar,
+  html:not(.stop-unselected) #shareBar,
   html:not(.stop-unselected) #settingsBar,
   html:not(.stop-unselected) #gmapBar{display:none}
   .back-bar{margin-top:12px}
@@ -2791,6 +2798,34 @@
      localStorage (busBoard.settings.v2, read before first
      paint by the head script) and apply through
      html[data-theme] / html[data-voice-ui]. ===== */
+  /* ===== Home-screen add + share (user request 2026-12-17, all
+     editions): one compact row between 対応会社 and 設定 on the
+     first screen only. Share links point at the public site URL
+     (never this page's own address); the public editions rewrite
+     it to their own domain at generation time. ===== */
+  #shareBar{display:none;margin-top:10px;border:1px solid var(--line2);background:var(--panel);border-radius:12px;padding:8px 10px}
+  html.stop-unselected #shareBar{display:block;flex:0 0 auto}
+  html.rmap-on #shareBar,
+  html.pmap-on #shareBar,
+  html.gmap-on #shareBar,
+  html.amap-on #shareBar,
+  html.ride-on #shareBar,
+  html.ai-full #shareBar{display:none !important}
+  .share-row{display:flex;gap:5px}
+  .share-btn{flex:1 1 0;min-width:0;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:3px;appearance:none;border:1px solid var(--line2);background:var(--panel2);color:var(--text);border-radius:999px;padding:6px 2px;font-size:clamp(10px,2.85vw,12px);font-weight:900;font-family:inherit;letter-spacing:-.02em;line-height:1.2;white-space:nowrap;text-decoration:none;cursor:pointer;min-height:40px;-webkit-tap-highlight-color:transparent}
+  .share-btn span{white-space:nowrap}
+  .share-btn:active{transform:scale(.97)}
+  .share-btn svg{flex:none;width:13px;height:13px;display:block}
+  .share-btn-home{flex:1.55 1 0}
+  .share-btn-x{flex:.92 1 0}
+  .share-btn-line{flex:1.18 1 0}
+  /* Same row under every timetable card (user request
+     2026-12-17: このボタンを各時刻表の下にも表示して) */
+  .tt-share{margin-top:10px;padding-top:9px;border-top:1px solid var(--line)}
+  .share-btn-x{background:#000;border-color:#000;color:#fff}
+  .share-btn-line{background:#06c755;border-color:#06c755;color:#fff}
+  .share-btn:disabled{opacity:.6;cursor:default}
+  .home-add-hint{margin:7px 2px 1px;font-size:12px;line-height:1.55;color:var(--muted)}
   #settingsBar{display:none;position:relative;z-index:2;pointer-events:auto;margin-top:10px;border:1px solid var(--line2);background:var(--panel);border-radius:12px;padding:10px 12px 11px;scroll-margin-bottom:96px}
   html.stop-unselected #settingsBar{display:block;flex:0 0 auto}
   /* Settings live on the FIRST screen only (user request
@@ -2861,6 +2896,7 @@
   html[data-theme="light"] .plat-bar,
   html[data-theme="light"] .tt-card,
   html[data-theme="light"] #areasBar,
+  html[data-theme="light"] #shareBar,
   html[data-theme="light"] #settingsBar,
   html[data-theme="light"] .rmap-diagram,
   html[data-theme="light"] .next-hero{
@@ -3259,9 +3295,7 @@
   html[data-kids="on"] #appView{padding-left:12px;padding-right:12px}
 
   /* Logo + bus/train switch: colour and icons only, normal size */
-  html[data-kids="on"] #appView .logo-mark{color:#0277bd}
-  html[data-kids="on"] #appView .logo-main{color:#17324a}
-  html[data-kids="on"] #appView .logo-sub{color:#e64980}
+  html[data-kids="on"] #appView .logo-img{border:2px solid #74c0fc}
   html[data-kids="on"] #appView .mode-btn{border:2px solid #8fc3ec;border-radius:14px;background:#ffffff;color:#46617a;white-space:normal;overflow-wrap:anywhere}
   html[data-kids="on"] #appView #modeBusBtn::before{content:"🚌 "}
   html[data-kids="on"] #appView #modeTrainBtn::before{content:"🚃 "}
@@ -3271,6 +3305,7 @@
   html[data-kids="on"] #appView .plat-bar,
   html[data-kids="on"] #appView .tt-card,
   html[data-kids="on"] #appView #settingsBar,
+  html[data-kids="on"] #appView #shareBar,
   html[data-kids="on"] #appView #areasBar{border:2px solid #74c0fc;border-radius:16px;background:#ffffff}
   html[data-kids="on"] #appView .ai-bar{border:2px solid #ff922b;border-radius:16px;background:#fff4e6}
   html[data-kids="on"] #appView .tf-bar{border:2px solid #37b24d;border-radius:16px;background:#ebfbee}
@@ -3279,6 +3314,7 @@
   html[data-kids="on"] #appView #allMapBar{border:2px solid #3bc9db;border-radius:16px;background:#e3fafc}
   html[data-kids="on"] #appView #vehBar{border:2px solid #f06595;border-radius:16px;background:#fff0f6}
   html[data-kids="on"] #appView #areasBar{border-color:#ffa8a8;background:#fff5f5}
+  html[data-kids="on"] #appView #shareBar{border-color:#63e6be;background:#e6fcf5}
   html[data-kids="on"] #appView #settingsBar{border-color:#b197fc;background:#f8f0fc}
   html[data-kids="on"] #appView .tt-card{border-color:#69db7c}
 
@@ -3440,14 +3476,13 @@
      colourful border, emoji and shape. Yellow active
      states keep their dark ink — yellow is readable either
      way, and it is the kids "selected" colour. ===== */
-  html[data-kids="on"][data-theme="dark"] #appView .logo-mark{color:#74c0fc}
-  html[data-kids="on"][data-theme="dark"] #appView .logo-main{color:#f4f9ff}
-  html[data-kids="on"][data-theme="dark"] #appView .logo-sub{color:#ffa8c5}
+  html[data-kids="on"][data-theme="dark"] #appView .logo-img{border-color:#3d6a99}
   html[data-kids="on"][data-theme="dark"] #appView .mode-btn{background:#101d2e;border-color:#3d6a99;color:#dbeafe}
   html[data-kids="on"][data-theme="dark"] #appView .mode-btn.active{background:#ffd23e;border-color:#f08c00;color:#17324a}
   html[data-kids="on"][data-theme="dark"] #appView .plat-bar,
   html[data-kids="on"][data-theme="dark"] #appView .tt-card,
   html[data-kids="on"][data-theme="dark"] #appView #settingsBar,
+  html[data-kids="on"][data-theme="dark"] #appView #shareBar,
   html[data-kids="on"][data-theme="dark"] #appView #areasBar{background:#101d2e}
   html[data-kids="on"][data-theme="dark"] #appView .ai-bar{background:#241a0d}
   html[data-kids="on"][data-theme="dark"] #appView .tf-bar{background:#0d2417}
@@ -3679,7 +3714,7 @@
       if(window.__bootReady) return;
       var t = e.target;
       if(!t || !t.closest) return;
-      if(t.closest("#mapLoading, #bootLoading, #settingsBar")) return;
+      if(t.closest("#mapLoading, #bootLoading, #shareBar, #settingsBar")) return;
       if(t.closest("#aiForm, #tfForm, #rmapForm, #pmapForm, #gmapForm")) return;
       var el = t.closest("button, [role='tab'], [role='button']");
       if(!el) return;
@@ -3710,9 +3745,9 @@
 <!-- ===== App view ===== -->
 <div id="appView">
   <header id="appLogo">
-    <h1 class="logo-lockup">
-      <svg class="logo-mark" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 22H5v9"/><path d="M54 22h5v9"/><rect x="10" y="6" width="44" height="44" rx="9"/><rect x="25" y="10.5" width="14" height="4.5" rx="2.25"/><rect x="16" y="19" width="32" height="12" rx="3"/><path d="M32 19v12"/><circle cx="19" cy="40" r="3" fill="currentColor" stroke="none"/><circle cx="45" cy="40" r="3" fill="currentColor" stroke="none"/><path d="M26 40.5q6 4.5 12 0"/><path d="M18 50v6"/><path d="M46 50v6"/></svg>
-      <span class="logo-words"><span class="logo-main">バスナビ</span><span class="logo-sub">Byしんゆり</span></span>
+    <h1 class="logo-lockup" aria-label="バスクル！">
+      <img class="logo-img logo-img-dark" src="assets/buskuru-logo-dark.webp" width="1200" height="313" alt="" fetchpriority="high">
+      <img class="logo-img logo-img-light" src="assets/buskuru-logo-light.webp" width="1200" height="313" alt="" aria-hidden="true">
     </h1>
   </header>
   <div class="mode-bar" id="modeBar" role="tablist" aria-label="バスと電車の切り替え">
@@ -4020,8 +4055,77 @@
       <span class="area-chip" style="--ac:#f472b6">iバス</span>
     </div>
     <p class="ai-areas-note">対応会社でも非対応の停留所･系統があります</p>
-    <p style="margin:10px 2px 0;font-size:11.5px"><a href="privacy.html" style="color:var(--muted);text-decoration:underline">プライバシーポリシー</a><a href="about.html" style="color:var(--muted);text-decoration:underline;margin-left:10px">運営者情報・お問い合わせ</a><span style="color:var(--muted);margin-left:10px">バージョン 2026.12.17 12:00</span></p>
+    <p style="margin:10px 2px 0;font-size:11.5px"><a href="privacy.html" style="color:var(--muted);text-decoration:underline">プライバシーポリシー</a><a href="about.html" style="color:var(--muted);text-decoration:underline;margin-left:10px">運営者情報・お問い合わせ</a><span style="color:var(--muted);margin-left:10px">バージョン 2026.12.17 21:17</span></p>
   </div>
+
+  <div id="shareBar" aria-label="ホーム画面に追加とシェア">
+    <div class="share-row">
+      <button type="button" class="share-btn share-btn-home" id="homeAddBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5"/><path d="M6.5 9.5V20h11V9.5"/><path d="M12 12v5M9.5 14.5h5"/></svg><span>ホーム画面に追加</span></button>
+      <a class="share-btn share-btn-x" href="https://twitter.com/intent/tweet?text=%E3%83%90%E3%82%B9%E3%82%AF%E3%83%AB%EF%BC%81%EF%BD%9C%E3%83%90%E3%82%B9%E3%81%AE%E6%99%82%E5%88%BB%E8%A1%A8%E3%83%BB%E3%83%AA%E3%82%A2%E3%83%AB%E3%82%BF%E3%82%A4%E3%83%A0%E7%99%BA%E8%BB%8A%E6%99%82%E5%88%BB&amp;url=https%3A%2F%2Fkumak1030.github.io%2Fbus-annai%2F" target="_blank" rel="noopener" aria-label="Xでシェア（新しいタブで開きます）"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3l-4.9-6.4L6.4 22H3.2l7.3-8.3L2.8 2h6.4l4.4 5.9L18.9 2Zm-1.1 18h1.7L8.1 3.9H6.3L17.8 20Z"/></svg><span>Xでシェア</span></a>
+      <a class="share-btn share-btn-line" href="https://social-plugins.line.me/lineit/share?url=https%3A%2F%2Fkumak1030.github.io%2Fbus-annai%2F" target="_blank" rel="noopener" aria-label="LINEでシェア（新しいタブで開きます）"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3C6.5 3 2 6.6 2 11c0 3.9 3.4 7.2 8.1 7.9.3.1.8.2.9.5.1.3.1.7 0 1l-.1.9c0 .3-.2 1 .9.6 1.1-.5 6-3.6 8.2-6.1 1.5-1.7 2-3.4 2-4.8 0-4.4-4.5-8-10-8Z"/></svg><span>LINEでシェア</span></a>
+    </div>
+    <p class="home-add-hint" id="homeAddHint" hidden></p>
+  </div>
+  <script id="homeAddWire">
+  /* Home-screen add (user request 2026-12-17, all editions):
+     Android/Chrome get the install prompt; iOS Safari and other
+     browsers get short in-page steps. One delegated handler for
+     every copy of the button (first screen + under each
+     timetable), wired immediately so an early tap still works. */
+  (function(){
+    var deferred = null;
+    function markInstalled(){
+      document.querySelectorAll(".share-btn-home").forEach(function(b){
+        b.disabled = true;
+        var s = b.querySelector("span");
+        if(s) s.textContent = "ホーム画面に追加済み";
+      });
+      document.querySelectorAll(".home-add-hint").forEach(function(x){
+        x.hidden = true;
+      });
+    }
+    window.addEventListener("beforeinstallprompt", function(e){
+      e.preventDefault();
+      deferred = e;
+    });
+    window.addEventListener("appinstalled", function(){
+      deferred = null;
+      markInstalled();
+    });
+    var standalone = (window.matchMedia &&
+      window.matchMedia("(display-mode: standalone)").matches) ||
+      window.navigator.standalone === true;
+    if(standalone){
+      if(document.readyState === "loading")
+        document.addEventListener("DOMContentLoaded", markInstalled);
+      else markInstalled();
+    }
+    document.addEventListener("click", function(e){
+      var btn = e.target && e.target.closest
+        ? e.target.closest(".share-btn-home") : null;
+      if(!btn || btn.disabled) return;
+      if(deferred){
+        var p = deferred;
+        deferred = null;
+        /* BeforeInstallPromptEvent install dialog (not window dialog) */
+        p["prompt"]();
+        if(p.userChoice) p.userChoice.then(function(){}, function(){});
+        return;
+      }
+      var block = btn.closest("#shareBar, .tt-share");
+      var hint = block ? block.querySelector(".home-add-hint") : null;
+      if(!hint) return;
+      var ua = window.navigator.userAgent || "";
+      var ios = /iPhone|iPad|iPod/.test(ua) ||
+        (window.navigator.platform === "MacIntel" &&
+         window.navigator.maxTouchPoints > 1);
+      hint.textContent = ios
+        ? "Safariの共有ボタンから「ホーム画面に追加」を選んでください。"
+        : "ブラウザのメニューから「ホーム画面に追加」を選んでください。";
+      hint.hidden = !hint.hidden;
+    });
+  })();
+  </script>
 
   <div id="settingsBar" aria-label="設定">
     <div class="settings-head">
@@ -4110,7 +4214,7 @@
       var mt = document.getElementById("modeTrainBtn");
       if(mt) mt.textContent = s.kids ? "でんしゃの じかん" : "電車時刻表";
       var at = document.querySelector(".ai-title");
-      if(at) at.textContent = s.kids ? "のるばすていを いれてね" : "バス停時刻表検索";
+      if(at) at.textContent = s.kids ? "のるばすていを いれよう" : "バス停時刻表検索";
       var st = document.querySelector(".settings-title");
       if(st) st.textContent = s.kids ? "せってい" : "設定";
       var tn = document.getElementById("themeModeNote");
@@ -19798,6 +19902,21 @@ var TOEI88_SEQ = {
     if(d.op === "city") return '<span class="tt-op city">市バス</span>';
     return "";
   }
+  /* Home-add + X/LINE share row under every timetable card (user
+     request 2026-12-17). Cloned from the first-screen #shareBar
+     so each edition shares its own public URL; the cloned home
+     button carries no id (the delegated handler wires them all). */
+  function ttShareHtml(){
+    var bar = document.getElementById("shareBar");
+    if(!bar) return "";
+    var row = bar.querySelector(".share-row");
+    if(!row) return "";
+    var clone = row.cloneNode(true);
+    var home = clone.querySelector(".share-btn-home");
+    if(home) home.removeAttribute("id");
+    return '<div class="tt-share" aria-label="ホーム画面に追加とシェア">' +
+      clone.outerHTML + '<p class="home-add-hint" hidden></p></div>';
+  }
   function ttGroupCardHtml(g, dia, now, isToday, noteText, opts){
     opts = opts || {};
     var byH = {}, nextI = -1;
@@ -19872,6 +19991,7 @@ var TOEI88_SEQ = {
       html += '</span></div>';
     });
     if(cardOpen && expandedTtDep) html += '<div class="tt-stops">' + stopsPanelHtml(expandedTtDep) + '</div>';
+    html += ttShareHtml();
     html += '</div>';
     return html;
   }
@@ -23091,7 +23211,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     var mt = document.getElementById("modeTrainBtn");
     if(mt) mt.textContent = settings.kids ? "でんしゃの じかん" : "電車時刻表";
     var at = document.querySelector(".ai-title");
-    if(at) at.textContent = settings.kids ? "のるばすていを いれてね" : "バス停時刻表検索";
+    if(at) at.textContent = settings.kids ? "のるばすていを いれよう" : "バス停時刻表検索";
     var st = document.querySelector(".settings-title");
     if(st) st.textContent = settings.kids ? "せってい" : "設定";
     var tn = document.getElementById("themeModeNote");
@@ -23816,6 +23936,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     var html = '<div class="fav-head"><span class="fav-title">★ お気に入り</span>' +
       '</div>';
     if(!list.length){
+      html += '<p class="fav-empty">バス停を☆ お気に入りで登録すると、ここに表示されます。</p>';
     } else {
       html += '<div class="fav-list">' + list.map(function(f, i){
         return '<span class="fav-item"><button type="button" class="fav-chip" data-fav-open="' + i + '" aria-label="' + esc(f.label) + 'の時刻表を開く">★ ' + esc(f.label) + '</button>' +
