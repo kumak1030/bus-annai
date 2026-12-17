@@ -1693,10 +1693,14 @@
      changed from 対応エリア areas to 対応会社 operators 2026-12-12). */
   #areasBar{display:none;margin-top:10px;border:1px solid var(--line2);background:var(--panel);border-radius:12px;padding:9px 11px 8px}
   html.stop-unselected #areasBar{display:block}
-  /* 対応会社 chips: two rows, scroll sideways (user request 2026-12-15).
+  /* 対応会社 chips: two rows, scroll sideways (user request 2026-12-15;
+     restored 2026-12-18 after it had regressed to a wrapping layout).
      The label stays pinned at the left while the chips scroll under it. */
-  #areasBar .ai-areas{margin-top:2px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
-  #areasBar .ai-areas-label{padding-right:2px}
+  #areasBar .ai-areas{margin-top:2px;display:grid;grid-template-rows:repeat(2,auto);grid-auto-flow:column;grid-auto-columns:max-content;justify-items:start;align-items:center;gap:6px;overflow-x:auto;overflow-y:hidden;padding-bottom:2px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+  #areasBar .ai-areas-label{grid-row:1/span 2;position:sticky;left:0;z-index:2;background:var(--panel);padding-right:8px;margin-right:0;align-self:center}
+  #areasBar .area-chip{white-space:nowrap;overflow-wrap:normal;max-width:none}
+  html[data-kids="on"] #appView #areasBar .ai-areas-label{background:#fff5f5}
+  html[data-kids="on"][data-theme="dark"] #appView #areasBar .ai-areas-label{background:#101d2e}
   /* ===== Bus transfer guide （乗換案内） ===== */
   .tf-bar{margin-top:10px;border:1px solid #14532d;background:#0a120c;border-radius:12px;padding:8px 11px 9px}
   .tf-title{font-size:13.5px;font-weight:900;letter-spacing:.03em;line-height:1.25}
@@ -4158,14 +4162,14 @@
       <span class="area-chip has-rt" style="--ac:#a3e635">都営バス<span class="chip-rt">リアルタイム対応</span></span>
       <span class="area-chip has-rt" style="--ac:#e879f9">京王バス<span class="chip-rt">リアルタイム対応</span></span>
       <span class="area-chip has-rt" style="--ac:#3ddc84">西武バス<span class="chip-rt">リアルタイム対応</span></span>
+      <span class="area-chip has-rt" style="--ac:#fbbf24">横浜市営バス<span class="chip-rt">リアルタイム対応</span></span>
+      <span class="area-chip has-rt" style="--ac:#2dd4bf">国際興業バス<span class="chip-rt">リアルタイム対応</span></span>
       <span class="area-chip" style="--ac:#60a5fa">京急バス</span>
       <span class="area-chip" style="--ac:#38bdf8">相鉄バス</span>
-      <span class="area-chip has-rt" style="--ac:#fbbf24">横浜市営バス<span class="chip-rt">リアルタイム対応</span></span>
       <span class="area-chip" style="--ac:#e8e8e0">羽田･成田空港バス</span>
       <span class="area-chip" style="--ac:#fb7185">あじさい号</span>
       <span class="area-chip" style="--ac:#fde68a">山ゆり号</span>
       <span class="area-chip" style="--ac:#fb923c">神奈川中央交通</span>
-      <span class="area-chip has-rt" style="--ac:#2dd4bf">国際興業バス<span class="chip-rt">リアルタイム対応</span></span>
       <span class="area-chip" style="--ac:#f97316">江ノ電バス</span>
       <span class="area-chip" style="--ac:#7dd3fc">臨港バス</span>
       <span class="area-chip" style="--ac:#00a0e9">東京BRT</span>
@@ -4179,7 +4183,7 @@
     </div>
     <p class="ai-areas-note">対応会社でも非対応の停留所･系統があります</p>
     <p style="margin:12px 2px 0;font-size:12px;line-height:1.7;color:var(--muted)">© 2026 バスクル！ All rights reserved.<br>本サイトの文章・画像・ロゴ・デザイン・プログラム等の無断転載・再配布・商用利用を禁止します。</p>
-    <p style="margin:8px 2px 0;font-size:11.5px;line-height:1.7"><a href="privacy.html" style="color:var(--muted);text-decoration:underline">プライバシーポリシー</a><a href="about.html" style="color:var(--muted);text-decoration:underline;margin-left:10px">運営者情報・お問い合わせ</a><a href="about.html#terms" style="color:var(--muted);text-decoration:underline;margin-left:10px">著作権・利用条件</a><span style="color:var(--muted);margin-left:10px">バージョン 2026.12.18 00:24</span></p>
+    <p style="margin:8px 2px 0;font-size:11.5px;line-height:1.7"><a href="privacy.html" style="color:var(--muted);text-decoration:underline">プライバシーポリシー</a><a href="about.html" style="color:var(--muted);text-decoration:underline;margin-left:10px">運営者情報・お問い合わせ</a><a href="about.html#terms" style="color:var(--muted);text-decoration:underline;margin-left:10px">著作権・利用条件</a><span style="color:var(--muted);margin-left:10px">バージョン 2026.12.18 00:36</span></p>
   </div>
 
   <div id="shareBar" aria-label="ホーム画面に追加とシェア">
@@ -34151,7 +34155,13 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
           var rtChipNames = ["小田急バス", "川崎市バス", "東急バス", "都営バス", "京王バス", "西武バス", "横浜市営バス", "国際興業バス"];
           chipsEl.innerHTML = '<span class="ai-areas-label">対応会社</span>' + opNames.map(function(nm, i){
             return { nm: nm === "南観光交通" ? "iバス" : nm === "空港バス" ? "羽田･成田空港バス" : nm, i: i, drop: nm === "コミュニティバス", rt: rtChipNames.indexOf(nm) >= 0 };
-          }).filter(function(c){ return !c.drop; }).map(function(c){
+          }).filter(function(c){ return !c.drop; })
+          /* Realtime-supported companies first (user request
+             2026-12-18); stable sort keeps the usual order
+             within each group. Chips only — the transfer-guide
+             checkboxes keep the operator order above. */
+          .sort(function(a, b){ return (b.rt ? 1 : 0) - (a.rt ? 1 : 0); })
+          .map(function(c){
             return '<span class="area-chip' + (c.rt ? ' has-rt' : '') + '" style="--ac:' + chipPalette[c.i % chipPalette.length] + '">' + esc(c.nm) +
               (c.rt ? '<span class="chip-rt">リアルタイム対応</span>' : '') + '</span>';
           }).join("");
