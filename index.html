@@ -562,7 +562,7 @@
      The monitor is position:fixed and only ever shown while a
      ride is active, so exempting it changes nothing on the
      unselected start screen itself. */
-  html.stop-unselected #appView > *:not(#appLogo):not(#stopBar):not(#tfBar):not(#areasBar):not(#routeMapBar):not(#vehBar):not(#routeMapView):not(#poleMapBar):not(#poleMapView):not(#gmapBar):not(#gmapView):not(#allMapBar):not(#allMapView):not(#backBar):not(#rideMonitor):not(#settingsBar){display:none !important}
+  html.stop-unselected #appView > *:not(#appLogo):not(#stopBar):not(#tfBar):not(#areasBar):not(#routeMapBar):not(#vehBar):not(#rideDetectBar):not(#routeMapView):not(#poleMapBar):not(#poleMapView):not(#gmapBar):not(#gmapView):not(#allMapBar):not(#allMapView):not(#backBar):not(#rideMonitor):not(#settingsBar){display:none !important}
   /* The stop selector, the text search and the transfer guide live
      ONLY on the first (pick-a-stop) screen — same treatment as the
      coverage areas (user request 2026-12-07). Once a departure board
@@ -573,6 +573,7 @@
   html:not(.stop-unselected) #tfBar,
   html:not(.stop-unselected) #routeMapBar,
   html:not(.stop-unselected) #vehBar,
+  html:not(.stop-unselected) #rideDetectBar,
   html:not(.stop-unselected) #poleMapBar,
   html:not(.stop-unselected) #allMapBar,
   html:not(.stop-unselected) #settingsBar,
@@ -1947,6 +1948,36 @@
   .veh-btn{appearance:none;border:1px solid #1d4e66;background:#0d2a3d;color:#bfe3f7;border-radius:9px;padding:8px 12px;font-size:13px;font-weight:900;cursor:pointer;font-family:inherit;min-height:40px}
   .veh-btn:active{transform:scale(.97)}
   html[data-theme="light"] .veh-btn{background:#e3f0fa;color:#14506e;border-color:#a9cdea}
+  /* Ride detection （今乗ってるバスを割り出す, user request
+     2026-12-17): a compact one-row bar directly above the transfer
+     guide on the pick-a-stop screen. It only grows when candidate
+     buses are listed under it. */
+  .rdet-bar{margin-top:10px;border:1px solid #14532d;background:#0a120c;border-radius:12px;padding:7px 10px}
+  .rdet-row{display:flex;gap:8px;align-items:center}
+  .rdet-ico{flex:none;width:26px;height:26px;border-radius:8px;background:#2fbf71;color:#062b18;display:flex;align-items:center;justify-content:center}
+  .rdet-ico svg{width:16px;height:16px;display:block}
+  .rdet-main{flex:1 1 auto;min-width:0}
+  .rdet-title{font-size:13.5px;font-weight:900;letter-spacing:.03em;line-height:1.25;overflow-wrap:anywhere}
+  .rdet-sub{font-size:11.5px;font-weight:700;color:var(--muted);line-height:1.35;margin-top:1px;overflow-wrap:break-word}
+  .rdet-btn{flex:none;appearance:none;border:1px solid #1e7a46;background:#123d24;color:#b9f4d2;border-radius:9px;padding:8px 14px;font-size:13.5px;font-weight:900;cursor:pointer;font-family:inherit;min-height:40px;line-height:1.2}
+  .rdet-btn:active{transform:scale(.97)}
+  .rdet-btn.on{border-color:#7a2020;background:#2b0d0d;color:#ffc9c9}
+  .rdet-results{display:flex;flex-direction:column;gap:6px}
+  .rdet-results:not(:empty){margin-top:8px}
+  .rdet-cand{appearance:none;display:flex;align-items:center;gap:8px;text-align:left;border:1px solid var(--line2);background:var(--panel2);color:var(--text);border-radius:10px;padding:7px 10px;cursor:pointer;min-height:44px;font-family:inherit;width:100%}
+  .rdet-cand:active{transform:scale(.99)}
+  .rdet-cand .route-badge{flex:none;max-width:40%;overflow-wrap:anywhere;text-align:center}
+  .rdet-cand-main{flex:1 1 auto;min-width:0}
+  .rdet-cand-title{display:block;font-size:14px;font-weight:900;line-height:1.3;overflow-wrap:break-word}
+  .rdet-cand-sub{display:block;font-size:11.5px;font-weight:700;color:var(--muted);line-height:1.4;margin-top:1px;overflow-wrap:break-word}
+  .rdet-cand-arrow{flex:none;color:#2fbf71;font-weight:900;font-size:16px}
+  html[data-theme="light"] .rdet-bar{background:#eefaf1;border-color:#9fd3ae}
+  html[data-theme="light"] .rdet-btn{background:#d9f2e2;color:#14532d;border-color:#7fc79a}
+  html[data-theme="light"] .rdet-btn.on{background:#fdecec;color:#7a2020;border-color:#e5a3a3}
+  html[data-kids="on"] #appView .rdet-bar{border:2px solid #38d9a9;border-radius:16px;background:#e6fcf5}
+  html[data-kids="on"][data-theme="dark"] #appView .rdet-bar{background:#0a2e22}
+  html[data-kids="on"] #appView .rdet-title::before{content:"🧭 "}
+  html[data-kids="on"] #appView .rdet-btn{border:2px solid #0ca678;border-radius:999px;background:#c3fae8;color:#087f5b}
   #routeMapView{display:none}
   html.rmap-on #routeMapView{display:block}
   html.rmap-on #stopBar,
@@ -1955,6 +1986,7 @@
   html.rmap-on #areasBar,
   html.rmap-on #routeMapBar,
   html.rmap-on #vehBar,
+  html.rmap-on #rideDetectBar,
   html.rmap-on #poleMapBar,
   html.rmap-on #gmapBar,
   html.rmap-on #allMapBar{display:none !important}
@@ -1979,6 +2011,7 @@
   html.pmap-on #areasBar,
   html.pmap-on #routeMapBar,
   html.pmap-on #vehBar,
+  html.pmap-on #rideDetectBar,
   html.pmap-on #poleMapBar,
   html.pmap-on #gmapBar,
   html.pmap-on #allMapBar{display:none !important}
@@ -2065,6 +2098,7 @@
   html.gmap-on #areasBar,
   html.gmap-on #routeMapBar,
   html.gmap-on #vehBar,
+  html.gmap-on #rideDetectBar,
   html.gmap-on #poleMapBar,
   html.gmap-on #gmapBar,
   html.gmap-on #allMapBar{display:none !important}
@@ -2119,6 +2153,7 @@
   html.amap-on #areasBar,
   html.amap-on #routeMapBar,
   html.amap-on #vehBar,
+  html.amap-on #rideDetectBar,
   html.amap-on #poleMapBar,
   html.amap-on #gmapBar,
   html.amap-on #allMapBar{display:none !important}
@@ -3815,6 +3850,18 @@
   </div>
 
 
+  <div class="rdet-bar" id="rideDetectBar" aria-label="乗ってるバスを自動で見つける">
+    <div class="rdet-row">
+      <span class="rdet-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8 19 21l-7-4.2L5 21Z"/></svg></span>
+      <div class="rdet-main">
+        <div class="rdet-title">乗ってるバスを自動で見つける</div>
+        <div class="rdet-sub" id="rideDetectStatus" aria-live="polite">現在地と進む方向からモニターを表示します</div>
+      </div>
+      <button class="rdet-btn" id="rideDetectBtn" type="button">見つける</button>
+    </div>
+    <div class="rdet-results" id="rideDetectResults"></div>
+  </div>
+
   <div class="tf-bar" id="tfBar" aria-label="バス専用乗換案内">
     <div class="tf-head">
       <div class="tf-title">バス専用乗換案内</div>
@@ -3973,7 +4020,7 @@
       <span class="area-chip" style="--ac:#f472b6">iバス</span>
     </div>
     <p class="ai-areas-note">対応会社でも非対応の停留所･系統があります</p>
-    <p style="margin:10px 2px 0;font-size:11.5px"><a href="privacy.html" style="color:var(--muted);text-decoration:underline">プライバシーポリシー</a><a href="about.html" style="color:var(--muted);text-decoration:underline;margin-left:10px">運営者情報・お問い合わせ</a><span style="color:var(--muted);margin-left:10px">バージョン 2026.12.17 02:42</span></p>
+    <p style="margin:10px 2px 0;font-size:11.5px"><a href="privacy.html" style="color:var(--muted);text-decoration:underline">プライバシーポリシー</a><a href="about.html" style="color:var(--muted);text-decoration:underline;margin-left:10px">運営者情報・お問い合わせ</a><span style="color:var(--muted);margin-left:10px">バージョン 2026.12.17 12:00</span></p>
   </div>
 
   <div id="settingsBar" aria-label="設定">
@@ -38881,6 +38928,526 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     renderRideMonitor(true);
   }
   function rmapFmtMins(m){ return Math.floor(m / 60) + ":" + ("0" + (m % 60)).slice(-2); }
+
+  /* ===== Ride detection (user request 2026-12-17:
+     「現在地と進んでる方向から今乗ってるバスを割り出してモニターに
+     出す機能ほしい」) =====
+     One tap on the compact bar above the transfer guide starts a
+     short GPS track (watchPosition, in-memory only, stopped as
+     soon as the bus is identified, cancelled, or 90 s pass).
+     Candidate trips are the timetable services en route right now
+     (rmapEnrouteFor, with a delay allowance) on the route patterns
+     whose stop polyline passes near the rider; each is scored by
+     distance from its route line, agreement between the rider's
+     direction of travel and the segment direction at the
+     projected position, the delay the projected position implies
+     against the timetable, and whether the track actually
+     progresses along the stop sequence. A clear winner opens the
+     SAME in-vehicle monitor as 「このバスに乗ってる」 at once,
+     seeded with the latest fix so 「つぎは」 is right from the
+     first paint; an ambiguous field (frequent headways, a bus
+     still standing at the terminus) is listed ranked for one tap
+     instead of guessing. Nothing is stored. */
+  var rdet = null;            /* active tracking state, or null */
+  var rdetLastScored = [];    /* candidates currently listed (tap targets) */
+  var rdetCoordCache = {};    /* route|op|seq -> resolved stop coords */
+  var rdetGrid = null;        /* spatial index over pattern rows */
+  function rdetEl(id){ return document.getElementById(id); }
+  function rdetSetStatus(t){
+    var el = rdetEl("rideDetectStatus");
+    if(el && el.textContent !== t) el.textContent = t;
+  }
+  function rdetDistM(lat1, lng1, lat2, lng2){
+    var kx = 111320 * Math.cos(lat1 * Math.PI / 180), ky = 110540;
+    var dx = (lng2 - lng1) * kx, dy = (lat2 - lat1) * ky;
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+  function rdetBearing(lat1, lng1, lat2, lng2){
+    var dx = (lng2 - lng1) * Math.cos(lat1 * Math.PI / 180), dy = lat2 - lat1;
+    return (Math.atan2(dx, dy) * 180 / Math.PI + 360) % 360;
+  }
+  function rdetAngDiff(a, b){
+    var d = Math.abs(a - b) % 360;
+    return d > 180 ? 360 - d : d;
+  }
+  /* Project a fix onto a stop polyline (bridging stops whose
+     coordinates are unknown, like gpsProject): fractional stop
+     index, distance in metres, and the direction of travel of
+     the segment it lands on. */
+  function rdetProject(coords, lat, lng){
+    var pts = [];
+    for(var i = 0; i < coords.length; i++)
+      if(coords[i]) pts.push({ i: i, lat: coords[i][0], lng: coords[i][1] });
+    if(pts.length < 2) return null;
+    var kx = 111320 * Math.cos(lat * Math.PI / 180), ky = 110540;
+    var px = lng * kx, py = lat * ky, best = null;
+    for(var s = 0; s + 1 < pts.length; s++){
+      var a = pts[s], b = pts[s + 1];
+      var ax = a.lng * kx, ay = a.lat * ky, bx = b.lng * kx, by = b.lat * ky;
+      var dx = bx - ax, dy = by - ay, len2 = dx * dx + dy * dy;
+      var t = len2 > 0 ? ((px - ax) * dx + (py - ay) * dy) / len2 : 0;
+      t = Math.max(0, Math.min(1, t));
+      var ddx = px - (ax + dx * t), ddy = py - (ay + dy * t);
+      var dist = Math.sqrt(ddx * ddx + ddy * ddy);
+      if(!best || dist < best.distM){
+        best = { frac: a.i + (b.i - a.i) * t, distM: dist,
+          bearing: rdetBearing(a.lat, a.lng, b.lat, b.lng),
+          segA: a.i, segB: b.i };
+      }
+    }
+    return best;
+  }
+  function rdetOpCode(opKey){
+    if(!opKey || opKey === "default") return null;
+    if(opKey === "jrbus") return "jrbusk";
+    if(opKey === "sotetsu") return "sotetsu_b";
+    return opKey;
+  }
+  /* Stop coordinates for one sequence, resolved exactly as the
+     ride monitor resolves them (rmMapDataFor) and cached per
+     sequence for the session. Detection only runs with no ride
+     active, so rmMapDataFor's ride cache is never touched. */
+  function rdetCoordsFor(route, seq, op, cls){
+    var key = route + "|" + (op || "") + "|" + seq.names.join("\u0002");
+    if(rdetCoordCache[key]) return rdetCoordCache[key];
+    var coords = null;
+    try {
+      var data = rmMapDataFor({ route: route, cls: cls || "", op: op || null }, seq);
+      coords = data && data.coords;
+    } catch(e){}
+    if(!coords) coords = seq.names.map(function(){ return null; });
+    rdetCoordCache[key] = coords;
+    return coords;
+  }
+  /* Spatial index over every pattern row (catalogue + Odakyu +
+     Toei): segments are sampled every ~250 m into ~550 m cells,
+     so the routes passing near the rider are found without
+     scanning all ~2000 patterns per fix. Rebuilt if the pattern
+     pools grow (GTFS rows appended after a first detection). */
+  function rdetBuildGrid(){
+    var rows = [];
+    [window.CATALOG_GTFS_ROUTES, window.ODAKYU_GTFS_ROUTES,
+     window.TOEI_GTFS_ROUTES].forEach(function(pool){
+      if(pool) rows = rows.concat(pool);
+    });
+    if(rdetGrid && rdetGrid.rows.length === rows.length) return rdetGrid;
+    var grid = {};
+    function cellKey(lat, lng){
+      return Math.floor(lat / 0.005) + ":" + Math.floor(lng / 0.006);
+    }
+    rows.forEach(function(row, ri){
+      var stops = row[5] || [], seen = {};
+      function add(lat, lng){
+        var k = cellKey(lat, lng);
+        if(seen[k]) return;
+        seen[k] = true;
+        (grid[k] = grid[k] || []).push(ri);
+      }
+      for(var i = 0; i < stops.length; i++){
+        add(stops[i][1], stops[i][2]);
+        if(i + 1 < stops.length){
+          var a = stops[i], b = stops[i + 1];
+          var steps = Math.min(40,
+            Math.floor(rdetDistM(a[1], a[2], b[1], b[2]) / 250));
+          for(var s = 1; s <= steps; s++){
+            var t = s / (steps + 1);
+            add(a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t);
+          }
+        }
+      }
+    });
+    rdetGrid = { rows: rows, grid: grid };
+    return rdetGrid;
+  }
+  function rdetNearRoutes(lat, lng){
+    var g = rdetBuildGrid();
+    var ci = Math.floor(lat / 0.005), cj = Math.floor(lng / 0.006);
+    var rowSeen = {}, routes = {};
+    for(var di = -1; di <= 1; di++) for(var dj = -1; dj <= 1; dj++){
+      var cell = g.grid[(ci + di) + ":" + (cj + dj)] || [];
+      cell.forEach(function(ri){
+        if(rowSeen[ri]) return;
+        rowSeen[ri] = true;
+        var row = g.rows[ri];
+        if(!row[1]) return;
+        var coords = (row[5] || []).map(function(s){ return [s[1], s[2]]; });
+        var pr = rdetProject(coords, lat, lng);
+        if(pr && pr.distM <= 450) routes[row[1]] = true;
+      });
+    }
+    return routes;
+  }
+  /* Summarise the track so far: displacement, direction of
+     travel (from the fix at least 60 m back, else the device's
+     own heading at speed), and speed. */
+  function rdetTrack(){
+    var fixes = rdet.fixes;
+    if(!fixes.length) return null;
+    var last = fixes[fixes.length - 1], first = fixes[0];
+    var heading = null, headingMoved = 0, i, d;
+    for(i = fixes.length - 2; i >= 0; i--){
+      d = rdetDistM(fixes[i].lat, fixes[i].lng, last.lat, last.lng);
+      if(d >= 60){
+        heading = rdetBearing(fixes[i].lat, fixes[i].lng, last.lat, last.lng);
+        headingMoved = d;
+        break;
+      }
+    }
+    if(heading == null && last.heading != null &&
+       last.speed != null && last.speed >= 3){
+      heading = last.heading;
+      headingMoved = 60;
+    }
+    var speedKmh = null;
+    if(last.speed != null && isFinite(last.speed) && last.speed >= 0){
+      speedKmh = last.speed * 3.6;
+    } else {
+      for(i = fixes.length - 2; i >= 0; i--){
+        var dt = (last.ts - fixes[i].ts) / 1000;
+        if(dt >= 4){
+          speedKmh = rdetDistM(fixes[i].lat, fixes[i].lng,
+            last.lat, last.lng) / dt * 3.6;
+          break;
+        }
+      }
+    }
+    return { last: last, first: first,
+      moved: rdetDistM(first.lat, first.lng, last.lat, last.lng),
+      heading: heading, headingMoved: headingMoved,
+      speedKmh: speedKmh, elapsedS: (last.ts - first.ts) / 1000 };
+  }
+  /* Candidate trips: en-route timetable services (departing
+     within 8 min, or up to 35 min past their scheduled terminus
+     for a delayed bus) on every direction whose route line
+     passes near the rider and does not run against the
+     direction of travel. */
+  function rdetCollect(track){
+    var lat = track.last.lat, lng = track.last.lng;
+    var near = rdetNearRoutes(lat, lng);
+    var cat = rmapBuildCatalog();
+    var out = [], seen = {};
+    cat.routes.forEach(function(R){
+      if(R.kan7) return;
+      var hit = near[R.route] ||
+        (R.altRoutes || []).some(function(a){ return near[a]; });
+      if(!hit) return;
+      R.dirs.forEach(function(dr){
+        if(!dr.seq || !dr.seq.offs) return;
+        var op = rdetOpCode(R.opKey);
+        var coords = rdetCoordsFor(R.route, dr.seq, op, dr.cls || R.cls);
+        var pr = rdetProject(coords, lat, lng);
+        if(!pr || pr.distM > 450) return;
+        if(track.heading != null && track.headingMoved >= 80 &&
+           rdetAngDiff(track.heading, pr.bearing) > 95) return;
+        var buses = [];
+        try { buses = rmapEnrouteFor(R, dr, { before: 8, after: 35 }); }
+        catch(e){}
+        buses.forEach(function(b){
+          var key = R.key + "|" + b.origin + "|" + b.dest + "|" +
+            b.seq.names.join("\u0002");
+          if(seen[key]) return;
+          seen[key] = true;
+          out.push({ R: R, dr: dr, b: b, route: R.route, dest: b.dest,
+            origin: b.origin, seq: b.seq, op: b.op || op,
+            cls: dr.cls || R.cls, tripId: b.tripId || null });
+        });
+      });
+    });
+    return out;
+  }
+  function rdetOffAtFrac(seq, frac){
+    var offs = seq.offs, known = [];
+    for(var i = 0; i < offs.length; i++) if(offs[i] != null) known.push(i);
+    if(known.length < 2) return null;
+    if(frac <= known[0]) return offs[known[0]];
+    var lastK = known[known.length - 1];
+    if(frac >= lastK) return offs[lastK];
+    for(var k = 0; k + 1 < known.length; k++){
+      var a = known[k], b = known[k + 1];
+      if(frac >= a && frac <= b)
+        return offs[a] + (offs[b] - offs[a]) * (frac - a) / (b - a);
+    }
+    return null;
+  }
+  /* Score one candidate against the track (lower is better), or
+     null when it cannot be this bus: too far from its route
+     line, running against the direction of travel, or at a
+     position its timetable cannot explain (well before departure
+     yet mid-route, or implausibly late). The delay term is the
+     timetable agreement: a bus a few minutes late is ordinary,
+     one running early or very late is not. */
+  function rdetScore(cand, track, nowMin){
+    var coords = rdetCoordsFor(cand.route, cand.seq, cand.op, cand.cls);
+    var pr = rdetProject(coords, track.last.lat, track.last.lng);
+    if(!pr) return null;
+    if(pr.distM > Math.max(420, (track.last.acc || 30) * 3)) return null;
+    var off = rdetOffAtFrac(cand.seq, pr.frac);
+    if(off == null) return null;
+    var delay = nowMin - (cand.origin + off);
+    if(delay < -10 || delay > 40) return null;
+    if(delay < -3 && pr.frac > 1.5) return null;
+    var headDiff = track.heading != null
+      ? rdetAngDiff(track.heading, pr.bearing) : null;
+    if(headDiff != null && track.headingMoved >= 80 && headDiff > 100)
+      return null;
+    var score = pr.distM / 45;
+    if(headDiff != null) score += Math.pow(headDiff / 32, 2) * 1.4;
+    if(delay < -2) score += 0.875 + (-2 - delay) * 1.1;
+    else if(delay > 7) score += 1.375 + (delay - 7) * 0.55;
+    else score += Math.abs(delay - 1.5) * 0.25;
+    if(track.moved >= 100){
+      var pr0 = rdetProject(coords, track.first.lat, track.first.lng);
+      if(pr0){
+        var dFrac = pr.frac - pr0.frac;
+        if(dFrac < -0.25) return null;
+        if(dFrac < 0.03) score += 2.5;
+      }
+    }
+    var lastIdx = cand.seq.names.length - 1;
+    if(pr.frac >= lastIdx - 0.3 && delay > 12) score += 3;
+    /* Standing at a terminus, buses that have just ARRIVED there
+       share the spot with the departures the rider is boarding;
+       rank the arrivals below the departures while stationary.
+       A moving rider near the terminus is unaffected. */
+    else if(pr.frac >= lastIdx - 0.3 && track.moved < 100 &&
+            (track.speedKmh == null || track.speedKmh < 8)) score += 3;
+    return { cand: cand, score: score, distM: pr.distM, frac: pr.frac,
+      headDiff: headDiff, delay: delay };
+  }
+  function rdetDelayLabel(s){
+    if(s.delay < -0.5)
+      return s.frac < 1
+        ? "発車まで約" + Math.max(1, Math.round(-s.delay)) + "分"
+        : "定刻より早め";
+    if(s.delay <= 1.5) return "定刻どおり";
+    return "約" + Math.round(s.delay) + "分遅れ";
+  }
+  function rdetRender(track, scored){
+    var moving = track.moved >= 100 ||
+      (track.speedKmh != null && track.speedKmh >= 12 &&
+       track.heading != null);
+    var status;
+    if(!scored.length){
+      status = track.elapsedS < 12
+        ? "進む方向を確認しています…"
+        : "近くを走る候補が見つかりません。バスが動いているときに試してください";
+    } else if(moving){
+      status = "候補が複数あります。乗っているバスをタップしてください";
+    } else {
+      status = "止まっている間は候補から選べます。動き出すと自動で見つけます";
+    }
+    var top = scored.slice(0, 5);
+    var sig = status + "|" + top.map(function(s){
+      return s.cand.route + "|" + s.cand.origin + "|" + s.cand.dest +
+        "|" + Math.round(s.delay) + "|" + Math.floor(s.frac);
+    }).join(";");
+    if(rdet && rdet.renderSig === sig) return;
+    if(rdet) rdet.renderSig = sig;
+    rdetSetStatus(status);
+    rdetLastScored = top;
+    var res = rdetEl("rideDetectResults");
+    if(!res) return;
+    res.innerHTML = top.map(function(s, i){
+      var names = s.cand.seq.names, lastIdx = names.length - 1;
+      var nextIdx = Math.min(lastIdx, Math.floor(s.frac) + 1);
+      var where = s.frac >= lastIdx - 0.2
+        ? names[lastIdx] + "（終点）付近"
+        : "次は " + names[nextIdx];
+      var sub = fmtMins(s.cand.origin) + " " + names[0] + "発 ・ " +
+        where + " ・ " + rdetDelayLabel(s) +
+        (s.headDiff != null && s.headDiff <= 35 ? " ・ 進む方向が一致" : "");
+      return '<button type="button" class="rdet-cand" data-rdet-idx="' + i +
+        '"><span class="route-badge ' + esc(s.cand.cls || "") + '">' +
+        esc(s.cand.route) + '</span><span class="rdet-cand-main">' +
+        '<span class="rdet-cand-title">' + esc(s.cand.dest) + 'ゆき</span>' +
+        '<span class="rdet-cand-sub">' + esc(sub) + '</span></span>' +
+        '<span class="rdet-cand-arrow" aria-hidden="true">›</span></button>';
+    }).join("");
+  }
+  function rdetEvaluate(){
+    if(!rdet || !rdet.dataReady || !rdet.fixes.length) return;
+    var track = rdetTrack();
+    if(!track) return;
+    if(!rdet.candidates || Date.now() - rdet.candAt > 45000 ||
+       rdetDistM(rdet.candLat, rdet.candLng,
+         track.last.lat, track.last.lng) > 1200){
+      rdetSetStatus("候補のバスを絞っています…");
+      rdet.candidates = rdetCollect(track);
+      rdet.candAt = Date.now();
+      rdet.candLat = track.last.lat;
+      rdet.candLng = track.last.lng;
+      rdet.renderSig = "";
+    }
+    var d = new Date();
+    var nowMin = d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60;
+    var scored = [];
+    rdet.candidates.forEach(function(c){
+      var s = rdetScore(c, track, nowMin);
+      if(s) scored.push(s);
+    });
+    scored.sort(function(a, b){ return a.score - b.score; });
+    var ded = [];
+    scored.forEach(function(s){
+      var dup = ded.some(function(x){
+        return x.cand.route === s.cand.route &&
+          x.cand.dest === s.cand.dest &&
+          Math.abs(x.cand.origin - s.cand.origin) <= 2;
+      });
+      if(!dup) ded.push(s);
+    });
+    var top = ded[0], second = ded[1];
+    var moving = track.moved >= 100 ||
+      (track.speedKmh != null && track.speedKmh >= 12 &&
+       track.heading != null);
+    /* Auto-open only on a clear winner while actually moving:
+       standing at a terminus, several departures share the spot,
+       and on a frequent headway the neighbouring bus is a real
+       possibility — those stay a one-tap list. */
+    if(top && moving && top.score <= 7 &&
+       (!second || second.score - top.score >= 2.2)){
+      rdetOpen(top);
+      return;
+    }
+    rdetRender(track, ded);
+  }
+  function rdetOpen(scored){
+    var cand = scored.cand;
+    var lastFix = rdet && rdet.fixes.length
+      ? rdet.fixes[rdet.fixes.length - 1] : null;
+    rdetStop(false);
+    rdetLastScored = [];
+    var res = rdetEl("rideDetectResults");
+    if(res) res.innerHTML = "";
+    var det = rmapBusDetail(cand.b, cand.R,
+      cand.b.dpos != null ? cand.b.dpos : cand.b.pos, true);
+    det.route = cand.route;
+    det.dest = cand.dest;
+    det.cls = cand.cls;
+    rmapStartRide(det);
+    if(rideState){
+      rideState.dep.dia = dayType(new Date());
+      if(cand.tripId) rideState.dep.tripId = cand.tripId;
+      if(cand.op) rideState.dep.op = cand.op;
+      rideState.dep._fromDetect = true;
+      /* Seed the monitor's GPS pointer with the detection track's
+         last fix, so 「つぎは」 is the real next stop from the
+         first paint instead of the timetable estimate. */
+      if(lastFix && gpsSupported()){
+        gpsOnPos({ coords: { latitude: lastFix.lat,
+            longitude: lastFix.lng, accuracy: lastFix.acc,
+            speed: lastFix.speed, heading: lastFix.heading },
+          timestamp: lastFix.ts });
+      }
+      renderRideMonitor(true);
+    }
+    rdetSetStatus(cand.route + " " + cand.dest + "ゆきを見つけました");
+  }
+  function rdetStop(resetStatus){
+    if(!rdet) return;
+    if(rdet.watchId != null){
+      try { navigator.geolocation.clearWatch(rdet.watchId); } catch(e){}
+    }
+    if(rdet.timer) clearTimeout(rdet.timer);
+    rdet = null;
+    var btn = rdetEl("rideDetectBtn");
+    if(btn){ btn.textContent = "見つける"; btn.classList.remove("on"); }
+    if(resetStatus){
+      rdetLastScored = [];
+      rdetSetStatus("現在地と進む方向からモニターを表示します");
+      var res = rdetEl("rideDetectResults");
+      if(res) res.innerHTML = "";
+    }
+  }
+  function rdetTimeout(){
+    if(!rdet) return;
+    var had = rdetLastScored.length > 0;
+    rdetStop(false);
+    rdetSetStatus(had
+      ? "候補から選んでください。もう一度探すこともできます"
+      : "見つけられませんでした。バスが動いているときに、もう一度試してください");
+  }
+  function rdetOnPos(pos){
+    if(!rdet || !pos || !pos.coords) return;
+    var c = pos.coords;
+    if(c.accuracy != null && c.accuracy > 200 && rdet.fixes.length) return;
+    rdet.fixes.push({ lat: c.latitude, lng: c.longitude,
+      acc: c.accuracy || null,
+      speed: (c.speed != null && isFinite(c.speed)) ? c.speed : null,
+      heading: (c.heading != null && isFinite(c.heading)) ? c.heading : null,
+      ts: pos.timestamp || Date.now() });
+    if(rdet.fixes.length > 60) rdet.fixes.shift();
+    if(!rdet.dataReady){
+      rdetSetStatus("現在地を取得しました。路線データを読み込み中…");
+      return;
+    }
+    if(Date.now() - rdet.lastEvalAt < 1200) return;
+    rdet.lastEvalAt = Date.now();
+    rdetEvaluate();
+  }
+  function rdetOnErr(e){
+    if(!rdet) return;
+    if(e && e.code === 1){
+      rdetStop(false);
+      rdetLastScored = [];
+      var res = rdetEl("rideDetectResults");
+      if(res) res.innerHTML = "";
+      rdetSetStatus("位置情報が許可されていません。設定で許可してください");
+    } else if(!rdet.fixes.length){
+      rdetSetStatus("位置情報を取得しています…");
+    }
+  }
+  function rdetStart(){
+    if(rdet){ rdetStop(true); return; }
+    if(rideState) return;
+    if(!window.navigator || !navigator.geolocation){
+      rdetSetStatus("この環境では位置情報が使えません");
+      return;
+    }
+    rdet = { fixes: [], candidates: null, candAt: 0, candLat: 0,
+      candLng: 0, dataReady: false, watchId: null, timer: null,
+      lastEvalAt: 0, renderSig: "" };
+    var btn = rdetEl("rideDetectBtn");
+    if(btn){ btn.textContent = "やめる"; btn.classList.add("on"); }
+    var res = rdetEl("rideDetectResults");
+    if(res) res.innerHTML = "";
+    rdetLastScored = [];
+    rdetSetStatus("現在地を取得しています…");
+    /* The pattern / timetable data group loads on this tap (the
+       same on-demand group the route-map search uses); GPS fixes
+       collect meanwhile and evaluation starts when it lands. */
+    if(window.__ensureData){
+      window.__ensureData(function(){
+        if(!rdet) return;
+        rdet.dataReady = true;
+        rdet.lastEvalAt = Date.now();
+        rdetEvaluate();
+      });
+    } else {
+      rdet.dataReady = true;
+    }
+    try {
+      rdet.watchId = navigator.geolocation.watchPosition(
+        rdetOnPos, rdetOnErr,
+        { enableHighAccuracy: true, maximumAge: 2000, timeout: 20000 });
+    } catch(e){
+      rdetStop(false);
+      rdetSetStatus("位置情報を開始できませんでした");
+      return;
+    }
+    rdet.timer = setTimeout(rdetTimeout, 90000);
+  }
+  (function bindRideDetect(){
+    var btn = rdetEl("rideDetectBtn");
+    if(btn) btn.addEventListener("click", rdetStart);
+    var res = rdetEl("rideDetectResults");
+    if(res) res.addEventListener("click", function(e){
+      var t = e.target && e.target.closest
+        ? e.target.closest("[data-rdet-idx]") : null;
+      if(!t) return;
+      var s = rdetLastScored[+t.getAttribute("data-rdet-idx")];
+      if(s) rdetOpen(s);
+    });
+  })();
 
   /* Continuous operator gradients (user request 2026-12-07): a
      gradient rail is drawn per stop row, which restarted the
