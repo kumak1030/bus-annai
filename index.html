@@ -1631,23 +1631,29 @@
   /* The AI search sits INSIDE the stop-picker frame, right under
      the "どこから乗りますか？" heading (user request 2026-12-12). */
   .ai-bar{
-    margin:0 0 8px;border:1px solid #5a4a00;background:#131003;border-radius:12px;padding:7px 9px 7px;
+    margin:0 0 8px;border:1px solid #5a4a00;background:#131003;border-radius:14px;padding:10px;
   }
-  .ai-head{display:flex;gap:7px;align-items:center}
+  .ai-head{display:flex;gap:6px;align-items:center;min-height:20px}
   .ai-spark{
-    flex:none;width:22px;height:22px;border-radius:7px;background:var(--amber-fill);color:#111;
+    flex:none;width:20px;height:20px;border-radius:6px;background:var(--amber-fill);color:#111;
     display:flex;align-items:center;justify-content:center;
   }
-  .ai-spark svg{width:13px;height:13px;display:block}
-  .ai-title{font-size:13.5px;font-weight:900;letter-spacing:.03em;line-height:1.25;white-space:nowrap}
+  .ai-spark svg{width:11px;height:11px;display:block}
+  .ai-title{font-size:13px;font-weight:800;letter-spacing:.02em;line-height:1.25;white-space:nowrap}
   .ai-title .ai-tag{font-size:9.5px;font-weight:900;background:#241c00;color:var(--amber);border:1px solid #5a4a00;border-radius:999px;padding:1px 6px;vertical-align:2px;margin-left:5px;letter-spacing:.06em;white-space:nowrap}
   .ai-form{display:flex;gap:6px;margin-top:8px}
-  /* Compact search frame (user request 2026-12-17): tighter
-     vertical rhythm inside this frame only. */
-  #aiBar .ai-form{margin-top:6px}
-  #aiBar .ai-input{min-height:36px;padding-top:6px;padding-bottom:6px}
-  #aiBar .ai-btn{min-height:36px;padding-top:6px;padding-bottom:6px}
-  #aiBar .ai-close-btn{min-height:30px;padding:4px 11px}
+  /* One compact control system inside the timetable-search frame
+     (user request 2026-12-18: 「もうちょいマシにならない？」):
+     input and 調べる share a 38px height and 10px radius, the
+     nearby-stops row below them is a slimmer 34px in the same
+     radius with its edges aligned to the input row, and 閉じる
+     shrinks to a quiet 28px chip — no mixed pill/rounded heights
+     or dead margins (the empty results box takes no space). */
+  #aiBar .ai-form{margin-top:8px;gap:6px}
+  #aiBar .ai-input{box-sizing:border-box;min-height:38px;padding:0 11px;border-radius:10px}
+  #aiBar .ai-btn{box-sizing:border-box;min-height:38px;padding:0 16px;border-radius:10px;font-size:13px;font-weight:800}
+  #aiBar .ai-close-btn{box-sizing:border-box;min-height:28px;padding:0 10px;border-radius:8px;font-size:11.5px;font-weight:700;color:var(--muted);background:transparent}
+  #aiBar .ai-results:empty{display:none}
   .ai-input{
     flex:1 1 auto;min-width:0;background:#0a0a0a;border:1px solid var(--line2);border-radius:9px;
     color:var(--text);font-family:inherit;font-size:16px;font-weight:500;padding:8px 11px;min-height:40px;
@@ -1675,6 +1681,36 @@
   .ai-btn:disabled{opacity:.55;cursor:default}
   .ai-close-btn{margin-left:auto;flex:none;appearance:none;border:1px solid var(--line2);background:var(--panel2);color:var(--text);border-radius:999px;padding:6px 13px;font-size:12.5px;font-weight:900;cursor:pointer;min-height:36px;line-height:1.2}
   .ai-close-btn:active{background:#1d1800}
+  /* Nearby stops from the current position (user request
+     2026-12-18): one slim full-width row at the foot of the
+     search frame, edges aligned with the input row above; the
+     distance-ordered list stays folded away until it is tapped,
+     so the first screen gains almost no height and its layout
+     order is unchanged. */
+  .nearby-row{margin-top:6px}
+  .nearby-btn{appearance:none;display:flex;align-items:center;gap:6px;width:100%;box-sizing:border-box;border:1px solid color-mix(in srgb,var(--amber) 35%,transparent);background:color-mix(in srgb,var(--amber) 7%,transparent);color:var(--amber);border-radius:10px;padding:0 11px;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;min-height:34px;line-height:1.2;text-align:left}
+  .nearby-btn:active{background:color-mix(in srgb,var(--amber) 14%,transparent)}
+  .nearby-btn svg{width:12px;height:12px;flex:none;display:block}
+  .nearby-chev{margin-left:auto;font-size:10px;line-height:1;color:var(--muted);transition:transform .15s ease}
+  .nearby-btn.on .nearby-chev{transform:rotate(180deg)}
+  .nearby-panel{margin-top:8px}
+  .nearby-head{display:flex;align-items:center;gap:8px;min-height:26px}
+  .nearby-status{flex:1 1 auto;min-width:0;font-size:11.5px;font-weight:600;color:var(--muted);line-height:1.4}
+  .nearby-refresh{flex:none;appearance:none;box-sizing:border-box;border:1px solid var(--line2);background:transparent;color:var(--muted);border-radius:8px;padding:0 10px;font-family:inherit;font-size:11.5px;font-weight:700;cursor:pointer;min-height:26px;line-height:1.2}
+  .nearby-refresh:active{transform:scale(.97)}
+  .nearby-list{display:grid;gap:4px;margin-top:6px}
+  .nearby-list:empty{display:none}
+  .nearby-item{appearance:none;display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;text-align:left;border:1px solid var(--line2);background:var(--panel2);color:var(--text);border-radius:10px;padding:6px 11px;font-family:inherit;cursor:pointer;min-height:40px}
+  .nearby-item:active{border-color:var(--amber)}
+  .nearby-main{flex:1 1 auto;min-width:0}
+  .nearby-name{font-size:13.5px;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+  .nearby-yomi{font-size:10px;font-weight:600;color:var(--muted);line-height:1.35;margin-left:6px;letter-spacing:.02em;overflow-wrap:anywhere}
+  html[data-kids="on"] .nearby-yomi{display:none}
+  .nearby-sub{display:block;margin-top:1px;font-size:11px;font-weight:600;color:var(--muted);line-height:1.35;overflow-wrap:anywhere}
+  .nearby-dist{flex:none;font-size:12px;font-weight:800;color:var(--amber);white-space:nowrap}
+  .nearby-arrow{flex:none;color:var(--muted);font-weight:700}
+  html[data-kids="on"] #appView .nearby-btn{border:2px solid #ffa94d;border-radius:999px;background:#ffffff;color:#17324a}
+  html[data-kids="on"][data-theme="dark"] #appView .nearby-btn{background:#0b1a2c;color:#ffd23e}
   /* Supported operators （対応会社） under the search box: each company /
      bureau is framed in its own colour (--ac per chip). */
   .ai-areas{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}
@@ -2786,14 +2822,12 @@
   .alight-row-time{flex:none;font-size:13px;font-weight:700;color:#c8cdd6}
   .alight-row-sel{flex:none;font-size:11px;font-weight:900;color:#111;background:#ffc61a;border-radius:999px;padding:3px 9px}
   .alight-clear-btn{appearance:none;margin-top:10px;border:1px solid #b3001b;background:transparent;color:#ff8fa0;border-radius:999px;padding:10px;font-family:inherit;font-size:13.5px;font-weight:900;cursor:pointer;min-height:46px;touch-action:manipulation}
-  /* Vibration test row in settings + full-screen flash. iOS has
+  /* Full-screen flash for the alighting alarm. iOS has
      no navigator.vibrate, so the alarm also flashes the screen
      edge (and uses the iOS switch haptic, see the early wire);
-     the flash is the visible fallback that always fires. */
-  .alight-test-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:7px}
-  .alight-test-btn{appearance:none;border:1px solid var(--line2);background:var(--panel2);color:var(--text);border-radius:999px;padding:7px 14px;font-family:inherit;font-size:12.5px;font-weight:900;cursor:pointer;min-height:38px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;white-space:nowrap}
-  .alight-test-btn:active{opacity:.6}
-  .alight-test-msg{flex:1 1 180px;min-width:0;font-size:11.5px;font-weight:700;line-height:1.5;color:var(--muted)}
+     the flash is the visible fallback that always fires. (The
+     「振動をテスト」 button was removed 2026-12-18, user request;
+     picking 音＋振動 / 振動のみ still fires a sample pulse.) */
   .alight-flash{position:fixed;inset:0;z-index:400;pointer-events:none;opacity:0;background:rgba(255,198,26,.20);box-shadow:inset 0 0 0 6px #ffc61a,inset 0 0 64px rgba(255,198,26,.55)}
   .alight-flash.final{background:rgba(255,45,45,.22);box-shadow:inset 0 0 0 7px #ff2d2d,inset 0 0 72px rgba(255,45,45,.6)}
   .alight-flash.show{animation:alightFlashPulse .45s ease-in-out 4}
@@ -3912,6 +3946,13 @@
       </form>
       <div class="tf-sug" id="aiSug"></div>
       <div class="ai-results" id="aiResults" aria-live="polite"></div>
+      <div class="nearby-row">
+        <button class="nearby-btn" id="nearbyBtn" type="button" aria-expanded="false" aria-controls="nearbyPanel"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg><span>近くのバス停から探す</span><span class="nearby-chev" aria-hidden="true">▾</span></button>
+      </div>
+      <div class="nearby-panel" id="nearbyPanel" hidden>
+        <div class="nearby-head"><span class="nearby-status" id="nearbyStatus" aria-live="polite"></span><button class="nearby-refresh" id="nearbyRefreshBtn" type="button" hidden>更新</button></div>
+        <div class="nearby-list" id="nearbyList"></div>
+      </div>
     </div>
     <div class="plat-tabs" id="stopFilters" role="tablist" aria-label="バス停を選んでください">
       <div class="stop-group" role="group" aria-label="原店前・東百合丘四丁目方面">
@@ -4182,8 +4223,7 @@
       <span class="area-chip" style="--ac:#f472b6">iバス</span>
     </div>
     <p class="ai-areas-note">対応会社でも非対応の停留所･系統があります</p>
-    <p style="margin:12px 2px 0;font-size:12px;line-height:1.7;color:var(--muted)">© 2026 バスクル！ All rights reserved.<br>本サイトの文章・画像・ロゴ・デザイン・プログラム等の無断転載・再配布・商用利用を禁止します。</p>
-    <p style="margin:8px 2px 0;font-size:11.5px;line-height:1.7"><a href="privacy.html" style="color:var(--muted);text-decoration:underline">プライバシーポリシー</a><a href="about.html" style="color:var(--muted);text-decoration:underline;margin-left:10px">運営者情報・お問い合わせ</a><a href="about.html#terms" style="color:var(--muted);text-decoration:underline;margin-left:10px">著作権・利用条件</a><span style="color:var(--muted);margin-left:10px">バージョン 2026.12.18 00:36</span></p>
+    <p style="margin:8px 2px 0;font-size:11.5px;line-height:1.7"><a href="privacy.html" style="color:var(--muted);text-decoration:underline">プライバシーポリシー</a><a href="about.html" style="color:var(--muted);text-decoration:underline;margin-left:10px">運営者情報・お問い合わせ</a><a href="about.html#terms" style="color:var(--muted);text-decoration:underline;margin-left:10px">著作権・利用条件</a><span style="color:var(--muted);margin-left:10px">バージョン 2026.12.18 01:13</span></p>
   </div>
 
   <div id="shareBar" aria-label="ホーム画面に追加とシェア">
@@ -4345,10 +4385,6 @@
         <button type="button" class="settings-btn" data-alight-mode="sound" aria-pressed="false">音のみ</button>
         <button type="button" class="settings-btn" data-alight-mode="screen" aria-pressed="false">画面のみ</button>
       </div>
-      <div class="alight-test-row">
-        <button type="button" class="alight-test-btn" id="alightTestBtn">振動をテスト</button>
-        <span class="alight-test-msg" id="alightTestMsg" aria-live="polite"></span>
-      </div>
     </div>
     <!-- FAV-ALARM-END -->
   </div>
@@ -4455,8 +4491,9 @@
          and on a device with no vibration path at all the main
          script adds the beep as well.
      The settings note says which path this device takes, and
-     「振動をテスト」 (plus picking 音＋振動 / 振動のみ) fires a
-     sample immediately so the rider can feel/check it here. */
+     picking 音＋振動 / 振動のみ fires a sample immediately so
+     the rider can feel/check it here. (The separate
+     「振動をテスト」 button was removed 2026-12-18.) */
   (function(){
     var KEY = "busBoard.alightAlarm.v1";
     function load(){
@@ -4571,16 +4608,13 @@
       var note = document.getElementById("alightModeNote");
       if(note) note.textContent = noteText();
     }
-    function testPulse(withMsg){
-      var k = kind();
+    function testPulse(){
+      /* Vibration/haptic sample only -- NO screen flash here.
+         Picking a notify mode used to flash the screen red
+         (flash(true)); removed 2026-12-18 at the user's request
+         (「設定を変更したときに画面が赤く点滅するのをやめて」).
+         The flash stays for the actual alighting alarm. */
       vibratePattern([200, 100, 200, 100, 400]);
-      if(k !== "vibrate") flash(true);
-      if(!withMsg) return;
-      var msg = document.getElementById("alightTestMsg");
-      if(!msg) return;
-      if(k === "vibrate") msg.textContent = "振動しましたか？";
-      else if(k === "ios-haptic") msg.textContent = "触覚＋画面点滅を出しました";
-      else msg.textContent = "振動未対応：画面点滅＋音";
     }
     paint(load());
     var btns = document.querySelectorAll("[data-alight-mode]");
@@ -4593,13 +4627,8 @@
            a device that cannot vibrate is obvious here, not on
            the bus. (Only this early handler pulses; the main
            script's handler just saves/paints, no double pulse.) */
-        if(m === "both" || m === "vibrate") testPulse(true);
+        if(m === "both" || m === "vibrate") testPulse();
       });
-    }
-    var testBtn = document.getElementById("alightTestBtn");
-    if(testBtn && !testBtn.dataset.earlyWired){
-      testBtn.dataset.earlyWired = "1";
-      testBtn.addEventListener("click", function(){ testPulse(true); });
     }
   })();
   </script>
@@ -21379,7 +21408,7 @@ var TOEI88_SEQ = {
      plain text. A segment name (「A ～ B」, the bus running between
      two stops) gets a reading over each part. */
   await window.__bootYield(69);
-var STOP_YOMI = {"叺原":"かますはら","東川口駅南口":"ひがしかわぐちえきみなみぐち","安行藤八":"あんぎょうとうはち","後峯":"うしろみね","戸塚一丁目":"とづかいっちょうめ","東内野住宅":"ひがしうちのじゅうたく","東内野団地":"ひがしうちのだんち","東内野ふるさとの森":"ひがしうちのふるさとのもり","木曽呂北":"きぞろきた","埼玉協同病院入口":"さいたまきょうどうびょういんいりぐち","通船堀大橋":"つうせんぼりおおはし","附島橋":"つきしまばし","柳崎五丁目":"やなぎさきごちょうめ","戸塚消防分署":"とづかしょうぼうぶんしょ","戸塚三丁目":"とづかさんちょうめ","戸塚スポーツセンター":"とづかすぽーつせんたー","西立野西":"にしたての・にし","神戸":"かんべ","神根公民館":"かみねこうみんかん","神根支所":"かみねししょ","笹根":"ささね","戸塚榎戸公園":"とづかえのきどこうえん","綾瀬川岸":"あやせがわぎし","平沼ふれあい公園":"ひらぬまふれあいこうえん","戸塚佐藤公園":"とづかさとうこうえん","綾瀬新橋":"あやせしんばし","伝右川":"でんうがわ","戸塚団地":"とづかだんち","戸塚境町":"とづかさかいちょう","長蔵二丁目":"ながくらにちょうめ","長蔵一丁目":"ながくらいっちょうめ","戸塚鋏":"とづかはさみ","舟堀橋":"ふなぼりばし","門下町":"もんげちょう","曲輪":"くるわ","赤山みどりの丘団地":"あかやまみどりのおかだんち","安行領家南":"あんぎょうりょうけみなみ","前野宿緑ヶ丘公園":"まえのしゅくみどりがおかこうえん","旭幼稚園":"あさひようちえん","新郷図書館":"しんごうとしょかん","緑ヶ丘公園":"みどりがおかこうえん","前野宿":"まえのしゅく","戸塚東二丁目":"とづかひがしにちょうめ","戸塚東三丁目":"とづかひがしさんちょうめ","戸塚中学校入口":"とづかちゅうがっこういりぐち","六間道路":"ろっけんどうろ","トクホンプラザ前":"とくほんぷらざまえ","JR王子駅":"おうじえき","王子本町交番":"おうじほんちょうこうばん","障害者福祉センター":"しょうがいしゃふくしせんたー","中央図書館":"ちゅうおうとしょかん","王子アパート":"おうじあぱーと","紅葉橋":"もみじばし","飛鳥山公園":"あすかやまこうえん","一里塚":"いちりづか","花と森の東京病院":"はなともりのとうきょうびょういん","旧古河庭園":"きゅうふるかわていえん","滝野川小学校":"たきのがわしょうがっこう","霜降橋":"しもふりばし","JR駒込駅":"こまごめえき","駒込一丁目":"こまごめいっちょうめ","田端三丁目":"たばたさんちょうめ","田端区民センター":"たばたくみんせんたー","田端二丁目":"たばたにちょうめ","JR田端駅":"たばたえき","田端五丁目":"たばたごちょうめ","富士見橋エコー広場館":"ふじみばしえこーひろばかん","中里保育園":"なかざとほいくえん","女子聖学院":"じょしせいがくいん","滝野川会館":"たきのがわかいかん","赤羽駅":"あかばねえき","師団坂通り":"しだんざかどおり","東京北医療センター":"とうきょうきたいりょうせんたー","北赤羽駅赤羽口":"きたあかばねえきあかばねぐち","北赤羽駅浮間口":"きたあかばねえきうきまぐち","浮間三丁目アパート":"うきまさんちょうめあぱーと","浮間小学校":"うきましょうがっこう","新河岸大橋北":"しんがしおおはしきた","浮間つり堀公園":"うきまつりぼりこうえん","新河岸橋東":"しんがしばしひがし","浮間水再生センター南":"うきまみずさいせいせんたーみなみ","浮間五丁目交差点":"うきまごちょうめこうさてん","浮間中央通り":"うきまちゅうおうどおり","浮間四丁目交差点":"うきまよんちょうめこうさてん","浮間二丁目":"うきまにちょうめ","浮間二丁目アパート":"うきまにちょうめあぱーと","浮間舟渡駅":"うきまふなどえき","新河岸東公園":"しんがしひがしこうえん","浮間水再生センター":"うきまみずさいせいせんたー","赤羽台高台":"あかばねだいこうだい","中野駅北口":"なかのえききたぐち","中野区役所":"なかのくやくしょ","劇場通り中央":"げきじょうどおりちゅうおう","上十条三丁目":"かみじゅうじょうさんちょうめ","上十条四丁目":"かみじゅうじょうよんちょうめ","上十条郵便局":"かみじゅうじょうゆうびんきょく","上宿":"かみじゅく","上青木交番":"かみあおきこうばん","上青木小学校":"かみあおきしょうがっこう","上青木西五丁目":"かみあおきにしごちょうめ","中丸町坂上":"なかまるちょうさかうえ","中台二丁目":"なかだいにちょうめ","中央通り（板橋区常盤台）":"ちゅうおうどおり（いたばしくときわだい）","中青木三丁目":"なかあおきさんちょうめ","中青木四丁目":"なかあおきよんちょうめ","仙元橋":"せんげんばし","仲町区民事務所":"なかちょうくみんじむしょ","仲町（板橋区）":"なかちょう（いたばしく）","体育館（北区桐ヶ丘）":"たいいくかん（きたくきりがおか）","八幡坂":"はちまんざか","八幡小学校北":"はちまんしょうがっこうきた","八幡木":"はちまんぎ","六道の辻":"ろくどうのつじ","前野小学校":"まえのしょうがっこう","前野町三丁目":"まえのちょうさんちょうめ","前野町六丁目":"まえのちょうろくちょうめ","前野町四丁目":"まえのちょうよんちょうめ","北区役所":"きたくやくしょ","北赤羽駅入口":"きたあかばねえきいりぐち","区境（北区赤羽北・板橋区小豆沢）":"くざかい（きたくあかばねきた・いたばしくあずさわ）","十条駅":"じゅうじょうえき","南公園（川口市安行出羽）":"みなみこうえん（かわぐちしあんぎょうでわ）","南山梨":"みなみやまなし","南橋":"みなみばし","原坂上":"はらさかうえ","四葉町":"よつばちょう","坂下一丁目":"さかしたいっちょうめ","大和町（板橋本町駅）":"やまとちょう（いたばしほんちょうえき）","大山":"おおやま","大山西町":"おおやまにしちょう","大竹入口":"おおたけいりぐち","安行北谷":"あんぎょうきたや","安行原":"あんぎょうはら","安行原久保":"あんぎょうはらくぼ","安行原交差点":"あんぎょうはらこうさてん","安行原団地":"あんぎょうはらだんち","安行原坂下":"あんぎょうはらさかした","安行小山":"あんぎょうこやま","安行川口青果市場":"あんぎょうかわぐちせいかいちば","安行支所":"あんぎょうししょ","安行診療所入口":"あんぎょうしんりょうじょいりぐち","安行出羽":"あんぎょうでわ","宮脇":"みやわき","小山":"こやま","小豆沢一丁目":"あずさわいっちょうめ","小豆沢二丁目":"あずさわにちょうめ","小豆沢住宅":"あずさわじゅうたく","小豆沢公園":"あずさわこうえん","小豆沢通り":"あずさわどおり","山王橋際":"さんのうばしぎわ","峯後":"みねうしろ","峯（川口市）":"みね（かわぐちし）","川口市立高校":"かわぐちしりつこうこう","川口税務署入口":"かわぐちぜいむしょいりぐち","川口緑化センター":"かわぐちりょっかセンター","川口郵便局":"かわぐちゆうびんきょく","市役所第三庁舎（川口市）":"しやくしょだいさんちょうしゃ（かわぐちし）","市役所西口（川口市）":"しやくしょにしぐち（かわぐちし）","帝京大学病院正面":"ていきょうだいがくびょういんしょうめん","常盤台三丁目":"ときわだいさんちょうめ","平和台二丁目":"へいわだいにちょうめ","幸町一丁目（川口市）":"さいわいちょういっちょうめ（かわぐちし）","徳丸七丁目":"とくまるななちょうめ","徳丸西":"とくまるにし","志村一丁目":"しむらいっちょうめ","志村二丁目":"しむらにちょうめ","志村二中":"しむらにちゅう","志村健康福祉センター入口":"しむらけんこうふくしセンターいりぐち","志村四中":"しむらよんちゅう","志村四小":"しむらよんしょう","志村坂上":"しむらさかうえ","志村坂上区民事務所":"しむらさかうえくみんじむしょ","志村坂下":"しむらさかした","志村小学校":"しむらしょうがっこう","志村消防署":"しむらしょうぼうしょ","新堀（川口市）":"しんぼり（かわぐちし）","新郷公民館":"しんごうこうみんかん","新郷支所":"しんごうししょ","新郷農協":"しんごうのうきょう","春日町":"かすがちょう","春日町一丁目":"かすがちょういっちょうめ","春日野":"かすがの","昭和橋":"しょうわばし","昭和橋（川口市）":"しょうわばし（かわぐちし）","昭和橋（品川区）":"しょうわばし（しながわく）","朝日一丁目":"あさひいっちょうめ","朝日環境センター":"あさひかんきょうセンター","本町通り（北区王子本町）":"ほんちょうどおり（きたくおうじほんちょう）","本蓮三丁目":"もとすわさんちょうめ","本蓮沼駅":"もとすわぬまえき","本郷橋":"ほんごうばし","東中学校入口（練馬区）":"ひがしちゅうがっこういりぐち（ねりまく）","東京北医療センター入口":"とうきょうきたいりょうセンターいりぐち","板橋三中":"いたばしさんちゅう","栄町（板橋区）":"さかえちょう（いたばしく）","桐ヶ丘一丁目":"きりがおかいっちょうめ","桜町一丁目":"さくらちょういっちょうめ","桜町二丁目":"さくらちょうにちょうめ","榛松":"はんまつ","榛松東":"はんまつひがし","横道":"よこみち","氷川町（板橋区）":"ひかわちょう（いたばしく）","氷川町（草加市）":"ひかわちょう（そうかし）","江戸袋":"えどぶくろ","池袋四丁目":"いけぶくろよんちょうめ","法善寺交番":"ほうぜんじこうばん","清水町":"しみずちょう","熊野町":"くまのちょう","王子本町一丁目":"おうじほんちょういっちょうめ","環八若木二丁目":"かんぱちわかぎにちょうめ","相生橋":"あいおいばし","第六小学校（板橋区）":"だいろくしょうがっこう（いたばしく）","紅梅小学校":"こうばいしょうがっこう","練馬一丁目":"ねりまいっちょうめ","練馬北町車庫":"ねりまきたまちしゃこ","練馬区役所入口":"ねりまくやくしょいりぐち","練馬春日町駅":"ねりまかすがちょうえき","自衛隊南":"じえいたいみなみ","花栗":"はなぐり","苗塚町":"なえづかちょう","草加園":"そうかえん","草加神社":"そうかじんじゃ","草加西町":"そうかにしちょう","荒川大橋":"あらかわおおはし","蓮根一丁目":"はすねいっちょうめ","蓮沼":"はすぬま","西が丘三丁目":"にしがおかさんちょうめ","西台交差点":"にしだいこうさてん","西台公園":"にしだいこうえん","西氷川":"にしひかわ","西町（草加市）":"にしちょう（そうかし）","豊島園":"としまえん","豊島清掃事務所":"としませいそうじむしょ","豊島病院":"としまびょういん","貝塚":"かいづか","赤塚八丁目":"あかつかはっちょうめ","赤塚小学校":"あかつかしょうがっこう","赤塚庁舎":"あかつかちょうしゃ","赤塚高台":"あかつかたかだい","赤羽北三丁目":"あかばねきたさんちょうめ","赤羽台三丁目":"あかばねだいさんちょうめ","赤羽台坂下":"あかばねだいさかした","赤羽自然観察公園":"あかばねしぜんかんさつこうえん","赤羽西六丁目":"あかばねにしろくちょうめ","赤羽郷":"あかばねごう","赤羽都営住宅":"あかばねとえいじゅうたく","農協前（練馬区）":"のうきょうまえ（ねりまく）","道内":"どうない","里・屋敷添":"さと・やしきぞえ","銀座通り（川口市）":"ぎんざどおり（かわぐちし）","門樋下":"もんぴした","青木会館入口":"あおきかいかんいりぐち","青木公園入口":"あおきこうえんいりぐち","領家二丁目（川口市）":"りょうけにちょうめ（かわぐちし）","領家四丁目（川口市）":"りょうけよんちょうめ（かわぐちし）","領家小学校西入口":"りょうけしょうがっこうにしいりぐち","領家第九公園入口":"りょうけだいきゅうこうえんいりぐち","駅入口（草加駅）":"えきいりぐち（そうかえき）","高畑":"たかばたけ","鳩ヶ谷本町一丁目":"はとがやほんちょういっちょうめ","鳩ヶ谷本町二丁目":"はとがやほんちょうにちょうめ","鳩ヶ谷駅西口":"はとがやえきにしぐち","鳩ヶ谷駅（ＪＡ前）":"はとがやえき（ジェーエーまえ）","鳩ヶ谷高校":"はとがやこうこう","鹿浜":"しかはま","ＨＰＳＣ北門":"エイチピーエスシーきたもん","HARUMI FLAG（晴海五丁目ターミナル）":"ハルミフラッグ（はるみごちょうめターミナル）","まないた橋":"まないたばし","グランド坂下":"グランドざかした","ミチノテラス豊洲（豊洲市場前）":"ミチノテラスとよす（とよすしじょうまえ）","一口坂":"ひとくちざか","上野公園":"うえのこうえん","上野広小路":"うえのひろこうじ","中台三丁目":"なかだいさんちょうめ","中央道路":"ちゅうおうどうろ","九段三丁目":"くだんさんちょうめ","九段上":"くだんうえ","九段下":"くだんした","伝通院前":"でんづういんまえ","勝どきBRT":"かちどきビーアールティー","原":"はら","国際展示場":"こくさいてんじじょう","大曲":"おおまがり","大竹":"おおたけ","富坂上":"とみざかうえ","小滝橋":"おたきばし","小滝橋車庫前":"おたきばししゃこまえ","川口工業総合病院":"かわぐちこうぎょうそうごうびょういん","市ヶ谷駅前":"いちがやえきまえ","常盤台教会":"ときわだいきょうかい","弁天坂下":"べんてんざかした","弁天通り":"べんてんどおり","新宿スポーツセンター入口":"しんじゅくスポーツセンターいりぐち","新宿区社会福祉協議会前":"しんじゅくくしゃかいふくしきょうぎかいまえ","新橋":"しんばし","早稲田":"わせだ","春日駅前":"かすがえきまえ","晴海BRTターミナル":"はるみビーアールティーターミナル","晴海ふ頭公園":"はるみふとうこうえん","晴海中央":"はるみちゅうおう","有明テニスの森":"ありあけテニスのもり","末広一丁目":"すえひろいっちょうめ","本郷三丁目駅前":"ほんごうさんちょうめえきまえ","東五軒町":"ひがしごけんちょう","東京テレポート":"とうきょうテレポート","東京駅八重洲":"とうきょうえきやえす","東銀座":"ひがしぎんざ","栄町一丁目（川口市）":"さかえちょういっちょうめ（かわぐちし）","湯島三丁目":"ゆしまさんちょうめ","湯島四丁目":"ゆしまよんちょうめ","真砂坂上":"まさござかうえ","石切橋":"いしきりばし","築地場外市場":"つきじじょうがいしじょう","虎ノ門ヒルズ":"とらのもんヒルズ","西が丘":"にしがおか","西早稲田":"にしわせだ","豊洲":"とよす","豊洲市場前":"とよすしじょうまえ","赤羽西四丁目":"あかばねにしよんちょうめ","赤羽駅西口（駅前通り降車場）":"あかばねえきにしぐち（えきまえどおりこうしゃじょう）","関口一丁目":"せきぐちいっちょうめ","防衛省前":"ぼうえいしょうまえ","飯田橋":"いいだばし","飯田橋一丁目":"いいだばしいっちょうめ","飯田橋駅前":"いいだばしえきまえ","高田馬場三丁目":"たかだのばばさんちょうめ","高田馬場四丁目":"たかだのばばよんちょうめ","高田馬場駅前":"たかだのばばえきまえ","高田馬場駅通り":"たかだのばばえきどおり","鳩ヶ谷浄水場入口":"はとがやじょうすいじょういりぐち","鶴巻町":"つるまきちょう","ＨＰＳＣ南":"エイチピーエスシーみなみ","ＨＰＳＣ陸上門":"エイチピーエスシーりくじょうもん","足立小台駅前":"あだちおだいえきまえ","足立区役所前":"あだちくやくしょまえ","江北駅前":"こうほくえきまえ","荒川土手操車所前":"あらかわどてそうしゃじょまえ",
+var STOP_YOMI = {"渋谷駅":"しぶやえき","スーパー三和前":"すーぱーさんわまえ","叺原":"かますはら","東川口駅南口":"ひがしかわぐちえきみなみぐち","安行藤八":"あんぎょうとうはち","後峯":"うしろみね","戸塚一丁目":"とづかいっちょうめ","東内野住宅":"ひがしうちのじゅうたく","東内野団地":"ひがしうちのだんち","東内野ふるさとの森":"ひがしうちのふるさとのもり","木曽呂北":"きぞろきた","埼玉協同病院入口":"さいたまきょうどうびょういんいりぐち","通船堀大橋":"つうせんぼりおおはし","附島橋":"つきしまばし","柳崎五丁目":"やなぎさきごちょうめ","戸塚消防分署":"とづかしょうぼうぶんしょ","戸塚三丁目":"とづかさんちょうめ","戸塚スポーツセンター":"とづかすぽーつせんたー","西立野西":"にしたての・にし","神戸":"かんべ","神根公民館":"かみねこうみんかん","神根支所":"かみねししょ","笹根":"ささね","戸塚榎戸公園":"とづかえのきどこうえん","綾瀬川岸":"あやせがわぎし","平沼ふれあい公園":"ひらぬまふれあいこうえん","戸塚佐藤公園":"とづかさとうこうえん","綾瀬新橋":"あやせしんばし","伝右川":"でんうがわ","戸塚団地":"とづかだんち","戸塚境町":"とづかさかいちょう","長蔵二丁目":"ながくらにちょうめ","長蔵一丁目":"ながくらいっちょうめ","戸塚鋏":"とづかはさみ","舟堀橋":"ふなぼりばし","門下町":"もんげちょう","曲輪":"くるわ","赤山みどりの丘団地":"あかやまみどりのおかだんち","安行領家南":"あんぎょうりょうけみなみ","前野宿緑ヶ丘公園":"まえのしゅくみどりがおかこうえん","旭幼稚園":"あさひようちえん","新郷図書館":"しんごうとしょかん","緑ヶ丘公園":"みどりがおかこうえん","前野宿":"まえのしゅく","戸塚東二丁目":"とづかひがしにちょうめ","戸塚東三丁目":"とづかひがしさんちょうめ","戸塚中学校入口":"とづかちゅうがっこういりぐち","六間道路":"ろっけんどうろ","トクホンプラザ前":"とくほんぷらざまえ","JR王子駅":"おうじえき","王子本町交番":"おうじほんちょうこうばん","障害者福祉センター":"しょうがいしゃふくしせんたー","中央図書館":"ちゅうおうとしょかん","王子アパート":"おうじあぱーと","紅葉橋":"もみじばし","飛鳥山公園":"あすかやまこうえん","一里塚":"いちりづか","花と森の東京病院":"はなともりのとうきょうびょういん","旧古河庭園":"きゅうふるかわていえん","滝野川小学校":"たきのがわしょうがっこう","霜降橋":"しもふりばし","JR駒込駅":"こまごめえき","駒込一丁目":"こまごめいっちょうめ","田端三丁目":"たばたさんちょうめ","田端区民センター":"たばたくみんせんたー","田端二丁目":"たばたにちょうめ","JR田端駅":"たばたえき","田端五丁目":"たばたごちょうめ","富士見橋エコー広場館":"ふじみばしえこーひろばかん","中里保育園":"なかざとほいくえん","女子聖学院":"じょしせいがくいん","滝野川会館":"たきのがわかいかん","赤羽駅":"あかばねえき","師団坂通り":"しだんざかどおり","東京北医療センター":"とうきょうきたいりょうせんたー","北赤羽駅赤羽口":"きたあかばねえきあかばねぐち","北赤羽駅浮間口":"きたあかばねえきうきまぐち","浮間三丁目アパート":"うきまさんちょうめあぱーと","浮間小学校":"うきましょうがっこう","新河岸大橋北":"しんがしおおはしきた","浮間つり堀公園":"うきまつりぼりこうえん","新河岸橋東":"しんがしばしひがし","浮間水再生センター南":"うきまみずさいせいせんたーみなみ","浮間五丁目交差点":"うきまごちょうめこうさてん","浮間中央通り":"うきまちゅうおうどおり","浮間四丁目交差点":"うきまよんちょうめこうさてん","浮間二丁目":"うきまにちょうめ","浮間二丁目アパート":"うきまにちょうめあぱーと","浮間舟渡駅":"うきまふなどえき","新河岸東公園":"しんがしひがしこうえん","浮間水再生センター":"うきまみずさいせいせんたー","赤羽台高台":"あかばねだいこうだい","中野駅北口":"なかのえききたぐち","中野区役所":"なかのくやくしょ","劇場通り中央":"げきじょうどおりちゅうおう","上十条三丁目":"かみじゅうじょうさんちょうめ","上十条四丁目":"かみじゅうじょうよんちょうめ","上十条郵便局":"かみじゅうじょうゆうびんきょく","上宿":"かみじゅく","上青木交番":"かみあおきこうばん","上青木小学校":"かみあおきしょうがっこう","上青木西五丁目":"かみあおきにしごちょうめ","中丸町坂上":"なかまるちょうさかうえ","中台二丁目":"なかだいにちょうめ","中央通り（板橋区常盤台）":"ちゅうおうどおり（いたばしくときわだい）","中青木三丁目":"なかあおきさんちょうめ","中青木四丁目":"なかあおきよんちょうめ","仙元橋":"せんげんばし","仲町区民事務所":"なかちょうくみんじむしょ","仲町（板橋区）":"なかちょう（いたばしく）","体育館（北区桐ヶ丘）":"たいいくかん（きたくきりがおか）","八幡坂":"はちまんざか","八幡小学校北":"はちまんしょうがっこうきた","八幡木":"はちまんぎ","六道の辻":"ろくどうのつじ","前野小学校":"まえのしょうがっこう","前野町三丁目":"まえのちょうさんちょうめ","前野町六丁目":"まえのちょうろくちょうめ","前野町四丁目":"まえのちょうよんちょうめ","北区役所":"きたくやくしょ","北赤羽駅入口":"きたあかばねえきいりぐち","区境（北区赤羽北・板橋区小豆沢）":"くざかい（きたくあかばねきた・いたばしくあずさわ）","十条駅":"じゅうじょうえき","南公園（川口市安行出羽）":"みなみこうえん（かわぐちしあんぎょうでわ）","南山梨":"みなみやまなし","南橋":"みなみばし","原坂上":"はらさかうえ","四葉町":"よつばちょう","坂下一丁目":"さかしたいっちょうめ","大和町（板橋本町駅）":"やまとちょう（いたばしほんちょうえき）","大山":"おおやま","大山西町":"おおやまにしちょう","大竹入口":"おおたけいりぐち","安行北谷":"あんぎょうきたや","安行原":"あんぎょうはら","安行原久保":"あんぎょうはらくぼ","安行原交差点":"あんぎょうはらこうさてん","安行原団地":"あんぎょうはらだんち","安行原坂下":"あんぎょうはらさかした","安行小山":"あんぎょうこやま","安行川口青果市場":"あんぎょうかわぐちせいかいちば","安行支所":"あんぎょうししょ","安行診療所入口":"あんぎょうしんりょうじょいりぐち","安行出羽":"あんぎょうでわ","宮脇":"みやわき","小山":"こやま","小豆沢一丁目":"あずさわいっちょうめ","小豆沢二丁目":"あずさわにちょうめ","小豆沢住宅":"あずさわじゅうたく","小豆沢公園":"あずさわこうえん","小豆沢通り":"あずさわどおり","山王橋際":"さんのうばしぎわ","峯後":"みねうしろ","峯（川口市）":"みね（かわぐちし）","川口市立高校":"かわぐちしりつこうこう","川口税務署入口":"かわぐちぜいむしょいりぐち","川口緑化センター":"かわぐちりょっかセンター","川口郵便局":"かわぐちゆうびんきょく","市役所第三庁舎（川口市）":"しやくしょだいさんちょうしゃ（かわぐちし）","市役所西口（川口市）":"しやくしょにしぐち（かわぐちし）","帝京大学病院正面":"ていきょうだいがくびょういんしょうめん","常盤台三丁目":"ときわだいさんちょうめ","平和台二丁目":"へいわだいにちょうめ","幸町一丁目（川口市）":"さいわいちょういっちょうめ（かわぐちし）","徳丸七丁目":"とくまるななちょうめ","徳丸西":"とくまるにし","志村一丁目":"しむらいっちょうめ","志村二丁目":"しむらにちょうめ","志村二中":"しむらにちゅう","志村健康福祉センター入口":"しむらけんこうふくしセンターいりぐち","志村四中":"しむらよんちゅう","志村四小":"しむらよんしょう","志村坂上":"しむらさかうえ","志村坂上区民事務所":"しむらさかうえくみんじむしょ","志村坂下":"しむらさかした","志村小学校":"しむらしょうがっこう","志村消防署":"しむらしょうぼうしょ","新堀（川口市）":"しんぼり（かわぐちし）","新郷公民館":"しんごうこうみんかん","新郷支所":"しんごうししょ","新郷農協":"しんごうのうきょう","春日町":"かすがちょう","春日町一丁目":"かすがちょういっちょうめ","春日野":"かすがの","昭和橋":"しょうわばし","昭和橋（川口市）":"しょうわばし（かわぐちし）","昭和橋（品川区）":"しょうわばし（しながわく）","朝日一丁目":"あさひいっちょうめ","朝日環境センター":"あさひかんきょうセンター","本町通り（北区王子本町）":"ほんちょうどおり（きたくおうじほんちょう）","本蓮三丁目":"もとすわさんちょうめ","本蓮沼駅":"もとすわぬまえき","本郷橋":"ほんごうばし","東中学校入口（練馬区）":"ひがしちゅうがっこういりぐち（ねりまく）","東京北医療センター入口":"とうきょうきたいりょうセンターいりぐち","板橋三中":"いたばしさんちゅう","栄町（板橋区）":"さかえちょう（いたばしく）","桐ヶ丘一丁目":"きりがおかいっちょうめ","桜町一丁目":"さくらちょういっちょうめ","桜町二丁目":"さくらちょうにちょうめ","榛松":"はんまつ","榛松東":"はんまつひがし","横道":"よこみち","氷川町（板橋区）":"ひかわちょう（いたばしく）","氷川町（草加市）":"ひかわちょう（そうかし）","江戸袋":"えどぶくろ","池袋四丁目":"いけぶくろよんちょうめ","法善寺交番":"ほうぜんじこうばん","清水町":"しみずちょう","熊野町":"くまのちょう","王子本町一丁目":"おうじほんちょういっちょうめ","環八若木二丁目":"かんぱちわかぎにちょうめ","相生橋":"あいおいばし","第六小学校（板橋区）":"だいろくしょうがっこう（いたばしく）","紅梅小学校":"こうばいしょうがっこう","練馬一丁目":"ねりまいっちょうめ","練馬北町車庫":"ねりまきたまちしゃこ","練馬区役所入口":"ねりまくやくしょいりぐち","練馬春日町駅":"ねりまかすがちょうえき","自衛隊南":"じえいたいみなみ","花栗":"はなぐり","苗塚町":"なえづかちょう","草加園":"そうかえん","草加神社":"そうかじんじゃ","草加西町":"そうかにしちょう","荒川大橋":"あらかわおおはし","蓮根一丁目":"はすねいっちょうめ","蓮沼":"はすぬま","西が丘三丁目":"にしがおかさんちょうめ","西台交差点":"にしだいこうさてん","西台公園":"にしだいこうえん","西氷川":"にしひかわ","西町（草加市）":"にしちょう（そうかし）","豊島園":"としまえん","豊島清掃事務所":"としませいそうじむしょ","豊島病院":"としまびょういん","貝塚":"かいづか","赤塚八丁目":"あかつかはっちょうめ","赤塚小学校":"あかつかしょうがっこう","赤塚庁舎":"あかつかちょうしゃ","赤塚高台":"あかつかたかだい","赤羽北三丁目":"あかばねきたさんちょうめ","赤羽台三丁目":"あかばねだいさんちょうめ","赤羽台坂下":"あかばねだいさかした","赤羽自然観察公園":"あかばねしぜんかんさつこうえん","赤羽西六丁目":"あかばねにしろくちょうめ","赤羽郷":"あかばねごう","赤羽都営住宅":"あかばねとえいじゅうたく","農協前（練馬区）":"のうきょうまえ（ねりまく）","道内":"どうない","里・屋敷添":"さと・やしきぞえ","銀座通り（川口市）":"ぎんざどおり（かわぐちし）","門樋下":"もんぴした","青木会館入口":"あおきかいかんいりぐち","青木公園入口":"あおきこうえんいりぐち","領家二丁目（川口市）":"りょうけにちょうめ（かわぐちし）","領家四丁目（川口市）":"りょうけよんちょうめ（かわぐちし）","領家小学校西入口":"りょうけしょうがっこうにしいりぐち","領家第九公園入口":"りょうけだいきゅうこうえんいりぐち","駅入口（草加駅）":"えきいりぐち（そうかえき）","高畑":"たかばたけ","鳩ヶ谷本町一丁目":"はとがやほんちょういっちょうめ","鳩ヶ谷本町二丁目":"はとがやほんちょうにちょうめ","鳩ヶ谷駅西口":"はとがやえきにしぐち","鳩ヶ谷駅（ＪＡ前）":"はとがやえき（ジェーエーまえ）","鳩ヶ谷高校":"はとがやこうこう","鹿浜":"しかはま","ＨＰＳＣ北門":"エイチピーエスシーきたもん","HARUMI FLAG（晴海五丁目ターミナル）":"ハルミフラッグ（はるみごちょうめターミナル）","まないた橋":"まないたばし","グランド坂下":"グランドざかした","ミチノテラス豊洲（豊洲市場前）":"ミチノテラスとよす（とよすしじょうまえ）","一口坂":"ひとくちざか","上野公園":"うえのこうえん","上野広小路":"うえのひろこうじ","中台三丁目":"なかだいさんちょうめ","中央道路":"ちゅうおうどうろ","九段三丁目":"くだんさんちょうめ","九段上":"くだんうえ","九段下":"くだんした","伝通院前":"でんづういんまえ","勝どきBRT":"かちどきビーアールティー","原":"はら","国際展示場":"こくさいてんじじょう","大曲":"おおまがり","大竹":"おおたけ","富坂上":"とみざかうえ","小滝橋":"おたきばし","小滝橋車庫前":"おたきばししゃこまえ","川口工業総合病院":"かわぐちこうぎょうそうごうびょういん","市ヶ谷駅前":"いちがやえきまえ","常盤台教会":"ときわだいきょうかい","弁天坂下":"べんてんざかした","弁天通り":"べんてんどおり","新宿スポーツセンター入口":"しんじゅくスポーツセンターいりぐち","新宿区社会福祉協議会前":"しんじゅくくしゃかいふくしきょうぎかいまえ","新橋":"しんばし","早稲田":"わせだ","春日駅前":"かすがえきまえ","晴海BRTターミナル":"はるみビーアールティーターミナル","晴海ふ頭公園":"はるみふとうこうえん","晴海中央":"はるみちゅうおう","有明テニスの森":"ありあけテニスのもり","末広一丁目":"すえひろいっちょうめ","本郷三丁目駅前":"ほんごうさんちょうめえきまえ","東五軒町":"ひがしごけんちょう","東京テレポート":"とうきょうテレポート","東京駅八重洲":"とうきょうえきやえす","東銀座":"ひがしぎんざ","栄町一丁目（川口市）":"さかえちょういっちょうめ（かわぐちし）","湯島三丁目":"ゆしまさんちょうめ","湯島四丁目":"ゆしまよんちょうめ","真砂坂上":"まさござかうえ","石切橋":"いしきりばし","築地場外市場":"つきじじょうがいしじょう","虎ノ門ヒルズ":"とらのもんヒルズ","西が丘":"にしがおか","西早稲田":"にしわせだ","豊洲":"とよす","豊洲市場前":"とよすしじょうまえ","赤羽西四丁目":"あかばねにしよんちょうめ","赤羽駅西口（駅前通り降車場）":"あかばねえきにしぐち（えきまえどおりこうしゃじょう）","関口一丁目":"せきぐちいっちょうめ","防衛省前":"ぼうえいしょうまえ","飯田橋":"いいだばし","飯田橋一丁目":"いいだばしいっちょうめ","飯田橋駅前":"いいだばしえきまえ","高田馬場三丁目":"たかだのばばさんちょうめ","高田馬場四丁目":"たかだのばばよんちょうめ","高田馬場駅前":"たかだのばばえきまえ","高田馬場駅通り":"たかだのばばえきどおり","鳩ヶ谷浄水場入口":"はとがやじょうすいじょういりぐち","鶴巻町":"つるまきちょう","ＨＰＳＣ南":"エイチピーエスシーみなみ","ＨＰＳＣ陸上門":"エイチピーエスシーりくじょうもん","足立小台駅前":"あだちおだいえきまえ","足立区役所前":"あだちくやくしょまえ","江北駅前":"こうほくえきまえ","荒川土手操車所前":"あらかわどてそうしゃじょまえ",
 "Hareza池袋":"はれざいけぶくろ","NYファーマシー前":"えぬわいふぁーましーまえ","あざみ野ガーデンズ":"あざみのがーでんず","あざみ野ガーデンズ北":"あざみのがーでんずきた","あざみ野三丁目":"あざみのさんちょうめ","あざみ野二丁目":"あざみのにちょうめ","あざみ野南":"あざみのみなみ","あざみ野南三丁目":"あざみのみなみさんちょうめ",
 "あざみ野南四丁目":"あざみのみなみよんちょうめ","あざみ野四丁目":"あざみのよんちょうめ","あざみ野団地":"あざみのだんち","あざみ野駅":"あざみのえき","あじさい寺":"あじさいでら","おし沼":"おしぬま","かわさき記念病院前":"かわさききねんびょういんまえ","くすのき公園":"くすのきこうえん",
 "けこぼ坂上":"けこぼざかうえ","さくらの丘":"さくらのおか","さくらの丘公園入口":"さくらのおかこうえんいりぐち","しばられ松":"しばられまつ","すすき野一丁目":"すすきのいっちょうめ","すすき野二丁目":"すすきのにちょうめ","すすき野入口":"すすきのいりぐち","すすき野団地":"すすきのだんち",
@@ -42193,6 +42222,294 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
 })();
 </script>
 
+
+<script>
+/* ===== Nearby bus stops from the current position (user request
+   2026-12-18: 「時刻表検索に、近くのバス停から探すほしい」) =====
+   A small pill button at the foot of the timetable-search frame
+   folds out a distance-ordered list of the nearest stops; tapping
+   one opens that stop's timetable board. Candidate points are the
+   surveyed poles (assets/busstop-poles.js) plus every pattern
+   stop of the catalogue / Odakyu / Toei pattern pools — the same
+   pools the route map resolves coordinates from — loaded on this
+   tap through the on-demand "data" group, in parallel with the
+   position fix. A point is listed only when the main script's
+   board bridge (__boardJumpForName, the pole map's resolver)
+   resolves it to a real timetable board, so every row opens a
+   timetable; points resolving to the same board (opposite poles,
+   spelling variants, same-name places told apart by their
+   coordinates / operator) collapse into one row at the nearest
+   point's distance. Rows carry a small hiragana reading beside
+   the stop name plus the operator and route names (and, when
+   the same stop name appears more than once, the destinations)
+   so same-name stops can be told apart — platform numbers are
+   deliberately NOT shown here (user request 2026-12-18:
+   「ややこしくなるため」); they appear on the timetable board
+   itself. The position is used in memory only and never stored. */
+(function(){
+  "use strict";
+  var btn = document.getElementById("nearbyBtn");
+  var panel = document.getElementById("nearbyPanel");
+  var statusEl = document.getElementById("nearbyStatus");
+  var listEl = document.getElementById("nearbyList");
+  var refreshBtn = document.getElementById("nearbyRefreshBtn");
+  if(!btn || !panel || !statusEl || !listEl || !refreshBtn) return;
+  var open = false, busy = false, seq = 0, loadedAt = 0, results = [];
+  function esc(s){
+    return String(s == null ? "" : s).replace(/[&<>\"']/g, function(c){
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function fmtDist(m){
+    if(m < 1000) return "約" + Math.max(10, Math.round(m / 10) * 10) + "m";
+    if(m < 10000) return "約" + (m / 1000).toFixed(1) + "km";
+    return "約" + Math.round(m / 1000) + "km";
+  }
+  function dispName(s){
+    return String(s || "").replace(/〔[^〕]*〕/g, "")
+      .replace(/\(/g, "（").replace(/\)/g, "）")
+      .replace(/新百合ケ丘/g, "新百合ヶ丘").replace(/百合ケ丘/g, "百合ヶ丘");
+  }
+  /* Grouping key for one board: its id, or its name reduced to
+     core + trailing qualifier, so spelling variants of one stop
+     （渋谷駅西口 / 渋谷駅(西口), ヶ/ケ) collapse into one row while
+     qualifier-split boards （蔵敷（市バス） / 蔵敷（小田急バス）,
+     same-name stops told apart by ward) stay separate rows. */
+  function jumpKey(jump){
+    if(jump.id) return "id:" + jump.id;
+    var nm = String(jump.name || "");
+    var m = nm.match(/[（(]([^）)]*)[）)]\s*$/);
+    var core = nm.replace(/〔[^〕]*〕/g, "").replace(/[（(][^）)]*[）)]/g, "")
+      .replace(/\s+/g, "").replace(/ヶ/g, "ケ").replace(/ケ丘/g, "丘");
+    return "name:" + core + (m ? m[1].replace(/\s+/g, "") : "");
+  }
+  /* Readings are shown in hiragana only (user request
+     2026-12-17): pole rows carry katakana, the main script's
+     reading dictionary already answers in hiragana. */
+  function hira(t){
+    return String(t || "").replace(/[ァ-ヶ]/g, function(c){
+      return String.fromCharCode(c.charCodeAt(0) - 0x60);
+    });
+  }
+  function nearbyYomiHtml(name, yomi){
+    return esc(hira(yomi));
+  }
+  function setStatus(text, refreshLabel){
+    statusEl.textContent = text || "";
+    if(refreshLabel){ refreshBtn.textContent = refreshLabel; refreshBtn.hidden = false; }
+    else refreshBtn.hidden = true;
+  }
+  function renderList(){
+    /* Same stop name more than once in the list: those rows also
+       carry their destinations, so the places can be told apart
+       by where their buses go (routes are always shown). */
+    var nameCount = {};
+    function coreOf(nm){
+      return String(nm || "").replace(/[（(][^）)]*[）)]/g, "").replace(/\s+/g, "");
+    }
+    results.forEach(function(g){
+      var c = coreOf(g.name);
+      nameCount[c] = (nameCount[c] || 0) + 1;
+    });
+    listEl.innerHTML = results.map(function(g, i){
+      var parts = [];
+      if(g.ops.length) parts.push(g.ops.slice(0, 3).join("・"));
+      if(g.routes.length)
+        parts.push(g.routes.slice(0, 3).join("・") + (g.routes.length > 3 ? "ほか" : ""));
+      if((nameCount[coreOf(g.name)] > 1 || !g.routes.length) && g.dests.length)
+        parts.push(g.dests.slice(0, 2).map(function(d){ return d + "ゆき"; }).join("・") +
+          (g.dests.length > 2 ? "ほか" : ""));
+      var sub = parts.join("　");
+      var yomi = (g.yomi && g.yomi !== g.name)
+        ? '<span class="nearby-yomi">' + nearbyYomiHtml(g.name, g.yomi) + "</span>" : "";
+      return '<button type="button" class="nearby-item" data-nearby-idx="' + i + '">' +
+        '<span class="nearby-main"><span class="nearby-name">' + esc(g.name) + "</span>" + yomi +
+        (sub ? '<span class="nearby-sub">' + esc(sub) + "</span>" : "") + "</span>" +
+        '<span class="nearby-dist">' + esc(fmtDist(g.d)) + "</span>" +
+        '<span class="nearby-arrow" aria-hidden="true">›</span></button>';
+    }).join("");
+  }
+  function distM(lat1, lng1, lat2, lng2){
+    var R = 6371000, p1 = lat1 * Math.PI / 180, p2 = lat2 * Math.PI / 180;
+    var dp = (lat2 - lat1) * Math.PI / 180, dl = (lng2 - lng1) * Math.PI / 180;
+    var x = Math.sin(dp / 2) * Math.sin(dp / 2) +
+      Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) * Math.sin(dl / 2);
+    return 2 * R * Math.asin(Math.sqrt(x));
+  }
+  /* Nearest timetable-openable stops, distance order, at most 10.
+     Every point's distance is computed (tens of thousands, a few
+     milliseconds), then points are walked nearest-first and
+     resolved to boards until 10 boards are found and the walk has
+     passed the 10th by 500 m (so its operator / route /
+     destination labels still collect from its other points). */
+  function collect(lat, lng){
+    var points = [];
+    var poles = window.POLE_DATA || [], poleOps = window.POLE_OPS || [];
+    for(var i = 0; i < poles.length; i++){
+      var r = poles[i];
+      if(r && r[0] && typeof r[2] === "number" && typeof r[3] === "number")
+        points.push({ name: r[0], lat: r[2], lng: r[3], op: poleOps[r[5]] || "", kana: r[1] || "" });
+    }
+    var pools = [
+      [window.CATALOG_GTFS_ROUTES, ""],
+      [window.ODAKYU_GTFS_ROUTES, "小田急バス"],
+      [window.TOEI_GTFS_ROUTES, "都営バス"]
+    ];
+    pools.forEach(function(pair){
+      var rows = pair[0] || [];
+      for(var j = 0; j < rows.length; j++){
+        var row = rows[j], stops = (row && row[5]) || [], op = (row && row[6]) || pair[1];
+        var route = (row && row[1]) || "";
+        var term = stops.length ? stops[stops.length - 1][0] : "";
+        for(var k = 0; k < stops.length; k++){
+          var st = stops[k];
+          if(st && st[0] && typeof st[1] === "number" && typeof st[2] === "number")
+            points.push({ name: st[0], lat: st[1], lng: st[2], op: op,
+              route: (route.length <= 12 && route.indexOf("系統なし") < 0) ? route : "",
+              dest: (k < stops.length - 1 && term && term !== st[0]) ? dispName(term) : "" });
+        }
+      }
+    });
+    if(!points.length || !window.__boardJumpForName) return null;
+    points.forEach(function(pt){ pt.d = distM(lat, lng, pt.lat, pt.lng); });
+    points.sort(function(a, b){ return a.d - b.d; });
+    var groups = [], byKey = {}, jumpCache = {};
+    for(var n = 0; n < points.length; n++){
+      var pt = points[n];
+      if(groups.length >= 10 && pt.d > groups[9].d + 500) break;
+      if(n > 6000 && groups.length >= 10) break;
+      /* A joint-operator pattern label resolves by its first
+         operator (the resolver only consults the operator for
+         operator-split stops such as 蔵敷). */
+      var op1 = String(pt.op || "").split("・")[0];
+      var ck = pt.name + "|" + op1 + "|" + pt.lat.toFixed(3) + "|" + pt.lng.toFixed(3);
+      var jump = jumpCache[ck];
+      if(jump === undefined){
+        try { jump = window.__boardJumpForName(pt.name, pt.lat, pt.lng, op1); }
+        catch(e){ jump = null; }
+        jumpCache[ck] = jump;
+      }
+      if(!jump) continue;
+      var key = jumpKey(jump);
+      var g = byKey[key];
+      if(!g){
+        if(groups.length >= 10) continue;
+        g = { jump: jump, name: dispName(jump.name || pt.name), d: pt.d,
+              ops: [], routes: [], dests: [], yomi: "" };
+        byKey[key] = g;
+        groups.push(g);
+      }
+      String(pt.op || "").split("・").forEach(function(o){
+        if(o && g.ops.indexOf(o) < 0) g.ops.push(o);
+      });
+      if(pt.route && g.routes.indexOf(pt.route) < 0 && g.routes.length < 8)
+        g.routes.push(pt.route);
+      if(pt.dest && pt.dest !== g.name && g.dests.indexOf(pt.dest) < 0 && g.dests.length < 6)
+        g.dests.push(pt.dest);
+      if(!g.yomi && pt.kana) g.yomi = hira(pt.kana);
+    }
+    groups.sort(function(a, b){ return a.d - b.d; });
+    var out = groups.slice(0, 10);
+    /* Reading fallback: the main script's stop-reading dictionary
+       (hiragana), for stops whose points carried no pole reading. */
+    out.forEach(function(g){
+      if(!g.yomi && window.__stopYomi){
+        try { g.yomi = hira(window.__stopYomi(g.name)); } catch(e){}
+      }
+    });
+    return out;
+  }
+  function search(){
+    if(busy) return;
+    if(!window.navigator || !navigator.geolocation){
+      setStatus("この環境では位置情報が使えません", null);
+      return;
+    }
+    busy = true;
+    var my = ++seq;
+    statusEl.innerHTML = "現在地を取得しています…" +
+      (window.__waitBarHtml ? window.__waitBarHtml() : "");
+    refreshBtn.hidden = true;
+    if(window.__waitTop) window.__waitTop.start("nearby");
+    var pos = null, dataReady = false, bootReady = false;
+    function finish(){
+      if(my !== seq) return;
+      busy = false;
+      if(window.__waitTop) window.__waitTop.done("nearby");
+    }
+    function maybeDone(){
+      if(my !== seq || !pos || !dataReady || !bootReady) return;
+      var found = null;
+      try { found = collect(pos.lat, pos.lng); } catch(e){ found = null; }
+      finish();
+      if(found === null){
+        setStatus("バス停データを読み込めませんでした", "もう一度試す");
+        return;
+      }
+      results = found;
+      loadedAt = Date.now();
+      renderList();
+      setStatus(results.length ? "現在地から近い順に表示しています"
+                               : "近くのバス停が見つかりませんでした", "更新");
+    }
+    /* Position and data load start together on the tap: the fix
+       is asked for inside the tap gesture, and the pattern /
+       pole data group loads meanwhile. The data load waits for
+       boot completion so the GTFS feeds register into the
+       catalogue and the board bridge exists. */
+    try {
+      navigator.geolocation.getCurrentPosition(function(p){
+        pos = { lat: p.coords.latitude, lng: p.coords.longitude };
+        maybeDone();
+      }, function(err){
+        if(my !== seq) return;
+        seq++;
+        finish();
+        setStatus(err && err.code === 1
+          ? "位置情報が許可されていません。設定で許可してください"
+          : err && err.code === 3
+            ? "現在地を取得できませんでした。もう一度試してください"
+            : "現在地を取得できませんでした", "もう一度試す");
+      }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 });
+    } catch(e){
+      finish();
+      setStatus("現在地を取得できませんでした", "もう一度試す");
+      return;
+    }
+    function loadData(){
+      if(window.__ensureData)
+        window.__ensureData(function(){ dataReady = true; maybeDone(); });
+      else { dataReady = true; maybeDone(); }
+    }
+    if(window.__onBootReady)
+      window.__onBootReady(function(){ bootReady = true; loadData(); maybeDone(); });
+    else { bootReady = true; loadData(); }
+  }
+  function setOpen(next){
+    open = next;
+    panel.hidden = !open;
+    btn.classList.toggle("on", open);
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+  btn.addEventListener("click", function(){
+    setOpen(!open);
+    if(open && !busy && (!results.length || Date.now() - loadedAt > 120000))
+      search();
+  });
+  refreshBtn.addEventListener("click", search);
+  listEl.addEventListener("click", function(e){
+    var t = e.target && e.target.closest ? e.target.closest("[data-nearby-idx]") : null;
+    if(!t) return;
+    var g = results[parseInt(t.getAttribute("data-nearby-idx"), 10)];
+    if(g && window.__openBoardJump) window.__openBoardJump(g.jump);
+  });
+  /* The search frame's ✕ 閉じる folds this list away with the
+     rest of the search (the found list itself is kept, so
+     reopening within two minutes shows it without a new fix). */
+  var closeBtn = document.getElementById("aiCloseBtn");
+  if(closeBtn) closeBtn.addEventListener("click", function(){ setOpen(false); });
+})();
+</script>
 
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "e1592a9e3d6d420c85415f1ebd23bd83"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
