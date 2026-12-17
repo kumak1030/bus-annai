@@ -2800,32 +2800,42 @@
      html[data-theme] / html[data-voice-ui]. ===== */
   /* ===== Home-screen add + share (user request 2026-12-17, all
      editions): one compact row between 対応会社 and 設定 on the
-     first screen only. Share links point at the public site URL
-     (never this page's own address); the public editions rewrite
-     it to their own domain at generation time. ===== */
+     first screen, and ONE more row (only one — user correction
+     same day: ボタンは何個もいりません) directly above the
+     全時刻表 heading on a stop's board, replacing the earlier
+     copy under every timetable card. Share links point at the
+     public site URL (never this page's own address); the public
+     editions rewrite it to their own domain at generation time.
+     The row always fits inside its frame (枠に収まるように):
+     buttons shrink with min-width:0 and the label size scales
+     with the viewport so no text is clipped at phone widths. ===== */
   #shareBar{display:none;margin-top:10px;border:1px solid var(--line2);background:var(--panel);border-radius:12px;padding:8px 10px}
   html.stop-unselected #shareBar{display:block;flex:0 0 auto}
-  html.rmap-on #shareBar,
-  html.pmap-on #shareBar,
-  html.gmap-on #shareBar,
-  html.amap-on #shareBar,
-  html.ride-on #shareBar,
-  html.ai-full #shareBar{display:none !important}
-  .share-row{display:flex;gap:5px}
-  .share-btn{flex:1 1 0;min-width:0;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:3px;appearance:none;border:1px solid var(--line2);background:var(--panel2);color:var(--text);border-radius:999px;padding:6px 2px;font-size:clamp(10px,2.85vw,12px);font-weight:900;font-family:inherit;letter-spacing:-.02em;line-height:1.2;white-space:nowrap;text-decoration:none;cursor:pointer;min-height:40px;-webkit-tap-highlight-color:transparent}
+  #ttShareBar{margin-top:20px;border:1px solid var(--line2);background:var(--panel);border-radius:12px;padding:8px 10px}
+  #ttShareBar + .section-head{margin-top:12px}
+  html.rmap-on #shareBar, html.rmap-on #ttShareBar,
+  html.pmap-on #shareBar, html.pmap-on #ttShareBar,
+  html.gmap-on #shareBar, html.gmap-on #ttShareBar,
+  html.amap-on #shareBar, html.amap-on #ttShareBar,
+  html.ride-on #shareBar, html.ride-on #ttShareBar,
+  html.ai-full #shareBar, html.ai-full #ttShareBar{display:none !important}
+  .share-row{display:flex;gap:5px;width:100%;min-width:0}
+  .share-btn{flex:1 1 0;min-width:0;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:3px;appearance:none;border:1px solid var(--line2);background:var(--panel2);color:var(--text);border-radius:999px;padding:6px 2px;font-size:clamp(9.5px,2.75vw,12px);font-weight:900;font-family:inherit;letter-spacing:-.03em;line-height:1.2;white-space:nowrap;text-decoration:none;cursor:pointer;min-height:40px;-webkit-tap-highlight-color:transparent}
   .share-btn span{white-space:nowrap}
   .share-btn:active{transform:scale(.97)}
-  .share-btn svg{flex:none;width:13px;height:13px;display:block}
+  .share-btn svg{flex:none;width:12px;height:12px;display:block}
   .share-btn-home{flex:1.55 1 0}
   .share-btn-x{flex:.92 1 0}
   .share-btn-line{flex:1.18 1 0}
-  /* Same row under every timetable card (user request
-     2026-12-17: このボタンを各時刻表の下にも表示して) */
-  .tt-share{margin-top:10px;padding-top:9px;border-top:1px solid var(--line)}
   .share-btn-x{background:#000;border-color:#000;color:#fff}
   .share-btn-line{background:#06c755;border-color:#06c755;color:#fff}
   .share-btn:disabled{opacity:.6;cursor:default}
-  .home-add-hint{margin:7px 2px 1px;font-size:12px;line-height:1.55;color:var(--muted)}
+  .home-add-hint{margin:8px 0 2px;padding:9px 11px;border:1px solid var(--line2);border-radius:10px;background:var(--panel2);font-size:12.5px;line-height:1.55;color:var(--muted)}
+  .home-add-hint strong{color:var(--text)}
+  .home-add-hint .home-add-title{display:block;margin-bottom:4px;font-size:13px;font-weight:900;color:var(--text)}
+  .home-add-hint ol{margin:0;padding-left:1.35em}
+  .home-add-hint li{margin:1px 0}
+  .home-add-hint .home-add-note{display:block;margin-top:5px}
   #settingsBar{display:none;position:relative;z-index:2;pointer-events:auto;margin-top:10px;border:1px solid var(--line2);background:var(--panel);border-radius:12px;padding:10px 12px 11px;scroll-margin-bottom:96px}
   html.stop-unselected #settingsBar{display:block;flex:0 0 auto}
   /* Settings live on the FIRST screen only (user request
@@ -2897,6 +2907,7 @@
   html[data-theme="light"] .tt-card,
   html[data-theme="light"] #areasBar,
   html[data-theme="light"] #shareBar,
+  html[data-theme="light"] #ttShareBar,
   html[data-theme="light"] #settingsBar,
   html[data-theme="light"] .rmap-diagram,
   html[data-theme="light"] .next-hero{
@@ -3306,6 +3317,7 @@
   html[data-kids="on"] #appView .tt-card,
   html[data-kids="on"] #appView #settingsBar,
   html[data-kids="on"] #appView #shareBar,
+  html[data-kids="on"] #appView #ttShareBar,
   html[data-kids="on"] #appView #areasBar{border:2px solid #74c0fc;border-radius:16px;background:#ffffff}
   html[data-kids="on"] #appView .ai-bar{border:2px solid #ff922b;border-radius:16px;background:#fff4e6}
   html[data-kids="on"] #appView .tf-bar{border:2px solid #37b24d;border-radius:16px;background:#ebfbee}
@@ -3314,7 +3326,8 @@
   html[data-kids="on"] #appView #allMapBar{border:2px solid #3bc9db;border-radius:16px;background:#e3fafc}
   html[data-kids="on"] #appView #vehBar{border:2px solid #f06595;border-radius:16px;background:#fff0f6}
   html[data-kids="on"] #appView #areasBar{border-color:#ffa8a8;background:#fff5f5}
-  html[data-kids="on"] #appView #shareBar{border-color:#63e6be;background:#e6fcf5}
+  html[data-kids="on"] #appView #shareBar,
+  html[data-kids="on"] #appView #ttShareBar{border-color:#63e6be;background:#e6fcf5}
   html[data-kids="on"] #appView #settingsBar{border-color:#b197fc;background:#f8f0fc}
   html[data-kids="on"] #appView .tt-card{border-color:#69db7c}
 
@@ -3483,6 +3496,7 @@
   html[data-kids="on"][data-theme="dark"] #appView .tt-card,
   html[data-kids="on"][data-theme="dark"] #appView #settingsBar,
   html[data-kids="on"][data-theme="dark"] #appView #shareBar,
+  html[data-kids="on"][data-theme="dark"] #appView #ttShareBar,
   html[data-kids="on"][data-theme="dark"] #appView #areasBar{background:#101d2e}
   html[data-kids="on"][data-theme="dark"] #appView .ai-bar{background:#241a0d}
   html[data-kids="on"][data-theme="dark"] #appView .tf-bar{background:#0d2417}
@@ -4055,7 +4069,7 @@
       <span class="area-chip" style="--ac:#f472b6">iバス</span>
     </div>
     <p class="ai-areas-note">対応会社でも非対応の停留所･系統があります</p>
-    <p style="margin:10px 2px 0;font-size:11.5px"><a href="privacy.html" style="color:var(--muted);text-decoration:underline">プライバシーポリシー</a><a href="about.html" style="color:var(--muted);text-decoration:underline;margin-left:10px">運営者情報・お問い合わせ</a><span style="color:var(--muted);margin-left:10px">バージョン 2026.12.17 21:17</span></p>
+    <p style="margin:10px 2px 0;font-size:11.5px"><a href="privacy.html" style="color:var(--muted);text-decoration:underline">プライバシーポリシー</a><a href="about.html" style="color:var(--muted);text-decoration:underline;margin-left:10px">運営者情報・お問い合わせ</a><span style="color:var(--muted);margin-left:10px">バージョン 2026.12.17 21:32</span></p>
   </div>
 
   <div id="shareBar" aria-label="ホーム画面に追加とシェア">
@@ -4068,10 +4082,17 @@
   </div>
   <script id="homeAddWire">
   /* Home-screen add (user request 2026-12-17, all editions):
-     Android/Chrome get the install prompt; iOS Safari and other
-     browsers get short in-page steps. One delegated handler for
-     every copy of the button (first screen + under each
-     timetable), wired immediately so an early tap still works. */
+     Android/Chrome get the install prompt when the browser
+     offers one; otherwise the tap opens the OS share sheet
+     (navigator.share) so 「ホーム画面に追加」 can be picked
+     there, with clear steps shown in the frame first so they
+     are still readable after the sheet closes. Browsers with
+     no share sheet just get the steps. One delegated handler
+     for both copies of the button (first screen + above the
+     全時刻表 heading), wired immediately so an early tap
+     still works. The shared URL is the public site URL (same
+     literal as the X/LINE links, rewritten per edition at
+     generation time), never this page's own address. */
   (function(){
     var deferred = null;
     function markInstalled(){
@@ -4112,17 +4133,65 @@
         if(p.userChoice) p.userChoice.then(function(){}, function(){});
         return;
       }
-      var block = btn.closest("#shareBar, .tt-share");
+      var block = btn.closest("#shareBar, #ttShareBar");
       var hint = block ? block.querySelector(".home-add-hint") : null;
-      if(!hint) return;
       var ua = window.navigator.userAgent || "";
       var ios = /iPhone|iPad|iPod/.test(ua) ||
         (window.navigator.platform === "MacIntel" &&
          window.navigator.maxTouchPoints > 1);
-      hint.textContent = ios
-        ? "Safariの共有ボタンから「ホーム画面に追加」を選んでください。"
-        : "ブラウザのメニューから「ホーム画面に追加」を選んでください。";
-      hint.hidden = !hint.hidden;
+      var canShare = typeof window.navigator.share === "function";
+      /* Show the steps first (synchronously, so the share call
+         below still counts as part of this tap), and keep them
+         visible after the sheet closes. */
+      if(hint){
+        if(ios){
+          hint.innerHTML =
+            '<span class="home-add-title">共有シートで追加できます</span>' +
+            '<ol>' +
+            '<li>共有シートを下にスクロール</li>' +
+            '<li><strong>「ホーム画面に追加」</strong>をタップ</li>' +
+            '<li>右上の<strong>「追加」</strong>をタップ</li>' +
+            '</ol>' +
+            '<span class="home-add-note">「ホーム画面に追加」が見つからない場合は、Safariの共有ボタン（□に↑）から選んでください。</span>';
+        }else if(canShare){
+          hint.innerHTML =
+            '<span class="home-add-title">共有シートで追加できます</span>' +
+            '<ol>' +
+            '<li>共有シートで<strong>「ホーム画面に追加」</strong>または<strong>「アプリをインストール」</strong>をタップ</li>' +
+            '<li>確認画面で<strong>「追加」</strong>をタップ</li>' +
+            '</ol>' +
+            '<span class="home-add-note">見つからない場合は、ブラウザのメニュー（⋮）から選んでください。</span>';
+        }else{
+          hint.innerHTML =
+            '<span class="home-add-title">ホーム画面に追加する方法</span>' +
+            '<ol>' +
+            '<li>ブラウザのメニュー（⋮）を開く</li>' +
+            '<li><strong>「ホーム画面に追加」</strong>または<strong>「アプリをインストール」</strong>をタップ</li>' +
+            '<li>確認画面で<strong>「追加」</strong>をタップ</li>' +
+            '</ol>';
+        }
+        hint.hidden = false;
+      }
+      if(canShare){
+        /* OS share sheet; cancelling it is not an error and
+           the steps above stay on screen. The URL comes from
+           this frame's X share link, so each edition shares
+           its own public address. */
+        var shareUrl = "https://kumak1030.github.io/bus-annai/";
+        try{
+          var xLink = block ? block.querySelector(".share-btn-x") : null;
+          var fromLink = xLink
+            ? new URL(xLink.href).searchParams.get("url") : null;
+          if(fromLink) shareUrl = fromLink;
+        }catch(err){}
+        try{
+          var shared = window.navigator.share({
+            title: "バスクル！",
+            url: shareUrl
+          });
+          if(shared && shared.catch) shared.catch(function(){});
+        }catch(err){}
+      }
     });
   })();
   </script>
@@ -4796,6 +4865,16 @@
   <div id="pastSlot"></div>
   <div id="boardRestSlot"></div>
 
+  <!-- Home-screen add + X/LINE share: ONE row above the
+       全時刻表 heading (user correction 2026-12-17). -->
+  <div id="ttShareBar" aria-label="ホーム画面に追加とシェア">
+    <div class="share-row">
+      <button type="button" class="share-btn share-btn-home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5"/><path d="M6.5 9.5V20h11V9.5"/><path d="M12 12v5M9.5 14.5h5"/></svg><span>ホーム画面に追加</span></button>
+      <a class="share-btn share-btn-x" href="https://twitter.com/intent/tweet?text=%E3%83%90%E3%82%B9%E3%82%AF%E3%83%AB%EF%BC%81%EF%BD%9C%E3%83%90%E3%82%B9%E3%81%AE%E6%99%82%E5%88%BB%E8%A1%A8%E3%83%BB%E3%83%AA%E3%82%A2%E3%83%AB%E3%82%BF%E3%82%A4%E3%83%A0%E7%99%BA%E8%BB%8A%E6%99%82%E5%88%BB&amp;url=https%3A%2F%2Fkumak1030.github.io%2Fbus-annai%2F" target="_blank" rel="noopener" aria-label="Xでシェア（新しいタブで開きます）"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3l-4.9-6.4L6.4 22H3.2l7.3-8.3L2.8 2h6.4l4.4 5.9L18.9 2Zm-1.1 18h1.7L8.1 3.9H6.3L17.8 20Z"/></svg><span>Xでシェア</span></a>
+      <a class="share-btn share-btn-line" href="https://social-plugins.line.me/lineit/share?url=https%3A%2F%2Fkumak1030.github.io%2Fbus-annai%2F" target="_blank" rel="noopener" aria-label="LINEでシェア（新しいタブで開きます）"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3C6.5 3 2 6.6 2 11c0 3.9 3.4 7.2 8.1 7.9.3.1.8.2.9.5.1.3.1.7 0 1l-.1.9c0 .3-.2 1 .9.6 1.1-.5 6-3.6 8.2-6.1 1.5-1.7 2-3.4 2-4.8 0-4.4-4.5-8-10-8Z"/></svg><span>LINEでシェア</span></a>
+    </div>
+    <p class="home-add-hint" hidden></p>
+  </div>
   <div class="section-head">
     <h2 id="ttTitle">全時刻表</h2>
   </div>
@@ -19902,21 +19981,6 @@ var TOEI88_SEQ = {
     if(d.op === "city") return '<span class="tt-op city">市バス</span>';
     return "";
   }
-  /* Home-add + X/LINE share row under every timetable card (user
-     request 2026-12-17). Cloned from the first-screen #shareBar
-     so each edition shares its own public URL; the cloned home
-     button carries no id (the delegated handler wires them all). */
-  function ttShareHtml(){
-    var bar = document.getElementById("shareBar");
-    if(!bar) return "";
-    var row = bar.querySelector(".share-row");
-    if(!row) return "";
-    var clone = row.cloneNode(true);
-    var home = clone.querySelector(".share-btn-home");
-    if(home) home.removeAttribute("id");
-    return '<div class="tt-share" aria-label="ホーム画面に追加とシェア">' +
-      clone.outerHTML + '<p class="home-add-hint" hidden></p></div>';
-  }
   function ttGroupCardHtml(g, dia, now, isToday, noteText, opts){
     opts = opts || {};
     var byH = {}, nextI = -1;
@@ -19991,7 +20055,6 @@ var TOEI88_SEQ = {
       html += '</span></div>';
     });
     if(cardOpen && expandedTtDep) html += '<div class="tt-stops">' + stopsPanelHtml(expandedTtDep) + '</div>';
-    html += ttShareHtml();
     html += '</div>';
     return html;
   }
