@@ -3760,8 +3760,8 @@
 <div id="appView">
   <header id="appLogo">
     <h1 class="logo-lockup" aria-label="バスクル！">
-      <img class="logo-img logo-img-dark" src="assets/buskuru-logo-dark.webp" width="1200" height="313" alt="" fetchpriority="high">
-      <img class="logo-img logo-img-light" src="assets/buskuru-logo-light.webp" width="1200" height="313" alt="" aria-hidden="true">
+      <img class="logo-img logo-img-dark" src="assets/buskuru-logo-dark.webp" width="1200" height="313" alt="" fetchpriority="high" decoding="async">
+      <img class="logo-img logo-img-light" src="assets/buskuru-logo-light.webp" width="1200" height="313" alt="" aria-hidden="true" loading="lazy" decoding="async">
     </h1>
   </header>
   <div class="mode-bar" id="modeBar" role="tablist" aria-label="バスと電車の切り替え">
@@ -3979,7 +3979,7 @@
     <div class="pmap-mapwrap">
       <div id="poleMapEl" class="pmap-map"></div>
       <div id="poleMapFallback" class="pmap-fallback" style="display:none">
-        <img id="poleMapFallbackImg" src="assets/pole-map-fallback.png" width="800" height="600" alt="新百合ヶ丘駅周辺のバス停の場所を示した地図（静止画）" style="display:none">
+        <img id="poleMapFallbackImg" data-src="assets/pole-map-fallback.png" loading="lazy" decoding="async" width="800" height="600" alt="新百合ヶ丘駅周辺のバス停の場所を示した地図（静止画）" style="display:none">
         <p class="pmap-fallback-note" id="pmapFallbackNote">地図を表示できません<br><a href="https://www.facebook.com/maps/attribution_terms" target="_blank" rel="noopener">© OpenStreetMap contributors, Map Data Legal Notices</a></p>
       </div>
     </div>
@@ -4001,7 +4001,7 @@
       <div class="gmap-mapwrap">
         <div id="gmapMapEl" class="gmap-map"></div>
         <div id="gmapFallback" class="gmap-fallback" style="display:none">
-          <img id="gmapFallbackImg" src="assets/gmap-fallback-shin17.png" width="800" height="600" alt="新17（新百合ヶ丘駅〜聖マリアンナ医科大学）の停留所を順番に結んだ線を描いた地図（静止画）" style="display:none">
+          <img id="gmapFallbackImg" data-src="assets/gmap-fallback-shin17.png" loading="lazy" decoding="async" width="800" height="600" alt="新17（新百合ヶ丘駅〜聖マリアンナ医科大学）の停留所を順番に結んだ線を描いた地図（静止画）" style="display:none">
           <p class="gmap-fallback-note" id="gmapFallbackNote">地図を表示できません<br><a href="https://www.facebook.com/maps/attribution_terms" target="_blank" rel="noopener">© OpenStreetMap contributors, Map Data Legal Notices</a></p>
         </div>
         <div id="gmapBusPopup" class="gmap-bus-popup" style="display:none" aria-live="polite"></div>
@@ -4069,7 +4069,7 @@
       <span class="area-chip" style="--ac:#f472b6">iバス</span>
     </div>
     <p class="ai-areas-note">対応会社でも非対応の停留所･系統があります</p>
-    <p style="margin:10px 2px 0;font-size:11.5px"><a href="privacy.html" style="color:var(--muted);text-decoration:underline">プライバシーポリシー</a><a href="about.html" style="color:var(--muted);text-decoration:underline;margin-left:10px">運営者情報・お問い合わせ</a><span style="color:var(--muted);margin-left:10px">バージョン 2026.12.17 22:15</span></p>
+    <p style="margin:10px 2px 0;font-size:11.5px"><a href="privacy.html" style="color:var(--muted);text-decoration:underline">プライバシーポリシー</a><a href="about.html" style="color:var(--muted);text-decoration:underline;margin-left:10px">運営者情報・お問い合わせ</a><span style="color:var(--muted);margin-left:10px">バージョン 2026.12.17 22:32</span></p>
   </div>
 
   <div id="shareBar" aria-label="ホーム画面に追加とシェア">
@@ -40587,5 +40587,6 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
 </script>
 
 
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "e1592a9e3d6d420c85415f1ebd23bd83"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
