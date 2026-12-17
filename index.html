@@ -4069,7 +4069,7 @@
       <span class="area-chip" style="--ac:#f472b6">iバス</span>
     </div>
     <p class="ai-areas-note">対応会社でも非対応の停留所･系統があります</p>
-    <p style="margin:10px 2px 0;font-size:11.5px"><a href="privacy.html" style="color:var(--muted);text-decoration:underline">プライバシーポリシー</a><a href="about.html" style="color:var(--muted);text-decoration:underline;margin-left:10px">運営者情報・お問い合わせ</a><span style="color:var(--muted);margin-left:10px">バージョン 2026.12.17 21:32</span></p>
+    <p style="margin:10px 2px 0;font-size:11.5px"><a href="privacy.html" style="color:var(--muted);text-decoration:underline">プライバシーポリシー</a><a href="about.html" style="color:var(--muted);text-decoration:underline;margin-left:10px">運営者情報・お問い合わせ</a><span style="color:var(--muted);margin-left:10px">バージョン 2026.12.17 22:15</span></p>
   </div>
 
   <div id="shareBar" aria-label="ホーム画面に追加とシェア">
@@ -7207,12 +7207,11 @@
       holOps: ["tokyu", "city", "tokyu", "city", "tokyu", "odakyu", "tokyu", "odakyu", "city", "odakyu", "city", "odakyu"]
     },
     {
-      route: "鷺31", dest: "鷲ヶ峰営業所前", via: "川崎市バス ・ 犬蔵・清水台 経由", cls: "rSG31", platform: 2, stop: "saginuma", op: "city", aiOnly: true,
-      weekday: ["16:32"],
-      sat: ["16:32"],
-      hol: ["16:32"]
-    },
-    {
+      /* 鷺沼駅 16:32 is the city-bus 鷺32 for 鷲ヶ峰営業所前 only
+         (蔵敷［浄水場通り］ 16:46 is an intermediate call) — there
+         is no 鷺31 蔵敷止まり and no 鷺31 鷲ヶ峰行き (user report
+         2026-12-17). The Tokyu feed's truncated 鷺31 patterns for
+         this bus are skipped in registerGtfsRoutes. */
       route: "鷺32", dest: "鷲ヶ峰営業所前", via: "川崎市バス ・ 犬蔵・清水台 経由", cls: "rSG32", platform: 2, stop: "saginuma", op: "city", aiOnly: true,
       weekday: ["16:32"],
       sat: ["16:32"],
@@ -38050,6 +38049,19 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         if(!idxs || idxs.length < 2) return;
         var names = idxs.map(function(ix){ return stops[ix][0]; });
         var route = short || dest;
+        /* Phantom truncated joint working (user report 2026-12-17:
+           鷺沼駅16:32発の蔵敷行きなんて存在しない). The Tokyu feed
+           lists the city-bus 鷺32 workings — 鷺沼駅 16:32 for
+           鷲ヶ峰営業所前 (蔵敷［浄水場通り］ 16:46 intermediate)
+           and its 14:01 return, which calls at 蔵敷 at 14:11 — as
+           鷺31 patterns truncated at 蔵敷 (16:32 蔵敷止まり /
+           14:11 蔵敷始発). Same physical buses, so registering
+           them showed a 蔵敷行き that does not exist beside the
+           real 鷺32. Skip both truncated patterns; the city-bus
+           鷺32 patterns carry every stop and time. */
+        if(feed.op === "tokyu" && route === "鷺31" &&
+           ((names[0] === "鷺沼駅" && dest === "蔵敷") ||
+            (names[0] === "蔵敷" && dest === "鷺沼駅"))) return;
         /* Name aliases (user reports 2026-12-14): the feeds name
            two collected lines differently, so the signature dedupe
            missed them and each appeared twice under two names —
