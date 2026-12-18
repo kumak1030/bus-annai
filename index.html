@@ -4234,7 +4234,7 @@
       <span class="area-chip" style="--ac:#f472b6">iバス</span>
     </div>
     <p class="ai-areas-note">対応会社でも非対応の停留所･系統があります</p>
-    <p style="margin:8px 2px 0;font-size:11.5px;line-height:1.7"><a href="privacy.html" style="color:var(--muted);text-decoration:underline">プライバシーポリシー</a><a href="about.html" style="color:var(--muted);text-decoration:underline;margin-left:10px">運営者情報・お問い合わせ</a><a href="about.html#terms" style="color:var(--muted);text-decoration:underline;margin-left:10px">著作権・利用条件</a><span style="color:var(--muted);margin-left:10px">バージョン 2026.12.18 10:27</span></p>
+    <p style="margin:8px 2px 0;font-size:11.5px;line-height:1.7"><a href="privacy.html" style="color:var(--muted);text-decoration:underline">プライバシーポリシー</a><a href="about.html" style="color:var(--muted);text-decoration:underline;margin-left:10px">運営者情報・お問い合わせ</a><a href="about.html#terms" style="color:var(--muted);text-decoration:underline;margin-left:10px">著作権・利用条件</a><span style="color:var(--muted);margin-left:10px">バージョン 2026.12.18 10:35</span></p>
   </div>
 
   <div id="shareBar" aria-label="ホーム画面に追加とシェア">
@@ -30713,7 +30713,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     if(patRtKey === "toei"){ if(window.__toeiRtKick) window.__toeiRtKick(); }
     else if(patRtKey === "odakyu") odakyuApproachKick(best.dr.seq, !!(opts && opts.bulk));
     else if(patRtKey === "tokyu") tokyuApproachKick(best.dr.seq, routeNum, !!(opts && opts.bulk));
-    else if(patRtKey === "kokusai") kokusaiApproachKick(best.dr.seq, !!(opts && opts.bulk));
+    else if(patRtKey === "kokusai") kokusaiApproachKick(best.dr.seq, !!(opts && opts.bulk), routeNum);
     else if(patRtKey) relayFetch(patRtKey);
     /* Trajectory ahead (user request 2026-12-10): where this bus's
        gpos will be over the next 45 seconds if it keeps to the
@@ -30817,7 +30817,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         ? odakyuApproachStateForSeq(best.dr.seq)
         : patRtKey === "tokyu"
         ? tokyuApproachStateForSeq(best.dr.seq, routeNum)
-        : kokusaiApproachStateForSeq(best.dr.seq);
+        : kokusaiApproachStateForSeq(best.dr.seq, routeNum);
       rtFresh = ost.fresh;
       rtTs = ost.latestAt ? Math.floor(ost.latestAt / 1000) : 0;
       var ocands = rmapEnrouteFor(best.R, best.dr, { before: 6, after: 35 });
@@ -36533,7 +36533,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       if(k === "toei") toeiRtFetch();
       else if(k === "odakyu"){ if(dr && dr.seq) odakyuApproachKick(dr.seq); }
       else if(k === "tokyu"){ if(dr && dr.seq) tokyuApproachKick(dr.seq, dr.route || R.route); }
-      else if(k === "kokusai"){ if(dr && dr.seq) kokusaiApproachKick(dr.seq); }
+      else if(k === "kokusai"){ if(dr && dr.seq) kokusaiApproachKick(dr.seq, false, R.route); }
       else relayFetch(k);
     });
   }
@@ -36669,7 +36669,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         var ost = dr && dr.seq
           ? (k === "odakyu" ? odakyuApproachStateForSeq(dr.seq)
              : k === "tokyu" ? tokyuApproachStateForSeq(dr.seq, dr.route || rmapRoute.route)
-                            : kokusaiApproachStateForSeq(dr.seq))
+                            : kokusaiApproachStateForSeq(dr.seq, rmapRoute.route))
           : null;
         if(ost && ost.fresh){
           parts.push(name + "接近情報（停留所単位）");
@@ -38932,10 +38932,11 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
      as it was (the trouble fallback in rtFallbackActive covers
      a relay that has not deployed the endpoint yet). */
   var kokusaiRt = null;
-  function kokusaiRtState(stopNameWanted){
+  function kokusaiRtState(stopNameWanted, route){
     if(!kokusaiRt) kokusaiRt = {};
-    if(!kokusaiRt[stopNameWanted]) kokusaiRt[stopNameWanted] = { at: 0, entries: null, fetching: false, errAt: 0 };
-    return kokusaiRt[stopNameWanted];
+    var key = stopNameWanted + "|" + (route || "");
+    if(!kokusaiRt[key]) kokusaiRt[key] = { at: 0, lastFetchAt: 0, entries: null, fetching: false, errAt: 0 };
+    return kokusaiRt[key];
   }
   /* Hanno depot exclusion: its route families and area stops. */
   function kokusaiHannoRoute(route){
@@ -38976,7 +38977,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     try { oi = opInfoForDep(d); } catch(e){}
     return !!(oi && oi.key === "kokusai");
   }
-  var kokusaiFetchQ = [], kokusaiFetchActive = 0, kokusaiBulkLastAt = 0;
+  var kokusaiFetchQ = [], kokusaiFetchActive = 0, kokusaiBulkLastAt = 0, kokusaiLastStartAt = 0;
   var kokusaiHealth = { outcomes: [], lastOkAt: 0 };
   /* Circuit breaker (user report 2026-12-18: 「国際興業バス接近
      情報取得不可（非表示）」): the official page sits behind a
@@ -39000,21 +39001,33 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     }).slice(-40);
     if(ok) kokusaiHealth.lastOkAt = nowMs;
   }
-  function kokusaiRtFetch(stopNameWanted, bulk){
+  /* Route-diagram anchors are mid-route stops, not terminals:
+     the relay resolves such a stop from the route origin
+     terminal's direct-stop list (the hint) in one upstream
+     fetch, and with the route given it fetches only that
+     route's poles. Without route+hint every anchor used to
+     make the relay rebuild its whole stop map (27 terminal
+     pages), which got the relay WAF-blocked and left the
+     route diagram at 接近情報取得不可 while the timetable
+     (a terminal stop) still worked — user report 2026-12-18
+     「路線図だとリアルタイム取得不可になる」. */
+  function kokusaiRtFetch(stopNameWanted, bulk, route, hint){
     if(!stopNameWanted || kokusaiHannoStop(stopNameWanted)) return;
     if(typeof kokusaiFetchQ === "undefined" || !kokusaiFetchQ) kokusaiFetchQ = [];
     if(typeof kokusaiFetchActive === "undefined" || kokusaiFetchActive == null)
       kokusaiFetchActive = 0;
-    var st = kokusaiRtState(stopNameWanted);
+    var st = kokusaiRtState(stopNameWanted, route);
     var nowMs = Date.now();
-    if(nowMs - st.at < 30000) return;
-    if(st.errAt && nowMs - st.errAt < 120000) return;
+    if(nowMs - (st.lastFetchAt || st.at) < 30000) return;
+    if(st.errAt && nowMs - st.errAt < 45000) return;
     if(typeof kokusaiDownUntil !== "undefined" && nowMs < kokusaiDownUntil) return;
     if(st.fetching){
       if(!bulk && st.queuedBulk){
         st.queuedBulk = false;
-        kokusaiFetchQ = kokusaiFetchQ.filter(function(q){ return q.stop !== stopNameWanted; });
-        kokusaiFetchQ.unshift({ stop: stopNameWanted, bulk: false });
+        kokusaiFetchQ = kokusaiFetchQ.filter(function(q){
+          return !(q.stop === stopNameWanted && (q.route || "") === (route || ""));
+        });
+        kokusaiFetchQ.unshift({ stop: stopNameWanted, bulk: false, route: route || null, hint: hint || null });
         kokusaiFetchPump();
       }
       return;
@@ -39022,7 +39035,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     if(bulk && kokusaiFetchQ.length >= 32) return;
     st.fetching = true;
     st.queuedBulk = !!bulk;
-    kokusaiFetchQ.push({ stop: stopNameWanted, bulk: !!bulk });
+    kokusaiFetchQ.push({ stop: stopNameWanted, bulk: !!bulk, route: route || null, hint: hint || null });
     kokusaiFetchPump();
   }
   function kokusaiFetchPump(){
@@ -39042,16 +39055,26 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         }
         ix = 0;
         kokusaiBulkLastAt = Date.now();
+      } else {
+        /* A route diagram asks for up to six anchor stops at
+           once (both directions); stagger the starts so the
+           relay never sees them as one burst. */
+        var wait2 = 700 - (Date.now() - kokusaiLastStartAt);
+        if(wait2 > 0){
+          setTimeout(kokusaiFetchPump, wait2);
+          return;
+        }
       }
+      kokusaiLastStartAt = Date.now();
       var job = kokusaiFetchQ.splice(ix, 1)[0];
-      kokusaiFetchStart(job.stop, job.bulk);
+      kokusaiFetchStart(job.stop, job.bulk, job.route, job.hint);
     }
   }
-  function kokusaiFetchStart(stopNameWanted, bulk){
-    var st = kokusaiRtState(stopNameWanted);
+  function kokusaiFetchStart(stopNameWanted, bulk, route, hint){
+    var st = kokusaiRtState(stopNameWanted, route);
     st.queuedBulk = false;
     var nowMs = Date.now();
-    if(nowMs - st.at < 30000 || (st.errAt && nowMs - st.errAt < 120000) ||
+    if(nowMs - (st.lastFetchAt || st.at) < 30000 || (st.errAt && nowMs - st.errAt < 45000) ||
        (typeof kokusaiDownUntil !== "undefined" && nowMs < kokusaiDownUntil)){
       st.fetching = false;
       kokusaiFetchPump();
@@ -39059,7 +39082,9 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     }
     kokusaiFetchActive++;
     var base = RELAY_RT_BASE || "https://bus-relay.keigokuma1326.workers.dev";
-    fetch(base + "/kokusai/approach?stop=" + encodeURIComponent(stopNameWanted))
+    fetch(base + "/kokusai/approach?stop=" + encodeURIComponent(stopNameWanted) +
+      (route ? "&route=" + encodeURIComponent(route) : "") +
+      (hint ? "&hint=" + encodeURIComponent(hint) : ""))
       .then(function(r){
         if(!r.ok){
           /* The relay's short detail ("courses 403" etc.) tells a
@@ -39078,7 +39103,12 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         kokusaiFetchActive--;
         kokusaiFetchPump();
         if(!j || !Array.isArray(j.entries)) throw new Error("bad json");
-        st.at = Date.now();
+        /* The relay may serve its last good answer while the
+           official page blocks it (stale:true, fetchedAt in
+           the past): keep that real timestamp for freshness,
+           but throttle refetches from now. */
+        st.at = j.fetchedAt || Date.now();
+        st.lastFetchAt = Date.now();
         st.errAt = 0;
         st.entries = j.entries;
         kokusaiDownUntil = 0;
@@ -39112,11 +39142,19 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         var sourceDown = err && (err.status === 404 ||
           /\b(403|429|5\d\d)\b/.test(detail));
         if(sourceDown){
-          kokusaiDownUntil = Date.now() + 90000;
+          /* The relay itself gates the upstream while blocked
+             and serves its last good answer meanwhile, so this
+             client only needs a short pause before probing the
+             relay again — a long pause is what left the diagram
+             stuck at 取得不可 after the source recovered. */
+          kokusaiDownUntil = Date.now() + 45000;
           kokusaiHealthRecord(false);
           kokusaiHealthRecord(false);
           kokusaiHealthRecord(false);
-        } else if(!bulk){
+        } else if(!bulk && !/stop not found|no poles/.test(detail)){
+          /* A stop the official search does not know is a
+             per-stop miss, not a source outage: it must not
+             trip the trouble fallback for the whole operator. */
           kokusaiHealthRecord(false);
         }
         if(rmapRoute && kokusaiCatalogEntry(rmapRoute) &&
@@ -39149,9 +39187,10 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
   function kokusaiRtMatchDep(d){
     if(!kokusaiRtIsKokusai(d)) return null;
     var stopWanted = kokusaiRtStopName(d);
-    kokusaiRtFetch(stopWanted);
+    kokusaiRtFetch(stopWanted, false, null,
+      kokusaiOfficialStopName(d.dest || ""));
     var st = kokusaiRtState(stopWanted);
-    if(!st.entries || Date.now() - st.at > 120000) return null;
+    if(!st.entries || Date.now() - st.at > 240000) return null;
     var best = null, bestDiff = 99, ambiguous = false;
     for(var i = 0; i < st.entries.length; i++){
       var e = st.entries[i];
@@ -39187,18 +39226,19 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     });
     return out;
   }
-  function kokusaiApproachKick(seq, bulk){
+  function kokusaiApproachKick(seq, bulk, route){
     if(!seq || !seq.names) return;
+    var hint = kokusaiOfficialStopName(seq.names[0]);
     kokusaiApproachAnchorIdxs(seq, bulk).forEach(function(ai){
-      kokusaiRtFetch(kokusaiOfficialStopName(seq.names[ai]), bulk);
+      kokusaiRtFetch(kokusaiOfficialStopName(seq.names[ai]), bulk, route, hint);
     });
   }
-  function kokusaiApproachStateForSeq(seq){
+  function kokusaiApproachStateForSeq(seq, route){
     var fresh = false, loading = false, latestAt = 0;
     if(seq && seq.names){
       kokusaiApproachAnchorIdxs(seq).forEach(function(ai){
-        var st = kokusaiRtState(kokusaiOfficialStopName(seq.names[ai]));
-        if(st.entries && Date.now() - st.at <= 120000){
+        var st = kokusaiRtState(kokusaiOfficialStopName(seq.names[ai]), route);
+        if(st.entries && Date.now() - st.at <= 240000){
           fresh = true;
           if(st.at > latestAt) latestAt = st.at;
         }
@@ -39214,12 +39254,13 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     if(!route || !seq || !seq.names || origin == null) return null;
     if(kokusaiHannoRoute(route)) return null;
     var best = null;
+    var hint = kokusaiOfficialStopName(seq.names[0]);
     kokusaiApproachAnchorIdxs(seq, bulk).forEach(function(ai){
       if(seq.offs[ai] == null) return;
       var stopName = kokusaiOfficialStopName(seq.names[ai]);
-      kokusaiRtFetch(stopName, bulk);
-      var st = kokusaiRtState(stopName);
-      if(!st.entries || Date.now() - st.at > 120000) return;
+      kokusaiRtFetch(stopName, bulk, route, hint);
+      var st = kokusaiRtState(stopName, route);
+      if(!st.entries || Date.now() - st.at > 240000) return;
       var schedAt = origin + seq.offs[ai];
       var cand = null, candDiff = 99, amb = false;
       st.entries.forEach(function(e){
