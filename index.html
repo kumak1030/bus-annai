@@ -1520,6 +1520,10 @@
      note is a footnote to the time, not a headline. */
   .rt-delay{white-space:nowrap;color:#d64550;font-weight:700;font-size:.82em}
   .rt-live{white-space:nowrap;color:#2f9e77;font-weight:700;font-size:.82em}
+  /* Fleet number of the realtime-matched bus (user request
+     2026-12-18): a quiet mono chip next to the delay / live
+     note, shown only when the feed actually carries one. */
+  .rt-veh{white-space:nowrap;color:var(--muted,#8b93a7);font-weight:700;font-size:.82em;font-variant-numeric:tabular-nums}
   /* Delay line on the board's (dark) next-bus hero: the bright
      red of .rm-delay, since .rt-delay's red is tuned for light
      surfaces. */
@@ -1632,6 +1636,7 @@
   .past-strip .ps-via{font-size:11px;font-weight:500;color:#7c7c74}
   .past-strip .ps-final{flex:none;font-size:10.5px;font-weight:900;color:#ff8a8a;border:1px solid #6e2b2b;border-radius:5px;padding:2px 6px;letter-spacing:.05em}
   .past-strip .ps-delay{flex:none;font-size:10.5px;font-weight:900;color:#ff8a8a;white-space:nowrap}
+  .past-strip .rt-veh{flex:none;font-size:10.5px}
   .past-strip .ps-elapsed{flex:none;font-size:11.5px;font-weight:700;color:var(--faint);white-space:nowrap}
   .past-stops{margin-top:6px}
   .row-count.departed{color:var(--faint)}
@@ -4447,7 +4452,7 @@
       <span class="area-chip" style="--ac:#f472b6">iバス</span>
     </div>
     <p class="ai-areas-note">対応会社でも非対応の停留所･系統があります</p>
-    <p style="margin:8px 2px 0;font-size:11.5px;line-height:1.7"><a href="privacy.html" style="color:var(--muted);text-decoration:underline">プライバシーポリシー</a><a href="about.html" style="color:var(--muted);text-decoration:underline;margin-left:10px">運営者情報・お問い合わせ</a><a href="about.html#terms" style="color:var(--muted);text-decoration:underline;margin-left:10px">著作権・利用条件</a><span style="color:var(--muted);margin-left:10px">バージョン 2026.12.18 10:46</span></p>
+    <p style="margin:8px 2px 0;font-size:11.5px;line-height:1.7"><a href="privacy.html" style="color:var(--muted);text-decoration:underline">プライバシーポリシー</a><a href="about.html" style="color:var(--muted);text-decoration:underline;margin-left:10px">運営者情報・お問い合わせ</a><a href="about.html#terms" style="color:var(--muted);text-decoration:underline;margin-left:10px">著作権・利用条件</a><span style="color:var(--muted);margin-left:10px">バージョン 2026.12.18 11:00</span></p>
   </div>
 
   <div id="shareBar" aria-label="ホーム画面に追加とシェア">
@@ -21406,7 +21411,7 @@ var TOEI88_SEQ = {
         if(en.idx === nextI) cl.push("next-min"); else if(past) cl.push("past");
         if(en.d.last) cl.push("final-min");
         var dMark = (g.mergedDests && en.d.dest !== g.baseDest) ? ttDestMark(en.d.dest) : "";
-        var inner = (g.routes.length > 1 ? '<span class="tt-mark">' + esc(en.d.route) + '</span>' : '') + mm + ttOpHtml(en.d) + (en.d._rtDelay ? '<span class="rt-delay">+' + en.d._rtDelay + '分遅れ</span>' : (en.d._rtLive ? '<span class="rt-live">リアルタイム</span>' : '')) + (dMark ? '<span class="tt-mark">' + dMark + '</span>' : '') + ((opts.showStart && (en.d.start || en.d.sekishitaOrg)) ? '<span class="tt-start">' + (en.d.sekishitaOrg ? '堰下始発' : '始発') + '</span>' : '') + (en.d.mark ? '<span class="tt-night">深夜</span>' : '') + (en.d.rinji ? '<span class="tt-rinji">臨</span>' : '') + mizo18OrgTtHtml(en.d) + miyamaeTtViaHtml(en.d) + (en.d.last ? '<span class="tt-final">最終</span>' : '') + alightArrivalHtml(en.d, "tt") + favArrivalHtml(en.d, "tt");
+        var inner = (g.routes.length > 1 ? '<span class="tt-mark">' + esc(en.d.route) + '</span>' : '') + mm + ttOpHtml(en.d) + (en.d._rtDelay ? '<span class="rt-delay">+' + en.d._rtDelay + '分遅れ</span>' : (en.d._rtLive ? '<span class="rt-live">リアルタイム</span>' : '')) + rtVehHtml(en.d) + (dMark ? '<span class="tt-mark">' + dMark + '</span>' : '') + ((opts.showStart && (en.d.start || en.d.sekishitaOrg)) ? '<span class="tt-start">' + (en.d.sekishitaOrg ? '堰下始発' : '始発') + '</span>' : '') + (en.d.mark ? '<span class="tt-night">深夜</span>' : '') + (en.d.rinji ? '<span class="tt-rinji">臨</span>' : '') + mizo18OrgTtHtml(en.d) + miyamaeTtViaHtml(en.d) + (en.d.last ? '<span class="tt-final">最終</span>' : '') + alightArrivalHtml(en.d, "tt") + favArrivalHtml(en.d, "tt");
         var cs = cl.join(" ");
         var btn = ttMinBtnHtml(en.d, dia, inner, cs);
         if(btn && expandedTtKey === ttKeyFor(dia, en.d)) cardOpen = true;
@@ -21629,7 +21634,7 @@ var TOEI88_SEQ = {
        shift by the delay, so the panel agrees with the board's
        発車見込み instead of showing the timetable run. */
     var rtDelay = d._rtDelay || 0;
-    var html = '<div class="stops-panel"><div class="stops-title">途中停留所 ・ '+esc(d.route)+' '+esc(d.dest)+'ゆき（'+(d.route === "た83" ? esc(opDispNameForDep(d))+' ・ ' : '')+d.time+(d._termArr ? '着' : '発')+(rtDelay ? ' ・ <span class="rt-delay">約'+rtDelay+'分遅れ ・ 見込み時刻</span>' : '')+'）</div>';
+    var html = '<div class="stops-panel"><div class="stops-title">途中停留所 ・ '+esc(d.route)+' '+esc(d.dest)+'ゆき（'+(d.route === "た83" ? esc(opDispNameForDep(d))+' ・ ' : '')+d.time+(d._termArr ? '着' : '発')+(rtDelay ? ' ・ <span class="rt-delay">約'+rtDelay+'分遅れ ・ 見込み時刻</span>' : '')+rtVehHtml(d)+'）</div>';
     /* No ride （乗った） button inside the stops panel (user request
        2026-12-06): the button lives only on the board row itself. */
     /* Boarding at an intermediate stop: the stops BEFORE the boarding
@@ -27536,6 +27541,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         (d.last?'<span class="ps-final">最終</span>':'') +
         (d.rinji?'<span class="ps-rinji">臨</span>':'') +
         (d._rtDelay?'<span class="ps-delay">+'+d._rtDelay+'分遅れ</span>':'') +
+        rtVehHtml(d) +
         alightArrivalHtml(d, "past") +
         favArrivalHtml(d, "past") +
         '<span class="ps-elapsed">'+esc(pastInfo(d, now))+'</span>' +
@@ -27587,7 +27593,8 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       var nm = toeiRtStopName(v);
       var idx = nm ? rtNameIdx(seq.names, nm) : -1;
       if(idx < 0) continue;
-      return { delay: toeiRtDelayMin(v, seq.offs, idx), passedIdx: idx, passedName: seq.names[idx], bi: bi };
+      return { delay: toeiRtDelayMin(v, seq.offs, idx), passedIdx: idx, passedName: seq.names[idx], bi: bi,
+               veh: v.veh, vehLabel: v.vehLabel };
     }
     return null;
   }
@@ -27614,6 +27621,18 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
      fractional position, so "still here" is pos just short of
      the next stop; the Toei feed names the last passed stop,
      so origin + passed-the-origin is the waiting bus. */
+  /* Fleet-number chip for a board / timetable row (user request
+     2026-12-18: 「車両番号が取得できているときは、時刻表
+     （発車標）に車両番号を出して」). _rtVeh is stamped by
+     boardRtAnnotate only when the realtime match actually
+     carries a vehicle number — the GPS relay operators
+     （横浜・川崎・西武・京王） and Toei do; the Odakyu / Tokyu /
+     Kokusai approach information publishes none, so those rows
+     simply show nothing extra, never a guessed number. */
+  function rtVehHtml(d){
+    return d && d._rtVeh
+      ? ' <span class="rt-veh">車両' + esc(d._rtVeh) + '</span>' : '';
+  }
   function boardRtAnnotate(list, now){
     var nowMins = now.getHours()*60 + now.getMinutes();
     var tokyuClaims = [];
@@ -27622,6 +27641,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       d._rtDelay = 0;
       d._rtLive = false;
       d._rtExp = null;
+      d._rtVeh = null;
       d._rtNote = null;
       d._rtDeparted = false;
       d._rtDepMins = null;
@@ -27654,6 +27674,13 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
           tokyuClaims.push({ d: d, m: m });
         d._rtLive = true;
         if(m.delay >= 1) d._rtDelay = m.delay;
+        /* Fleet number, when the match carries one: the
+           VehicleDescriptor label is the DISPLAYED number
+           where it differs from the id (Keio id 0002 = car
+           21302, verified live 2026-12-15 — same rule as the
+           vehicle search). */
+        d._rtVeh = (m.vehLabel && m.vehLabel !== m.veh)
+          ? m.vehLabel : (m.veh || null);
         /* Feed-predicted departure minute at this stop
            (relayExpectedDep), stamped even when on time so the
            board can show 発車見込み for a punctual bus too. */
@@ -27708,6 +27735,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
           cl.d._rtDelay = 0;
           cl.d._rtLive = false;
           cl.d._rtExp = null;
+          cl.d._rtVeh = null;
           cl.d._rtNote = null;
           cl.d._rtPassed = null;
           cl.d._rtDeparted = false;
@@ -28006,7 +28034,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       var dOpen = dTap && expandedDepKey===depKey(d);
       var dSame = (timeCounts[d.time]||0) > 1;
       var dNext = d.time === firstTime;
-      var dBadges = (d._termArr?' <span class="start-badge">終点・到着</span>':'')+(dRtR?' <span class="rt-delay">+'+dRtR+'分遅れ</span>':(d._rtLive?' <span class="rt-live">リアルタイム</span>':''))+(dSame?'<span class="same-time-badge">'+(kidsOn() ? 'おなじ時間に'+timeCounts[d.time]+'本' : '同時発車 '+timeCounts[d.time]+'本')+'</span>':'')+(d.mark?' <span class="night-badge">深夜</span>':'')+rinjiBadgeHtml(d)+startBadgeHtml(d)+(d.ustart?' <span class="univ-badge">大学始発</span>':'')+(d._diffPole?' <span class="pole-badge">のりばが異なります</span>':'')+(d.campus?' <span class="campus-badge">キャンパス始発</span>':'')+mizo18OrgBadgeHtml(d)+(d.last?' <span class="final-badge'+(urg?' huge':'')+'">'+(kidsOn() ? 'さいごのバス' : '最終')+'</span>':'');
+      var dBadges = (d._termArr?' <span class="start-badge">終点・到着</span>':'')+(dRtR?' <span class="rt-delay">+'+dRtR+'分遅れ</span>':(d._rtLive?' <span class="rt-live">リアルタイム</span>':''))+rtVehHtml(d)+(dSame?'<span class="same-time-badge">'+(kidsOn() ? 'おなじ時間に'+timeCounts[d.time]+'本' : '同時発車 '+timeCounts[d.time]+'本')+'</span>':'')+(d.mark?' <span class="night-badge">深夜</span>':'')+rinjiBadgeHtml(d)+startBadgeHtml(d)+(d.ustart?' <span class="univ-badge">大学始発</span>':'')+(d._diffPole?' <span class="pole-badge">のりばが異なります</span>':'')+(d.campus?' <span class="campus-badge">キャンパス始発</span>':'')+mizo18OrgBadgeHtml(d)+(d.last?' <span class="final-badge'+(urg?' huge':'')+'">'+(kidsOn() ? 'さいごのバス' : '最終')+'</span>':'');
       var dDestLine = opts.hideDest
         ? (dBadges ? '<div class="row-dest row-badges-only">'+dBadges+'</div>' : '')
         : '<div class="row-dest">'+destYomiHtml(dispDest(d))+' ゆき'+dBadges+'</div>';
@@ -30580,7 +30608,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     return '<div class="row'+(dTap ? ' tappable' : '')+'"'+(dTap ? ' data-aidepkey="'+esc(depKey(d))+'" role="button" tabindex="0" aria-expanded="'+(dOpen ? 'true' : 'false')+'" title="タップで途中停留所を表示"' : '')+'>' +
       '<div><div class="row-time mono">'+d.time+'</div><div class="row-count '+cls+'">'+esc(label)+'</div>'+(!isTomorrow && !d._rtDeparted && d._rtDelay ? '<div class="row-rt-est"><span class="rt-delay">発車見込み '+fmtMins(d._rtExp != null ? d._rtExp : d.mins + d._rtDelay)+' 頃</span></div>' : (!isTomorrow && !d._rtDeparted && d._rtLive && d._rtExp != null ? '<div class="row-rt-est"><span class="rt-live">発車見込み '+fmtMins(d._rtExp)+' 頃</span></div>' : ''))+'</div>' +
       '<div><div class="ai-row-stop">'+esc(d._aiOriginName || stopNameFor(d.stop))+' 発</div>' +
-      '<div class="row-dest">'+destYomiHtml(d.dest)+' ゆき'+(!isTomorrow && d._rtDelay ? ' <span class="rt-delay">+'+d._rtDelay+'分遅れ</span>' : (!isTomorrow && d._rtLive ? ' <span class="rt-live">リアルタイム</span>' : ''))+(d.last ? ' <span class="final-badge">最終</span>' : '')+rinjiBadgeHtml(d)+startBadgeHtml(d)+(d.ustart ? ' <span class="univ-badge">大学始発</span>' : '')+(d.mark ? ' <span class="night-badge">深夜</span>' : '')+mizo18OrgBadgeHtml(d)+'</div>' +
+      '<div class="row-dest">'+destYomiHtml(d.dest)+' ゆき'+(!isTomorrow && d._rtDelay ? ' <span class="rt-delay">+'+d._rtDelay+'分遅れ</span>' : (!isTomorrow && d._rtLive ? ' <span class="rt-live">リアルタイム</span>' : ''))+(!isTomorrow ? rtVehHtml(d) : '')+(d.last ? ' <span class="final-badge">最終</span>' : '')+rinjiBadgeHtml(d)+startBadgeHtml(d)+(d.ustart ? ' <span class="univ-badge">大学始発</span>' : '')+(d.mark ? ' <span class="night-badge">深夜</span>' : '')+mizo18OrgBadgeHtml(d)+'</div>' +
       (dVia ? '<div class="row-via">'+esc(dVia)+'</div>' : '') +
       (d.route === "新13" ? '<div class="s13-alert" role="alert"><span class="nb">このバスは</span><span class="nb">田園調布学園大学方面には</span><span class="nb">行きません</span></div>' : '') +
       ((d.arr && !IS_PUBLIC_HOST) ? '<div class="row-arr">'+esc(arrText(d))+'</div>' : '') +
@@ -30983,6 +31011,15 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       }
       return pts.length > 1 ? pts : null;
     }
+    /* Kokusai Kogyo falls back per pattern direction once its
+       approach fetch has settled without fresh entries
+       (kokusaiDiagramFallback), so this map diagram shows
+       labelled timetable estimates exactly when the vertical
+       diagram does instead of staying blank at 取得不可. */
+    var kokFb = kokusaiDiagramFallback(best.dr.seq, routeNum,
+                                         !!(opts && opts.bulk));
+    var patFallback = patRtKey === "kokusai" ? kokFb
+      : !!(patRtKey && rtFallbackActive(patRtKey));
     var raw = rmapEnrouteFor(best.R, best.dr);
     var out = [];
     raw.forEach(function(b){
@@ -30990,7 +31027,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
          (see patRtKey above); other operators' trips of a
          joint entry keep their estimate. */
       var tkB = rtOnlyTripKey(best.R, b);
-      if(tkB && !rtFallbackActive(tkB)) return;
+      if(tkB && !(tkB === "kokusai" ? kokFb : rtFallbackActive(tkB))) return;
       var sA = b.seq.names[b.segA], sB = b.seq.names[b.segB];
       var frac = b.segB > b.segA ? (b.pos - b.segA) / (b.segB - b.segA) : 0;
       var jA = gIdx(sA), jB = gIdx(sB), gp = null;
@@ -31016,7 +31053,8 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     /* Realtime buses for this pattern's operator, appended
        over the other operators' estimates above. */
     var rtFresh = false, rtTs = 0, rtBuses = [];
-    var patFallback = !!(patRtKey && rtFallbackActive(patRtKey));
+    /* patFallback was decided above, before the estimate scan,
+       so the estimates and the realtime buses never double-draw. */
     if(patFallback){
       /* Trouble fallback: the estimates above already carry
          this operator's trips; draw no realtime bus on top
@@ -31104,7 +31142,10 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
        not drawn on this pattern at all (their estimates are
        dropped above) — named so the map can say so. */
     var suppressed = rtOnlyCatalogKeys(best.R)
-      .filter(function(k){ return k !== patRtKey && !rtFallbackActive(k); })
+      .filter(function(k){
+        return k !== patRtKey &&
+          !(k === "kokusai" ? kokFb : rtFallbackActive(k));
+      })
       .map(function(k){ return rtOnlyOpName(k); });
     return { status: "ok", realtime: rtFresh, fallback: patFallback,
              rtOnly: !!patRtKey, cityRtOnly: patRtKey === "city",
@@ -31143,7 +31184,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         var sk = d.route + "|" + d.time;
         if(seen[sk]) return;
         seen[sk] = true;
-        var inner = (g.routes.length > 1 ? '<span style="color:var(--amber);font-weight:700">' + esc(d.route) + '</span> ' : '') + d.time + (!isTomorrow && d._rtDelay ? ' <span class="rt-delay">+' + d._rtDelay + '分遅れ</span>' : (!isTomorrow && d._rtLive ? ' <span class="rt-live">リアルタイム</span>' : '')) + mizo18OrgTtHtml(d);
+        var inner = (g.routes.length > 1 ? '<span style="color:var(--amber);font-weight:700">' + esc(d.route) + '</span> ' : '') + d.time + (!isTomorrow && d._rtDelay ? ' <span class="rt-delay">+' + d._rtDelay + '分遅れ</span>' : (!isTomorrow && d._rtLive ? ' <span class="rt-live">リアルタイム</span>' : '')) + (!isTomorrow ? rtVehHtml(d) : '') + mizo18OrgTtHtml(d);
         var pastCls = (!isTomorrow && d.mins < nowMins ? ' past' : '');
         if(hasStops(d)){
           var isOpen = aiExpandedKey === depKey(d);
@@ -36733,6 +36774,34 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     return !!(fresh && st.vehicles && st.vehicles.length <= 3 &&
       hour >= 6 && hour < 23);
   }
+  /* Kokusai Kogyo route-diagram fallback, decided per diagram
+     direction (user report 2026-12-18: 「取得不可の場合は推定
+     位置を表示するんじゃないの？」「されてない」): the
+     operator-wide rtFallbackActive test above never fired for
+     a diagram that was already showing 接近情報取得不可 —
+     a success at another stop within the last minute (the
+     timetable's terminal fetch) held it off for 60 s, a
+     per-stop miss ("stop not found") is deliberately not
+     recorded in the health outcomes at all, and a stale last-
+     good answer from the relay is recorded as a success even
+     when its fetchedAt is too old to draw from. So for one
+     direction the rule is the one the status line already
+     states: fresh approach entries draw realtime buses;
+     while the first fetch is still loading nothing is drawn;
+     once it has settled without fresh entries — failed,
+     missed, stale, or held off by the circuit breaker — the
+     direction draws labelled timetable estimates instead of
+     a blank 非表示, and switches back by itself on the next
+     successful fetch. */
+  function kokusaiDiagramFallback(seq, route, bulk){
+    if(!seq || /^(飯|医大|南高麗)/.test(route || "")) return false;
+    var ost = kokusaiApproachStateForSeq(seq, route, bulk);
+    if(ost.fresh) return false;
+    if(rtFallbackActive("kokusai")) return true;
+    if(typeof kokusaiDownUntil !== "undefined" &&
+       Date.now() < kokusaiDownUntil) return true;
+    return !ost.loading;
+  }
   /* Kept for the surfaces that still ask the Kawasaki-only
      question by name. */
   function rmapIsCityTrip(R, b){
@@ -36770,6 +36839,10 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     }
     var fb = {};
     keys.forEach(function(k){ fb[k] = rtFallbackActive(k); });
+    /* Kokusai Kogyo falls back per direction, not only when
+       the whole operator is judged down (kokusaiDiagramFallback). */
+    if(keys.indexOf("kokusai") >= 0)
+      fb.kokusai = kokusaiDiagramFallback(dr.seq, R.route, false);
     if(keys.indexOf("toei") >= 0 && !fb.toei){
       var rt = rmapRtPseudoBuses(R, dr);
       if(rt) rt.forEach(take);
@@ -36865,7 +36938,13 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     var anyFbNote = false;
     keys.forEach(function(k){
       var name = rtOnlyOpName(k);
-      if(rtFallbackActive(k)){
+      /* The note and the drawn buses use the same fallback
+         decision, so 取得不可・時刻表推定 is never labelled
+         over a blank diagram (or vice versa). */
+      var fbNote = k === "kokusai" && dr && dr.seq
+        ? kokusaiDiagramFallback(dr.seq, rmapRoute.route, false)
+        : rtFallbackActive(k);
+      if(fbNote){
         anyFbNote = true;
         allOk = false;
         parts.push(name + "リアルタイム取得不可・時刻表推定");
@@ -37563,7 +37642,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       if(delay < 0) delay = 0;
       if(delay > 59) delay = 59;
       out[p.ci] = {
-        veh: p.v.veh, ts: p.v.ts, pos: p.pos, dist: p.dist, delay: delay,
+        veh: p.v.veh, vehLabel: p.v.vehLabel, ts: p.v.ts, pos: p.pos, dist: p.dist, delay: delay,
         stus: p.v.stus || null, tuTs: p.v.tuTs || 0,
         passedIdx: Math.max(0, Math.floor(p.pos + 0.05)),
         lat: p.v.lat, lon: p.v.lon, opKey: opKey, opName: st.name
@@ -37756,7 +37835,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       expMins: pred ? pred.expMins : null,
       passedIdx: a.passedIdx,
       passedName: seq.names[Math.min(a.passedIdx, seq.names.length - 1)],
-      bi: bi, pos: a.pos, veh: a.veh, ts: a.ts, opKey: opKey, opName: a.opName
+      bi: bi, pos: a.pos, veh: a.veh, vehLabel: a.vehLabel, ts: a.ts, opKey: opKey, opName: a.opName
     };
   }
   /* ===== Vehicle search （車両検索） (user request 2026-12-15:
@@ -39446,10 +39525,10 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       kokusaiRtFetch(kokusaiOfficialStopName(seq.names[ai]), bulk, route, hint);
     });
   }
-  function kokusaiApproachStateForSeq(seq, route){
+  function kokusaiApproachStateForSeq(seq, route, bulk){
     var fresh = false, loading = false, latestAt = 0;
     if(seq && seq.names){
-      kokusaiApproachAnchorIdxs(seq).forEach(function(ai){
+      kokusaiApproachAnchorIdxs(seq, bulk).forEach(function(ai){
         var st = kokusaiRtState(kokusaiOfficialStopName(seq.names[ai]), route);
         if(st.entries && Date.now() - st.at <= 240000){
           fresh = true;
