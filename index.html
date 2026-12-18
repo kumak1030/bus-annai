@@ -4465,6 +4465,7 @@
       <span class="area-chip has-rt" style="--ac:#3ddc84">西武バス<span class="chip-rt">リアルタイム対応</span></span>
       <span class="area-chip has-rt" style="--ac:#fbbf24">横浜市営バス<span class="chip-rt">リアルタイム対応</span></span>
       <span class="area-chip has-rt" style="--ac:#2dd4bf">国際興業バス<span class="chip-rt">リアルタイム対応</span></span>
+      <span class="area-chip has-rt" style="--ac:#00a0e9">東京BRT<span class="chip-rt">リアルタイム対応</span></span>
       <span class="area-chip" style="--ac:#60a5fa">京急バス</span>
       <span class="area-chip" style="--ac:#38bdf8">相鉄バス</span>
       <span class="area-chip" style="--ac:#e8e8e0">羽田･成田空港バス</span>
@@ -4473,7 +4474,6 @@
       <span class="area-chip" style="--ac:#fb923c">神奈川中央交通</span>
       <span class="area-chip" style="--ac:#f97316">江ノ電バス</span>
       <span class="area-chip" style="--ac:#7dd3fc">臨港バス</span>
-      <span class="area-chip" style="--ac:#00a0e9">東京BRT</span>
       <span class="area-chip" style="--ac:#f59e0b">東武バス</span>
       <span class="area-chip" style="--ac:#4ade80">Kバス</span>
       <span class="area-chip" style="--ac:#fda4af">日の丸自動車興業</span>
@@ -4483,7 +4483,7 @@
       <span class="area-chip" style="--ac:#f472b6">iバス</span>
     </div>
     <p class="ai-areas-note">対応会社でも非対応の停留所･系統があります</p>
-    <p style="margin:8px 2px 0;font-size:11.5px;line-height:1.7"><a href="privacy.html" style="color:var(--muted);text-decoration:underline">プライバシーポリシー</a><a href="about.html" style="color:var(--muted);text-decoration:underline;margin-left:10px">運営者情報・お問い合わせ</a><a href="about.html#terms" style="color:var(--muted);text-decoration:underline;margin-left:10px">著作権・利用条件</a><span style="color:var(--muted);margin-left:10px">バージョン 2026.12.18 22:10</span></p>
+    <p style="margin:8px 2px 0;font-size:11.5px;line-height:1.7"><a href="privacy.html" style="color:var(--muted);text-decoration:underline">プライバシーポリシー</a><a href="about.html" style="color:var(--muted);text-decoration:underline;margin-left:10px">運営者情報・お問い合わせ</a><a href="about.html#terms" style="color:var(--muted);text-decoration:underline;margin-left:10px">著作権・利用条件</a><span style="color:var(--muted);margin-left:10px">バージョン 2026.12.19 08:00</span></p>
   </div>
 
   <div id="shareBar" aria-label="ホーム画面に追加とシェア">
@@ -10135,10 +10135,28 @@ ROUTES.push(
 { route: "東京BRT", dest: "国際展示場", via: "東京BRT ・ 幹線ルート", cls: "rBRT1", platform: null, stop: "brt_harumi_flag", op: "brt", aiOnly: true, weekday: ["10:52","11:23","12:15","13:35","13:51","14:50","15:52","16:06","18:24","18:42","19:33","20:43"], sat: ["10:50","11:20","12:50","14:05","14:50","15:20","16:05","17:05","17:35","18:55"], hol: ["10:50","11:20","12:50","14:05","14:50","15:20","16:05","17:05","17:35","18:55"] },
 { route: "東京BRT", dest: "HARUMI FLAG", via: "東京BRT ・ 幹線ルート", cls: "rBRT1", platform: null, stop: "brt_kokusai", op: "brt", aiOnly: true, weekday: ["08:28","09:35","09:55","10:13","11:27","12:42","14:23","15:34","18:00","18:21","18:39","19:17"], sat: ["10:30","10:55","13:00","13:30","14:30","15:30","16:17","19:17","19:31"], hol: ["10:30","10:55","13:00","13:30","14:30","15:30","16:17","19:17","19:31"] },
 { route: "東京BRT", dest: "豊洲", via: "東京BRT ・ 晴海・豊洲ルート", cls: "rBRT2", platform: null, stop: "brt_toranomon", op: "brt", aiOnly: true, weekday: ["06:56","07:11","07:26","07:48","08:05","08:20","08:35","08:55","09:10","09:30","10:20","10:40","10:55","11:15","11:30","11:45","12:45","13:05","13:25","13:45","14:05","14:45","14:55","15:17","15:30","15:55","16:10","16:30","16:45","17:05","17:20","17:40","17:55","18:15","18:30","18:50","19:20","19:35","19:50"], sat: ["08:09","09:31","12:11","13:11","13:31","14:51","15:51","16:11","16:31","16:56","17:11","18:46","19:11","19:31","19:51","21:31","22:11","22:33"], hol: ["08:09","09:31","12:11","13:11","13:31","14:51","15:51","16:11","16:31","16:56","17:11","18:46","19:11","19:31","19:51","21:31","22:11","22:33"] },
-{ route: "東京BRT", dest: "ミチノテラス豊洲", via: "東京BRT ・ 晴海・豊洲ルート", cls: "rBRT2", platform: null, stop: "brt_toranomon", op: "brt", aiOnly: true, weekday: ["09:45","10:05","12:05","12:25","14:25","19:00","20:10","20:30","20:50","21:10","21:30","22:10","22:32"], sat: ["07:11","07:31","07:51","08:31","08:51","09:11","09:51","10:11","10:31","10:51","11:11","11:31","11:51","12:31","12:51","13:51","14:16","14:31","15:11","15:31","17:31","17:51","18:11","18:31","20:11","20:31","20:51","21:11"], hol: ["07:11","07:31","07:51","08:31","08:51","09:11","09:51","10:11","10:31","10:51","11:11","11:31","11:51","12:31","12:51","13:51","14:16","14:31","15:11","15:31","17:31","17:51","18:11","18:31","20:11","20:31","20:51","21:11"] },
+{ route: "東京BRT", dest: "ミチノテラス豊洲", via: "東京BRT ・ 晴海・豊洲ルート", cls: "rBRT2", platform: null, stop: "brt_toranomon", op: "brt", aiOnly: true, rev20261225: { sat: ["07:11","07:31","07:51","08:32","08:51","09:11","09:51","10:11","10:31","10:51","11:11","11:31","11:51","12:31","12:51","13:51","14:16","14:31","15:11","15:31","17:31","17:51","18:11","18:31","20:11","20:31","20:51","21:11"], hol: ["07:11","07:31","07:51","08:32","08:51","09:11","09:51","10:11","10:31","10:51","11:11","11:31","11:51","12:31","12:51","13:51","14:16","14:31","15:11","15:31","17:31","17:51","18:11","18:31","20:11","20:31","20:51","21:11"] }, weekday: ["09:45","10:05","12:05","12:25","14:25","19:00","20:10","20:30","20:50","21:10","21:30","22:10","22:32"], sat: ["07:11","07:31","07:51","08:31","08:51","09:11","09:51","10:11","10:31","10:51","11:11","11:31","11:51","12:31","12:51","13:51","14:16","14:31","15:11","15:31","17:31","17:51","18:11","18:31","20:11","20:31","20:51","21:11"], hol: ["07:11","07:31","07:51","08:31","08:51","09:11","09:51","10:11","10:31","10:51","11:11","11:31","11:51","12:31","12:51","13:51","14:16","14:31","15:11","15:31","17:31","17:51","18:11","18:31","20:11","20:31","20:51","21:11"] },
 { route: "東京BRT", dest: "晴海BRTターミナル", via: "東京BRT ・ 晴海・豊洲ルート", cls: "rBRT2", platform: null, stop: "brt_toranomon", op: "brt", aiOnly: true, weekday: ["21:50"], sat: ["06:51","21:51"], hol: ["06:51","21:51"] },
 { route: "東京BRT", dest: "虎ノ門ヒルズ", via: "東京BRT ・ 晴海・豊洲ルート", cls: "rBRT2", platform: null, stop: "brt_toyosu", op: "brt", aiOnly: true, weekday: ["06:19","06:34","06:55","07:16","07:30","07:49","08:03","08:19","08:39","08:54","09:14","09:34","09:49","10:04","10:19","10:39","10:54","11:14","11:34","11:54","12:14","12:34","12:54","13:14","13:33","13:46","14:09","14:24","14:43","14:59","15:17","15:34","15:54","16:09","16:29","16:49","17:04","17:19","17:39","17:54","18:14","18:29","18:49","19:04","19:22","19:39","20:02","20:21","20:41","21:01","21:21","21:41","22:03"], sat: ["06:20","06:40","07:00","07:40","08:00","08:20","08:42","09:00","09:20","09:40","10:00","10:20","10:40","11:00","11:20","11:40","12:00","12:20","12:40","13:00","13:20","13:45","14:00","14:20","14:40","15:00","15:20","15:40","16:00","16:25","16:40","17:00","17:20","17:40","18:00","18:15","18:40","19:00","19:23","19:43","20:03","20:23","20:43","21:03","21:23","21:43","22:03"], hol: ["06:20","06:40","07:00","07:40","08:00","08:20","08:42","09:00","09:20","09:40","10:00","10:20","10:40","11:00","11:20","11:40","12:00","12:20","12:40","13:00","13:20","13:45","14:00","14:20","14:40","15:00","15:20","15:40","16:00","16:25","16:40","17:00","17:20","17:40","18:00","18:15","18:40","19:00","19:23","19:43","20:03","20:23","20:43","21:03","21:23","21:43","22:03"] },
 { route: "東京BRT", dest: "新橋", via: "東京BRT ・ 晴海・豊洲ルート", cls: "rBRT2", platform: null, stop: "brt_toyosu", op: "brt", aiOnly: true, weekday: ["06:00"], sat: ["06:00"], hol: ["06:00"] },
+  /* Tokyo BRT 2026-12-25 revision (official notice 2026-12-12,
+     tokyo-brt.co.jp/caution/589; times from the revision PDFs
+     linked there, verified 2026-12-19): the Harumi-Toyosu route
+     gains the Shin-Toyosu stop on every Michino-Terrace Toyosu
+     working (all other times unchanged except the Sat/holiday
+     08:31 Toranomon departure above, retimed to 08:32), and the
+     Kasai Rinkai depot workings start (2 round trips daily,
+     nonstop). The Michino-Terrace origin entry below is new as a
+     catalogue entry — those workings were previously only timed
+     from Toyosu, so the Michino-Terrace board showed arrivals —
+     with the official origin times (unchanged by the revision);
+     its sequence gains Shin-Toyosu only from 2026-12-25
+     (seqForDep). The depot entries carry empty static arrays plus
+     rev20261225 times, so they appear only from 2026-12-25
+     (buildList). */
+{ route: "東京BRT", dest: "虎ノ門ヒルズ", via: "東京BRT ・ 晴海・豊洲ルート", cls: "rBRT2", platform: null, stop: "brt_michino", op: "brt", aiOnly: true, weekday: ["06:09","06:24","06:45","07:06","11:04","13:04","15:24","15:44","20:12","20:52","21:12","21:32","21:54"], sat: ["07:52","08:12","09:50","10:30","10:50","11:30","11:50","12:10","12:30","12:50","13:10","14:10","14:30","14:50","15:10","15:30","15:50","18:05","18:50","20:15","20:55","21:15","21:35","21:55"], hol: ["07:52","08:12","09:50","10:30","10:50","11:30","11:50","12:10","12:30","12:50","13:10","14:10","14:30","14:50","15:10","15:30","15:50","18:05","18:50","20:15","20:55","21:15","21:35","21:55"] },
+{ route: "東京BRT", dest: "国際展示場", via: "東京BRT ・ 車庫便", cls: "rBRT1", platform: null, stop: "brt_kasai_rinkai", op: "brt", aiOnly: true, rev20261225: { weekday: ["06:08","06:19"], sat: ["06:16","06:44"], hol: ["06:16","06:44"] }, weekday: [], sat: [], hol: [] },
+{ route: "東京BRT", dest: "葛西臨海営業所", via: "東京BRT ・ 車庫便", cls: "rBRT1", platform: null, stop: "brt_kokusai", op: "brt", aiOnly: true, rev20261225: { weekday: ["21:53","22:49"], sat: ["22:28","22:48"], hol: ["22:28","22:48"] }, weekday: [], sat: [], hol: [] },
 { route: "東京BRT", dest: "HARUMI FLAG", via: "東京BRT ・ 選手村ルート", cls: "rBRT3", platform: null, stop: "brt_shinbashi", op: "brt", aiOnly: true, weekday: ["09:04","09:12","09:22","09:32","09:45","10:03","10:18","10:33","10:48","11:03","11:18","11:33","11:48","12:03","12:18","12:33","12:48","13:03","13:18","13:33","13:48","14:03","14:18","14:33","14:48","15:03","15:19","15:33","15:49","16:03","16:18","16:33","16:48","17:04","17:14","17:24","17:34","17:44","17:54","18:05","18:16","18:24","18:28","18:35","18:40","18:44","18:52","18:59","19:12","19:24","19:34","19:47","19:57","20:10","20:26","20:40","20:56","21:11","21:25","21:41","21:55","22:11","22:25","22:40","22:53"], sat: ["09:18","09:33","09:48","10:03","10:18","10:33","10:48","11:03","11:18","11:33","11:48","12:03","12:18","12:33","12:48","13:03","13:18","13:33","13:48","14:03","14:18","14:33","14:48","15:03","15:18","15:33","15:48","16:03","16:18","16:33","16:48","17:03","17:18","17:33","17:48","18:03","18:18","18:33","18:48","19:03","19:18","19:33","19:48","20:03","20:18","20:33","20:48","21:03","21:18","21:33","21:48","22:08","22:28","22:40"], hol: ["09:18","09:33","09:48","10:03","10:18","10:33","10:48","11:03","11:18","11:33","11:48","12:03","12:18","12:33","12:48","13:03","13:18","13:33","13:48","14:03","14:18","14:33","14:48","15:03","15:18","15:33","15:48","16:03","16:18","16:33","16:48","17:03","17:18","17:33","17:48","18:03","18:18","18:33","18:48","19:03","19:18","19:33","19:48","20:03","20:18","20:33","20:48","21:03","21:18","21:33","21:48","22:08","22:28","22:40"] },
 { route: "東京BRT", dest: "HARUMI FLAG", via: "東京BRT ・ 選手村ルート 快速", cls: "rBRT3", platform: null, stop: "brt_shinbashi", op: "brt", aiOnly: true, weekday: ["06:55","07:08","07:20","07:31","07:46","07:52","08:04","08:10","08:16","08:22","08:34","08:40","08:44","08:57"], sat: ["07:03","07:23","07:43","08:03","08:18","08:33","08:48","09:03"], hol: ["07:03","07:23","07:43","08:03","08:18","08:33","08:48","09:03"] },
 { route: "東京BRT", dest: "新橋", via: "東京BRT ・ 選手村ルート", cls: "rBRT3", platform: null, stop: "brt_harumi_flag", op: "brt", aiOnly: true, weekday: ["06:28","06:42","06:56","07:10","07:18","07:26","07:33","07:40","07:46","07:52","07:58","08:04","08:10","08:16","08:22","08:28","08:34","08:40","08:46","08:52","09:00","09:10","09:20","09:33","09:51","10:06","10:21","10:36","10:51","11:06","11:21","11:36","11:51","12:06","12:21","12:36","12:51","13:06","13:21","13:36","13:51","14:06","14:21","14:36","14:51","15:06","15:21","15:36","15:51","16:06","16:21","16:36","16:51","17:01","17:11","17:21","17:31","17:41","17:52","18:03","18:15","18:27","18:39","18:47","19:00","19:12","19:22","19:35","19:45","19:58","20:14","20:28","20:44","20:59","21:13","21:29","21:43","21:59","22:13"], sat: ["06:30","06:50","07:10","07:30","07:50","08:05","08:20","08:35","08:50","09:05","09:20","09:35","09:50","10:05","10:20","10:35","10:50","11:05","11:20","11:35","11:50","12:05","12:20","12:35","12:50","13:05","13:20","13:35","13:50","14:05","14:20","14:35","14:50","15:05","15:20","15:35","15:50","16:05","16:20","16:35","16:50","17:05","17:20","17:35","17:50","18:05","18:20","18:35","18:50","19:05","19:20","19:35","19:50","20:05","20:20","20:35","20:50","21:05","21:20","21:35","21:55","22:15"], hol: ["06:30","06:50","07:10","07:30","07:50","08:05","08:20","08:35","08:50","09:05","09:20","09:35","09:50","10:05","10:20","10:35","10:50","11:05","11:20","11:35","11:50","12:05","12:20","12:35","12:50","13:05","13:20","13:35","13:50","14:05","14:20","14:35","14:50","15:05","15:20","15:35","15:50","16:05","16:20","16:35","16:50","17:05","17:20","17:35","17:50","18:05","18:20","18:35","18:50","19:05","19:20","19:35","19:50","20:05","20:20","20:35","20:50","21:05","21:20","21:35","21:55","22:15"] },
@@ -11626,6 +11644,13 @@ ROUTES.push(
   var RINJI_REF_DATE = null;
   function rinjiRefDate(){ return RINJI_REF_DATE || new Date(); }
   function rinjiRefKey(){ var d = rinjiRefDate(); return dateKey(d.getFullYear(), d.getMonth() + 1, d.getDate()); }
+  /* Tokyo BRT timetable revision effective 2026-12-25 (official
+     notice 2026-12-12): Shin-Toyosu stop + Kasai Rinkai depot
+     workings. Date-aware surfaces set RINJI_REF_DATE to the date
+     they are showing, so the new stop / workings appear exactly
+     from 2026-12-25 on the board, in search, in the transfer
+     guide and on the diagrams; manual diagram tabs follow today. */
+  function brtRevActive(){ return rinjiRefKey() >= "2026-12-25"; }
   /* Shin07 temporary NONSTOP services, Yomiuriland -> Shinyurigaoka
      Sta. (Odakyu Bus notice of 2026-11-27, "2026年12月分臨時便の運行
      について［新07系統］"): three extra one-way departures on the
@@ -11915,6 +11940,15 @@ ROUTES.push(
       var opsArr = r[rDia+"Ops"]||[];
       var nightsArr = r[rDia+"Night"]||[];
       var timesArr = r[rDia]||[];
+      if(r.rev20261225 && brtRevActive() && r.rev20261225[rDia]){
+        /* Tokyo BRT revision effective 2026-12-25: per-diagram
+           replacement times (the Sat/holiday 08:32 retiming and
+           the depot workings, whose static arrays are empty so
+           they exist only from the revision date). The New Year
+           column swap above already picked rDia, so 12/29-1/3
+           reads the holiday column of the revision too. */
+        timesArr = r.rev20261225[rDia];
+      }
       if(r.rev20261216 && dia === dayType(rinjiRefDate()) &&
          nyKeyOf(rinjiRefDate()) >= "2026-12-16"){
         /* Timetable revision effective 2026-12-16 (Shibuya-Haneda
@@ -11943,7 +11977,7 @@ ROUTES.push(
       timesArr.forEach(function(t, i){
         var nightMark = nightsArr.indexOf(t)>=0 ? "深夜" : null;
         var legacyMark = (r.lastMark && i===timesArr.length-1 && (!r.lastMarkDia || r.lastMarkDia===rDia)) ? r.lastMark : null;
-        out.push({ route:r.route, dest:dests[i]||r.dest, via:r.via, viaKey:r.viaKey||null, cls:r.cls, time:t, mins:toMins(t), dia:rDia, platform:(r.platform===undefined?7:r.platform), dir:r.dir||null, op:opsArr[i]||r.op||null, stop:want, mark:nightMark||legacyMark, last:(i===timesArr.length-1 && !r.rinjiShin07 && !r.rinjiYomi01 && !r.rinjiDaishi && !r.noLast), arr:arrs[i]||null, arrStop:r.arrStop||null, start:(((r.startCounts && i<(r.startCounts[rDia]||0)) || ((r[rDia+"Start"]||[]).indexOf(t)>=0)) ? true : false), sekishitaOrg:((r[rDia+"Sekishita"]||[]).indexOf(t)>=0), orgShort:((r[rDia+"Short"]||[]).indexOf(t)>=0), mizo15Thru:!!r.mizo15Thru, campus:!!r.campusAll, ustart:!!r.univStart, mariannaOrg:(((r[rDia+"Marianna"]||[]).indexOf(t)>=0) || !!r.mariannaOrgAll), aiOnly:!!r.aiOnly, gtfs:!!r._gtfs, tripId:((r[rDia+"TripIds"]||[])[i]||null), rinji:!!(r.rinjiShin07 || r.rinjiYomi01 || r.rinjiDaishi), _exactSeq:((!r.rinjiShin07 && !r.rinjiYomi01 && !r.rinjiDaishi && r._exact) ? (r._exact[rDia+"|"+toMins(t)]||null) : null) });
+        out.push({ route:r.route, dest:dests[i]||r.dest, via:r.via, viaKey:r.viaKey||null, cls:r.cls, time:t, mins:toMins(t), dia:rDia, platform:(r.platform===undefined?7:r.platform), dir:r.dir||null, op:opsArr[i]||r.op||null, stop:want, mark:nightMark||legacyMark, last:(i===timesArr.length-1 && !r.rinjiShin07 && !r.rinjiYomi01 && !r.rinjiDaishi && !r.noLast), arr:arrs[i]||null, arrStop:r.arrStop||null, start:(((r.startCounts && i<(r.startCounts[rDia]||0)) || ((r[rDia+"Start"]||[]).indexOf(t)>=0)) ? true : false), sekishitaOrg:((r[rDia+"Sekishita"]||[]).indexOf(t)>=0), orgShort:((r[rDia+"Short"]||[]).indexOf(t)>=0), mizo15Thru:!!r.mizo15Thru, campus:!!r.campusAll, ustart:!!r.univStart, mariannaOrg:(((r[rDia+"Marianna"]||[]).indexOf(t)>=0) || !!r.mariannaOrgAll), aiOnly:!!r.aiOnly, gtfs:!!r._gtfs, tripId:((r[rDia+"TripIds"]||[])[i]||null), rinji:!!(r.rinjiShin07 || r.rinjiYomi01 || r.rinjiDaishi), _exactSeq:((!r.rinjiShin07 && !r.rinjiYomi01 && !r.rinjiDaishi && r._exact) ? (r._exact[rDia+"|"+toMins(t)] || (r.op==="brt" && t==="08:31" ? r._exact[rDia+"|512"] : null) || null) : null) });
       });
     });
     out.sort(function(a,b){ return a.mins-b.mins; });
@@ -13325,6 +13359,8 @@ ROUTES.push(
     if(s==="brt_harumi_flag") return "HARUMI FLAG（晴海五丁目ターミナル）";
     if(s==="brt_toyosu") return "豊洲";
     if(s==="brt_tokyo_yaesu") return "東京駅八重洲";
+    if(s==="brt_michino") return "ミチノテラス豊洲（豊洲市場前）";
+    if(s==="brt_kasai_rinkai") return "葛西臨海営業所";
     if(s==="angyo_dewa") return "安行出羽";
     if(s==="kawaguchi_hara") return "原";
     if(s==="soka_west") return "草加駅西口";
@@ -17480,6 +17516,11 @@ const SEQ_BRT_K7 = S(["国際展示場","有明テニスの森","豊洲市場前
 const SEQ_BRT_K8 = S(["東京テレポート","国際展示場","有明テニスの森","豊洲市場前","勝どきBRT","新橋"],[0,10,14,18,22,26]);
 const SEQ_BRT_H1 = S(["虎ノ門ヒルズ","新橋","勝どきBRT","晴海中央","晴海BRTターミナル","豊洲"],[0,10,14,18,20,26]);
 const SEQ_BRT_H2 = S(["虎ノ門ヒルズ","新橋","勝どきBRT","晴海中央","晴海BRTターミナル","豊洲","ミチノテラス豊洲（豊洲市場前）"],[0,10,14,null,20,24,null]);
+/* From 2026-12-25 the Michino-Terrace workings also call at the
+   new Shin-Toyosu stop (official revision PDF: Toyosu +3,
+   Michino-Terrace +11 from Toyosu on the standard pattern; the
+   exact per-trip profiles carry every trip's published times). */
+const SEQ_BRT_H2_REV = S(["虎ノ門ヒルズ","新橋","勝どきBRT","晴海中央","晴海BRTターミナル","豊洲","新豊洲","ミチノテラス豊洲（豊洲市場前）"],[0,10,14,18,20,24,27,35]);
 const SEQ_BRT_H3 = S(["虎ノ門ヒルズ","新橋","勝どきBRT","晴海中央","晴海BRTターミナル"],[0,10,14,null,null]);
 /* BRT offset supplements (collected 2026-12-07). K4: the running
    time past 豊洲市場前 differs by time band; the band boundaries
@@ -17540,6 +17581,13 @@ const SEQ_TAMA_E_NICHOME = S(SEQ_TAMA_E.names.slice(0,14), SEQ_TAMA_E.offs.slice
 const SEQ_TAMA_E_SHOWA = S(["昭和薬科大学","成瀬山緑地","成瀬台三丁目","成瀬中央通り","成瀬台四丁目西","東急台南","東玉川学園二丁目","つつじヶ丘","東急台入口","旭ヶ丘東","鶯谷南","鶯谷北","ぬぼこ山","玉川学園前駅南口"],[0,1,2,3,4,5,6,6,7,8,9,10,12,15]);
 const SEQ_TAMA_S = S(["玉川学園前駅南口","ぬぼこ山","七丁目児童公園前","松見ヶ丘北","松見ヶ丘西","松見ヶ丘南","松見ヶ丘尾根","松見ヶ丘東","無窮坂上","のらくろ坂下","玉川学園前駅南口"],[0,3,4,5,6,7,8,9,9,10,20]);
 const SEQ_BRT_H4 = S(["豊洲","晴海BRTターミナル","晴海中央","勝どきBRT","新橋","虎ノ門ヒルズ"],[0,4,7,12,16,28]);
+/* Michino-Terrace Toyosu origin workings (official PDF times;
+   Shin-Toyosu inserted only from 2026-12-25) and the Kasai
+   Rinkai depot workings (nonstop, 40 min out / 30 min back). */
+const SEQ_BRT_H6 = S(["ミチノテラス豊洲（豊洲市場前）","豊洲","晴海BRTターミナル","晴海中央","勝どきBRT","新橋","虎ノ門ヒルズ"],[0,10,14,17,22,26,38]);
+const SEQ_BRT_H6_REV = S(["ミチノテラス豊洲（豊洲市場前）","新豊洲","豊洲","晴海BRTターミナル","晴海中央","勝どきBRT","新橋","虎ノ門ヒルズ"],[0,2,10,14,17,22,26,38]);
+const SEQ_BRT_SHAKO_OUT = S(["葛西臨海営業所","国際展示場"],[0,40]);
+const SEQ_BRT_SHAKO_IN = S(["国際展示場","葛西臨海営業所"],[0,30]);
 const SEQ_BRT_H5 = S(["豊洲","晴海BRTターミナル","晴海中央","勝どきBRT","新橋"],[0,4,7,12,16]);
 const SEQ_BRT_S1 = S(["新橋","はるみらい","晴海ふ頭公園","HARUMI FLAG（晴海五丁目ターミナル）"],[0,6,8,12]);
 const SEQ_BRT_S2 = S(["新橋","はるみらい","HARUMI FLAG（晴海五丁目ターミナル）"],[0,7,10]);
@@ -20000,7 +20048,10 @@ var TOEI88_SEQ = {
       if(tcv.indexOf("南ルート") >= 0) return SEQ_TAMA_S;
       return null;
     }
-    if(d.op==="brt" && d.stop==="brt_toranomon" && d.dest==="ミチノテラス豊洲") return SEQ_BRT_H2;
+    if(d.op==="brt" && d.stop==="brt_toranomon" && d.dest==="ミチノテラス豊洲") return brtRevActive() ? SEQ_BRT_H2_REV : SEQ_BRT_H2;
+    if(d.op==="brt" && d.stop==="brt_michino") return brtRevActive() ? SEQ_BRT_H6_REV : SEQ_BRT_H6;
+    if(d.op==="brt" && d.stop==="brt_kasai_rinkai") return SEQ_BRT_SHAKO_OUT;
+    if(d.op==="brt" && d.dest==="葛西臨海営業所") return SEQ_BRT_SHAKO_IN;
     if(d.op==="brt" && d.stop==="brt_toranomon" && d.dest==="晴海BRTターミナル") return SEQ_BRT_H3;
     if(d.op==="brt" && d.stop==="brt_toyosu" && d.dest==="虎ノ門ヒルズ") return SEQ_BRT_H4;
     if(d.op==="brt" && d.stop==="brt_toyosu") return SEQ_BRT_H5;
@@ -21883,6 +21934,8 @@ var STOP_YOMI = {"渋谷駅":"しぶやえき","スーパー三和前":"すー�
 "鹿浜橋":"しかはまばし","麹町二丁目":"こうじまちにちょうめ","麹町五丁目":"こうじまちごちょうめ","麹町四丁目":"こうじまちよんちょうめ","麻生スポーツセンター入口":"あさおすぽーつせんたーいりぐち","麻生不動入口":"あさおふどういりぐち","麻生区役所前":"あさおくやくしょまえ","麻生警察署前":"あさおけいさつしょまえ",
 "麻生高校前":"あさおこうこうまえ","黒須田":"くろすだ","黒須田小学校入口":"くろすだしょうがっこういりぐち","ＮＨＫ技術研究所":"えぬえいちけーぎじゅつけんきゅうしょ"
 ,"さいたま新都心駅西口": "さいたましんとしんえきにしぐち", "さいたま東営業所": "さいたまひがしえいぎょうしょ", "さぎ山記念公園": "さぎやまきねんこうえん", "アーバンみらい(春野図書館)": "あーばんみらい（はるのとしょかん）", "イオンモール北戸田": "いおんもーるきたとだ", "イオンモール川口": "いおんもーるかわぐち", "イオンモール川口前川": "いおんもーるかわぐちまえかわ", "上木崎": "かみきざき", "上板橋駅前": "かみいたばしえきまえ", "上根橋": "かみねばし", "下宗岡二丁目": "しもむねおかにちょうめ", "下笹目": "しもささめ", "中浦和駅": "なかうらわえき", "二十三夜坂下": "にじゅうさんやざかした", "北朝霞駅": "きたあさかえき", "北浦和駅東口": "きたうらわえきひがしぐち", "北浦和駅西口": "きたうらわえきにしぐち", "北足立市場南": "きたあだちしじょうみなみ", "南与野駅西口": "みなみよのえきにしぐち", "南台": "みなみだい", "南浦和駅西口": "みなみうらわえきにしぐち", "原山": "はらやま", "埼玉大学": "さいたまだいがく", "大和田駅": "おおわだえき", "大宮駅東口": "おおみやえきひがしぐち", "大正坂": "たいしょうざか", "大谷県営住宅": "おおやけんえいじゅうたく", "大崎園芸植物園": "おおさきえんげいしょくぶつえん", "天沼町": "あまぬまちょう", "岩槻駅": "いわつきえき", "川口市立医療センター": "かわぐちしりついりょうせんたー", "川口駅東口": "かわぐちえきひがしぐち", "市民医療センター(さいたま市)": "しみんいりょうせんたー（さいたまし）", "市立病院(さいたま市緑区)": "しりつびょういん（さいたましみどりく）", "志村三丁目駅": "しむらさんちょうめえき", "成増駅南口": "なりますえきみなみぐち", "戸田公園駅西口": "とだこうえんえきにしぐち", "戸田車庫": "とだしゃこ", "新中里三丁目": "しんなかざとさんちょうめ", "新井宿駅": "あらいじゅくえき", "新越谷駅西口(南越谷駅)": "しんこしがやえきにしぐち（みなみこしがやえき）", "明花": "みょうか", "東中学校南(川口市)": "ひがしちゅうがっこうみなみ（かわぐちし）", "東大宮駅": "ひがしおおみやえき", "東川口駅北口": "ひがしかわぐちえききたぐち", "東浦和駅": "ひがしうらわえき", "松本三丁目": "まつもとさんちょうめ", "板橋市場": "いたばしいちば", "武蔵浦和駅": "むさしうらわえき", "武蔵浦和駅西口": "むさしうらわえきにしぐち", "武蔵浦和駅西口(南区役所)": "むさしうらわえきにしぐち（みなみくやくしょ）", "池袋車庫": "いけぶくろしゃこ", "沖郷会館": "おきごうかいかん", "浦和東高校": "うらわひがしこうこう", "浦和美園駅": "うらわみそのえき", "浦和美園駅西口": "うらわみそのえきにしぐち", "浦和駅東口": "うらわえきひがしぐち", "浦和駅西口": "うらわえきにしぐち", "深作中": "ふかさくちゅう", "王子駅": "おうじえき", "白鍬電建住宅": "しらくわでんけんじゅうたく", "石神中": "いしがみちゅう", "石神井公園駅北口": "しゃくじいこうえんえききたぐち", "緑区役所入口": "みどりくやくしょいりぐち", "芝支所入口": "しばししょいりぐち", "芝氷室公園": "しばひむろこうえん", "花月": "かげつ", "蕨駅東口": "わらびえきひがしぐち", "蕨駅西口": "わらびえきにしぐち", "藤右ヱ門橋": "とうえもんばし", "西新井駅": "にしあらいえき", "西沼": "にしぬま", "西浦": "にしうら", "西浦和車庫": "にしうらわしゃこ", "赤羽車庫": "あかばねしゃこ", "赤羽駅西口": "あかばねえきにしぐち", "領家二丁目(浦和区)": "りょうけにちょうめ（うらわく）", "高島平駅": "たかしまだいらえき", "高島平操車場": "たかしまだいらそうしゃじょう", "鳩ケ谷車庫": "はとがやしゃこ", "鳩ケ谷駅東口": "はとがやえきひがしぐち", "鳩ケ谷駅西口": "はとがやえきにしぐち"};
+  STOP_YOMI["新豊洲"] = "しんとよす";
+  STOP_YOMI["葛西臨海営業所"] = "かさいりんかいえいぎょうしょ";
   await window.__bootYield(69);
   Object.assign(STOP_YOMI, {"上町駅": "かみまちえき", "祖師ヶ谷大蔵駅": "そしがやおおくらえき", "田園調布駅": "でんえんちょうふえき", "若林折返所": "わかばやしおりかえしじょ", "世田谷区民会館": "せたがやくみんかいかん", "等々力": "とどろき", "五反田駅": "ごたんだえき", "新橋駅前": "しんばしえきまえ", "六本木ヒルズ": "ろっぽんぎひるず", "日赤医療センター前": "にっせきいりょうせんたーまえ", "田町駅前": "たまちえきまえ", "早大正門": "そうだいせいもん", "阿佐ヶ谷駅前": "あさがやえきまえ", "渋谷区役所": "しぶやくやくしょ", "渋谷駅ハチ公口": "しぶやえきはちこうぐち", "渋谷駅西口": "しぶやえきにしぐち", "笹塚駅": "ささづかえき", "代々木上原駅": "よよぎうえはらえき", "千駄ヶ谷駅（東京体育館）": "せんだがやえき", "鶴川駅": "つるかわえき", "吉祥寺駅": "きちじょうじえき", "北野": "きたの", "千歳烏山駅北口": "ちとせからすやまえききたぐち", "武蔵境駅南口": "むさしさかいえきみなみぐち", "大沢": "おおさわ", "仙川": "せんがわ", "新川団地中央": "しんかわだんちちゅうおう", "深大寺": "じんだいじ", "野ヶ谷": "のがや", "調布駅北口": "ちょうふえききたぐち", "杏林大学井の頭キャンパス": "きょうりんだいがく いのかしらキャンパス", "牟礼団地・三鷹イースト前": "むれだんち・みたかイーストまえ", "公園入口": "こうえんいりぐち", "文化園前": "ぶんかえんまえ", "万助橋": "まんすけばし", "明星学園入口": "みょうじょうがくえんいりぐち", "下連雀": "しもれんじゃく", "下連雀六丁目": "しもれんじゃくろくちょうめ", "下連雀七丁目": "しもれんじゃくななちょうめ", "下連雀五丁目": "しもれんじゃくごちょうめ", "ＮＴＴデータビル前": "えぬてぃてぃデータビルまえ", "新川": "しんかわ", "新川通り": "しんかわどおり", "三鷹農協前": "みたかのうきょうまえ", "三鷹市役所前": "みたかしやくしょまえ", "三鷹駅": "みたかえき", "調布飛行場": "ちょうふひこうじょう", "明星学園前": "みょうじょうがくえんまえ", "新小金井駅": "しんこがねいえき", "武蔵境営業所": "むさしさかいえいぎょうしょ", "武蔵境駅北口": "むさしさかいえききたぐち", "桜堤上水端「hocco」": "さくらづつみじょうすいたんほっこ", "団地上水端": "だんちじょうすいたん", "国際基督教大学": "こくさいきりすときょうだいがく", "ICU高校": "あいしーゆーこうこう", "狛江駅北口": "こまええききたぐち", "狛江営業所": "こまええいぎょうしょ", "境一丁目": "さかいいっちょうめ", "市民会館前": "しみんかいかんまえ", "武蔵高校前": "むさしこうこうまえ", "桜堤団地入口": "さくらづつみだんちいりぐち", "西部コミュニティセンター": "せいぶこみゅにてぃせんたー", "亜細亜大学北": "あじあだいがくきた", "団地中央（桜堤団地）": "だんちちゅうおう（さくらづつみだんち）", "西一番通り": "にしいちばんどおり", "桜二の橋": "さくらにのはし", "国際基督教大学入口": "こくさいきりすときょうだいがくいりぐち", "日本製鋼住宅前": "にっぽんせいこうじゅうたくまえ", "西児童館入口": "にしじどうかんいりぐち", "京王ストアー前": "けいおうすとあーまえ", "吉野南": "よしのみなみ", "国領駅": "こくりょうえき", "慈恵医大西部医療センター": "じけいいだいせいぶいりょうせんたー", "国領八丁目": "こくりょうはっちょうめ", "南国領": "みなみこくりょう", "国領四丁目": "こくりょうよんちょうめ", "調布銀座": "ちょうふぎんざ", "火の見下": "ひのみした", "下石原一丁目": "しもいしわらいっちょうめ", "上石原": "かみいしわら", "浄水場": "じょうすいじょう", "萩の原住宅": "はぎのはらじゅうたく", "調布中学校": "ちょうふちゅうがっこう", "狛江市役所前": "こまえしやくしょまえ", "和泉本町": "いずみほんちょう", "松原（狛江市）": "まつばら（こまえし）", "狛江市立緑野小学校": "こまえしりつみどりのしょうがっこう", "都営狛江団地": "とえいこまえだんち", "山中南公園": "やまなかみなみこうえん", "境二丁目": "さかいにちょうめ", "境五丁目": "さかいごちょうめ", "亜細亜大学": "あじあだいがく", "晃華学園東「ｍｅｅｄｏ」": "こうかがくえんひがし", "多磨駅": "たまえき", "榊原記念病院": "さかきばらきねんびょういん", "法専寺前": "ほうせんじまえ", "三鷹第三小学校入口": "みたかだいさんしょうがっこういりぐち", "八幡前": "はちまんまえ", "変電所前": "へんでんしょまえ", "大成高校前": "たいせいこうこうまえ", "三鷹警察署前": "みたかけいさつしょまえ", "北浦（三鷹市）": "きたうら（みたかし）", "本町通り": "ほんちょうどおり", "本町通り（三鷹市）": "ほんちょうどおり（みたかし）", "上町（世田谷区）": "かみまち（せたがやく）", "中原（磯子区）": "なかはら（いそごく）", "本町四丁目（横浜市）": "ほんちょうよんちょうめ（よこはまし）", "辻（旭区）": "つじ（あさひく）", "農協前（旭区）": "のうきょうまえ（あさひく）", "団地南（鶴川団地）": "だんちみなみ（つるかわだんち）", "仲町通り": "なかちょうどおり", "南浦": "みなみうら", "むらさき橋": "むらさきばし", "文化園西": "ぶんかえんにし", "三鷹の森ジブリ美術館": "みたかのもりじぶりびじゅつかん", "厚生園裏": "こうせいえんうら", "牟礼西町": "むれにしまち", "山本有三記念館": "やまもとゆうぞうきねんかん", "海上技研前": "かいじょうぎけんまえ", "都営深大寺住宅前": "とえいじんだいじじゅうたくまえ", "吉野東": "よしのひがし", "野崎八幡": "のざきはちまん", "松下電工": "まつしたでんこう", "吉野西": "よしのにし", "大沢台小学校前": "おおさわだいしょうがっこうまえ", "天文台裏": "てんもんだいうら", "天文台前": "てんもんだいまえ", "大沢橋・羽沢小学校前": "おおさわばし・はざわしょうがっこうまえ", "大沢コミュニティセンター": "おおさわこみゅにてぃせんたー", "大沢五丁目": "おおさわごちょうめ", "大沢グランド入口": "おおさわぐらんどいりぐち", "東町一丁目": "ひがしちょういっちょうめ", "市境": "しざかい", "井口・日赤入口": "いぐち・にっせきいりぐち", "第七小学校前": "だいななしょうがっこうまえ", "曙住宅・三鷹中央病院前": "あけぼのじゅうたく・みたかちゅうおうびょういんまえ", "塚": "つか", "配水場前": "はいすいじょうまえ", "南横丁": "みなみよこちょう", "山中": "やまなか", "新道北": "しんどうきた", "井之頭病院裏": "いのかしらびょういんうら", "上五郵便局前": "かみごゆうびんきょくまえ", "境南一丁目": "きょうなんいっちょうめ", "境南二丁目": "きょうなんなちょうめ", "晃華学園": "こうかがくえん", "深大寺東町一丁目": "じんだいじひがしちょういっちょうめ", "深大寺市営住宅": "じんだいじしえいじゅうたく", "原山交差点": "はらやまこうさてん", "東町三丁目": "ひがしちょうさんちょうめ", "都営団地前": "とえいだんちまえ", "二中前": "にちゅうまえ", "東野住宅": "とうのじゅうたく", "井口八幡入口": "いぐちはちまんいりぐち", "山中住宅": "やまなかじゅうたく", "大成高校西": "たいせいこうこうにし", "大成高校変電所前": "たいせいこうこうへんでんしょまえ", "大沢四丁目": "おおさわよんちょうめ", "第五中学校": "だいごちゅうがっこう", "新川五丁目": "しんかわごちょうめ", "新川天神山青少年広場": "しんかわてんじんやませいしょうねんひろば", "新川谷端児童公園入口": "しんかわやばたじどうこうえんいりぐち", "北野公園": "きたのこうえん", "三鷹新川浄水所": "みたかしんかわじょうすいじょ", "六中前": "ろくちゅうまえ", "車返団地": "くるまがえしだんち", "朝日町三丁目": "あさひちょうさんちょうめ", "大沢十字路": "おおさわじゅうじろ", "多磨駅入口": "たまえきいりぐち", "多磨町一丁目": "たまちょういっちょうめ", "野水一丁目": "のみずいっちょうめ", "野川公園入口": "のがわこうえんいりぐち", "竜源寺": "りゅうげんじ", "大沢公会堂": "おおさわこうかいどう", "東京外国語大学前": "とうきょうがいこくごだいがくまえ", "朝日町": "あさひちょう", "白糸台": "しらいとだい", "北ノ台小学校": "きたのだいしょうがっこう", "上連雀八丁目": "かみれんじゃくはっちょうめ", "医師会館": "いしかいかん", "野崎": "のざき", "野崎二丁目": "のざきにちょうめ", "第二小学校前": "だいにしょうがっこうまえ", "富士重工前": "ふじじゅうこうまえ", "西野": "にしの", "第二住宅": "だいにじゅうたく", "井口新田": "いぐちしんでん", "富士見通り": "ふじみどおり", "境南町三丁目": "きょうなんちょうさんちょうめ", "境南町": "きょうなんちょう", "プラウドシティ吉祥寺": "ぷらうどしてぃきちじょうじ", "三鷹三中前": "みたかさんちゅうまえ", "牟礼西ヶ原": "むれにしがはら", "三鷹台団地": "みたかだいだんち", "団地中央（三鷹台団地）": "だんちちゅうおう（みたかだいだんち）", "下本宿": "しもほんじゅく", "北野二丁目": "きたのにちょうめ", "北野小東": "きたのしょうひがし", "北野三丁目": "きたのさんちょうめ", "北野一丁目": "きたのいっちょうめ", "三鷹第一小学校前": "みたかだいいちしょうがっこうまえ", "新川宿": "しんかわじゅく", "天神前（三鷹市）": "てんじんまえ（みたかし）", "南牟礼": "みなみむれ", "牟礼前": "むれまえ", "北野水無": "きたのみずなし", "日本女子体育大学前": "にほんじょしたいいくだいがくまえ", "ときわ橋": "ときわばし", "昭和大学附属烏山病院": "しょうわだいがくふぞくからすやまびょういん", "北烏山九丁目屋敷林": "きたからすやまくちょうめやしきばやし", "烏山総合支所前": "からすやまそうごうししょまえ", "三鷹中等教育学校": "みたかちゅうとうきょういくがっこう", "杏林大学病院前": "きょうりんだいがくびょういんまえ", "アジア・アフリカ語学院前（団地西口）": "あじあ・あふりかごがくいんまえ（だんちにしぐち）", "中原小学校": "なかはらしょうがっこう", "コミュニティセンター西": "こみゅにてぃせんたーにし", "コミュニティセンター入口": "こみゅにてぃせんたーいりぐち", "中原一丁目": "なかはらいっちょうめ", "白百合女子大学入口": "しらゆりじょしだいがくいりぐち", "団地南口（新川団地）": "だんちみなみぐち（しんかわだんち）", "南新川": "みなみしんかわ", "杏林大学病院入口": "きょうりんだいがくびょういんいりぐち", "丸池公園入口": "まるいけこうえんいりぐち", "中原三丁目": "なかはらさんちょうめ", "消防大学前": "しょうぼうだいがくまえ", "北の台": "きたのだい", "西原": "にしはら", "調布市総合体育館前": "ちょうふしそうごうたいいくかんまえ", "神代植物公園前": "じんだいしょくぶつこうえんまえ", "深大寺入口": "じんだいじいりぐち", "青渭神社前": "あおいじんじゃまえ", "野村病院": "のむらびょういん", "調布北高校前": "ちょうふきたこうこうまえ", "山野": "やまの", "深大寺北町": "じんだいじきたまち", "御塔坂": "おとうざか", "御塔坂下": "おとうざかした", "富士見町住宅前": "ふじみちょうじゅうたくまえ", "電通大学生寮前": "でんつうだいがくせいりょうまえ", "調布消防署前": "ちょうふしょうぼうしょまえ", "調布": "ちょうふ", "富士見町三丁目": "ふじみちょうさんちょうめ", "電気通信大学前": "でんきつうしんだいがくまえ", "連雀通り商店街": "れんじゃくどおりしょうてんがい", "篠原病院入口": "しのはらびょういんいりぐち", "ＭＣＣ三鷹ビル": "えむしーしーみたかびる", "航研前": "こうけんまえ", "諏訪神社": "すわじんじゃ", "北ノ台小学校": "きたのだいしょうがっこう", "深大寺小学校": "じんだいじしょうがっこう", "中央道深大寺バス停下": "ちゅうおうどうじんだいじばすていした", "佐須": "さす", "八雲台": "やくもだい", "八雲台郵便局": "やくもだいゆうびんきょく", "八雲台小学校": "やくもだいしょうがっこう", "布田": "ふだ", "布田一丁目": "ふだいっちょうめ", "平和台入口": "へいわだいいりぐち", "奈良北団地": "ならきただんち", "三菱ケミカル前": "みつびしけみかるまえ", "鶴川団地": "つるかわだんち", "真光寺公園": "しんこうじこうえん", "鶴川一丁目": "つるかわいっちょうめ", "鶴川二丁目": "つるかわにちょうめ", "鶴川三丁目": "つるかわさんちょうめ", "鶴川六丁目": "つるかわろくちょうめ", "能ヶ谷二丁目": "のうがやにちょうめ", "能ヶ谷神社下": "のうがやじんじゃした", "千都の杜中央": "せんとのもりちゅうおう", "国士舘大学前": "こくしかんだいがくまえ", "鶴川中央公園": "つるかわちゅうおうこうえん", "真光寺中学校入口": "しんこうじちゅうがっこういりぐち", "小杉駅前": "こすぎえきまえ", "小杉駅東口": "こすぎえきひがしぐち", "横須賀線小杉駅": "よこすかせんこすぎえき", "川崎駅ラゾーナ広場": "かわさきえきらぞーなひろば", "中原駅前": "なかはらえきまえ", "上平間": "かみひらま", "東山田駅入口": "ひがしやまたえきいりぐち", "野川台公園前": "のがわだいこうえんまえ", "高津駅前": "たかつえきまえ", "東横線小杉駅": "とうよこせんこすぎえき", "市民ミュージアム": "しみんみゅーじあむ", "神木本町": "しんぼくほんちょう", "市民プラザ線溝口駅": "しみんぷらざせんみぞぐちえき"});
   Object.assign(STOP_YOMI, {"狛江駅南口": "こまええきみなみぐち", "多摩川住宅中央": "たまがわじゅうたくちゅうおう", "喜多見住宅": "きたみじゅうたく", "宇奈根": "うなね", "成城学園前駅西口": "せいじょうがくえんまええきにしぐち", "成城学園前駅南口": "せいじょうがくえんまええきみなみぐち", "調布駅南口": "ちょうふえきみなみぐち", "吉祥寺駅中央口（降車場）": "きちじょうじえきちゅうおうぐち", "泉竜寺": "せんりゅうじ", "中和泉": "なかいずみ", "児童公園": "じどうこうえん", "南和泉": "みなみいずみ", "福祉会館前": "ふくしかいかんまえ", "和泉小学校西": "いずみしょうがっこうにし", "中和泉四丁目": "なかいずみよんちょうめ", "和泉児童館": "いずみじどうかん", "和泉本町三丁目": "いずみほんちょうさんちょうめ", "和泉狛江消防署前": "いずみこまえしょうぼうしょまえ", "緑野小学校北": "みどりのしょうがっこうきた", "上和泉地域センター": "かみいずみちいきせんたー", "前原公園北口": "まえばらこうえんきたぐち", "こまえ正吉苑入口": "こまえしょうきつえんいりぐち", "小足立のびのび公園入口": "こあだちのびのびこうえんいりぐち", "野川緑地公園": "のがわりょくちこうえん", "野川地域センター東": "のがわちいきせんたーひがし", "都営東野川二丁目アパート前": "とえいひがしのがわにちょうめあぱーとまえ", "狛江第五小学校": "こまえだいごしょうがっこう", "市民グランド入口": "しみんぐらんどいりぐち", "岩戸北一丁目": "いわどきたいっちょうめ", "元和泉市民テニスコート": "もといずみしみんてにすこーと", "和泉多摩川駅": "いずみたまがわえき", "和泉多摩川商店街入口": "いずみたまがわしょうてんがいいりぐち", "猪方四丁目": "いかたよんちょうめ", "南部地域センター": "なんぶちいきせんたー", "狛江六小入口": "こまえろくしょういりぐち", "駒井": "こまい", "岩戸南四丁目": "いわどみなみよんちょうめ", "こまえ苑": "こまええん", "狛江みずほ幼稚園": "こまえみずほようちえん", "岩戸児童センター": "いわどじどうせんたー", "岩戸地域センター": "いわどちいきせんたー", "いちょう通り中央": "いちょうどおりちゅうおう", "喜多見駅": "きたみえき", "ふれあい側道": "ふれあいそくどう", "東和泉二丁目": "ひがしいずみにちょうめ", "猪方中通り入口": "いかたなかどおりいりぐち", "狛江第二中学校": "こまえだいにちゅうがっこう", "狛江第三小学校": "こまえだいさんしょうがっこう", "六小通り入口": "ろくしょうどおりいりぐち", "喜多見中学校": "きたみちゅうがっこう", "荒玉水道": "あらたますいどう", "交通安全教育センター入口": "こうつうあんぜんきょういくせんたーいりぐち", "宇奈根地区会館": "うなねちくかいかん", "宇奈根ハンカチ公園": "うなねはんかちこうえん", "猪方": "いかた", "駒井西": "こまいにし", "砧浄水場前": "きぬたじょうすいじょうまえ", "狛江第一中学校": "こまえだいいちちゅうがっこう", "狛江市民総合体育館": "こまえしみんそうごうたいいくかん", "前原公園": "まえばらこうえん", "御台橋": "おんだいばし", "覚東": "かくとう", "明照院": "みょうしょういん", "稲荷前（調布市）": "いなりまえ", "若葉町三丁目": "わかばちょうさんちょうめ", "神代高校": "じんだいこうこう", "仙川駅入口": "せんかわえきいりぐち", "若葉町": "わかばちょう", "若葉町二丁目": "わかばちょうにちょうめ", "入間町一丁目": "いるまちょういっちょうめ", "南入間町": "みなみいるまちょう", "成城八丁目": "せいじょうはっちょうめ", "入間町三丁目": "いるまちょうさんちょうめ", "成城三番": "せいじょうさんばん", "成城二番": "せいじょうにばん", "成城一番": "せいじょういちばん", "北成城町": "きたせいじょうちょう", "東和泉一丁目": "ひがしいずみいっちょうめ", "狛江銀座": "こまえぎんざ", "一の橋": "いちのはし", "二の橋": "にのはし", "喜多見駅入口": "きたみえきいりぐち", "雁追橋": "がんおいばし", "砧中学校下": "きぬたちゅうがっこうした", "東京都市大付属小学校前": "とうきょうとしだいがくふぞくしょうがっこうまえ", "東京都市大付属中高前": "とうきょうとしだいがくふぞくちゅうこうまえ", "成城町": "せいじょうちょう", "シティテラス多摩川": "してぃてらすたまがわ", "西和泉": "にしいずみ", "多摩川住宅南口": "たまがわじゅうたくみなみぐち", "水神前": "すいじんまえ", "水神前（狛江市）": "すいじんまえ（こまえし）", "国領七丁目": "こくりょうななちょうめ", "調布第二小学校": "ちょうふだいにしょうがっこう", "調布車庫": "ちょうふしゃこ", "地蔵前": "じぞうまえ", "品川通り上布田": "しながわどおりかみふだ", "調布駅入口": "ちょうふえきいりぐち", "牟礼北": "むれきた", "牟礼": "むれ", "布田（国道２０号）": "ふだ", "布田一丁目（国道２０号）": "ふだいっちょうめ", "染地通り": "そめちどおり"});
@@ -26163,6 +26216,13 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       var kM = kokusaiApproachMatchTrip(d.route, d.dest, seq, d.mins - boardOff);
       if(kM) rtBus = { idx: kM.passedIdx, delay: kM.delay, approach: true, opName: "国際興業バス" };
     }
+    if(!rtBus && brtDepIsBrt(d)){
+      /* Tokyo BRT (user request 2026-12-19): the official Keisei
+         Bus Navi approach information places this bus at the stop
+         it last passed, like Odakyu / Tokyu / Kokusai. */
+      var bM = brtApproachMatchTrip(d.dest, seq, d.mins - boardOff);
+      if(bM) rtBus = { idx: bM.passedIdx, delay: bM.delay, approach: true, opName: "東京BRT" };
+    }
     if(!rtBus && tokyuDepIsTokyu(d)){
       /* Tokyu Bus, all routes (user request 2026-12-15,
          widened from the あ29 trial the same day): the
@@ -27684,6 +27744,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
          never be matched against the wrong operator's feed. */
       if(tokyuDepIsTokyu(d)) m = tokyuRtMatchDep(d);
       else if(kokusaiRtIsKokusai(d)) m = kokusaiRtMatchDep(d);
+      else if(brtRtIsBrt(d)) m = brtRtMatchDep(d);
       else if(odakyuRtIsOdakyu(d)) m = odakyuRtMatchDep(d);
       else if(toeiRtIsToeiRoute(d.route)) m = boardRtMatch(d);
       else if(relayOpKeyForDep(d)){
@@ -29923,7 +29984,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
      ゔぃれっじひがし). Feed readings registered later are normalised
      at registration; plainYomiHtml converts at print time as well. */
   Object.keys(STOP_YOMI).forEach(function(nm){ STOP_YOMI[nm] = hiraYomi(STOP_YOMI[nm]); });
-  var AI_STOP_IDS = ["shinyuri","higashiyuri","mochizaka","haraten","nagasawa","miyamaedaira","ikuta","mizoguchi","denmae","yurigaoka","yomiuriland","yomiurimae","keioyomiuri","teraodai","yanokuchi","washimine","kakio","kakio_kita","toin","ichigao","kodomonokuni","nijigaoka","tamaplaza","utsukushi","socola","wakabadai","marianna","kuyakusho","shinjo","ida_hosp","ida_depot","kajigaya","shiminplaza","takatacho","arima","kanigaya","sugao","mukogaoka","oshinuma","nogawadai","toranomon","ikuta_orikaeshi","noborito_depot","mukogaoka_sta","azamino","mukogaoka_north","mizoguchi_eki","senshu_mae","senshu_9","meiji_seimon","noborito_ikuta","noborito_tamagawa","muko_office","nishisuge","tama_kuyakusho","shiroshita","museum","ikuta_ryokuchi","kuchi","ajisaiji","caritas","nakanojima","shin_funajimabashi","yamayuri","yamayuri_p","saginuma","shibuya_higashi","senzoku","shimizu","ebisu","yoga","meguro_chosha","meguro","shibuya","ooimachi","osaki_west","shinjuku_west","shinagawa_takanawa","waseda","nerima_depot","oji","shindaita","joshiidai","miyakesaka","yamatocho","suginami_depot","omori_sousha","azamino_gardens_kita","center_kita","sumiregaoka","eda","susukino","tsunashima","azamino_gardens","tama_seminar","nippa","haneda_t3","narita_t3","disney_sea","kawaguchiko","kusatsu_onsen","grinpa","futakotamagawa","shin_hirasebashi","takatsu_eigyo","ookayama","shimouma","tsurumaki","sangenjaya","tokyo_sta","seijo","seijo_west","komazawa_daigaku","tamagawa_sta","seta_eigyo","kinuta_honmura","iryo_center","seiku_center","chofu_minami","meguro_higashi","hiraodanchi","komazawa_gakuen","inagi","inagi_hosp","shinden1","kitasenju","senjushako","adachikuyakusho","kohoku_eki","ikebukuro","toshima5","akabane","asakusa","arakawa4","togenuki","nishiarai","kitashako","enanchu","miyagi2","heartto","kamimachi","soshigaya","den_en_chofu","wakabayashi","setagaya_kuminkan","todoroki","gotanda","shinbashi","roppongi_hills","nisseki","arkhills","akabane_bashi","tamachi","soda_seimon","asagaya","shibuya_kuyakusho","shibuya_hachiko","shibuya_nishiguchi","sasazuka","yoyogi_uehara","sendagaya","tsurukawa","nara_kita","mitsubishi","tsuru_danchi","shinko_park","kichijoji","kitano","chitose_karasuyama","musashisakai","osawa","sengawa","shinkawa_danchi","jindaiji","nogaya","chofu_kita","kyorin_inokashira","mure_danchi","kosugi_mae","kosugi_higashi","yokosuka_kosugi","kawasaki_lazona","kawasaki_east","haneda_t1","haneda_t2","tenkubashi","haneda_shako","morigasaki","daishibashishita","yokohama_higashi","sugita_heiwacho","yokohama_ycat","yokohama_sta","shibuya_markcity","tokyo_yaesu_tekko","shinyokohama","fujisan_sta","shinagawa_higashi","kisarazu_higashi","kawasaki_nishi","shiei_futo","daiwa","higashiogishima","fuzz","mizuecho","shiohama","shiohama_depot","ogimachi","hamacho2","jfe","kawasaki_hs","island_suite","toshiba_komukai","ebara_depot","nakahara","kamihirama","michinaka","higashiyamada","nogawa_park","takatsu","toyoko_kosugi","shimin_museum","kamiki","shiminplaza_mizo","kawaguchi","toneri_danchi","toneri","warabi","asahi3","santepia","araijuku","nishiarai_sta","nishiaraidaishi","shikahama5","hatogaya_danchi","kawaguchi_med","koenji_kita","akabane_west","takashimadaira","takadanobaba","kudanshita","kotakibashi","ueno_koen","brt_shinbashi","brt_toranomon","brt_kokusai","brt_teleport","brt_harumi_flag","brt_toyosu","brt_tokyo_yaesu","angyo_dewa","kawaguchi_hara","shinagawa_konan","shinagawa_shako","ooikeiba","tennozu_isle","ota_shijo","tamachi_higashi","sendagaya_eki","kinshicho","otsuka","nippori","aoto","shin_yotsugi","minamisenju","harumi","toyosu_eki","fukagawa_shako","shinkiba","miraikan","monzen","tokyo_marunouchi","toyocho","higashiojima","kasai","ryogoku","kasaibashi","tsukiji","kameido","soka_west","mine_hachiman","juni_denchu","tokiwadai","nichidai_byoin","nakadai3","oji_station","akabane_shako","narimasu_kita","daito_bunka","shimura3","nerima_eki","heiwadai_eki","mitaka","chofu_hikojo","myojo_gakuen","shinkoganei","sakai_eigyo","kokka_gakuen","tamaeki","musashisakai_kita","hocco","danchi_josuidan","icu","icu_hs","komae_kita","koma_eigyo","komae_minami","kokuryo","kitami_jutaku","unane","tamagawa_jutaku","jikei","higashi_kawaguchi","totsuka_angyo","shingo_nokyo","komagome","akabane_kbus","ikebukuro_west","hikarigaoka","nerima_kitacho","komone5","nakano_kitaguchi","ekoda_futamata","sunshine_south","takashimadaira_eki","yokohama_nishi","shintsunashima","nakayama","mitsukyo","tsurugamine","zoorasia","futamata_minami","futamata_kita","sakonyama6","tsurugamine_minami","higashitotsuka_nishi","kibogaoka","hodogaya_higashi","mitatebashi","asahi_hs","asahi_hs_depot","tonomachi","kingsky_east","ukishima_bt","shiohama2","eripower","ukishima_nishi","mitsui_futo","daishi","tsurumi_higashi","kawasaki_hosp","hamakawasaki_depot","daie_process","fujidenki","nisshin","egawacho","nikko_square","yokohama_island","kawasaki_port_po","tokyo_minami","toyomi","bigsight","ariake1","yotsuya","harumi5t","arakawa_sousha","arakawa_dote","komagome_byoin","tabata","ekita","tokyo_yaesu","sumitomo_twin","shinmaru","tokyo_yaesu_s","busta_shinjuku","tomei_mukogaoka","tomei_eda","shizuoka_sta","hamamatsu_sta","nagoya_sta","aoi","ayase2","tokyo_yaesu_n","harumi_triton","iwatsuki","higashikawaguchi_kita","urawa_higashi","nishikawaguchi_higashi","nishikawaguchi_nishi","hatogaya_shako","asahi5","nanpei_fukushi","higashiurawa","hatogaya_nishi","kitatoda","todakoen_nishi","kawaguchi_nishi","akatsuka_koen","nishitakashimadaira","nozawa_ryuunji","miyamae_kuyakusho","yokohama_mae","mitsuike","koyasu_sho","minamitama","inagi_memorial","haruhino","tamagawagakuen","tamagawagakuen_minami","kanai_sho","showa_yakka","adachi_seiso_kojo","adachi_umedacho","akihabara_eki","asakusa_kaminarimon","asakusa_kotobukicho","canal_court3","chuo_bohatei","ebisu_ekimae","edogawa_rinkai_yubin","edogawa_shako","ekoda2","fukagawa_shako_iri","funabori_eki","hanakoganei_kitaguchi","hashiba2","higashiikebukuro1","higashikanda","higashikomatsugawa1","higashikomatsugawa_shako","higashiome_eki","higashishinkoiwa4","higashisuna4","higashisuna5","higashiyamato_eki","hirai_eki","hirai_soshajo","hitotsubashi","horie_danchi","ichinoe_bashi_nishizume","ichinoe_eki","imai_t29","iwaido","joshi_dai_homei","kabe_kitaguchi","kabe_minamiguchi","kachidoki_eki","kaga_danchi","kaminarimon1","kaminaruki","kanamachi_eki","kasai_mizusaisei","kasai_rinkai_eki","kasuga_eki","keiyo_kosaten","kiba_eki","kikukawa_eki","kodaira_eki","kohoku6_danchi","koiwa_eki","kokuritsu_iryo_center","komagome_minamiguchi","koshaheim_minamikasai","kyu_kasaibashi","matsue_daiichi_chu","matsue_t21","mejiro_eki","minamisenju_nishiguchi","minamisenju_shako","minamisuna4_jutaku","minamisunacho_eki","minumadai_shinsui","morishita_eki","nagashimacho_kosaten","nagisa_newtown","namidabashi","nishikasai_eki","ochanomizu_eki","ome_eki","ome_shako","ooi_suisan_futo","ooimachi_higashi","otsuka2","otsuka_ekimae","rinkai_shako","rinkai_shako_mae","rinkaicho2_danchi","sendagi3","shijomae_eki","shin_tokyo_yubin","shinagawa_fukushi","shinkiba_meiji","shinkoiwa_eki","shinozaki_eki","shiomi_eki","showa_dai_toyosu","skytree_ekimae","sugamo_eki","sumidagawa_kamotsu","takenotsuka_eki","todai_konai","toei_iidabashi","tokyo_dome_city","tokyo_rinkai_byoin","tokyo_teleport_eki","toyosu_shijo","ueno_koen_yamashita","ueno_matsuzakaya","uguisudani_eki","uminomori_suijo","urajukucho","wakasu_camp","yahiro2","yamato_soshajo","yanagawa_ome","yoshino_ome","fujisawa_minami","kamakura_higashi","sakuragicho","honmoku_shako","honmoku","yamate_eki","yamashita_futo","motomachi_iri","shiden_hozonkan","kowan_college","umiduri_sanbashi","symbol_tower","honmoku_toc","hodogaya_shako","shinkenchomae","kuboyama_reido","isogo_shako","minato_akajuji","heiwadai","kannai_kita","minami_kuyakusho","ipponmatsu_sho","negishi_eki","sakaki_chu","honmoku_port","daiichi_tsumon","takigashira","pacifico_yokohama","asama_shako","hammerhead","sankeien","omiya_higashi","urawa_misono_nishi","shiki_higashi","urawa_nishi","kok_1","kok_2","kok_3","kok_4","kok_5","kok_6","kok_7","kok_8","kok_9","kok_10","kok_11","kok_12","kok_13","kok_14","kok_16","kok_18","kok_19","kok_20","kok_21","kok_22","kok_23","kok_24","kok_25","kok_26","kok_27","kok_28","kok_30","kok_31","kok_32","kok_33","kok_34","kok_35","kok_37","kok_38","kok_39","kok_40","kok_41","kok_42","kok_43","kok_44","kok_46","kok_47","kok_48","kok_49","kok_50","kok_51","kok_52","kok_53","kok_54","kok_55","kok_56","kok_57","kok_58","kok_59","kok_60","kok_61","kok_62","kok_63","kok_64","kok_65","kok_66","kok_67","kok_68","kok_69","kok_70","kok_71","kok_72","kok_73","kok_74","kok_75","kok_76","kok_77","kok_78","kok_79","kok_80","kok_81","kok_82","kok_83","kok_84","kok_85"];
+  var AI_STOP_IDS = ["shinyuri","higashiyuri","mochizaka","haraten","nagasawa","miyamaedaira","ikuta","mizoguchi","denmae","yurigaoka","yomiuriland","yomiurimae","keioyomiuri","teraodai","yanokuchi","washimine","kakio","kakio_kita","toin","ichigao","kodomonokuni","nijigaoka","tamaplaza","utsukushi","socola","wakabadai","marianna","kuyakusho","shinjo","ida_hosp","ida_depot","kajigaya","shiminplaza","takatacho","arima","kanigaya","sugao","mukogaoka","oshinuma","nogawadai","toranomon","ikuta_orikaeshi","noborito_depot","mukogaoka_sta","azamino","mukogaoka_north","mizoguchi_eki","senshu_mae","senshu_9","meiji_seimon","noborito_ikuta","noborito_tamagawa","muko_office","nishisuge","tama_kuyakusho","shiroshita","museum","ikuta_ryokuchi","kuchi","ajisaiji","caritas","nakanojima","shin_funajimabashi","yamayuri","yamayuri_p","saginuma","shibuya_higashi","senzoku","shimizu","ebisu","yoga","meguro_chosha","meguro","shibuya","ooimachi","osaki_west","shinjuku_west","shinagawa_takanawa","waseda","nerima_depot","oji","shindaita","joshiidai","miyakesaka","yamatocho","suginami_depot","omori_sousha","azamino_gardens_kita","center_kita","sumiregaoka","eda","susukino","tsunashima","azamino_gardens","tama_seminar","nippa","haneda_t3","narita_t3","disney_sea","kawaguchiko","kusatsu_onsen","grinpa","futakotamagawa","shin_hirasebashi","takatsu_eigyo","ookayama","shimouma","tsurumaki","sangenjaya","tokyo_sta","seijo","seijo_west","komazawa_daigaku","tamagawa_sta","seta_eigyo","kinuta_honmura","iryo_center","seiku_center","chofu_minami","meguro_higashi","hiraodanchi","komazawa_gakuen","inagi","inagi_hosp","shinden1","kitasenju","senjushako","adachikuyakusho","kohoku_eki","ikebukuro","toshima5","akabane","asakusa","arakawa4","togenuki","nishiarai","kitashako","enanchu","miyagi2","heartto","kamimachi","soshigaya","den_en_chofu","wakabayashi","setagaya_kuminkan","todoroki","gotanda","shinbashi","roppongi_hills","nisseki","arkhills","akabane_bashi","tamachi","soda_seimon","asagaya","shibuya_kuyakusho","shibuya_hachiko","shibuya_nishiguchi","sasazuka","yoyogi_uehara","sendagaya","tsurukawa","nara_kita","mitsubishi","tsuru_danchi","shinko_park","kichijoji","kitano","chitose_karasuyama","musashisakai","osawa","sengawa","shinkawa_danchi","jindaiji","nogaya","chofu_kita","kyorin_inokashira","mure_danchi","kosugi_mae","kosugi_higashi","yokosuka_kosugi","kawasaki_lazona","kawasaki_east","haneda_t1","haneda_t2","tenkubashi","haneda_shako","morigasaki","daishibashishita","yokohama_higashi","sugita_heiwacho","yokohama_ycat","yokohama_sta","shibuya_markcity","tokyo_yaesu_tekko","shinyokohama","fujisan_sta","shinagawa_higashi","kisarazu_higashi","kawasaki_nishi","shiei_futo","daiwa","higashiogishima","fuzz","mizuecho","shiohama","shiohama_depot","ogimachi","hamacho2","jfe","kawasaki_hs","island_suite","toshiba_komukai","ebara_depot","nakahara","kamihirama","michinaka","higashiyamada","nogawa_park","takatsu","toyoko_kosugi","shimin_museum","kamiki","shiminplaza_mizo","kawaguchi","toneri_danchi","toneri","warabi","asahi3","santepia","araijuku","nishiarai_sta","nishiaraidaishi","shikahama5","hatogaya_danchi","kawaguchi_med","koenji_kita","akabane_west","takashimadaira","takadanobaba","kudanshita","kotakibashi","ueno_koen","brt_shinbashi","brt_toranomon","brt_kokusai","brt_teleport","brt_harumi_flag","brt_toyosu","brt_tokyo_yaesu","brt_michino","brt_kasai_rinkai","angyo_dewa","kawaguchi_hara","shinagawa_konan","shinagawa_shako","ooikeiba","tennozu_isle","ota_shijo","tamachi_higashi","sendagaya_eki","kinshicho","otsuka","nippori","aoto","shin_yotsugi","minamisenju","harumi","toyosu_eki","fukagawa_shako","shinkiba","miraikan","monzen","tokyo_marunouchi","toyocho","higashiojima","kasai","ryogoku","kasaibashi","tsukiji","kameido","soka_west","mine_hachiman","juni_denchu","tokiwadai","nichidai_byoin","nakadai3","oji_station","akabane_shako","narimasu_kita","daito_bunka","shimura3","nerima_eki","heiwadai_eki","mitaka","chofu_hikojo","myojo_gakuen","shinkoganei","sakai_eigyo","kokka_gakuen","tamaeki","musashisakai_kita","hocco","danchi_josuidan","icu","icu_hs","komae_kita","koma_eigyo","komae_minami","kokuryo","kitami_jutaku","unane","tamagawa_jutaku","jikei","higashi_kawaguchi","totsuka_angyo","shingo_nokyo","komagome","akabane_kbus","ikebukuro_west","hikarigaoka","nerima_kitacho","komone5","nakano_kitaguchi","ekoda_futamata","sunshine_south","takashimadaira_eki","yokohama_nishi","shintsunashima","nakayama","mitsukyo","tsurugamine","zoorasia","futamata_minami","futamata_kita","sakonyama6","tsurugamine_minami","higashitotsuka_nishi","kibogaoka","hodogaya_higashi","mitatebashi","asahi_hs","asahi_hs_depot","tonomachi","kingsky_east","ukishima_bt","shiohama2","eripower","ukishima_nishi","mitsui_futo","daishi","tsurumi_higashi","kawasaki_hosp","hamakawasaki_depot","daie_process","fujidenki","nisshin","egawacho","nikko_square","yokohama_island","kawasaki_port_po","tokyo_minami","toyomi","bigsight","ariake1","yotsuya","harumi5t","arakawa_sousha","arakawa_dote","komagome_byoin","tabata","ekita","tokyo_yaesu","sumitomo_twin","shinmaru","tokyo_yaesu_s","busta_shinjuku","tomei_mukogaoka","tomei_eda","shizuoka_sta","hamamatsu_sta","nagoya_sta","aoi","ayase2","tokyo_yaesu_n","harumi_triton","iwatsuki","higashikawaguchi_kita","urawa_higashi","nishikawaguchi_higashi","nishikawaguchi_nishi","hatogaya_shako","asahi5","nanpei_fukushi","higashiurawa","hatogaya_nishi","kitatoda","todakoen_nishi","kawaguchi_nishi","akatsuka_koen","nishitakashimadaira","nozawa_ryuunji","miyamae_kuyakusho","yokohama_mae","mitsuike","koyasu_sho","minamitama","inagi_memorial","haruhino","tamagawagakuen","tamagawagakuen_minami","kanai_sho","showa_yakka","adachi_seiso_kojo","adachi_umedacho","akihabara_eki","asakusa_kaminarimon","asakusa_kotobukicho","canal_court3","chuo_bohatei","ebisu_ekimae","edogawa_rinkai_yubin","edogawa_shako","ekoda2","fukagawa_shako_iri","funabori_eki","hanakoganei_kitaguchi","hashiba2","higashiikebukuro1","higashikanda","higashikomatsugawa1","higashikomatsugawa_shako","higashiome_eki","higashishinkoiwa4","higashisuna4","higashisuna5","higashiyamato_eki","hirai_eki","hirai_soshajo","hitotsubashi","horie_danchi","ichinoe_bashi_nishizume","ichinoe_eki","imai_t29","iwaido","joshi_dai_homei","kabe_kitaguchi","kabe_minamiguchi","kachidoki_eki","kaga_danchi","kaminarimon1","kaminaruki","kanamachi_eki","kasai_mizusaisei","kasai_rinkai_eki","kasuga_eki","keiyo_kosaten","kiba_eki","kikukawa_eki","kodaira_eki","kohoku6_danchi","koiwa_eki","kokuritsu_iryo_center","komagome_minamiguchi","koshaheim_minamikasai","kyu_kasaibashi","matsue_daiichi_chu","matsue_t21","mejiro_eki","minamisenju_nishiguchi","minamisenju_shako","minamisuna4_jutaku","minamisunacho_eki","minumadai_shinsui","morishita_eki","nagashimacho_kosaten","nagisa_newtown","namidabashi","nishikasai_eki","ochanomizu_eki","ome_eki","ome_shako","ooi_suisan_futo","ooimachi_higashi","otsuka2","otsuka_ekimae","rinkai_shako","rinkai_shako_mae","rinkaicho2_danchi","sendagi3","shijomae_eki","shin_tokyo_yubin","shinagawa_fukushi","shinkiba_meiji","shinkoiwa_eki","shinozaki_eki","shiomi_eki","showa_dai_toyosu","skytree_ekimae","sugamo_eki","sumidagawa_kamotsu","takenotsuka_eki","todai_konai","toei_iidabashi","tokyo_dome_city","tokyo_rinkai_byoin","tokyo_teleport_eki","toyosu_shijo","ueno_koen_yamashita","ueno_matsuzakaya","uguisudani_eki","uminomori_suijo","urajukucho","wakasu_camp","yahiro2","yamato_soshajo","yanagawa_ome","yoshino_ome","fujisawa_minami","kamakura_higashi","sakuragicho","honmoku_shako","honmoku","yamate_eki","yamashita_futo","motomachi_iri","shiden_hozonkan","kowan_college","umiduri_sanbashi","symbol_tower","honmoku_toc","hodogaya_shako","shinkenchomae","kuboyama_reido","isogo_shako","minato_akajuji","heiwadai","kannai_kita","minami_kuyakusho","ipponmatsu_sho","negishi_eki","sakaki_chu","honmoku_port","daiichi_tsumon","takigashira","pacifico_yokohama","asama_shako","hammerhead","sankeien","omiya_higashi","urawa_misono_nishi","shiki_higashi","urawa_nishi","kok_1","kok_2","kok_3","kok_4","kok_5","kok_6","kok_7","kok_8","kok_9","kok_10","kok_11","kok_12","kok_13","kok_14","kok_16","kok_18","kok_19","kok_20","kok_21","kok_22","kok_23","kok_24","kok_25","kok_26","kok_27","kok_28","kok_30","kok_31","kok_32","kok_33","kok_34","kok_35","kok_37","kok_38","kok_39","kok_40","kok_41","kok_42","kok_43","kok_44","kok_46","kok_47","kok_48","kok_49","kok_50","kok_51","kok_52","kok_53","kok_54","kok_55","kok_56","kok_57","kok_58","kok_59","kok_60","kok_61","kok_62","kok_63","kok_64","kok_65","kok_66","kok_67","kok_68","kok_69","kok_70","kok_71","kok_72","kok_73","kok_74","kok_75","kok_76","kok_77","kok_78","kok_79","kok_80","kok_81","kok_82","kok_83","kok_84","kok_85"];
   /* Every stop name that appears in any service's stop sequence, plus
      every board stop name and search key — normalised name -> display
      name. Built by probing the real timetable data, so it always covers
@@ -30981,11 +31042,13 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       : (gOp.indexOf("小田急バス") >= 0 ? "odakyu"
       : (gOp.indexOf("東急バス") >= 0 ? "tokyu"
       : (gOp.indexOf("国際興業バス") >= 0 &&
-         !/^(飯|医大|南高麗)/.test(routeNum || "") ? "kokusai" : null)))))));
+         !/^(飯|医大|南高麗)/.test(routeNum || "") ? "kokusai"
+      : (gOp.indexOf("東京BRT") >= 0 ? "brt" : null))))))));
     if(patRtKey === "toei"){ if(window.__toeiRtKick) window.__toeiRtKick(); }
     else if(patRtKey === "odakyu") odakyuApproachKick(best.dr.seq, !!(opts && opts.bulk));
     else if(patRtKey === "tokyu") tokyuApproachKick(best.dr.seq, routeNum, !!(opts && opts.bulk));
     else if(patRtKey === "kokusai") kokusaiApproachKick(best.dr.seq, !!(opts && opts.bulk), routeNum);
+    else if(patRtKey === "brt") brtApproachKick(best.dr.seq, !!(opts && opts.bulk));
     else if(patRtKey) relayFetch(patRtKey);
     /* Trajectory ahead (user request 2026-12-10): where this bus's
        gpos will be over the next 45 seconds if it keeps to the
@@ -31050,6 +31113,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     var kokFb = kokusaiDiagramFallback(best.dr.seq, routeNum,
                                          !!(opts && opts.bulk));
     var patFallback = patRtKey === "kokusai" ? kokFb
+      : patRtKey === "brt" ? brtDiagramFallback(best.dr.seq, !!(opts && opts.bulk))
       : !!(patRtKey && rtFallbackActive(patRtKey));
     var raw = rmapEnrouteFor(best.R, best.dr);
     var out = [];
@@ -31058,7 +31122,9 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
          (see patRtKey above); other operators' trips of a
          joint entry keep their estimate. */
       var tkB = rtOnlyTripKey(best.R, b);
-      if(tkB && !(tkB === "kokusai" ? kokFb : rtFallbackActive(tkB))) return;
+      if(tkB && !(tkB === "kokusai" ? kokFb
+                   : tkB === "brt" ? brtDiagramFallback(best.dr.seq, !!(opts && opts.bulk))
+                   : rtFallbackActive(tkB))) return;
       var sA = b.seq.names[b.segA], sB = b.seq.names[b.segB];
       var frac = b.segB > b.segA ? (b.pos - b.segA) / (b.segB - b.segA) : 0;
       var jA = gIdx(sA), jB = gIdx(sB), gp = null;
@@ -31094,11 +31160,13 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     } else if(patRtKey === "toei"){
       var rtRes = gmapRtBuses(g, best);
       if(rtRes){ rtFresh = true; rtTs = rtRes.rtTs || 0; rtBuses = rtRes.buses || []; }
-    } else if(patRtKey === "odakyu" || patRtKey === "tokyu" || patRtKey === "kokusai"){
+    } else if(patRtKey === "odakyu" || patRtKey === "tokyu" || patRtKey === "kokusai" || patRtKey === "brt"){
       var ost = patRtKey === "odakyu"
         ? odakyuApproachStateForSeq(best.dr.seq)
         : patRtKey === "tokyu"
         ? tokyuApproachStateForSeq(best.dr.seq, routeNum)
+        : patRtKey === "brt"
+        ? brtApproachStateForSeq(best.dr.seq, !!(opts && opts.bulk))
         : kokusaiApproachStateForSeq(best.dr.seq, routeNum);
       rtFresh = ost.fresh;
       rtTs = ost.latestAt ? Math.floor(ost.latestAt / 1000) : 0;
@@ -31107,6 +31175,8 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         ? odakyuApproachBusesFor(best.R, best.dr, ocands, !!(opts && opts.bulk))
         : patRtKey === "tokyu"
         ? tokyuApproachBusesFor(best.R, best.dr, ocands, !!(opts && opts.bulk))
+        : patRtKey === "brt"
+        ? brtApproachBusesFor(best.R, best.dr, ocands, !!(opts && opts.bulk))
         : kokusaiApproachBusesFor(best.R, best.dr, ocands, !!(opts && opts.bulk));
       approachBuses.forEach(function(pseudo){
         var gp2 = gIdx(pseudo.seq.names[pseudo.segA]);
@@ -31175,7 +31245,9 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     var suppressed = rtOnlyCatalogKeys(best.R)
       .filter(function(k){
         return k !== patRtKey &&
-          !(k === "kokusai" ? kokFb : rtFallbackActive(k));
+          !(k === "kokusai" ? kokFb
+            : k === "brt" ? brtDiagramFallback(best.dr.seq, !!(opts && opts.bulk))
+            : rtFallbackActive(k));
       })
       .map(function(k){ return rtOnlyOpName(k); });
     return { status: "ok", realtime: rtFresh, fallback: patFallback,
@@ -34559,7 +34631,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         var chipsEl = document.getElementById("opsChips");
         if(chipsEl){
           var chipPalette = ["#ff6b6b","#57b6ea","#c084fc","#a3e635","#e879f9","#3ddc84","#60a5fa","#38bdf8","#fbbf24","#e8e8e0","#fb7185","#facc15","#fde68a","#fb923c","#2dd4bf","#f97316","#7dd3fc","#00a0e9","#f59e0b","#4ade80","#fda4af","#93c5fd","#fca5a5","#6ee7b7","#f472b6"];
-          var rtChipNames = ["小田急バス", "川崎市バス", "東急バス", "都営バス", "京王バス", "西武バス", "横浜市営バス", "国際興業バス"];
+          var rtChipNames = ["小田急バス", "川崎市バス", "東急バス", "都営バス", "京王バス", "西武バス", "横浜市営バス", "国際興業バス", "東京BRT"];
           chipsEl.innerHTML = '<span class="ai-areas-label">対応会社</span>' + opNames.map(function(nm, i){
             return { nm: nm === "南観光交通" ? "iバス" : nm === "空港バス" ? "羽田･成田空港バス" : nm, i: i, drop: nm === "コミュニティバス", rt: rtChipNames.indexOf(nm) >= 0 };
           }).filter(function(c){ return !c.drop; })
@@ -36689,7 +36761,8 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
   function rtOnlyOpName(key){
     return { toei: "都営バス", yokocity: "横浜市営バス", city: "川崎市バス",
              seibu: "西武バス", keio: "京王バス", odakyu: "小田急バス",
-             tokyu: "東急バス", kokusai: "国際興業バス" }[key] || null;
+             tokyu: "東急バス", kokusai: "国際興業バス",
+             brt: "東京BRT" }[key] || null;
   }
   function odakyuCatalogEntry(R){
     if(!R) return false;
@@ -36723,6 +36796,15 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
      when its operator is actually known to be Kokusai Kogyo
      Bus (opKey / operator label) and its route is not a Hanno
      depot route — Hanno workings keep timetable estimates. */
+  /* Tokyo BRT realtime (user request 2026-12-19): every route
+     joins the realtime-only operators, positioned from the
+     official Keisei Bus Navi approach information through the
+     relay (see the BRT approach block after the Kokusai block). */
+  function brtCatalogEntry(R){
+    if(!R) return false;
+    return R.opKey === "brt" ||
+      (R.opName || "").indexOf("東京BRT") >= 0;
+  }
   function kokusaiCatalogEntry(R){
     if(!R) return false;
     if(/^(飯|医大|南高麗)/.test(R.route || "")) return false;
@@ -36748,6 +36830,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     if(odakyuCatalogEntry(R)) add("odakyu");
     if(tokyuCatalogEntry(R)) add("tokyu");
     if(kokusaiCatalogEntry(R)) add("kokusai");
+    if(brtCatalogEntry(R)) add("brt");
     return keys;
   }
   /* The realtime-only operator key of one en-route trip, or
@@ -36765,6 +36848,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       if(b.op === "tokyu") return "tokyu";
       if(b.op === "kokusai")
         return /^(飯|医大|南高麗)/.test(b.route || "") ? null : "kokusai";
+      if(b.op === "brt") return "brt";
       return null;
     }
     var keys = rtOnlyCatalogKeys(R);
@@ -36795,11 +36879,13 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
   function rtFallbackActive(key){
     if(!key) return false;
     var nowMs = Date.now();
-    if(key === "odakyu" || key === "tokyu" || key === "kokusai"){
+    if(key === "odakyu" || key === "tokyu" || key === "kokusai" || key === "brt"){
       var health = key === "odakyu"
         ? (typeof odakyuHealth === "undefined" ? null : odakyuHealth)
         : key === "tokyu"
         ? (typeof tokyuHealth === "undefined" ? null : tokyuHealth)
+        : key === "brt"
+        ? (typeof brtHealth === "undefined" ? null : brtHealth)
         : (typeof kokusaiHealth === "undefined" ? null : kokusaiHealth);
       if(!health) return false;
       var recent = health.outcomes.filter(function(o){
@@ -36839,6 +36925,15 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
      direction draws labelled timetable estimates instead of
      a blank 非表示, and switches back by itself on the next
      successful fetch. */
+  function brtDiagramFallback(seq, bulk){
+    if(!seq) return false;
+    var ost = brtApproachStateForSeq(seq, bulk);
+    if(ost.fresh) return false;
+    if(rtFallbackActive("brt")) return true;
+    if(typeof brtDownUntil !== "undefined" &&
+       Date.now() < brtDownUntil) return true;
+    return !ost.loading;
+  }
   function kokusaiDiagramFallback(seq, route, bulk){
     if(!seq || /^(飯|医大|南高麗)/.test(route || "")) return false;
     var ost = kokusaiApproachStateForSeq(seq, route, bulk);
@@ -36862,6 +36957,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       else if(k === "odakyu"){ if(dr && dr.seq) odakyuApproachKick(dr.seq); }
       else if(k === "tokyu"){ if(dr && dr.seq) tokyuApproachKick(dr.seq, dr.route || R.route); }
       else if(k === "kokusai"){ if(dr && dr.seq) kokusaiApproachKick(dr.seq, false, R.route); }
+      else if(k === "brt"){ if(dr && dr.seq) brtApproachKick(dr.seq, false); }
       else relayFetch(k);
     });
   }
@@ -36889,12 +36985,14 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
        the whole operator is judged down (kokusaiDiagramFallback). */
     if(keys.indexOf("kokusai") >= 0)
       fb.kokusai = kokusaiDiagramFallback(dr.seq, R.route, false);
+    if(keys.indexOf("brt") >= 0)
+      fb.brt = brtDiagramFallback(dr.seq, false);
     if(keys.indexOf("toei") >= 0 && !fb.toei){
       var rt = rmapRtPseudoBuses(R, dr);
       if(rt) rt.forEach(take);
     }
     var relayKeys = keys.filter(function(k){
-      return k !== "toei" && k !== "odakyu" && k !== "tokyu" && k !== "kokusai";
+      return k !== "toei" && k !== "odakyu" && k !== "tokyu" && k !== "kokusai" && k !== "brt";
     });
     var joint = !R.opName || (R.opName && R.opName.indexOf("・") >= 0);
     var cands = null;
@@ -36924,6 +37022,9 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     }
     if(keys.indexOf("kokusai") >= 0 && !fb.kokusai){
       kokusaiApproachBusesFor(R, dr, getCands()).forEach(take);
+    }
+    if(keys.indexOf("brt") >= 0 && !fb.brt){
+      brtApproachBusesFor(R, dr, getCands()).forEach(take);
     }
     /* Timetable estimates: trips of operators without
        realtime positions, plus — only while that operator's
@@ -36989,6 +37090,8 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
          over a blank diagram (or vice versa). */
       var fbNote = k === "kokusai" && dr && dr.seq
         ? kokusaiDiagramFallback(dr.seq, rmapRoute.route, false)
+        : k === "brt" && dr && dr.seq
+        ? brtDiagramFallback(dr.seq, false)
         : rtFallbackActive(k);
       if(fbNote){
         anyFbNote = true;
@@ -37003,10 +37106,11 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
             ? name + "リアルタイム取得中（非表示）"
             : name + "リアルタイム取得不可（非表示）");
         }
-      } else if(k === "odakyu" || k === "tokyu" || k === "kokusai"){
+      } else if(k === "odakyu" || k === "tokyu" || k === "kokusai" || k === "brt"){
         var ost = dr && dr.seq
           ? (k === "odakyu" ? odakyuApproachStateForSeq(dr.seq)
              : k === "tokyu" ? tokyuApproachStateForSeq(dr.seq, dr.route || rmapRoute.route)
+             : k === "brt" ? brtApproachStateForSeq(dr.seq)
                             : kokusaiApproachStateForSeq(dr.seq, rmapRoute.route))
           : null;
         if(ost && ost.fresh){
@@ -39647,6 +39751,329 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     });
     return out;
   }
+  /* ===== Tokyo BRT realtime (user request 2026-12-19:
+     「東京BRTのリアルタイムと、12/25のダイヤ改正に対応して」) =====
+     ODPT carries no Tokyo BRT / Keisei Bus realtime (operator list
+     checked 2026-12-19: Keisei Electric Railway only), but the
+     official Keisei Bus Navi approach information (NAVITIME
+     transfer cloud, transfer-cloud.navitime.biz/keiseibus-group)
+     publishes per-pole approach information for every BRT stop:
+     workings named by origin -> destination, destination,
+     scheduled minute, predicted arrival / delay and how many
+     stops before the boarding stop the bus last departed
+     (verified against the official courses pages 2026-12-19).
+     It has no CORS, so the bus-relay Worker fetches and parses it
+     (/brt/approach?stop=<name>, same arrangement and entries
+     shape as Kokusai Kogyo). Matching is destination + scheduled
+     minute (the route name is 東京BRT for every working, so it
+     cannot separate them; the origin name the official page
+     carries is used as a tie-breaker only when it agrees with
+     the sequence origin, and ambiguous matches are dropped,
+     never guessed). Every BRT route joins the realtime-only
+     operators; a failed / stale fetch leaves the board exactly
+     as it was and the trouble fallback shows labelled timetable
+     estimates on the diagrams. */
+  var brtRt = null;
+  function brtRtState(stopNameWanted){
+    if(!brtRt) brtRt = {};
+    if(!brtRt[stopNameWanted]) brtRt[stopNameWanted] = { at: 0, lastFetchAt: 0, entries: null, fetching: false, errAt: 0 };
+    return brtRt[stopNameWanted];
+  }
+  /* The name the official approach search knows: this app's
+     qualifiers （豊洲市場前）/（晴海五丁目ターミナル） are not part
+     of it, and the relay resolves the （東京BRT） suffix the
+     official pages carry. */
+  function brtOfficialStopName(nm){
+    return String(nm || "").replace(/[（(][^）)]*[）)]$/, "").trim();
+  }
+  function brtRtStopName(d){
+    var nm = (d && d._aiOriginName) || (d && d.stop ? stopNameFor(d.stop) : stopName());
+    return brtOfficialStopName(nm);
+  }
+  function brtDepIsBrt(d){
+    if(!d) return false;
+    if(d.op) return d.op === "brt";
+    var oi = null;
+    try { oi = opInfoForDep(d); } catch(e){}
+    return !!(oi && oi.key === "brt");
+  }
+  function brtRtIsBrt(d){
+    if(!d || d._termArr) return false;
+    if(d.op) return d.op === "brt";
+    return brtDepIsBrt(d) || !!(d.via && d.via.indexOf("東京BRT") === 0);
+  }
+  var brtFetchQ = [], brtFetchActive = 0, brtBulkLastAt = 0, brtLastStartAt = 0;
+  var brtHealth = { outcomes: [], lastOkAt: 0 };
+  var brtDownUntil = 0;
+  function brtHealthRecord(ok){
+    if(typeof brtHealth === "undefined" || !brtHealth)
+      brtHealth = { outcomes: [], lastOkAt: 0 };
+    var nowMs = Date.now();
+    brtHealth.outcomes.push({ at: nowMs, ok: !!ok });
+    brtHealth.outcomes = brtHealth.outcomes.filter(function(o){
+      return nowMs - o.at < 300000;
+    }).slice(-40);
+    if(ok) brtHealth.lastOkAt = nowMs;
+  }
+  function brtRtFetch(stopNameWanted, bulk, hint){
+    if(!stopNameWanted) return;
+    if(typeof brtFetchQ === "undefined" || !brtFetchQ) brtFetchQ = [];
+    if(typeof brtFetchActive === "undefined" || brtFetchActive == null)
+      brtFetchActive = 0;
+    var st = brtRtState(stopNameWanted);
+    var nowMs = Date.now();
+    if(nowMs - (st.lastFetchAt || st.at) < 30000) return;
+    if(st.errAt && nowMs - st.errAt < 45000) return;
+    if(typeof brtDownUntil !== "undefined" && nowMs < brtDownUntil) return;
+    if(st.fetching){
+      if(!bulk && st.queuedBulk){
+        st.queuedBulk = false;
+        brtFetchQ = brtFetchQ.filter(function(q){ return q.stop !== stopNameWanted; });
+        brtFetchQ.unshift({ stop: stopNameWanted, bulk: false, hint: hint || null });
+        brtFetchPump();
+      }
+      return;
+    }
+    if(bulk && brtFetchQ.length >= 32) return;
+    st.fetching = true;
+    st.queuedBulk = !!bulk;
+    brtFetchQ.push({ stop: stopNameWanted, bulk: !!bulk, hint: hint || null });
+    brtFetchPump();
+  }
+  function brtFetchPump(){
+    if(typeof brtFetchQ === "undefined" || !brtFetchQ) brtFetchQ = [];
+    if(typeof brtFetchActive === "undefined" || brtFetchActive == null)
+      brtFetchActive = 0;
+    while(brtFetchActive < 2 && brtFetchQ.length){
+      var ix = -1;
+      for(var i = 0; i < brtFetchQ.length; i++){
+        if(!brtFetchQ[i].bulk){ ix = i; break; }
+      }
+      if(ix < 0){
+        var wait = 2500 - (Date.now() - brtBulkLastAt);
+        if(wait > 0){ setTimeout(brtFetchPump, wait); return; }
+        ix = 0;
+        brtBulkLastAt = Date.now();
+      } else {
+        var wait2 = 700 - (Date.now() - brtLastStartAt);
+        if(wait2 > 0){ setTimeout(brtFetchPump, wait2); return; }
+      }
+      brtLastStartAt = Date.now();
+      var job = brtFetchQ.splice(ix, 1)[0];
+      brtFetchStart(job.stop, job.bulk, job.hint);
+    }
+  }
+  function brtFetchStart(stopNameWanted, bulk, hint){
+    var st = brtRtState(stopNameWanted);
+    st.queuedBulk = false;
+    var nowMs = Date.now();
+    if(nowMs - (st.lastFetchAt || st.at) < 30000 || (st.errAt && nowMs - st.errAt < 45000) ||
+       (typeof brtDownUntil !== "undefined" && nowMs < brtDownUntil)){
+      st.fetching = false;
+      brtFetchPump();
+      return;
+    }
+    brtFetchActive++;
+    var base = RELAY_RT_BASE || "https://bus-relay.keigokuma1326.workers.dev";
+    fetch(base + "/brt/approach?stop=" + encodeURIComponent(stopNameWanted) +
+      (hint ? "&hint=" + encodeURIComponent(hint) : ""))
+      .then(function(r){
+        if(!r.ok){
+          return r.json().catch(function(){ return null; }).then(function(j){
+            var err = new Error("relay " + r.status);
+            err.status = r.status;
+            err.detail = (j && j.detail) || "";
+            throw err;
+          });
+        }
+        return r.json();
+      })
+      .then(function(j){
+        st.fetching = false;
+        brtFetchActive--;
+        brtFetchPump();
+        if(!j || !Array.isArray(j.entries)) throw new Error("bad json");
+        st.at = j.fetchedAt || Date.now();
+        st.lastFetchAt = Date.now();
+        st.errAt = 0;
+        st.entries = j.entries;
+        brtDownUntil = 0;
+        brtHealthRecord(true);
+        if(document.documentElement.getAttribute("data-hatch-view") !== "app" ||
+           brtRtStopName(null) === stopNameWanted) renderBoard();
+        if(rmapRoute && brtCatalogEntry(rmapRoute) &&
+           document.documentElement.classList.contains("rmap-on")){
+          rmapRenderRtNote();
+          rmapPlaceBuses(true);
+        }
+        try { window.dispatchEvent(new CustomEvent("rt-update")); } catch(e){}
+      })
+      .catch(function(err){
+        st.fetching = false;
+        st.errAt = Date.now();
+        brtFetchActive--;
+        brtFetchPump();
+        var detail = (err && err.detail) || "";
+        var sourceDown = err && (err.status === 404 ||
+          /\b(403|429|5\d\d)\b/.test(detail));
+        if(sourceDown){
+          brtDownUntil = Date.now() + 45000;
+          brtHealthRecord(false);
+          brtHealthRecord(false);
+          brtHealthRecord(false);
+        } else if(!bulk && !/stop not found|no poles/.test(detail)){
+          brtHealthRecord(false);
+        }
+        if(rmapRoute && brtCatalogEntry(rmapRoute) &&
+           document.documentElement.classList.contains("rmap-on")){
+          rmapRenderRtNote();
+          rmapPlaceBuses(true);
+        }
+        try { window.dispatchEvent(new CustomEvent("rt-update")); } catch(e){}
+      });
+  }
+  function brtRtNorm(s){
+    var t = String(s || "");
+    try { t = t.normalize("NFKC"); } catch(e){}
+    return t.replace(/[（(][^）)]*[）)]/g, "").replace(/[\s・／/]/g, "");
+  }
+  function brtRtDestEq(a, b){
+    var x = brtRtNorm(a), y = brtRtNorm(b);
+    if(!x || !y) return false;
+    if(x === y) return true;
+    return x.indexOf(y) === 0 || y.indexOf(x) === 0;
+  }
+  /* Match one board departure to an official approach entry:
+     destination must agree and the scheduled minute must be
+     exact, or within 2 minutes for estimated passing times when
+     unambiguous (the Odakyu / Kokusai rules). */
+  function brtRtMatchDep(d){
+    if(!brtRtIsBrt(d)) return null;
+    var stopWanted = brtRtStopName(d);
+    brtRtFetch(stopWanted, false, brtOfficialStopName(d.dest || ""));
+    var st = brtRtState(stopWanted);
+    if(!st.entries || Date.now() - st.at > 240000) return null;
+    var best = null, bestDiff = 99, ambiguous = false;
+    for(var i = 0; i < st.entries.length; i++){
+      var e = st.entries[i];
+      if(!brtRtDestEq(e.dest, d.dest)) continue;
+      var diff = Math.abs(relayMinDiff(toMins(e.sched), d.mins));
+      if(diff > 2) continue;
+      if(diff < bestDiff){ best = e; bestDiff = diff; ambiguous = false; }
+      else if(diff === bestDiff && best && e.pred !== best.pred) ambiguous = true;
+    }
+    if(!best || ambiguous) return null;
+    var expMins = d.mins + relayMinDiff(toMins(best.pred), toMins(best.sched));
+    if(expMins - d.mins < -5 || expMins - d.mins > 60) return null;
+    return {
+      delay: Math.max(0, Math.min(59, expMins - d.mins)),
+      expMins: expMins,
+      bi: 0, pos: null, passedIdx: 0,
+      passedName: best.away != null ? (best.away + "個前の停留所") : null,
+      note: best.origin ? "始発停留所で発車待ち" : null
+    };
+  }
+  function brtApproachAnchorIdxs(seq, bulk){
+    var n = seq.names.length, out = [];
+    (bulk ? [0.75] : [0.45, 0.75, 0.97]).forEach(function(f){
+      var i = Math.round((n - 1) * f);
+      if(i < 1) i = 1;
+      if(i > n - 2) i = n - 2;
+      if(i >= 1 && out.indexOf(i) < 0) out.push(i);
+    });
+    return out;
+  }
+  function brtApproachKick(seq, bulk){
+    if(!seq || !seq.names) return;
+    var hint = brtOfficialStopName(seq.names[0]);
+    brtApproachAnchorIdxs(seq, bulk).forEach(function(ai){
+      brtRtFetch(brtOfficialStopName(seq.names[ai]), bulk, hint);
+    });
+  }
+  function brtApproachStateForSeq(seq, bulk){
+    var fresh = false, loading = false, latestAt = 0;
+    if(seq && seq.names){
+      brtApproachAnchorIdxs(seq, bulk).forEach(function(ai){
+        var st = brtRtState(brtOfficialStopName(seq.names[ai]));
+        if(st.entries && Date.now() - st.at <= 240000){
+          fresh = true;
+          if(st.at > latestAt) latestAt = st.at;
+        }
+        else if(st.fetching || (!st.at && !st.errAt)) loading = true;
+      });
+    }
+    return { fresh: fresh, loading: loading && !fresh, latestAt: latestAt };
+  }
+  /* Match one BRT trip to its approach entries at the anchor
+     stops. Returns { passedIdx, delay, ts, away } or null. */
+  function brtApproachMatchTrip(dest, seq, origin, bulk){
+    if(!seq || !seq.names || origin == null) return null;
+    var best = null;
+    var hint = brtOfficialStopName(seq.names[0]);
+    brtApproachAnchorIdxs(seq, bulk).forEach(function(ai){
+      if(seq.offs[ai] == null) return;
+      var stopName = brtOfficialStopName(seq.names[ai]);
+      brtRtFetch(stopName, bulk, hint);
+      var st = brtRtState(stopName);
+      if(!st.entries || Date.now() - st.at > 240000) return;
+      var schedAt = origin + seq.offs[ai];
+      var cand = null, candDiff = 99, amb = false;
+      st.entries.forEach(function(e){
+        if(!brtRtDestEq(e.dest, dest)) return;
+        /* The official working name carries its origin; a working
+           from another origin with the same destination and minute
+           is a different bus (e.g. Shinbashi- and Toranomon-origin
+           Kokusai-Tenjijo workings at Kachidoki). Only entries
+           whose origin is on this sequence before the anchor can
+           be this trip. */
+        if(e.originName){
+          var oi = -1;
+          for(var k = 0; k <= ai; k++){
+            if(brtRtDestEq(seq.names[k], e.originName)){ oi = k; break; }
+          }
+          if(oi < 0) return;
+        }
+        var diff = Math.abs(relayMinDiff(toMins(e.sched), schedAt));
+        if(diff > 2) return;
+        if(diff < candDiff){ cand = e; candDiff = diff; amb = false; }
+        else if(diff === candDiff && cand &&
+                (e.pred !== cand.pred || e.away !== cand.away)) amb = true;
+      });
+      if(!cand || amb || cand.away == null) return;
+      var passed = ai - cand.away;
+      if(passed < 0 || passed >= seq.names.length) return;
+      var delay = relayMinDiff(toMins(cand.pred), toMins(cand.sched));
+      if(delay < -5 || delay > 60) return;
+      var rec = { passedIdx: passed,
+                  delay: Math.max(0, Math.min(59, delay)),
+                  ts: Math.floor(st.at / 1000), away: cand.away };
+      if(!best || rec.away < best.away ||
+         (rec.away === best.away && rec.passedIdx > best.passedIdx)) best = rec;
+    });
+    return best;
+  }
+  function brtApproachBusesFor(R, dr, cands, bulk){
+    var out = [];
+    (cands || []).forEach(function(c){
+      if(c.op && c.op !== "brt") return;
+      var m = brtApproachMatchTrip(c.dest, c.seq, c.origin, bulk);
+      if(!m) return;
+      var passed = m.passedIdx, dpos = passed;
+      if(c.sib){
+        var jA = dr.seq.names.indexOf(c.seq.names[passed]);
+        if(jA < 0) return;
+        dpos = jA;
+      }
+      out.push({
+        pos: passed, dpos: dpos, origin: c.origin, dest: c.dest,
+        seq: c.seq, segA: passed, segB: passed, op: "brt",
+        rt: { veh: "", ts: m.ts, delay: m.delay, gps: false,
+              approach: true, opName: "東京BRT",
+              rid: "brt-" + R.route }
+      });
+    });
+    return out;
+  }
   /* The realtime-only operator key of one departure (ride
      monitor), or null when its position may be estimated. */
   function rtOnlyDepKey(d){
@@ -39657,6 +40084,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       if(d.op === "tokyu") return "tokyu";
       if(d.op === "kokusai")
         return /^(飯|医大|南高麗)/.test(d.route || "") ? null : "kokusai";
+      if(d.op === "brt") return "brt";
       return null;
     }
     var oi = null;
@@ -40015,6 +40443,17 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
   function exactSeqForDep(d){
     var seq = d && d._exactSeq;
     if(!seq || !seq.names || !seq.offs) return null;
+    /* The BRT exact feed is the 2026-12-25 revision (Shin-Toyosu
+       included); before that date the stop does not exist, so
+       drop it from the exact sequence (every other published
+       time is unchanged by the revision). */
+    if(d.op === "brt" && !brtRevActive() && seq.names.indexOf("新豊洲") >= 0){
+      var bn = [], bo = [];
+      seq.names.forEach(function(nm, i){
+        if(nm !== "新豊洲"){ bn.push(nm); bo.push(seq.offs[i]); }
+      });
+      seq = { names: bn, offs: bo };
+    }
     var dest = gtfsSigName(d.dest || "");
     var last = gtfsSigName(seq.names[seq.names.length - 1]);
     if(dest && last && (dest === last ||
