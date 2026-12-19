@@ -10,15 +10,29 @@
 <meta name="copyright" content="© 2026 バスクル！" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#000326" />
 <script>document.documentElement.dataset.hatchView = "app";</script>
 <script id="bus-settings-init">
     /* Settings (user requests 2026-12-15): display mode and
        音声認識でバス停を識別 on/off, saved on this device
        and applied before the first paint so a white-mode
-       opening never flashes black. Initial display: dark,
-       voice identification off. The v2 key deliberately
-       ignores v1, so choices made while first trying the
-       settings do not override those initial values.
+       opening never flashes black. Voice identification
+       starts off. The v2 key deliberately ignores v1, so
+       choices made while first trying the settings do not
+       override those initial values.
+       Display mode (user request 2026-12-19: ユーザーの
+       ダークモード、ライトモードの設定に合わせて変える)
+       is three-way: "auto" follows the device's own
+       dark/light setting (prefers-color-scheme) and is the
+       initial value, while "dark" / "light" pin the board
+       to that side. Only an explicit tap in the settings
+       bar saves themeMode, so a saved object from before
+       this change (which always carried a theme, even when
+       the rider only ever touched another setting) starts
+       on auto; picking ダーク / ホワイト afterwards sticks.
+       data-theme always holds the resolved side, so every
+       html[data-theme] rule and the logo swap keep working
+       unchanged; data-theme-mode holds the choice itself.
        Kids display (こども用表示, user request 2026-12-15:
        色やアイコン多めのやつ。下の設定で切り替えられるようにして)
        is the third choice in the same saved object. It does NOT
@@ -26,20 +40,30 @@
        子ども用でもダークモードは無くさないで): kids display has
        a bright palette on white and a colourful dark palette on
        dark (the html[data-kids="on"] rules at the end of the
-       stylesheet), and the saved theme applies in both. */
+       stylesheet), and the resolved theme applies in both. */
     (() => {
-      var theme = "dark", voiceUi = "off", kids = "off";
+      var themeMode = "auto", voiceUi = "off", kids = "off";
       try {
         var saved = JSON.parse(localStorage.getItem("busBoard.settings.v2") || "null");
-        if (saved && saved.theme === "light") theme = "light";
+        if (saved && (saved.themeMode === "dark" || saved.themeMode === "light")) themeMode = saved.themeMode;
         if (saved && saved.kids === true) kids = "on";
       } catch (e) {}
+      var theme = themeMode;
+      if (theme === "auto") {
+        theme = "dark";
+        try {
+          if (window.matchMedia) theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        } catch (e) {}
+      }
       var root = document.documentElement;
       root.dataset.theme = theme;
+      root.dataset.themeMode = themeMode;
       root.dataset.voiceUi = voiceUi;
       root.dataset.kids = kids;
       var meta = document.querySelector('meta[name="color-scheme"]');
       if (meta) meta.setAttribute("content", theme === "light" ? "light" : "dark");
+      var themeColor = document.querySelector('meta[name="theme-color"]');
+      if (themeColor) themeColor.setAttribute("content", theme === "light" ? "#ffffff" : "#000326");
     })();
   </script>
 <!-- Home-screen icon = the バスクル！ logo (user request 2026-12-17, all editions) -->
@@ -47,9 +71,8 @@
 <link rel="icon" type="image/png" sizes="512x512" href="assets/buskuru-icon-512.png" />
 <link rel="apple-touch-icon" sizes="180x180" href="assets/buskuru-apple-touch-icon.png" />
 <link rel="manifest" href="manifest.webmanifest" />
-<meta name="description" content="バスクル！は、新百合ヶ丘（しんゆり）・百合ヶ丘・王禅寺・長沢・東百合丘周辺のバス時刻表と発車時刻を調べられるページです。小田急バス・川崎市バスなどのリアルタイム運行情報や遅れ、乗換案内、路線図に対応し、原店前・長沢中学校下・東百合丘四丁目・田園調布学園大学前・餅坂・弘法の松など主要バス停の時刻表も確認できます。" />
+<meta name="description" content="バスクル！は、新百合ヶ丘（しんゆり）・百合ヶ丘・王禅寺・長沢・東百合丘周辺のバス時刻表と発車時刻を調べられるページです。小田急バス・川崎市バス・東急バス・都営バス・京王バス・西武バス・横浜市営バス・国際興業バスなどのリアルタイム運行情報や遅れ、乗換案内、路線図に対応しています。原店前・長沢中学校下・東百合丘四丁目・田園調布学園大学前・餅坂・弘法の松など主要バス停の時刻表も確認できます。" />
 <meta name="google-adsense-account" content="ca-pub-3588004737970975">
-<meta name="theme-color" content="#000326" />
 <meta name="apple-mobile-web-app-title" content="バスクル！" />
 <meta name="mobile-web-app-capable" content="yes" />
 <title>バスクル！｜新百合ヶ丘 バス 時刻表・リアルタイム発車時刻</title>
@@ -70,6 +93,20 @@
 <meta name="twitter:title" content="バスクル！｜新百合ヶ丘 バス 時刻表・リアルタイム発車時刻" />
 <meta name="twitter:description" content="新百合ヶ丘・百合ヶ丘・王禅寺・長沢・東百合丘周辺のバス時刻表とリアルタイム運行情報。乗換案内・路線図にも対応。" />
 <meta name="twitter:image" content="https://kumak1030.github.io/bus-annai/assets/ogp.png" />
+<meta name="application-name" content="バスクル！" />
+<!-- Search site name + what the site is (user reports 2026-12-19:
+     Google showed 「Cloudflare」 as the site name, and the page
+     only surfaced for 「バスクル」, not for 「新百合ヶ丘 バス」).
+     The WebSite name is Google's preferred site-name signal
+     (ahead of og:site_name above); WebApplication describes the
+     tool in plain words. The public builds rewrite the url to
+     their own host, like og:url. -->
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"WebSite","name":"バスクル！","alternateName":"バスクル","url":"https://kumak1030.github.io/bus-annai/","inLanguage":"ja"},
+{"@type":"WebApplication","name":"バスクル！","url":"https://kumak1030.github.io/bus-annai/","applicationCategory":"TravelApplication","operatingSystem":"Any","inLanguage":"ja","description":"新百合ヶ丘・百合ヶ丘・王禅寺・長沢・東百合丘周辺のバス時刻表とリアルタイム運行情報。乗換案内・路線図にも対応。","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"}}
+]}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -498,7 +535,14 @@
   .plat-chip{appearance:none;flex:0 0 auto;border:1px solid var(--line2);background:var(--panel2);color:var(--text);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;cursor:pointer;min-height:28px;line-height:1.2;white-space:nowrap}
   .plat-chip:active{transform:scale(.97)}
   .plat-chip.active{background:var(--amber-fill);border-color:var(--amber);color:#111}
-  .alight-row{display:flex;gap:5px;align-items:center}
+  /* Scoped to #alightBar: the ride-monitor alighting picker
+     reuses .alight-row for its dark-sheet buttons (further
+     down), and that unscoped rule was painting this filter
+     row near-black in both themes — in light mode the muted
+     label sat unreadable on it (user report 2026-12-19:
+     ライトモードだと降りるバス停から絞り込むの色がおかしい).
+     Same inset-row shape as before, on theme surfaces. */
+  #alightBar .alight-row{display:flex;gap:10px;align-items:center;width:100%;border:1px solid var(--line2);background:var(--panel2);color:var(--text);border-radius:11px;padding:11px 13px;min-height:48px;cursor:default}
   .alight-label{flex:none;font-size:11px;font-weight:900;letter-spacing:.04em;color:var(--muted);white-space:nowrap;line-height:1.2}
   #alightInput{flex:1 1 auto;min-width:0;background:#0a0a0a;border:1px solid var(--line2);border-radius:999px;color:var(--text);font-family:inherit;font-size:16px;font-weight:500;padding:2px 9px;min-height:30px;-webkit-appearance:none;appearance:none}
   #alightInput::placeholder{color:var(--faint);font-size:12px}
@@ -3028,7 +3072,13 @@
   .settings-row.settings-row-wide{grid-template-columns:minmax(0,1fr);row-gap:6px}
   .settings-row-wide .settings-seg{width:100%;min-width:0}
   .settings-row-wide .settings-label{white-space:normal;overflow:visible}
-  .settings-row-wide .settings-btn{min-width:0;padding-left:2px;padding-right:2px}
+  .settings-row-wide .settings-btn{min-width:0;padding-left:2px;padding-right:2px;font-size:12px}
+  /* 端末に合わせる is seven characters against ダーク/ホワイト's
+     three/four: at equal thirds its label spilled past the pill
+     on a phone (user report 2026-12-19: 端末に合わせるがはみ
+     出してる). Give it the wider share so the whole label
+     stays inside, even with enlarged device text. */
+  #themeAutoBtn{flex:1.55 1 0}
   .settings-label small{display:block;font-size:10.5px;font-weight:700;color:var(--muted);margin-top:1px;white-space:normal;overflow-wrap:anywhere;line-height:1.35}
   .rm-alight.on .rm-voice-btn{border-color:#f6c90e;background:#2a2305;color:#ffe27a}
   /* The alarm bar reuses .rm-voice styling but is not voice UI:
@@ -4586,8 +4636,8 @@
       <span class="area-chip" style="--ac:#6ee7b7">日立自動車交通</span>
       <span class="area-chip" style="--ac:#f472b6">iバス</span>
     </div>
-    <p class="ai-areas-note">対応会社でも非対応の停留所･系統があります</p>
-    <p style="margin:8px 2px 0;font-size:11.5px;line-height:1.7"><a href="privacy.html" style="color:var(--muted);text-decoration:underline">プライバシーポリシー</a><a href="about.html" style="color:var(--muted);text-decoration:underline;margin-left:10px">運営者情報・お問い合わせ</a><a href="about.html#terms" style="color:var(--muted);text-decoration:underline;margin-left:10px">著作権・利用条件</a><span style="color:var(--muted);margin-left:10px">バージョン 2026.12.19 20:34</span></p>
+    <p class="ai-areas-note">全24社のバスに対応しています。対応会社でも、非対応の停留所･系統があります</p>
+    <p style="margin:8px 2px 0;font-size:11.5px;line-height:1.7"><a href="privacy.html" style="color:var(--muted);text-decoration:underline">プライバシーポリシー</a><a href="about.html" style="color:var(--muted);text-decoration:underline;margin-left:10px">運営者情報・お問い合わせ</a><a href="about.html#terms" style="color:var(--muted);text-decoration:underline;margin-left:10px">著作権・利用条件</a><span style="color:var(--muted);margin-left:10px">バージョン 2026.12.19 20:51</span></p>
   </div>
 
   <div id="shareBar" aria-label="ホーム画面に追加とシェア">
@@ -4719,10 +4769,11 @@
       <span class="settings-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-1.7-1L14.9 3h-4l-.4 2.6a7.6 7.6 0 0 0-1.7 1l-2.4-1-2 3.4L6.4 11a7.5 7.5 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.6 7.6 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.6 7.6 0 0 0 1.7-1l2.4 1 2-3.4-2-1.6ZM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7Z"/></svg></span>
       <div class="settings-title">設定</div>
     </div>
-    <div class="settings-row">
+    <div class="settings-row settings-row-wide">
       <div class="settings-label">表示モード<small id="themeModeNote"></small></div>
       <div class="settings-seg" role="group" aria-label="表示モード">
-        <button type="button" class="settings-btn active" id="themeDarkBtn" aria-pressed="true">ダーク</button>
+        <button type="button" class="settings-btn active" id="themeAutoBtn" aria-pressed="true">端末に合わせる</button>
+        <button type="button" class="settings-btn" id="themeDarkBtn" aria-pressed="false">ダーク</button>
         <button type="button" class="settings-btn" id="themeLightBtn" aria-pressed="false">ホワイト</button>
       </div>
     </div>
@@ -4753,33 +4804,51 @@
      into its chunked boot, and taps before that were queued by
      the boot capture — on a slow phone the bar looked dead.
      This small script runs the moment the bar exists: it paints
-     the saved choice (dark / voice off by default) and wires the
-     four buttons immediately. The boot capture skips
+     the saved choice (follow the device / voice off by default)
+     and wires the buttons immediately. The boot capture skips
      #settingsBar for the same reason. The main script's own
      settings block still runs later and re-applies the same
      values (plus stopping a running recogniser when voice is
      turned off); both handlers set absolute values, never
-     toggle, so firing both is harmless. */
+     toggle, so firing both is harmless. This script also owns
+     the live follow: while the choice is 端末に合わせる, a
+     device dark/light flip repaints the board in place, no
+     reload needed (user request 2026-12-19). */
   (function(){
     var KEY = "busBoard.settings.v2";
+    function systemTheme(){
+      try {
+        if(window.matchMedia) return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      } catch(e){}
+      return "dark";
+    }
+    function resolvedTheme(s){
+      return s.themeMode === "auto" ? systemTheme() : s.themeMode;
+    }
     function load(){
-      var out = { theme: "dark", voiceUi: false, kids: false };
+      var out = { themeMode: "auto", theme: "dark", voiceUi: false, kids: false };
       try {
         var saved = JSON.parse(localStorage.getItem(KEY) || "null");
-        if(saved && saved.theme === "light") out.theme = "light";
+        if(saved && (saved.themeMode === "dark" || saved.themeMode === "light")) out.themeMode = saved.themeMode;
         if(saved && saved.kids === true) out.kids = true;
       } catch(e){}
+      out.theme = resolvedTheme(out);
       return out;
     }
     function paint(s){
       var root = document.documentElement;
+      var theme = resolvedTheme(s);
+      s.theme = theme;
       /* Kids display keeps the dark/white choice (user request
          2026-12-15: 子ども用でもダークモードは無くさないで). */
-      root.dataset.theme = s.theme === "light" ? "light" : "dark";
+      root.dataset.theme = theme;
+      root.dataset.themeMode = s.themeMode;
       root.dataset.voiceUi = s.voiceUi ? "on" : "off";
       root.dataset.kids = s.kids ? "on" : "off";
       var meta = document.querySelector('meta[name="color-scheme"]');
-      if(meta) meta.setAttribute("content", s.theme === "light" ? "light" : "dark");
+      if(meta) meta.setAttribute("content", theme === "light" ? "light" : "dark");
+      var themeColor = document.querySelector('meta[name="theme-color"]');
+      if(themeColor) themeColor.setAttribute("content", theme === "light" ? "#ffffff" : "#000326");
       /* Kids wording on the first screen's fixed labels; the
          board's own wording is chosen at render time. */
       var ask = document.querySelector(".stop-ask");
@@ -4794,8 +4863,9 @@
       if(st) st.textContent = s.kids ? "せってい" : "設定";
       var tn = document.getElementById("themeModeNote");
       if(tn) tn.textContent = "";
-      [["themeDarkBtn", s.theme !== "light"],
-       ["themeLightBtn", s.theme === "light"],
+      [["themeAutoBtn", s.themeMode === "auto"],
+       ["themeDarkBtn", s.themeMode === "dark"],
+       ["themeLightBtn", s.themeMode === "light"],
        ["voiceUiOnBtn", !!s.voiceUi],
        ["voiceUiOffBtn", !s.voiceUi],
        ["kidsOffBtn", !s.kids],
@@ -4818,12 +4888,27 @@
       });
     }
     paint(load());
-    wire("themeDarkBtn", function(s){ s.theme = "dark"; });
-    wire("themeLightBtn", function(s){ s.theme = "light"; });
+    wire("themeAutoBtn", function(s){ s.themeMode = "auto"; });
+    wire("themeDarkBtn", function(s){ s.themeMode = "dark"; });
+    wire("themeLightBtn", function(s){ s.themeMode = "light"; });
     wire("voiceUiOnBtn", function(s){ s.voiceUi = true; });
     wire("voiceUiOffBtn", function(s){ s.voiceUi = false; });
     wire("kidsOffBtn", function(s){ s.kids = false; });
     wire("kidsOnBtn", function(s){ s.kids = true; });
+    /* Follow the device live while 端末に合わせる is chosen:
+       flipping the phone between dark and light repaints the
+       board as it stands. A pinned ダーク / ホワイト choice
+       ignores the flip. The main script resolves the same
+       way on its next apply, so the two stay in step. */
+    try {
+      var schemeQuery = window.matchMedia("(prefers-color-scheme: dark)");
+      var onSchemeChange = function(){
+        var s = load();
+        if(s.themeMode === "auto") paint(s);
+      };
+      if(schemeQuery.addEventListener) schemeQuery.addEventListener("change", onSchemeChange);
+      else if(schemeQuery.addListener) schemeQuery.addListener(onSchemeChange);
+    } catch(e){}
   })();
   </script>
   <!-- FAV-ALARM-START (main app + public web edition) -->
@@ -24927,12 +25012,18 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     if(rideState) rideState.voiceOn = false;
   }
   /* ===== Settings (user request 2026-12-15): display mode
-     (dark / white light) and voice-recognition UI on/off, at
-     the bottom of the first screen. Both choices persist on
-     this device (localStorage, like the remembered stop) and
-     are applied before first paint by the head script;
-     this wiring keeps the buttons, the html dataset and the
-     saved value in step. Turning the voice UI off also
+     and voice-recognition UI on/off, at the bottom of the
+     first screen. Display mode is three-way since
+     2026-12-19 (ユーザーのダークモード、ライトモードの
+     設定に合わせて変える): 端末に合わせる follows the
+     device's dark/light setting and is the initial value,
+     ダーク / ホワイト pin one side. Both choices persist
+     on this device (localStorage, like the remembered
+     stop) and are applied before first paint by the head
+     script; this wiring keeps the buttons, the html
+     dataset and the saved value in step, and the early
+     wire repaints live when the device setting flips.
+     Turning the voice UI off also
      stops a running recogniser (ride monitor) and
      clears its next-stop pointer, so nothing voice-driven
      keeps moving the display while it is hidden. This block
@@ -24943,15 +25034,27 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
      comment below and swallowed this whole block, leaving
      the public settings buttons visible but dead). ===== */
   var SETTINGS_KEY = "busBoard.settings.v2";
+  function systemTheme(){
+    try {
+      if(window.matchMedia) return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    } catch(e){}
+    return "dark";
+  }
+  function resolvedTheme(settings){
+    return settings.themeMode === "auto" ? systemTheme() : settings.themeMode;
+  }
   function loadSettings(){
-    /* Initial display (user request 2026-12-15): dark mode,
-       音声認識でバス停を識別 off. */
-    var out = { theme: "dark", voiceUi: false, kids: false };
+    /* Initial display (user request 2026-12-19): follow the
+       device's dark/light setting; 音声認識 off. A saved
+       object without themeMode predates the three-way
+       choice, so it starts on auto too. */
+    var out = { themeMode: "auto", theme: "dark", voiceUi: false, kids: false };
     try {
       var saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "null");
-      if(saved && saved.theme === "light") out.theme = "light";
+      if(saved && (saved.themeMode === "dark" || saved.themeMode === "light")) out.themeMode = saved.themeMode;
       if(saved && saved.kids === true) out.kids = true;
     } catch(e){}
+    out.theme = resolvedTheme(out);
     return out;
   }
   function voiceUiEnabled(){ return false; } /* abolished in the public edition */
@@ -24961,12 +25064,18 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
        2026-12-15: 子ども用でもダークモードは無くさないで):
        it has a bright palette on white and a colourful dark
        palette on dark, so data-theme always follows the
-       saved choice. */
-    root.dataset.theme = settings.theme === "light" ? "light" : "dark";
+       resolved side of the saved choice (the device's own
+       setting while 端末に合わせる is chosen). */
+    var theme = resolvedTheme(settings);
+    settings.theme = theme;
+    root.dataset.theme = theme;
+    root.dataset.themeMode = settings.themeMode;
     root.dataset.voiceUi = settings.voiceUi ? "on" : "off";
     root.dataset.kids = settings.kids ? "on" : "off";
     var meta = document.querySelector('meta[name="color-scheme"]');
-    if(meta) meta.setAttribute("content", settings.theme === "light" ? "light" : "dark");
+    if(meta) meta.setAttribute("content", theme === "light" ? "light" : "dark");
+    var themeColor = document.querySelector('meta[name="theme-color"]');
+    if(themeColor) themeColor.setAttribute("content", theme === "light" ? "#ffffff" : "#000326");
     var ask = document.querySelector(".stop-ask");
     if(ask) ask.textContent = settings.kids ? "どこから のる？" : "どこから乗りますか？";
     var mb = document.getElementById("modeBusBtn");
@@ -24994,8 +25103,9 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       var b = document.getElementById(id);
       if(b) b.textContent = settings.kids ? "← さいしょに もどる" : "← バス停選択に戻る";
     });
-    [["themeDarkBtn", settings.theme !== "light"],
-     ["themeLightBtn", settings.theme === "light"],
+    [["themeAutoBtn", settings.themeMode === "auto"],
+     ["themeDarkBtn", settings.themeMode === "dark"],
+     ["themeLightBtn", settings.themeMode === "light"],
      ["voiceUiOnBtn", !!settings.voiceUi],
      ["voiceUiOffBtn", !settings.voiceUi],
      ["kidsOffBtn", !settings.kids],
@@ -25037,8 +25147,9 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         applySettings(settings, true);
       });
     }
-    wire("themeDarkBtn", function(s){ s.theme = "dark"; });
-    wire("themeLightBtn", function(s){ s.theme = "light"; });
+    wire("themeAutoBtn", function(s){ s.themeMode = "auto"; });
+    wire("themeDarkBtn", function(s){ s.themeMode = "dark"; });
+    wire("themeLightBtn", function(s){ s.themeMode = "light"; });
     wire("voiceUiOnBtn", function(s){ s.voiceUi = true; });
     wire("voiceUiOffBtn", function(s){ s.voiceUi = false; });
     wire("kidsOffBtn", function(s){ s.kids = false; });
@@ -25133,7 +25244,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       "音声":"おんせい","音声認識":"おんせいにんしき","認識":"にんしき","識別":"しきべつ",
       "知らせ方":"しらせかた","知らせ":"しらせ","お知らせ":"おしらせ","振動":"しんどう","画面":"がめん",
       "大きめ":"おおきめ","大きい":"おおきい","小さい":"ちいさい","明るい":"あかるい","暗い":"くらい",
-      "表示モード":"ひょうじもーど","読み込み中":"よみこみちゅう","読み込み":"よみこみ",
+      "表示モード":"ひょうじもーど","端末":"たんまつ","読み込み中":"よみこみちゅう","読み込み":"よみこみ",
       "読み込めなかった":"よみこめなかった","通信環境":"つうしんかんきょう","通信":"つうしん","環境":"かんきょう",
       "失敗":"しっぱい","取得":"しゅとく","定刻":"ていこく","予想":"よそう","走っている":"はしっている",
       "分布":"ぶんぷ","重要":"じゅうよう","新着":"しんちゃく","更新":"こうしん","特別":"とくべつ",
