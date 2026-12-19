@@ -1780,6 +1780,10 @@
      既存のサイズで表示して), so only the scheduled line is smaller. */
   .stop-item .s-time .s-sched{display:block;font-size:12.5px;font-weight:500;color:var(--muted);text-decoration:line-through;text-decoration-thickness:1.5px;line-height:1.25}
   .stop-item .s-time .s-exp{display:block;line-height:1.25}
+  /* Actual passing minute (observed / feed-reported), green so it
+     never reads as a prediction (user request 2026-12-19). */
+  .stop-item .s-time .s-act{display:block;line-height:1.25;color:var(--green)}
+  .stops-title .rt-act-note{color:var(--green);font-weight:700}
   .stops-note{font-size:11px;color:var(--faint);line-height:1.5;padding:7px 0 8px}
 
   /* full timetable */
@@ -4562,7 +4566,7 @@
       <span class="area-chip" style="--ac:#f472b6">iバス</span>
     </div>
     <p class="ai-areas-note">対応会社でも非対応の停留所･系統があります</p>
-    <p style="margin:8px 2px 0;font-size:11.5px;line-height:1.7"><a href="privacy.html" style="color:var(--muted);text-decoration:underline">プライバシーポリシー</a><a href="about.html" style="color:var(--muted);text-decoration:underline;margin-left:10px">運営者情報・お問い合わせ</a><a href="about.html#terms" style="color:var(--muted);text-decoration:underline;margin-left:10px">著作権・利用条件</a><span style="color:var(--muted);margin-left:10px">バージョン 2026.12.19 16:52</span></p>
+    <p style="margin:8px 2px 0;font-size:11.5px;line-height:1.7"><a href="privacy.html" style="color:var(--muted);text-decoration:underline">プライバシーポリシー</a><a href="about.html" style="color:var(--muted);text-decoration:underline;margin-left:10px">運営者情報・お問い合わせ</a><a href="about.html#terms" style="color:var(--muted);text-decoration:underline;margin-left:10px">著作権・利用条件</a><span style="color:var(--muted);margin-left:10px">バージョン 2026.12.19 17:51</span></p>
   </div>
 
   <div id="shareBar" aria-label="ホーム画面に追加とシェア">
@@ -21821,14 +21825,58 @@ var TOEI88_SEQ = {
     if(bi < 0) return "";
     var boardOff = seq.offs[bi];
     /* Realtime delay (stamped by boardRtAnnotate on every screen
-       that lists departures): the whole run's expected times
-       shift by the delay, so the panel agrees with the board's
-       発車見込み. A delayed bus shows BOTH minutes per stop —
-       the scheduled minute struck through above the expected
-       minute (user request 2026-12-19) — never the delayed
-       minute alone. */
+       that lists departures). The delay is NOT added to stops
+       the bus has already passed: it built up on the way (traffic
+       en route), so shifting the origin's minute by it printed a
+       departure that never happened — a Shin25 that left
+       Shin-Yurigaoka on time read as leaving 12 minutes late
+       (user report 2026-12-19: 「遅れを足した見込み時刻ではなく、
+       実際に通過した時刻を出すようにしてほしい」). Passed stops
+       show the ACTUAL passing minute in green when it is known —
+       observed while this page watched the bus pass
+       (rtRecordActual), or reported by the feed itself (GTFS-RT
+       per-stop times / Toei's last-passed timestamp) — and the
+       plain scheduled minute when it is not. Only stops still
+       ahead show a prediction: the feed's own per-stop minute
+       when it carries one, else scheduled + current delay, with
+       the scheduled minute struck through above it. */
     var rtDelay = d._rtDelay || 0;
-    var html = '<div class="stops-panel"><div class="stops-title">途中停留所 ・ '+esc(d.route)+' '+esc(d.dest)+'ゆき（'+(d.route === "た83" ? esc(opDispNameForDep(d))+' ・ ' : '')+d.time+(d._termArr ? '着' : '発')+(rtDelay ? ' ・ <span class="rt-delay">約'+rtDelay+'分遅れ ・ 見込み時刻</span>' : '')+rtVehHtml(d)+'）</div>';
+    var rtRec = (typeof rtActualForDep === "function")
+      ? rtActualForDep(d, seq, bi) : null;
+    var passedIdx = (d._rtPassedIdx != null) ? d._rtPassedIdx
+      : (rtRec ? rtRec.lastIdx : null);
+    if(d._rtDeparted && (passedIdx == null || passedIdx < bi))
+      passedIdx = bi;
+    var actualTimes = rtRec ? rtRec.times : {};
+    /* Per-stop feed minutes (relay GTFS-RT stop_time_updates),
+       keyed by sequence index and validated against each stop's
+       own scheduled minute the way relayExpectedDep validates
+       the boarding stop, so a pattern offset by a stop cannot
+       borrow a neighbouring stop's minute. */
+    var stuTimes = {};
+    if(d._rtStus) d._rtStus.forEach(function(stu){
+      var idx = stu.seq - 1;
+      if(idx < 0 || idx >= seq.names.length || seq.offs[idx] == null) return;
+      var schedI = d.mins + seq.offs[idx] - boardOff;
+      var m = null;
+      if(stu.timeSec){
+        m = ((stu.timeSec + 9 * 3600) % 86400) / 60;
+        while(m < schedI - 720) m += 1440;
+        while(m > schedI + 720) m -= 1440;
+        if(stu.delaySec != null &&
+           Math.abs((m - stu.delaySec / 60) - schedI) > 2.5) return;
+        if(stu.delaySec == null && Math.abs(m - schedI) > 3) return;
+      } else if(stu.delaySec != null){
+        if(Math.abs(stu.delaySec / 60 - rtDelay) > 25) return;
+        m = schedI + stu.delaySec / 60;
+      }
+      if(m != null && Math.abs(m - schedI) <= 90) stuTimes[idx] = m;
+    });
+    var hasActual = Object.keys(actualTimes).length > 0;
+    if(!hasActual && passedIdx != null)
+      for(var ai2 = 0; ai2 <= passedIdx; ai2++)
+        if(stuTimes[ai2] != null){ hasActual = true; break; }
+    var html = '<div class="stops-panel"><div class="stops-title">途中停留所 ・ '+esc(d.route)+' '+esc(d.dest)+'ゆき（'+(d.route === "た83" ? esc(opDispNameForDep(d))+' ・ ' : '')+d.time+(d._termArr ? '着' : '発')+(rtDelay ? ' ・ <span class="rt-delay">約'+rtDelay+'分遅れ</span>' : '')+(hasActual ? ' ・ <span class="rt-act-note">通過済みは実際の時刻</span>' : '')+rtVehHtml(d)+'）</div>';
     /* No ride （乗った） button inside the stops panel (user request
        2026-12-06): the button lives only on the board row itself. */
     /* Boarding at an intermediate stop: the stops BEFORE the boarding
@@ -21858,12 +21906,35 @@ var TOEI88_SEQ = {
       nameHtml += stopNoteHtml(seq.names[i], opInfoForDep(d).key);
       /* null offset = this stop's time was never confirmed (the
          Sekishita-route Mizo11 services): show the name only.
-         Delayed: scheduled minute struck through (.s-sched) above
-         the expected minute (.s-exp, existing .s-time size). */
+         Passed stop: actual minute (.s-act, green) when known,
+         else the scheduled minute alone — never scheduled+delay.
+         Stop still ahead: scheduled minute struck through
+         (.s-sched) above the predicted minute (.s-exp, existing
+         .s-time size) when the two differ. */
       var schedMins = seq.offs[i]==null ? null : d.mins + seq.offs[i] - boardOff;
-      var timeHtml = schedMins==null ? '' : (rtDelay
-        ? '<span class="s-sched">'+fmtMins(schedMins)+'</span><span class="s-exp">'+fmtMins(schedMins + rtDelay)+'</span>'
-        : fmtMins(schedMins));
+      var timeHtml = '';
+      if(schedMins != null){
+        var isPassed = passedIdx != null && i <= passedIdx;
+        var act = actualTimes[i] != null ? actualTimes[i]
+          : (isPassed && stuTimes[i] != null ? stuTimes[i] : null);
+        if(act != null){
+          while(act < schedMins - 720) act += 1440;
+          while(act > schedMins + 720) act -= 1440;
+          act = Math.round(act);
+        }
+        if(isPassed){
+          timeHtml = act == null ? fmtMins(schedMins)
+            : (act !== schedMins
+              ? '<span class="s-sched">'+fmtMins(schedMins)+'</span><span class="s-act">'+fmtMins(act)+'</span>'
+              : '<span class="s-act">'+fmtMins(schedMins)+'</span>');
+        } else {
+          var pred = stuTimes[i] != null ? Math.round(stuTimes[i])
+            : (i === bi && d._rtExp != null ? d._rtExp : schedMins + rtDelay);
+          timeHtml = pred !== schedMins
+            ? '<span class="s-sched">'+fmtMins(schedMins)+'</span><span class="s-exp">'+fmtMins(pred)+'</span>'
+            : fmtMins(schedMins);
+        }
+      }
       /* Name and subtitle stack in .s-main (subtitle under the
          name — see the .s-main CSS note, user report 2026-12-15). */
       html += '<div class="stop-item'+(isB?' is-board':'')+(isT?' is-term':'')+(isBefore?' is-before':'')+(isAlight?' is-alight':'')+'">' +
@@ -27796,6 +27867,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       var idx = nm ? rtNameIdx(seq.names, nm) : -1;
       if(idx < 0) continue;
       return { delay: toeiRtDelayMin(v, seq.offs, idx), passedIdx: idx, passedName: seq.names[idx], bi: bi,
+               passedAtMins: v.ts ? ((v.ts + 9 * 3600) % 86400) / 60 : null,
                veh: v.veh, vehLabel: v.vehLabel };
     }
     return null;
@@ -27896,6 +27968,61 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     var fs = len > 9 ? ' style="font-size:' + (88 / len).toFixed(1) + 'px"' : '';
     return '<div class="row-rt-pos"' + fs + '>' + esc(d._rtPos) + '</div>';
   }
+  /* Actual passing minutes, observed in this session (user
+     request 2026-12-19). No feed this app reads publishes when a
+     bus actually passed each stop — approach information only
+     counts stops back from the boarding stop — so the page
+     records it itself: every boardRtAnnotate match knows the
+     last passed stop, and when that index advances, the stops
+     it advanced past are stamped with the current minute. The
+     first sighting of a bus stamps nothing (when it passed the
+     earlier stops is unknown, and the panel shows their
+     scheduled minutes rather than inventing actuals); a bus
+     first seen waiting at its origin (passedIdx -1) does get
+     its real departure minute when it leaves. In-memory only,
+     keyed by trip identity, never persisted. The declaration
+     carries no initializer: the first render can run before
+     this line executes, and an assignment here would wipe
+     records already taken. */
+  var rtActualPass;
+  function rtActualKey(d, seq, bi){
+    if(!d || !seq || !seq.offs || bi < 0 || seq.offs[bi] == null)
+      return null;
+    var origin = d.mins - seq.offs[bi];
+    var now = new Date();
+    var nowMins = now.getHours() * 60 + now.getMinutes();
+    var abs = new Date(now.getFullYear(), now.getMonth(),
+      now.getDate()).getTime() / 60000 + origin;
+    if(origin - nowMins > 720) abs -= 1440;
+    else if(nowMins - origin > 720) abs += 1440;
+    return (d.op || "") + "|" + d.route + "|" + d.dest + "|" +
+      Math.round(abs) + "|" + seq.names[0] + "|" +
+      seq.names[seq.names.length - 1] + "|" + seq.names.length;
+  }
+  function rtActualForDep(d, seq, bi){
+    if(typeof rtActualPass === "undefined" || !rtActualPass) return null;
+    var k = rtActualKey(d, seq, bi);
+    return k ? (rtActualPass[k] || null) : null;
+  }
+  function rtRecordActual(d, seq, bi, passedIdx, nowFloat){
+    if(passedIdx == null || passedIdx < -1) return null;
+    var k = rtActualKey(d, seq, bi);
+    if(!k) return null;
+    if(typeof rtActualPass === "undefined" || !rtActualPass)
+      rtActualPass = {};
+    var rec = rtActualPass[k];
+    if(!rec){
+      if(Object.keys(rtActualPass).length > 300) rtActualPass = {};
+      rec = rtActualPass[k] = { lastIdx: passedIdx, times: {} };
+      return rec;
+    }
+    if(passedIdx > rec.lastIdx){
+      for(var i = rec.lastIdx + 1; i <= passedIdx; i++)
+        if(rec.times[i] == null) rec.times[i] = nowFloat;
+      rec.lastIdx = passedIdx;
+    }
+    return rec;
+  }
   function boardRtAnnotate(list, now){
     var nowMins = now.getHours()*60 + now.getMinutes();
     var tokyuClaims = [];
@@ -27910,6 +28037,9 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       d._rtPos = null;
       d._rtDeparted = false;
       d._rtDepMins = null;
+      d._rtPassedIdx = null;
+      d._rtStus = null;
+      d._rtPassedAt = null;
       if(d.mins - nowMins < -65 || d.mins - nowMins > 45) continue;
       var m = null;
       /* Explicit operator first: a Tokyu / Odakyu trip whose
@@ -27954,6 +28084,29 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         d._rtPassed = m.passedName;
         d._rtNote = m.note || null;
         d._rtPos = rtPosTextFor(d, m);
+        /* Last passed stop as a sequence index, for the stops
+           panel's actual/predicted split and rtRecordActual.
+           Approach operators count stops back from the boarding
+           stop ("N個前の停留所"); a bus still waiting at its
+           origin is -1 (Tokyu names the origin there, GPS relay
+           sits at position ~0), so its real departure minute is
+           recorded when it actually leaves. */
+        var seqP = null, biP = -1;
+        try {
+          seqP = seqForDep(d);
+          if(seqP) biP = boardingIndex(d, seqP);
+        } catch(e){}
+        var pIdx = null, awayM = m.passedName &&
+          /^(\d+)個前の停留所$/.exec(m.passedName);
+        if(awayM && biP >= 0) pIdx = biP - parseInt(awayM[1], 10);
+        else if(m.note && m.note.indexOf("始発") >= 0) pIdx = -1;
+        else if(m.passedIdx != null) pIdx = m.passedIdx;
+        if(pIdx === 0 && seqP && biP > 0 &&
+           m.passedName === seqP.names[0]) pIdx = -1;
+        if(m.pos != null && m.pos < 0.1) pIdx = -1;
+        d._rtPassedIdx = pIdx;
+        d._rtStus = m.stus || null;
+        d._rtPassedAt = (m.passedAtMins != null) ? m.passedAtMins : null;
         if(!notLeft){
           /* Departure confirmed by the feed (Toei: last passed
              stop is this stop or beyond; GPS relay: the vehicle
@@ -28008,9 +28161,31 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
           cl.d._rtPos = null;
           cl.d._rtDeparted = false;
           cl.d._rtDepMins = null;
+          cl.d._rtPassedIdx = null;
+          cl.d._rtStus = null;
+          cl.d._rtPassedAt = null;
         });
       });
     }
+    /* Record actual passing minutes (see rtRecordActual) once
+       the Tokyu claim resolution above has settled which
+       departure each bus belongs to, so a losing claim never
+       stamps another trip's progress. A feed-reported actual
+       minute for the last passed stop (Toei) replaces the
+       observed approximation. */
+    var rtNowFloat = nowMins + now.getSeconds() / 60;
+    list.forEach(function(d){
+      if(!d._rtLive || d._rtPassedIdx == null) return;
+      var seq = null, bi = -1;
+      try {
+        seq = seqForDep(d);
+        if(seq) bi = boardingIndex(d, seq);
+      } catch(e){}
+      if(!seq || bi < 0) return;
+      var rec = rtRecordActual(d, seq, bi, d._rtPassedIdx, rtNowFloat);
+      if(rec && d._rtPassedAt != null && d._rtPassedIdx >= 0)
+        rec.times[d._rtPassedIdx] = d._rtPassedAt;
+    });
   }
   /* A shallow copy of a departure with its countdown shifted to
      the expected (delayed) time; the original keeps the
@@ -38388,6 +38563,8 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     return {
       delay: pred ? pred.delay : a.delay,
       expMins: pred ? pred.expMins : null,
+      stus: (a.tuTs && Date.now() / 1000 - a.tuTs > 420)
+        ? null : (a.stus || null),
       passedIdx: a.passedIdx,
       passedName: seq.names[Math.min(a.passedIdx, seq.names.length - 1)],
       bi: bi, pos: a.pos, veh: a.veh, vehLabel: a.vehLabel, ts: a.ts, opKey: opKey, opName: a.opName
