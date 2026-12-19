@@ -1186,8 +1186,12 @@
      request 2026-12-17): amber and bold like the terminus-arrival
      line, with the arrival minute larger so it reads at a glance
      next to the departure time. */
-  .row-alight-arr{font-size:14px;color:var(--amber);font-weight:900;margin-top:4px;line-height:1.4;overflow-wrap:anywhere}
-  .row-alight-arr .alight-arr-time{font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  /* One line always (user request 2026-12-19: 「新百合ヶ丘駅到着
+     見込みの字1行で収めたい」): nowrap, and arrRowStyle shrinks
+     the font by text length / viewport so long stop names still
+     fit; the minute is em-sized so it shrinks with the line. */
+  .row-alight-arr{font-size:14px;color:var(--amber);font-weight:900;margin-top:4px;line-height:1.4;white-space:nowrap;overflow:hidden}
+  .row-alight-arr .alight-arr-time{font-size:1.21em;font-variant-numeric:tabular-nums;white-space:nowrap}
   .past-strip .ps-alight-arr{flex:none;font-size:12px;font-weight:900;color:var(--amber);white-space:nowrap;font-variant-numeric:tabular-nums}
   .tt-alight-arr{font-size:11.5px;font-weight:900;color:var(--amber);white-space:nowrap;font-variant-numeric:tabular-nums}
   .tt-arr{font-size:10.5px;color:var(--amber);font-weight:700;word-spacing:0;margin-left:1px}
@@ -1295,21 +1299,23 @@
      request 2026-12-12), small like the other realtime text. */
   .row-rt-est{margin-top:3px;font-size:11.5px;line-height:1.35}
   .row-rt-pos{margin-top:2px;font-size:9.43px;line-height:1.35;color:#d64550;font-weight:700;white-space:nowrap}
-  /* Delay / crowding forecast trial (user request 2026-12-19),
-     Higashi-Yurigaoka 4-chome board only: one compact line of
+  /* Delay forecast (2026-12-19),
+     every board (app only, never public hosts): one compact line of
      chips under the via line, plus a short banner above the board.
      Level colours follow the board palette in both themes. */
   .fc-banner{margin-top:16px;border:1px solid var(--amber-dim);border-radius:12px;padding:9px 12px;font-size:12.5px;line-height:1.55;color:var(--text);background:var(--panel)}
   .fc-banner strong{color:var(--amber)}
   .fc-line{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;margin-top:6px;min-width:0}
   .fc-tag{font-size:10.5px;font-weight:900;letter-spacing:.04em;color:var(--muted);border:1px dashed var(--faint);border-radius:999px;padding:2px 7px;white-space:nowrap}
-  .fc-chip{font-size:11.5px;font-weight:800;border:1px solid var(--line2);border-radius:999px;padding:2px 8px;white-space:nowrap;color:var(--text)}
-  .fc-chip .fc-dots{letter-spacing:.12em;margin-right:4px}
-  .fc-lv0{color:var(--green);border-color:var(--green)}
-  .fc-lv1{color:var(--muted)}
-  .fc-lv2{color:var(--orange);border-color:var(--orange)}
-  .fc-lv3{color:var(--red);border-color:var(--red)}
-  .fc-why{flex-basis:100%;font-size:10.5px;color:var(--faint);line-height:1.4}
+  .fc-chip{font-size:11.5px;font-weight:800;line-height:1.35;border:1px solid transparent;border-radius:999px;padding:2px 8px;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}
+  /* Text only, no ○○○ dots (user request 2026-12-19): the chip
+     background carries the level — green when no delay is
+     expected, yellow for a slight delay (average +1〜7分), red
+     for a heavy delay (average +8分以上). Solid fills with
+     contrasting text read the same in both themes. */
+  .fc-lv0{background:#178a4c;color:#fff}
+  .fc-lv1{background:#ffc61a;color:#111}
+  .fc-lv2{background:#d92d20;color:#fff}
   .row-plat{font-size:12px;color:var(--muted);font-weight:700;white-space:nowrap}
   @media (max-width:520px){
     .row{grid-template-columns:88px minmax(0,1fr);grid-template-rows:auto auto}
@@ -4581,7 +4587,7 @@
       <span class="area-chip" style="--ac:#f472b6">iバス</span>
     </div>
     <p class="ai-areas-note">対応会社でも非対応の停留所･系統があります</p>
-    <p style="margin:8px 2px 0;font-size:11.5px;line-height:1.7"><a href="privacy.html" style="color:var(--muted);text-decoration:underline">プライバシーポリシー</a><a href="about.html" style="color:var(--muted);text-decoration:underline;margin-left:10px">運営者情報・お問い合わせ</a><a href="about.html#terms" style="color:var(--muted);text-decoration:underline;margin-left:10px">著作権・利用条件</a><span style="color:var(--muted);margin-left:10px">バージョン 2026.12.19 17:57</span></p>
+    <p style="margin:8px 2px 0;font-size:11.5px;line-height:1.7"><a href="privacy.html" style="color:var(--muted);text-decoration:underline">プライバシーポリシー</a><a href="about.html" style="color:var(--muted);text-decoration:underline;margin-left:10px">運営者情報・お問い合わせ</a><a href="about.html#terms" style="color:var(--muted);text-decoration:underline;margin-left:10px">著作権・利用条件</a><span style="color:var(--muted);margin-left:10px">バージョン 2026.12.19 19:08</span></p>
   </div>
 
   <div id="shareBar" aria-label="ホーム画面に追加とシェア">
@@ -14737,8 +14743,9 @@ ROUTES.push(
      the trip has no per-trip published stop times (the exact
      tables seqForDep consults first), the offset is a
      representative one, so the arrival is flagged estimate and
-     rendered with the red 時刻は目安 note, same rule as the
-     custom board's passing times. mins is null when the stop is
+     rendered as 着見込み with no separate 時刻は目安 note (user
+     request 2026-12-19: 「時刻は目安は要らない。見込みって
+     書いてるじゃん」). mins is null when the stop is
      served but its time was never confirmed (null offset / no
      sequence), so the row can say 到着時刻不明 instead of
      inventing a minute. */
@@ -14781,6 +14788,22 @@ ROUTES.push(
      omitted — the 降りるバス停 status above the board names it).
      Empty when no alighting stop is picked. */
   await window.__bootYield(46);
+  /* Inline font size keeping a .row-alight-arr line on ONE line:
+     units is the text width in full-width characters (the minute
+     counts ~3.4); 166px is the board's fixed overhead at phone
+     width (app padding + row padding + time column + gap), so
+     (100vw - 166px) is the destination column. Capped at the
+     usual 14px, so desktop / short names are unchanged. */
+  function arrTextUnits(str){
+    var u = 0;
+    for(var i = 0; i < str.length; i++)
+      u += str.charCodeAt(i) < 128 ? 0.55 : 1;
+    return u;
+  }
+  function arrRowStyle(units){
+    return ' style="font-size:min(14px,calc((100vw - 166px)/' +
+      (units * 1.04).toFixed(2) + '))"';
+  }
   function alightArrivalHtml(d, mode){
     var info = alightArrivalInfo(d);
     if(!info) return "";
@@ -14790,21 +14813,28 @@ ROUTES.push(
         (kids ? 'つく時間は わからないよ' : '到着時刻不明') + '</span>';
       if(mode === "past") return '<span class="ps-alight-arr">' +
         esc(info.name) + ' ' + (kids ? 'つく時間は わからないよ' : '到着時刻不明') + '</span>';
-      return '<div class="row-alight-arr">' + destYomiHtml(info.name) + ' ' +
-        (kids ? 'つく時間は わからないよ' : '到着時刻不明') + '</div>';
+      var unk = kids ? 'つく時間は わからないよ' : '到着時刻不明';
+      return '<div class="row-alight-arr"' +
+        arrRowStyle(arrTextUnits(info.name + ' ' + unk)) + '>' +
+        esc(info.name) + ' ' + unk + '</div>';
     }
     var t = fmtMins(info.mins);
-    var est = info.estimate
-      ? ' <span class="estimate-note">' + (mode === "row" ? '時刻は目安' : '目安') + '</span>' : '';
-    var seen = info.delay ? (kids ? '（おくれてるよ）' : '見込み') : '';
+    var seen = kids
+      ? (info.delay ? '（おくれてるよ）' : (info.estimate ? '（めやすだよ）' : ''))
+      : ((info.delay || info.estimate) ? '見込み' : '');
     if(mode === "tt")
-      return ' <span class="tt-alight-arr">\u2192' + t + (kids ? 'に つく' : '着') + seen + '</span>' + est;
+      return ' <span class="tt-alight-arr">\u2192' + t + (kids ? 'に つく' : '着') + seen + '</span>';
     if(mode === "past")
       return '<span class="ps-alight-arr">' + esc(info.name) + ' ' + t +
-        (kids ? 'に つく' : '着') + seen + est + '</span>';
-    return '<div class="row-alight-arr">' + destYomiHtml(info.name) + ' ' +
-      '<span class="alight-arr-time mono">' + t + '</span>' +
-      (kids ? 'に つくよ' : '着') + seen + est + '</div>';
+        (kids ? 'に つく' : '着') + seen + '</span>';
+    /* No furigana on this line (user request 2026-12-19:
+       「ここに新百合ヶ丘のふりがなはいらない。消してほしい」);
+       the destination line above keeps its reading. */
+    var suf = (kids ? 'に つくよ' : '着') + seen;
+    return '<div class="row-alight-arr"' +
+      arrRowStyle(arrTextUnits(info.name + ' ' + suf) + 3.4) + '>' +
+      esc(info.name) + ' ' +
+      '<span class="alight-arr-time mono">' + t + '</span>' + suf + '</div>';
   }
   /* Favourite-stop arrival line (user request 2026-12-18: 調べた
      バスがお気に入りのバス停を通る場合は到着時刻を書いて). For
@@ -14838,19 +14868,21 @@ ROUTES.push(
       if(!info || info.mins == null) continue;
       shown++;
       var t = fmtMins(info.mins);
-      var est = info.estimate
-        ? ' <span class="estimate-note">' + (mode === "row" ? '時刻は目安' : '目安') + '</span>' : '';
-      var seen = info.delay ? (kids ? '（おくれてるよ）' : '見込み') : '';
+      var seen = kids
+        ? (info.delay ? '（おくれてるよ）' : (info.estimate ? '（めやすだよ）' : ''))
+        : ((info.delay || info.estimate) ? '見込み' : '');
       if(mode === "tt"){
         out += ' <span class="tt-alight-arr">★' + esc(fname) + ' ' + t +
-          (kids ? 'に つく' : '着') + seen + '</span>' + est;
+          (kids ? 'に つく' : '着') + seen + '</span>';
       } else if(mode === "past"){
         out += '<span class="ps-alight-arr">★' + esc(fname) + ' ' + t +
-          (kids ? 'に つく' : '着') + seen + est + '</span>';
+          (kids ? 'に つく' : '着') + seen + '</span>';
       } else {
-        out += '<div class="row-alight-arr">★' + destYomiHtml(fname) + ' ' +
-          '<span class="alight-arr-time mono">' + t + '</span>' +
-          (kids ? 'に つくよ' : '着') + seen + est + '</div>';
+        var suf = (kids ? 'に つくよ' : '着') + seen;
+        out += '<div class="row-alight-arr"' +
+          arrRowStyle(arrTextUnits('★' + fname + ' ' + suf) + 3.4) + '>★' +
+          esc(fname) + ' ' +
+          '<span class="alight-arr-time mono">' + t + '</span>' + suf + '</div>';
       }
     }
     return out;
@@ -27974,119 +28006,529 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       return atOriginStop ? null : "始発バス停発車前";
     return p + "を通過";
   }
-  /* ===== Delay / crowding forecast trial (user request
-     2026-12-19: 「遅延予報とか混雑予報とかできない？試しにやって」
-     at 東百合丘4丁目 only — explicitly NOT Shinyurigaoka).
-     There is no stored delay history to learn from yet, so this
-     is an honest heuristic, labelled 試験中・目安 everywhere it
-     shows: time-of-day / diagram peaks, how far the bus has
-     already travelled to reach this stop （大学始発の新19・新20
-     vs たまプラーザ／溝口からの長距離の新25・溝11), the gap
-     since the previous bus toward the same destination (a long
-     gap piles waiting passengers onto this bus), the delays
-     realtime is reporting on this board right now, and the
-     2026-12-20/21 snowfall notice already shown on 百01・新17
-     pages. A bus with a real realtime delay keeps that display
-     and gets only the crowding forecast. ===== */
-  var fcBaseCache = {};
-  function fcIsTrialStop(){
-    if(currentStop === "higashiyuri") return true;
-    if(currentStop !== "custom") return false;
-    var n = String(customStopName || "").replace(/[\s　]/g, "")
-      .replace("四丁目", "4丁目");
-    return n === "東百合丘4丁目" || n === "東百合丘4";
+  /* ===== Delay forecast: shown from day one, sharpened by actuals
+     (user requests 2026-12-19: 「遅延予報とか混雑予報とかできない？
+     試しにやって」 at 東百合丘4丁目, then 「実際の遅れをためて、
+     時間帯ごとの実績から出す形にして。公開はしないで」,
+     「混雑予報はいらないや。消して。公開はしないで」 — so the
+     crowding forecast and its rider-report buttons are gone —
+     then 「遅延予報は貯める形だけど、さっきみたいに出しちゃって
+     ほしい。実績がたまる前でも遅延予報を表示してほしい」
+     「でも裏で貯めてどんどん反映しよう。ほかのバス停のも
+     対象にしてほしい」).
+     So: every stop on the app (never the public hosts) shows a
+     delay forecast immediately. Until actuals accumulate it rests
+     on a time-of-day prior (fcPrior: weekday peaks delay more);
+     while a board is open, every realtime-confirmed bus there has
+     its actual delay recorded on this device only (localStorage,
+     like the settings / favourites this page already keeps; never
+     sent anywhere), keyed by stop so stops never mix. The shown
+     average blends prior and recorded actuals for the same
+     stop, ROUTE （系統）, diagram and hour band (widening to
+     neighbouring hours, then the whole day — but never to
+     another route) with weight n/(n+6), so each new actual
+     moves the forecast toward reality and the prior fades out.
+     Routes are never pooled (user request 2026-12-19: 「ちゃんと
+     系統ごとにわけてよ。新20がこの時間に東百合丘4で遅延する
+     わけない」 and 「新20はこの時間に東百合丘4丁目で遅れても
+     1分程度」): at 東百合丘四丁目 the 新20 (and 新19) is a
+     university-origin bus that has run 0 minutes, while 溝11
+     has run ~29 minutes from 溝口 and 新25 ~16 from
+     たまプラーザ, so mixing them — and applying the same
+     time-of-day prior to all — invented several minutes of
+     delay for a bus that has barely left its origin. The
+     prior, month and weather effects are therefore also scaled
+     by how long the bus has actually been running when it
+     reaches the boarding stop (fcExposure): an origin /
+     just-departed bus forecasts ~+0〜1分， a long-run bus the
+     full effect. Recorded actuals are route-specific either
+     way, so they correct the scaled prior as they accumulate.
+     Month and weather are factored in too (user requests
+     2026-12-19: 「遅延って月ごとにだいぶ変わるんだよね。12月は
+     バス遅れがち。あと天候でも相当変わるし、それも加味して
+     記録して。公開はしないで」 and 「晴れより雨の方が確実に
+     遅れるから、その分も加味してほしい」): every record keeps
+     its month and the weather at the time (dry / rain / heavy
+     rain / snow, from Open-Meteo for the stop's area, fetched
+     only on this non-public app), records are kept about
+     thirteen months so the same month last year still counts,
+     and the forecast normalises each record by its month and
+     weather, weights records from the same month and weather
+     most, then adds back this month's and the departure hour's
+     weather effect — December and rain always push the shown
+     average up, rain by at least a minute over a dry day. */
+  var FC_KEY = "busBoard.fcActual.v1";
+  var fcStore = null;
+  function fcEnabled(){ return !IS_PUBLIC_HOST; }
+  function fcStopKey(){
+    return currentStop === "custom"
+      ? "custom:" + String(customStopName || "") : currentStop;
   }
-  function fcBaseList(dia, now){
-    var k = currentStop + "|" + customStopName + "|" + dia + "|" +
-      now.getFullYear() + "-" + (now.getMonth() + 1) + "-" + now.getDate();
-    if(!fcBaseCache[k]) fcBaseCache[k] = buildList(dia);
-    return fcBaseCache[k];
+  function fcDateKey(now){
+    return now.getFullYear() + "-" +
+      ("0" + (now.getMonth() + 1)).slice(-2) + "-" +
+      ("0" + now.getDate()).slice(-2);
   }
-  function fcDots(lv){
-    var s = "";
-    for(var i = 0; i < 3; i++) s += i < lv ? "●" : "○";
-    return s;
+  function fcLoad(){
+    if(fcStore) return fcStore;
+    fcStore = { samples: {} };
+    try {
+      var raw = JSON.parse(localStorage.getItem(FC_KEY) || "null");
+      if(raw && raw.samples) fcStore.samples = raw.samples;
+    } catch(e){}
+    /* Prune: keep about thirteen months, so last December's
+       records still inform this December (month matters, see
+       above), and hard caps so the store can never grow without
+       bound on the device. */
+    var cutoff = fcDateKey(new Date(Date.now() - 400 * 86400000));
+    var bag = fcStore.samples, keys = Object.keys(bag);
+    keys.forEach(function(k){
+      if(!bag[k] || String(bag[k].date || "") < cutoff) delete bag[k];
+    });
+    keys = Object.keys(bag).sort(function(a, b){
+      return String(bag[a].date).localeCompare(String(bag[b].date));
+    });
+    while(keys.length > 20000) delete bag[keys.shift()];
+    return fcStore;
+  }
+  function fcSave(){
+    try { localStorage.setItem(FC_KEY, JSON.stringify(fcLoad())); }
+    catch(e){}
+  }
+  function fcTripKey(dateKey, d){
+    return dateKey + "|" + fcStopKey() + "|" + d.route + "|" +
+      d.dest + "|" + d.mins;
+  }
+  /* Month effect (minutes added to the average delay): December
+     runs latest （年末の混雑）, then January / April, the rainy
+     season and autumn slightly late, August emptier. This is the
+     starting assumption; recorded actuals are normalised by it
+     and weighted toward the same month, so a December that runs
+     even later than this still shows up in the forecast. */
+  var FC_MONTH_ADD = [1, 0.5, 0.5, 1, 0, 0.5, 0.5, -0.5, 0.5, 0, 0.5, 1.5];
+  function fcMonthAdd(month){ return FC_MONTH_ADD[(month - 1 + 12) % 12] || 0; }
+  function fcRecordMonth(r){
+    if(r.month) return r.month;
+    var m = /-(\d\d)-/.exec(String(r.date || ""));
+    return m ? +m[1] : null;
+  }
+  /* Weather classes and their starting effect on the average
+     delay. Rain is always worse than dry (user request above):
+     light rain +2 minutes, heavy rain +4, snow +6, before any
+     actuals; like the month effect, records are normalised by
+     these and weighted toward the same weather, so the real
+     size of the rain effect at each stop takes over as rainy-day
+     records accumulate. */
+  function fcWxAdd(wx){
+    return wx === "snow" ? 6 : wx === "heavy" ? 4 : wx === "rain" ? 2 : 0;
+  }
+  function fcWxClass(code, precipMmH, snowfallCmH){
+    code = code || 0;
+    if(snowfallCmH > 0 || code === 71 || code === 73 || code === 75 ||
+       code === 77 || code === 85 || code === 86) return "snow";
+    if(precipMmH >= 2.5 || code === 65 || code === 67 || code === 82 ||
+       code >= 95) return "heavy";
+    if(precipMmH >= 0.1 || code === 51 || code === 53 || code === 55 ||
+       code === 56 || code === 57 || code === 61 || code === 63 ||
+       code === 66 || code === 80 || code === 81) return "rain";
+    return "dry";
+  }
+  /* Current + hourly weather for the stop's area (Open-Meteo, no
+     key). Fetched at most every 20 minutes per rounded area and
+     only where the forecast itself is enabled, so the public
+     editions never fetch or record any of this. Coordinates come
+     from the realtime stop-coordinate tables / pole data when
+     they are loaded; otherwise the Shinyurigaoka area stands in,
+     which covers the local stops exactly. */
+  var fcWxCache = {}, fcWxCoordCache = {};
+  function fcStopCoords(){
+    var key = fcStopKey();
+    if(fcWxCoordCache[key]) return fcWxCoordCache[key];
+    var name = (typeof stopName === "function") ? stopName() : "";
+    var found = null;
+    try {
+      if(typeof RELAY_STOP_COORDS !== "undefined" && RELAY_STOP_COORDS){
+        Object.keys(RELAY_STOP_COORDS).forEach(function(op){
+          if(!found && RELAY_STOP_COORDS[op][name])
+            found = RELAY_STOP_COORDS[op][name];
+        });
+      }
+      [window.POLE_DATA, window.STOP_LOC_DATA].forEach(function(rows){
+        if(found || !rows) return;
+        for(var i = 0; i < rows.length; i++)
+          if(rows[i][0] === name){ found = [rows[i][2], rows[i][3]]; break; }
+      });
+    } catch(e){}
+    var coords = found || [35.603, 139.508];
+    fcWxCoordCache[key] = coords;
+    return coords;
+  }
+  function fcEnsureWeather(now){
+    if(!fcEnabled()) return;
+    var c = fcStopCoords();
+    var key = c[0].toFixed(1) + "," + c[1].toFixed(1);
+    var ent = fcWxCache[key];
+    if(ent && (ent.fetching || now.getTime() - ent.at < 20 * 60000)) return;
+    ent = fcWxCache[key] = { at: now.getTime(), fetching: true,
+      current: ent ? ent.current : null, hourly: ent ? ent.hourly : null };
+    var url = "https://api.open-meteo.com/v1/forecast?latitude=" +
+      c[0].toFixed(3) + "&longitude=" + c[1].toFixed(3) +
+      "&current=precipitation,snowfall,weather_code" +
+      "&hourly=precipitation,snowfall,weather_code" +
+      "&forecast_days=2&timezone=Asia%2FTokyo";
+    fetch(url).then(function(r){ return r.json(); }).then(function(j){
+      ent.fetching = false; ent.at = Date.now();
+      if(j && j.current){
+        /* Current precipitation is the last 15 minutes; scale to
+           mm/h so the same thresholds apply as the hourly sums. */
+        var mmH = (j.current.precipitation || 0) * 4;
+        ent.current = { wx: fcWxClass(j.current.weather_code, mmH,
+          (j.current.snowfall || 0) * 4), precip: Math.round(mmH * 10) / 10 };
+      }
+      if(j && j.hourly && j.hourly.time){
+        ent.hourly = {};
+        j.hourly.time.forEach(function(t, i){
+          var mm = j.hourly.precipitation[i] || 0;
+          ent.hourly[t.slice(0, 13)] = {
+            wx: fcWxClass(j.hourly.weather_code[i], mm,
+              j.hourly.snowfall[i] || 0),
+            precip: Math.round(mm * 10) / 10 };
+        });
+      }
+      if(typeof renderBoard === "function") renderBoard();
+    }).catch(function(){
+      ent.fetching = false;
+      /* Retry in 10 minutes, not on every render. */
+      ent.at = Date.now() - 10 * 60000;
+    });
+  }
+  function fcWeatherEntry(now){
+    var c = fcStopCoords();
+    return fcWxCache[c[0].toFixed(1) + "," + c[1].toFixed(1)] || null;
+  }
+  /* Weather expected at a departure (hourly forecast for that
+     hour), falling back to the current weather for a bus leaving
+     soon, else unknown (no weather effect assumed). */
+  function fcWeatherAt(mins, now){
+    var ent = fcWeatherEntry(now);
+    if(!ent) return null;
+    var dep = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    dep.setMinutes(mins);
+    var hk = fcDateKey(dep) + "T" + ("0" + dep.getHours()).slice(-2);
+    if(ent.hourly && ent.hourly[hk]) return ent.hourly[hk];
+    var nowMins = now.getHours() * 60 + now.getMinutes();
+    if(ent.current && Math.abs(mins - nowMins) <= 180) return ent.current;
+    return null;
+  }
+  /* Record the actual delay of every realtime-confirmed bus on
+     this board (called from renderBoard after boardRtAnnotate).
+     One record per trip per day, overwritten with the latest
+     observed delay while the bus is still coming, frozen once it
+     has actually left — so the stored value is the delay the bus
+     really departed with, not an early guess. */
+  function fcRecordActuals(list, dia, now){
+    if(!fcEnabled()) return;
+    fcEnsureWeather(now);
+    var nowMins = now.getHours() * 60 + now.getMinutes();
+    var dateKey = fcDateKey(now);
+    var wxEnt = fcWeatherEntry(now);
+    var wxNow = wxEnt && wxEnt.current ? wxEnt.current : null;
+    var store = fcLoad(), changed = false;
+    (list || []).forEach(function(d){
+      if(!d._rtLive || d._termArr) return;
+      if(d.mins - nowMins > 35 || d.mins - nowMins < -70) return;
+      var delay = (d._rtDeparted && d._rtDepMins != null)
+        ? Math.round(d._rtDepMins - d.mins)
+        : (d._rtDelay || 0);
+      delay = Math.max(0, Math.min(60, delay));
+      var fin = (d._rtDeparted || nowMins > d.mins + delay + 2) ? 1 : 0;
+      var k = fcTripKey(dateKey, d);
+      var old = store.samples[k];
+      if(old && old.fin){
+        /* The delay is frozen, but a record taken before the
+           weather arrived still gets its weather filled in. */
+        if(!old.wx && wxNow){
+          old.wx = wxNow.wx; old.precip = wxNow.precip;
+          if(!old.month) old.month = now.getMonth() + 1;
+          changed = true;
+        }
+        return;
+      }
+      var wx = wxNow ? wxNow.wx : (old && old.wx) || null;
+      var precip = wxNow ? wxNow.precip
+        : (old && old.precip != null ? old.precip : null);
+      if(old && old.delay === delay && old.fin === fin &&
+         (old.wx || null) === wx) return;
+      store.samples[k] = {
+        date: dateKey, dia: dia, mins: d.mins, route: d.route,
+        dest: d.dest, delay: delay, stop: fcStopKey(),
+        fin: fin, month: now.getMonth() + 1,
+        wx: wx, precip: precip,
+        /* Operator + minutes already run from the origin, so the
+           pool can split by route/operator and the month/weather
+           normalisation knows this record's exposure. Older
+           records lack both; the pool then matches on route
+           alone and assumes the forecast bus's exposure. */
+        op: d.op || null, runMins: fcRunMins(d)
+      };
+      changed = true;
+    });
+    if(changed) fcSave();
+  }
+  /* Pick the narrowest pool with enough records — always within
+     the SAME route （系統） at this stop, never pooled across
+     routes (user request 2026-12-19, see the block comment
+     above): same diagram + destination + hour band first, then
+     destination ±1 hour, then destination all day, then the
+     route's other destinations by hour, then the whole route
+     day. Same route number under a different operator (where
+     both are known) is a different service and never mixes.
+     Delay samples count only once final (or from a previous
+     day), and never the bus being forecast. */
+  function fcPool(dia, mins, dest, now, excludeKey, route, op){
+    var bag = fcLoad().samples, stopKey = fcStopKey();
+    var today = fcDateKey(now);
+    var hour = Math.floor(mins / 60);
+    var all = [];
+    Object.keys(bag).forEach(function(k){
+      var r = bag[k];
+      if(!r || r.dia !== dia || k === excludeKey) return;
+      if((r.stop || "higashiyuri") !== stopKey) return;
+      if(r.route !== route) return;
+      if(op && r.op && r.op !== op) return;
+      if(!r.fin && r.date === today) return;
+      all.push(r);
+    });
+    function inHour(r, lo, hi){
+      var h = Math.floor(r.mins / 60);
+      return h >= lo && h <= hi;
+    }
+    var diaName = diaShort(dia);
+    var tiers = [
+      { list: all.filter(function(r){
+          return inHour(r, hour, hour) && r.dest === dest; }),
+        label: route + "・" + diaName + (hour % 24) + "時台・" + dest + "ゆき" },
+      { list: all.filter(function(r){
+          return inHour(r, hour - 1, hour + 1) && r.dest === dest; }),
+        label: route + "・" + diaName + "・" + dest + "ゆき" },
+      { list: all.filter(function(r){ return r.dest === dest; }),
+        label: route + "・" + diaName + "・" + dest + "ゆきぜんぶ" },
+      { list: all.filter(function(r){ return inHour(r, hour, hour); }),
+        label: route + "・" + diaName + (hour % 24) + "時台" },
+      { list: all.filter(function(r){ return inHour(r, hour - 1, hour + 1); }),
+        label: route + "・" + diaName + ((hour + 23) % 24) + "〜" + ((hour + 1) % 24) + "時台" },
+      { list: all, label: route + "・" + diaName + "ぜんぶ" }
+    ];
+    /* Per-route pools fill slower than the old all-routes pool,
+       so a narrower tier wins with fewer records; below that
+       the widest same-route pool is used, however small. */
+    var need = 3;
+    for(var i = 0; i < tiers.length; i++)
+      if(tiers[i].list.length >= need) return tiers[i];
+    return { list: tiers[tiers.length - 1].list,
+             label: tiers[tiers.length - 1].label, short: true };
+  }
+  function fcQuantile(sorted, q){
+    if(!sorted.length) return 0;
+    var i = Math.min(sorted.length - 1,
+      Math.floor(q * sorted.length));
+    return sorted[i];
+  }
+  /* How much a record counts for a forecast in `month` and
+     weather `wx`: the same month and the same weather count in
+     full, neighbouring months and milder/worse weather less, and
+     a record with no weather on it (taken before weather was
+     recorded) counts half. */
+  function fcSampleWeight(r, month, wx){
+    var w = 1;
+    var rm = fcRecordMonth(r);
+    if(rm){
+      var dm = Math.abs(rm - month); dm = Math.min(dm, 12 - dm);
+      w *= dm === 0 ? 1 : dm === 1 ? 0.55 : dm === 2 ? 0.3 : 0.15;
+    }
+    if(!wx) return w;
+    if(!r.wx) return w * 0.5;
+    if(r.wx === wx) return w;
+    var pair = [r.wx, wx].sort().join("-");
+    var f = { "dry-rain": 0.25, "dry-heavy": 0.1, "dry-snow": 0.1,
+      "heavy-rain": 0.5, "rain-snow": 0.2, "heavy-snow": 0.3 }[pair];
+    return w * (f == null ? 0.25 : f);
+  }
+  function fcWeightedQuantile(pairs, q){
+    if(!pairs.length) return 0;
+    var sorted = pairs.slice().sort(function(a, b){ return a.v - b.v; });
+    var total = sorted.reduce(function(a, x){ return a + x.w; }, 0);
+    var acc = 0;
+    for(var i = 0; i < sorted.length; i++){
+      acc += sorted[i].w;
+      if(acc >= q * total) return sorted[i].v;
+    }
+    return sorted[sorted.length - 1].v;
+  }
+  /* Time-of-day prior shown before actuals accumulate: weekday
+     morning / evening peaks run latest, weekends gentler. This is
+     only the starting guess — recorded actuals blend over it. */
+  function fcPrior(dia, mins){
+    var h = Math.floor(mins / 60) % 24;
+    var med;
+    if(dia === "weekday"){
+      med = (h === 7 || h === 8 || h === 17 || h === 18) ? 3
+        : (h === 6 || h === 9 || h === 16 || h === 19) ? 2
+        : (h >= 10 && h <= 15) || h === 20 || h === 21 ? 1 : 0;
+    } else if(dia === "sat"){
+      med = (h >= 10 && h <= 18) ? 2
+        : (h === 8 || h === 9 || h === 19 || h === 20) ? 1 : 0;
+    } else {
+      med = (h >= 10 && h <= 17) ? 1 : 0;
+    }
+    return { median: med, p80: med + (med >= 2 ? 3 : med === 1 ? 2 : 1) };
+  }
+  /* Scheduled minutes this bus has already run from its origin
+     when it reaches the boarding stop (0 at the origin and at
+     a just-departed next stop timed the same minute, e.g.
+     新19/新20 at 東百合丘四丁目）, or null when its sequence is
+     unknown. Delay accumulates en route, so this — not the
+     clock alone — decides how much of the time-of-day prior a
+     given 系統 at a given stop can plausibly have picked up. */
+  function fcRunMins(d){
+    if(!d) return null;
+    if(d.univStart) return 0;
+    try {
+      var seq = (typeof seqForDep === "function") ? seqForDep(d) : null;
+      if(!seq || !seq.names) return null;
+      var bi = boardingIndex(d, seq);
+      if(bi < 0) return null;
+      if(bi === 0) return 0;
+      if(seq.offs && seq.offs[bi] != null && seq.offs[0] != null)
+        return Math.max(0, seq.offs[bi] - seq.offs[0]);
+      return bi;
+    } catch(e){ return null; }
+  }
+  /* Share of the prior / month / weather effect a bus can have
+     accumulated after running `runMins`: 0 at the origin,
+     ~0.3 after 7 minutes, ~0.6 after 16, ~0.8 after 29,
+     approaching 1 on a long run. Unknown run = full effect
+     (the old behaviour) until its own route's records speak. */
+  function fcExposure(runMins){
+    if(runMins == null) return 1;
+    return 1 - Math.exp(-Math.max(0, runMins) / 18);
   }
   function forecastHtml(d, list, dia, now){
-    if(!fcIsTrialStop() || d._termArr) return "";
-    var mins = d.mins, why = [];
-    /* Gap since the previous bus to the same destination, from
-       the unfiltered timetable so route/operator filters never
-       inflate it. */
-    var gap = null;
-    fcBaseList(dia, now).forEach(function(o){
-      if(o.dest === d.dest && o.mins <= mins &&
-         !(o.mins === mins && o.route === d.route && o.op === d.op)){
-        var g = mins - o.mins;
-        if(gap == null || g < gap) gap = g;
-      }
-    });
-    /* --- delay score --- */
-    var ds = 0;
-    if(dia === "weekday"){
-      if(mins >= 420 && mins < 540){ ds += 2; why.push("朝ラッシュ"); }
-      else if(mins >= 1020 && mins < 1140){ ds += 2; why.push("夕方ラッシュ"); }
-      else if((mins >= 960 && mins < 1020) || (mins >= 1140 && mins < 1200)) ds += 1;
-    } else if(mins >= 600 && mins < 1020){
-      ds += 1; why.push("日中は道路が混みやすい時間帯");
-    }
-    if(d.ustart || d.start || d.sekishitaOrg){
-      ds -= 2; why.push(d.ustart ? "大学始発" : "始発に近い便");
-    } else if(d.route === "新25" || d.route === "溝11"){
-      ds += 1; why.push("遠くから来る便");
-    }
-    var rtMax = 0;
-    (list || []).forEach(function(o){
-      if(o !== d && (o._rtDelay || 0) > rtMax) rtMax = o._rtDelay;
-    });
-    if(rtMax >= 5){ ds += 2; why.push("今この停留所で遅れているバスあり"); }
-    else if(rtMax >= 2){ ds += 1; why.push("今少し遅れているバスあり"); }
-    if(now.getFullYear() === 2026 && now.getMonth() === 11 &&
-       (now.getDate() === 20 || now.getDate() === 21)){
-      ds += 2; why.push("降雪予報");
-    }
-    var dLv = ds <= 0 ? 0 : (ds === 1 ? 1 : (ds === 2 ? 2 : 3));
-    var dLabel = ["遅れにくい", "ふつう", "やや遅れやすい", "遅れやすい"][dLv];
-    var dRange = ["+0〜2分目安", "+0〜4分目安", "+2〜6分目安", "+4〜10分目安"][dLv];
-    /* --- crowding score --- */
-    var cs = 0;
-    if(dia === "weekday"){
-      if(mins >= 420 && mins < 510){ cs += 3; if(why.indexOf("朝ラッシュ") < 0) why.push("朝ラッシュ"); }
-      else if(mins >= 510 && mins < 570) cs += 2;
-      else if(mins >= 1020 && mins < 1140) cs += 1;
-      if(d.ustart && mins >= 480 && mins < 600){ cs += 1; why.push("大学の授業開始前"); }
-    } else if(mins >= 600 && mins < 960){
-      cs += 1;
-    }
-    if(gap != null){
-      if(gap >= 40){ cs += 2; why.push("前のバスから" + gap + "分空く"); }
-      else if(gap >= 25){ cs += 1; why.push("前のバスから" + gap + "分空く"); }
-      else if(gap <= 12) cs -= 1;
-    }
-    if((d._rtDelay || 0) >= 5){ cs += 1; why.push("遅れで待ち客がたまりやすい"); }
-    var cLv = cs <= 0 ? 0 : (cs === 1 ? 1 : (cs === 2 ? 2 : 3));
-    var cLabel = ["空いてる見込み", "ふつう", "やや混む", "混む見込み"][cLv];
+    if(!fcEnabled() || d._termArr) return "";
+    /* A bus already showing a realtime delay needs no forecast. */
+    if((d._rtDelay || 0) >= 1) return "";
     var kids = kidsOn();
-    var html = '<div class="fc-line">' +
-      '<span class="fc-tag">' + (kids ? "ためし予報" : "予報・試験中") + '</span>';
-    if(!((d._rtDelay || 0) >= 1)){
-      html += '<span class="fc-chip fc-lv' + dLv + '"><span class="fc-dots" aria-hidden="true">' +
-        fcDots(dLv) + '</span>' + (kids ? "おくれ " : "遅延 ") + dLabel + " " + dRange + '</span>';
+    fcEnsureWeather(now);
+    var month = now.getMonth() + 1;
+    var wxInfo = fcWeatherAt(d.mins, now);
+    var wx = wxInfo ? wxInfo.wx : null;
+    var excludeKey = fcTripKey(fcDateKey(now), d);
+    /* This route's records only, and how much delay this bus
+       can have accumulated by this stop (0 for an origin /
+       university-origin bus like 新20 at 東百合丘四丁目）. */
+    var pool = fcPool(dia, d.mins, d.dest, now, excludeKey,
+      d.route, d.op || null);
+    var expo = fcExposure(fcRunMins(d));
+    /* One forecast for a given weather: each record is first
+       normalised to a dry, average-month delay (its own month
+       and weather effects taken off, scaled by its own
+       exposure), weighted by how close its month and weather
+       are to this forecast's, blended with the exposure-scaled
+       time-of-day prior at weight effN/(effN+6), and then this
+       month's and this weather's effects are added back,
+       likewise scaled — December and rain cannot delay a bus
+       that has not left its origin yet.
+       Shown as 平均+○分〜○分 (user request 2026-12-19:
+       「中央値じゃ分かりづらい。平均+〇分～〇分にしよう」):
+       the low end is the blended average delay (the prior's
+       median stands in as the starting average until actuals
+       accumulate), the high end the blended 8割値, i.e. how
+       late it typically gets at worst. */
+    function fcCompute(forWx){
+      var prior = fcPrior(dia, d.mins);
+      /* Prior scaled by exposure; even at the origin the 8割
+         end keeps ~1分 of departure wobble, so an origin bus
+         reads 平均+0分〜1分 rather than a flat zero. */
+      var priorMean = prior.median * expo;
+      var priorP80 = prior.p80 * expo + (1 - expo);
+      var pairs = pool.list.map(function(r){
+        var rExpo = (r.runMins == null) ? expo
+          : fcExposure(r.runMins);
+        var norm = Math.max(0, r.delay - rExpo *
+          (fcWxAdd(r.wx) + fcMonthAdd(fcRecordMonth(r) || month)));
+        return { v: norm, w: fcSampleWeight(r, month, forWx) };
+      });
+      var effN = pairs.reduce(function(a, x){ return a + x.w; }, 0);
+      var w = effN / (effN + 6);
+      var mean = priorMean, p80 = priorP80;
+      if(effN > 0){
+        var actualMean = pairs.reduce(function(a, x){
+          return a + x.v * x.w; }, 0) / effN;
+        mean = (1 - w) * priorMean + w * actualMean;
+        p80 = (1 - w) * priorP80 + w * fcWeightedQuantile(pairs, 0.8);
+      }
+      mean = Math.max(0, mean + expo *
+        (fcMonthAdd(month) + fcWxAdd(forWx)));
+      p80 = Math.max(mean, p80 + expo *
+        (fcMonthAdd(month) + fcWxAdd(forWx) * 1.25));
+      return { mean: mean, p80: p80 };
     }
-    html += '<span class="fc-chip fc-lv' + cLv + '"><span class="fc-dots" aria-hidden="true">' +
-      fcDots(cLv) + '</span>' + (kids ? "こみぐあい " : "混雑 ") + cLabel + '</span>';
-    if(why.length)
-      html += '<span class="fc-why">' + esc(why.slice(0, 3).join("・")) + '</span>';
-    return html + '</div>';
+    var fc = fcCompute(wx);
+    if(wx && wx !== "dry"){
+      /* Rain is definitely later than dry (user request above):
+         whatever the records say, a rainy forecast never comes
+         out at or below the same bus on a dry day. The uplift
+         is exposure-scaled too (half of it even at the origin,
+         where rain still slows boarding): a rainy origin bus
+         reads about +1分， not the full en-route rain effect. */
+      var dry = fcCompute("dry");
+      var minUp = (wx === "snow" ? 3 : wx === "heavy" ? 2 : 1) *
+        (0.5 + 0.5 * expo);
+      fc.mean = Math.max(fc.mean, dry.mean + minUp);
+      fc.p80 = Math.max(fc.p80, dry.p80 + minUp, fc.mean);
+    }
+    var mean = Math.round(fc.mean), p80 = Math.round(fc.p80);
+    if(p80 < mean) p80 = mean;
+    /* Three levels by the shown average (user request
+       2026-12-19: 「〇〇〇は要らない。文字だけで、背景
+       遅れないだったら緑色、少し遅れる（目安として7分以内）
+       だったら黄色、かなり遅れる（8分以上）は赤色」,
+       then 「下の文字いらない。予報の下の説明文を消して」
+       and 「実績〇件、目安表示はいらない。消してほしい」
+       — so no dots, no explanation line under the chip, and
+       no （実績○件・目安まじり） label on it). */
+    var lv = mean >= 8 ? 2 : mean >= 1 ? 1 : 0;
+    var word = kids
+      ? ["おくれにくい", "すこし おくれがち",
+         "かなり おくれがち"][lv]
+      : ["遅れにくい", "少し遅れがち", "かなり遅れがち"][lv];
+    var range = (kids ? "へいきん +" : "平均+") + mean + "分" +
+      (p80 > mean ? "〜" + p80 + "分" : "");
+    return '<div class="fc-line">' +
+      '<span class="fc-tag">' +
+      (kids ? "おくれ予報" : "遅延予報・試験中") + '</span>' +
+      '<span class="fc-chip fc-lv' + lv + '">' +
+      /* Line break after the word (user request 2026-12-19:
+         「『少し遅れがち』で改行しよう」), average on line 2. */
+      word + "<br>" + range +
+      '</span></div>';
   }
   function fcBannerHtml(){
-    if(!fcIsTrialStop()) return "";
+    if(!fcEnabled()) return "";
+    var stopKey = fcStopKey();
+    var bag = fcLoad().samples;
+    var nSamples = Object.keys(bag).filter(function(k){
+      return (bag[k].stop || "higashiyuri") === stopKey;
+    }).length;
+    var kids = kidsOn();
     return '<div class="fc-banner"><strong>' +
-      (kidsOn() ? "おくれ・こみぐあい予報（ためし）" : "遅延・混雑予報（試験中）") +
-      '</strong> ' + (kidsOn()
-        ? "東百合丘四丁目だけで ためしてるよ。時間とバスの間隔、今のおくれ具合からの目安だよ。"
-        : "東百合丘四丁目のみで試験中。時間帯・前のバスとの間隔・今の遅れ状況からの目安です。") +
-      '</div>';
+      (kids ? "おくれ予報（ためしてるよ）"
+            : "遅延予報（試験中）") +
+      '</strong> ' + (kids
+        ? "系統ごとに分けて出してるよ。始発から どれだけ走ってきたかも見てるから、始発直後のバスは おくれにくく出るよ。実際に おくれた分を ためるほど じっせき寄りになるよ。月と天候（雨の日は おくれやすめ）も入れてるよ。"
+        : "系統ごとに分けて表示中。始発からどれだけ走ってきたかも加味するので、始発直後のバスは遅れにくく出ます。実際の遅れをこの端末にためるほど実績寄りになります。月と天候（12月・雨の日は遅れやすめ）も加味しています。") +
+      (kids ? " このバス停の じっせき" : " このバス停の遅延実績") +
+      nSamples + "件</div>";
   }
   function rtPosHtml(d){
     if(!(d && (d._rtDelay || 0) >= 1 && !d._rtDeparted && d._rtPos)) return '';
@@ -28449,6 +28891,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
        upcoming order follows expected times, so a late bus never
        hides the on-time bus that actually leaves before it. */
     boardRtAnnotate(list, now);
+    fcRecordActuals(list, dia, now);
     var upcoming = list.filter(function(d){ return boardRtIsUpcoming(d, now); });
     /* Soonest delayed expected departure on this board, for the
        per-second refresh (see boardDelayedExpMs). */
@@ -28520,7 +28963,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     title.textContent = kidsOn() ? "つぎに来るバス" : "つぎの発車";
 
     if(display.length===0){
-      setHeroHtml(heroSlot, snowBanner + yamaWedWarn + nyBanner + noRideBanner + termBanner);
+      setHeroHtml(heroSlot, snowBanner + yamaWedWarn + nyBanner + noRideBanner + termBanner + fcBannerHtml());
       var tm = tomorrowOf(now);
       var tmDia = dayType(tm);
       var prevRefB = RINJI_REF_DATE; RINJI_REF_DATE = tm;
