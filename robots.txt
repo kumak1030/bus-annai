@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://kumak1030.github.io/bus-annai/sitemap.xml
