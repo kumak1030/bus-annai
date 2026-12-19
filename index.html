@@ -473,7 +473,8 @@
      where the stop has two or more platforms on record), and the
      alighting-stop input is a single low row under them, with its
      candidate pills wrapping flat underneath only while typing. */
-  #platChipBar,#alightBar{margin-top:0;margin-bottom:8px;padding:5px 7px}
+  #platChipBar{margin-top:0;margin-bottom:8px;padding:5px 7px}
+  #alightBar{margin-top:0;margin-bottom:6px;padding:3px 5px;border-radius:10px}
   #platChipBar .plat-bar-label{margin-bottom:3px;font-size:10px}
   .plat-chips{display:flex;gap:4px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:1px}
   .plat-chips::-webkit-scrollbar{display:none}
@@ -481,8 +482,8 @@
   .plat-chip:active{transform:scale(.97)}
   .plat-chip.active{background:var(--amber-fill);border-color:var(--amber);color:#111}
   .alight-row{display:flex;gap:5px;align-items:center}
-  .alight-label{flex:none;font-size:11px;font-weight:900;letter-spacing:.04em;color:var(--muted);white-space:nowrap}
-  #alightInput{flex:1 1 auto;min-width:0;background:#0a0a0a;border:1px solid var(--line2);border-radius:999px;color:var(--text);font-family:inherit;font-size:16px;font-weight:500;padding:3px 10px;min-height:32px;-webkit-appearance:none;appearance:none}
+  .alight-label{flex:none;font-size:11px;font-weight:900;letter-spacing:.04em;color:var(--muted);white-space:nowrap;line-height:1.2}
+  #alightInput{flex:1 1 auto;min-width:0;background:#0a0a0a;border:1px solid var(--line2);border-radius:999px;color:var(--text);font-family:inherit;font-size:16px;font-weight:500;padding:2px 9px;min-height:30px;-webkit-appearance:none;appearance:none}
   #alightInput::placeholder{color:var(--faint);font-size:12px}
   #alightInput:focus{outline:2px solid var(--amber);outline-offset:1px;border-color:var(--amber)}
   #alightClear{flex:none;appearance:none;border:1px solid var(--line2);background:var(--panel2);color:var(--text);border-radius:999px;padding:3px 10px;font-size:11.5px;font-weight:900;cursor:pointer;min-height:32px;line-height:1.2;white-space:nowrap}
@@ -4544,7 +4545,7 @@
       <span class="area-chip" style="--ac:#f472b6">iバス</span>
     </div>
     <p class="ai-areas-note">対応会社でも非対応の停留所･系統があります</p>
-    <p style="margin:8px 2px 0;font-size:11.5px;line-height:1.7"><a href="privacy.html" style="color:var(--muted);text-decoration:underline">プライバシーポリシー</a><a href="about.html" style="color:var(--muted);text-decoration:underline;margin-left:10px">運営者情報・お問い合わせ</a><a href="about.html#terms" style="color:var(--muted);text-decoration:underline;margin-left:10px">著作権・利用条件</a><span style="color:var(--muted);margin-left:10px">バージョン 2026.12.19 12:33</span></p>
+    <p style="margin:8px 2px 0;font-size:11.5px;line-height:1.7"><a href="privacy.html" style="color:var(--muted);text-decoration:underline">プライバシーポリシー</a><a href="about.html" style="color:var(--muted);text-decoration:underline;margin-left:10px">運営者情報・お問い合わせ</a><a href="about.html#terms" style="color:var(--muted);text-decoration:underline;margin-left:10px">著作権・利用条件</a><span style="color:var(--muted);margin-left:10px">バージョン 2026.12.19 12:38</span></p>
   </div>
 
   <div id="shareBar" aria-label="ホーム画面に追加とシェア">
@@ -5296,9 +5297,9 @@
        Shinyurigaoka keeps the Inagi / Inagi City Hospital /
        Komazawa Gakuen buses together. クリア returns to the full
        display. -->
-  <div class="plat-bar" id="alightBar" aria-label="降りるバス停で絞り込み" style="display:none">
+  <div class="plat-bar" id="alightBar" aria-label="降りるバス停から絞り込む" style="display:none">
     <div class="alight-row">
-      <label class="alight-label" for="alightInput">降りるバス停</label>
+      <label class="alight-label" for="alightInput">降りるバス停<br>から絞り込む</label>
       <input id="alightInput" type="text" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="停留所名・ひらがな" aria-label="降りるバス停名を入力">
       <button id="alightClear" type="button" style="display:none">クリア</button>
     </div>
@@ -24843,9 +24844,9 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
      ["#destSelBar .plat-bar-label", "どこへ行く？", "行き先で表示を切り替え"],
      ["#platChipBar .plat-bar-label", "のりば", "のりばで表示を切り替え"],
      ["#platBar .plat-bar-label", "のりば", "のりばで表示を切り替え"],
-     [".alight-label", "おりる ところ", "降りるバス停"]].forEach(function(t){
+     [".alight-label", "おりる ところ", "降りるバス停<br>から絞り込む"]].forEach(function(t){
       var el = document.querySelector(t[0]);
-      if(el) el.textContent = settings.kids ? t[1] : t[2];
+      if(el){ if(settings.kids) el.textContent = t[1]; else el.innerHTML = t[2]; }
     });
     ["backBtn", "backBtnBottom"].forEach(function(id){
       var b = document.getElementById(id);
