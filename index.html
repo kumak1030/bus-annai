@@ -71,11 +71,14 @@
 <link rel="icon" type="image/png" sizes="512x512" href="assets/buskuru-icon-512.png" />
 <link rel="apple-touch-icon" sizes="180x180" href="assets/buskuru-apple-touch-icon.png" />
 <link rel="manifest" href="manifest.webmanifest" />
-<meta name="description" content="バスクル！は、新百合ヶ丘（しんゆり）・百合ヶ丘・王禅寺・長沢・東百合丘周辺のバス時刻表と発車時刻を調べられるページです。小田急バス・川崎市バス・東急バス・都営バス・京王バス・西武バス・横浜市営バス・国際興業バスなどのリアルタイム運行情報や遅れ、乗換案内、路線図に対応しています。原店前・長沢中学校下・東百合丘四丁目・田園調布学園大学前・餅坂・弘法の松など主要バス停の時刻表も確認できます。" />
 <meta name="google-adsense-account" content="ca-pub-3588004737970975">
 <meta name="apple-mobile-web-app-title" content="バスクル！" />
 <meta name="mobile-web-app-capable" content="yes" />
-<title>バスクル！｜新百合ヶ丘 バス 時刻表・リアルタイム発車時刻</title>
+<!-- Title + description lead with the whole coverage area, not one
+     neighbourhood (user 2026-12-20: a Shin-Yurigaoka-first title/snippet
+     hid that it works in other areas; only the first lines show). -->
+<title>バスクル！｜バス時刻表・リアルタイム発車時刻</title>
+<meta name="description" content="バスクル！は、東京・神奈川・埼玉・千葉など首都圏各地のバス時刻表と発車時刻を調べられるページです。小田急バス・東急バス・都営バス・京王バス・西武バス・横浜市営バス・川崎市バス・国際興業バスなどのリアルタイム運行情報や遅れ、乗換案内、路線図に対応しています。主に新百合ヶ丘・百合ヶ丘・原店前・長沢中学校下・東百合丘四丁目・田園調布学園大学前・餅坂・弘法の松などのバス停に対応しています。見やすい表示で、ふりがな付きの子どもモード（こども用表示）にも対応しています。" />
 <!-- Link card for X / LINE (user report 2026-12-19: リンクだけになって
      カードが出ない). og:image must be PNG/JPG — X ignores WebP card
      images, which is why the logo .webp never showed. ogp.png is the
@@ -83,15 +86,15 @@
      their own host (build_public.py / build_pages_dev.py). -->
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="バスクル！" />
-<meta property="og:title" content="バスクル！｜新百合ヶ丘 バス 時刻表・リアルタイム発車時刻" />
-<meta property="og:description" content="新百合ヶ丘・百合ヶ丘・王禅寺・長沢・東百合丘周辺のバス時刻表とリアルタイム運行情報。乗換案内・路線図にも対応。" />
+<meta property="og:title" content="バスクル！｜バス時刻表・リアルタイム発車時刻" />
+<meta property="og:description" content="東京・神奈川・埼玉・千葉など首都圏各地のバス時刻表とリアルタイム運行情報。小田急バス・東急バス・都営バス・京王バス・西武バス・横浜市営バスなどの遅れ・乗換案内・路線図にも対応。主に新百合ヶ丘・百合ヶ丘・原店前・長沢中学校下・東百合丘四丁目・田園調布学園大学前・餅坂・弘法の松などのバス停に対応しています。見やすい表示で、ふりがな付きの子どもモード（こども用表示）にも対応しています。" />
 <meta property="og:url" content="https://kumak1030.github.io/bus-annai/" />
 <meta property="og:image" content="https://kumak1030.github.io/bus-annai/assets/ogp.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="バスクル！｜新百合ヶ丘 バス 時刻表・リアルタイム発車時刻" />
-<meta name="twitter:description" content="新百合ヶ丘・百合ヶ丘・王禅寺・長沢・東百合丘周辺のバス時刻表とリアルタイム運行情報。乗換案内・路線図にも対応。" />
+<meta name="twitter:title" content="バスクル！｜バス時刻表・リアルタイム発車時刻" />
+<meta name="twitter:description" content="東京・神奈川・埼玉・千葉など首都圏各地のバス時刻表とリアルタイム運行情報。小田急バス・東急バス・都営バス・京王バス・西武バス・横浜市営バスなどの遅れ・乗換案内・路線図にも対応。主に新百合ヶ丘・百合ヶ丘・原店前・長沢中学校下・東百合丘四丁目・田園調布学園大学前・餅坂・弘法の松などのバス停に対応しています。見やすい表示で、ふりがな付きの子どもモード（こども用表示）にも対応しています。" />
 <meta name="twitter:image" content="https://kumak1030.github.io/bus-annai/assets/ogp.png" />
 <meta name="application-name" content="バスクル！" />
 <!-- Search site name + what the site is (user reports 2026-12-19:
@@ -104,7 +107,7 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
 {"@type":"WebSite","name":"バスクル！","alternateName":"バスクル","url":"https://kumak1030.github.io/bus-annai/","inLanguage":"ja"},
-{"@type":"WebApplication","name":"バスクル！","url":"https://kumak1030.github.io/bus-annai/","applicationCategory":"TravelApplication","operatingSystem":"Any","inLanguage":"ja","description":"新百合ヶ丘・百合ヶ丘・王禅寺・長沢・東百合丘周辺のバス時刻表とリアルタイム運行情報。乗換案内・路線図にも対応。","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"}}
+{"@type":"WebApplication","name":"バスクル！","url":"https://kumak1030.github.io/bus-annai/","applicationCategory":"TravelApplication","operatingSystem":"Any","inLanguage":"ja","description":"バスクル！は、東京・神奈川・埼玉・千葉など首都圏各地のバス時刻表と発車時刻を調べられるページです。小田急バス・東急バス・都営バス・京王バス・西武バス・横浜市営バス・川崎市バス・国際興業バスなどのリアルタイム運行情報や遅れ、乗換案内、路線図に対応しています。主に新百合ヶ丘・百合ヶ丘・原店前・長沢中学校下・東百合丘四丁目・田園調布学園大学前・餅坂・弘法の松などのバス停に対応しています。見やすい表示で、ふりがな付きの子どもモード（こども用表示）にも対応しています。","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"}}
 ]}
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -145,9 +148,9 @@
     --cI01:#57b6ea;
     --cIK02:#57b6ea;
     --cIK03:#57b6ea;
-    --cA29:#df3a30;
-    --cT41:#df3a30;
-    --cT71:#df3a30;
+    --cA29:#ff3b2f;
+    --cT41:#ff3b2f;
+    --cT71:#ff3b2f;
     --cK04:#57b6ea;
     --cS13:#57b6ea;
     --cS02:#d21f26;
@@ -941,7 +944,7 @@
     color:#06314e;
   }
   .rM02T,.rK31T,.rKSG06,.rKSG09,.rK32T,.rK33,.rCANON,.rHAN01,.rTOSHD{
-    background:linear-gradient(180deg,#df3a30 0%,#df3a30 54%,#00539f 54%,#00539f 100%);
+    background:linear-gradient(180deg,#ff3b2f 0%,#ff3b2f 54%,#e60012 54%,#e60012 100%);
     color:#fff;
   }
   /* Hachiko Bus （渋谷区コミュニティバス） badges wear each route's
@@ -982,16 +985,16 @@
 .tfd-stops.op-keikyu{--tfd-rail:#3b82f6}
 .tfd-stops.op-km{--tfd-rail:#26a69a}
 .tfd-stops.op-jrbus{--tfd-rail:#008803}
-/* Yokohama City Bus （横浜市営バス） 59 badge: blue over green (city bus livery stripes). */
-.r59,.rY7,.rBAYSIDE,.rYOKO{background:linear-gradient(180deg,#fdd835 0%,#fdd835 54%,#f9a825 54%,#f9a825 100%);color:#263238;text-shadow:0 1px 1px rgba(255,255,255,.4)}
+/* Yokohama City Bus （横浜市営バス） badges: dark blue (user request 2026-12-20; was yellow). */
+.r59,.rY7,.rBAYSIDE,.rYOKO{background:linear-gradient(180deg,#1256a8 0%,#1256a8 54%,#0a356e 54%,#0a356e 100%);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35)}
 /* Akai-kutsu (Yokohama City Bus sightseeing loop): the red retro vehicle. */
 .rAKAI{background:linear-gradient(180deg,#c8102e 0%,#c8102e 54%,#8f0b21 54%,#8f0b21 100%);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35)}
 /* Inagi City i-bus badge: teal-green. Tamachan Bus badge: pink. */
 .rIBUS{background:linear-gradient(180deg,#00b3a4 0%,#00726b 100%);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35)}
 .rTAMACHAN{background:linear-gradient(180deg,#ef7fae 0%,#d14d8b 100%);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35)}
-.op-box.op-yokocity{background:rgba(249,168,37,.20);border-color:rgba(249,168,37,.55);color:#ffe082}
-.ride-monitor.op-yokocity{--rm-accent:#fdd835;--rm-accent-ink:#263238;--rm-accent-soft:rgba(249,168,37,.30);--rm-accent-dim:#1a1405}
-.tfd-stops.op-yokocity{--tfd-rail:#f9a825}
+.op-box.op-yokocity{background:rgba(18,86,168,.28);border-color:rgba(74,144,217,.6);color:#bcd9ff}
+.ride-monitor.op-yokocity{--rm-accent:#1256a8;--rm-accent-ink:#fff;--rm-accent-soft:rgba(18,86,168,.35);--rm-accent-dim:#050f1e}
+.tfd-stops.op-yokocity{--tfd-rail:#1256a8}
 /* Enoden Bus （江ノ電バス） F1/F11 badges: cream over orange (bus livery). */
 .rF1,.rF11{background:linear-gradient(180deg,#f7e8c9 0%,#f7e8c9 54%,#e8760c 54%,#e8760c 100%);color:#4a2a00}
 .op-box.op-enoden{background:rgba(232,118,12,.22);border-color:rgba(232,118,12,.6);color:#ffcf9e}
@@ -1042,13 +1045,13 @@
   /* Platform and operator are SEPARATE boxes: the platform (のりば) keeps a
      plain neutral outline box, and ONLY the operator (社名) box is emphasised
      with a translucent colour — Odakyu = red, Kawasaki City Bus = light
-     blue (水色), Tokyu = purple. */
+     blue (水色), Tokyu = red (the あ29 badge colour). */
   .plat-op{display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center;vertical-align:middle;max-width:100%}
   .plat-box{display:inline-flex;align-items:center;background:#191919;color:#e8e8e0;font-weight:700;font-size:13px;border-radius:999px;padding:5px 10px;letter-spacing:.02em;white-space:nowrap;line-height:1.2;border:1px solid var(--line2)}
   .op-box{display:inline-flex;align-items:center;font-weight:900;font-size:13px;border-radius:999px;padding:5px 10px;letter-spacing:.03em;white-space:nowrap;line-height:1.2;border:1px solid transparent}
   .op-box.op-odakyu{background:rgba(255,77,77,.22);border-color:rgba(255,77,77,.55);color:#ffb4b4}
   .op-box.op-city{background:rgba(125,211,252,.24);border-color:rgba(125,211,252,.55);color:#bde8ff}
-  .op-box.op-tokyu{background:rgba(168,85,247,.25);border-color:rgba(168,85,247,.55);color:#e2c6ff}
+  .op-box.op-tokyu{background:rgba(230,0,18,.22);border-color:rgba(255,59,47,.55);color:#ffc9c4}
   .op-box.op-keikyu{background:rgba(59,130,246,.22);border-color:rgba(59,130,246,.5);color:#bfdbfe}
   .op-box.op-km{background:rgba(38,166,154,.24);border-color:rgba(38,166,154,.6);color:#b2dfdb}
   /* Toei Bus （都営バス） operator chip: yellow-green （黄緑）, the Toei colour. */
@@ -1058,15 +1061,15 @@
   .op-box.op-seibu{background:rgba(0,153,68,.24);border-color:rgba(0,153,68,.55);color:#a7f3c9}
   /* GTFS all-route badges (patterns without a collected badge class):
      operator colours, same hues as the map lines. Keio is violet
-     and Yokohama City yellow: red/pink (Odakyu/Tokyu) and blue
+     and Yokohama City dark blue: red (Odakyu/Tokyu) and blue
      (Kawasaki) were too close to tell apart, so the hues
      themselves were moved (user correction 2026-12-12). */
   .rCITY{background:linear-gradient(180deg,#3aa7e8 0%,#3aa7e8 54%,#1f8fd0 54%,#1f8fd0 100%);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35)}
   .rODAKYU{background:linear-gradient(180deg,#e60012 0%,#e60012 54%,#b8000e 54%,#b8000e 100%);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35)}
   .rSEIBU{background:linear-gradient(180deg,#00b34d 0%,#00b34d 54%,#009944 54%,#009944 100%);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35)}
   .rKEIO{background:linear-gradient(180deg,#9c27b0 0%,#9c27b0 54%,#7b1fa2 54%,#7b1fa2 100%);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35)}
-  /* Tokyu all-route feed badge: the monitor pink, clear of Odakyu red and Keio purple. */
-  .rTOKYU{background:linear-gradient(180deg,#ff5c9e 0%,#ff5c9e 54%,#e83e82 54%,#e83e82 100%);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+  /* Tokyu all-route feed badge: same red as あ29 (user request 2026-12-20; was monitor pink). */
+  .rTOKYU{background:linear-gradient(180deg,#ff3b2f 0%,#ff3b2f 54%,#e60012 54%,#e60012 100%);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35)}
   .rKEIKYU{background:linear-gradient(180deg,#5b9bd5 0%,#5b9bd5 54%,#3b82f6 54%,#3b82f6 100%);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35)}
   /* km Odaiba Rainbow Bus badge: rainbow stripe. */
   .rKM{background:linear-gradient(180deg,#e60012 0%,#f39800 22%,#fff100 40%,#009944 58%,#0068b7 76%,#920783 100%);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.45)}
@@ -1151,7 +1154,7 @@
      2026-12-15: たまプラのた83、市バス便なのか東急便なのかはっきり). */
   .tt-op{font-size:9.5px;font-weight:900;border-radius:4px;padding:1px 4px;margin-left:3px;vertical-align:2px;letter-spacing:.03em;white-space:nowrap}
   .tt-op.city{background:rgba(125,211,252,.24);border:1px solid rgba(125,211,252,.55);color:#bde8ff}
-  .tt-op.tokyu{background:rgba(168,85,247,.25);border:1px solid rgba(168,85,247,.55);color:#e2c6ff}
+  .tt-op.tokyu{background:rgba(230,0,18,.22);border:1px solid rgba(255,59,47,.55);color:#ffc9c4}
   .tt-loc-label{font-size:11px;color:var(--muted);font-weight:700}
   .final-badge{display:inline-flex;align-items:center;background:var(--red);color:#fff;font-weight:900;font-size:12.5px;border-radius:6px;padding:4px 10px;letter-spacing:.1em;white-space:nowrap;line-height:1.2}
   .final-badge.big{font-size:15px;padding:7px 14px}
@@ -1435,7 +1438,7 @@
   .ride-monitor.sg31-rainbow .rm-diagram .rm-stop::before{background-color:var(--rm-accent);background-image:var(--rm-grad-img,none);background-size:100% var(--grad-len,100%);background-position:0 var(--grad-off,0px);background-repeat:no-repeat}
   .ride-monitor.sg31-rainbow .rm-next-frame{border-image:var(--rm-grad) 1}
   .ride-monitor.sg31-rainbow .rm-nextbar{border-top:3px solid transparent;background:linear-gradient(#000,#000) padding-box,var(--rm-grad) border-box}
-  .ride-monitor.op-tokyu{--rm-accent:#ff5c9e;--rm-accent-ink:#fff;--rm-accent-soft:rgba(255,92,158,.30);--rm-accent-dim:#1e0814}
+  .ride-monitor.op-tokyu{--rm-accent:#ff3b2f;--rm-accent-ink:#fff;--rm-accent-soft:rgba(255,59,47,.30);--rm-accent-dim:#1e0505}
   .ride-monitor.op-city{--rm-accent:#3aa7e8;--rm-accent-ink:#fff;--rm-accent-soft:rgba(58,167,232,.30);--rm-accent-dim:#081521}
   .ride-monitor.op-seibu{--rm-accent:#009944;--rm-accent-ink:#fff;--rm-accent-soft:rgba(0,153,68,.32);--rm-accent-dim:#04140a}
   .ride-monitor.op-keio{--rm-accent:#9c27b0;--rm-accent-ink:#fff;--rm-accent-soft:rgba(156,39,176,.32);--rm-accent-dim:#160a1d}
@@ -2199,12 +2202,12 @@
      other operator keeps red, as on the monitor. */
   .tfd-stops{--tfd-rail:#e60012;position:relative;margin-top:8px;border:1px solid var(--line2);border-radius:8px;padding:4px 6px;background:#0a0a0a}
   .tfd-stops.op-city{--tfd-rail:#3aa7e8}
-  .tfd-stops.op-tokyu{--tfd-rail:#ff5c9e}
+  .tfd-stops.op-tokyu{--tfd-rail:#ff3b2f}
   .tfd-stops.op-toei{--tfd-rail:#a3d426}
   .tfd-stops.op-brt{--tfd-rail:#00a0e9}
   .tfd-stops.op-seibu{--tfd-rail:#009944}
   .tfd-stops.op-keio{--tfd-rail:#9c27b0}
-  .tfd-stops.op-yokocity{--tfd-rail:#f9a825}
+  .tfd-stops.op-yokocity{--tfd-rail:#1256a8}
   .tfd-stops.op-kokusai{--tfd-rail:#00913a}
   .tfd-stops.op-kanachu{--tfd-rail:#f07300}
   .tfd-stops.op-hitachi{--tfd-rail:#009b77}
@@ -3310,7 +3313,7 @@
   html[data-theme="light"] .op-tag.odakyu{background:#fde8e8;color:#a11d1d;border-color:#e0a3a3}
   html[data-theme="light"] .op-box.op-odakyu{color:#b42318}
   html[data-theme="light"] .op-box.op-city{color:#0b6ea8}
-  html[data-theme="light"] .op-box.op-tokyu{color:#7e22ce}
+  html[data-theme="light"] .op-box.op-tokyu{color:#c4000f}
   html[data-theme="light"] .op-box.op-keikyu{color:#1d4ed8}
   html[data-theme="light"] .op-box.op-km{color:#0f766e}
   html[data-theme="light"] .op-box.op-toei{color:#4d7c0f}
@@ -3330,14 +3333,14 @@
   html[data-theme="light"] .op-box.op-default{background:var(--panel2);color:var(--text)}
   html[data-theme="light"] .op-box.op-kanachu{color:#c2410c}
   html[data-theme="light"] .op-box.op-rinko{color:#175cd3}
-  html[data-theme="light"] .op-box.op-yokocity{color:#b54708}
+  html[data-theme="light"] .op-box.op-yokocity{color:#0a356e}
   html[data-theme="light"] .op-box.op-enoden{color:#c2410c}
   html[data-theme="light"] .op-box.op-sotetsu{color:#175cd3}
   html[data-theme="light"] .op-box.op-tobu{color:#b54708}
   html[data-theme="light"] .op-box.op-kbus{color:#067647}
   html[data-theme="light"] .op-box.op-kokusai{color:#0f766e}
   html[data-theme="light"] .tt-op.city{color:#0b6ea8}
-  html[data-theme="light"] .tt-op.tokyu{color:#7e22ce}
+  html[data-theme="light"] .tt-op.tokyu{color:#c4000f}
   html[data-theme="light"] .area-chip{color:color-mix(in srgb,var(--ac) 52%,#000000)}
   /* Timetable marks and small badges. */
   html[data-theme="light"] .tt-mark{color:#4d7c0f}
@@ -4625,11 +4628,11 @@
       <span class="ai-areas-label">対応会社</span>
       <span class="area-chip has-rt" style="--ac:#ff6b6b">小田急バス<span class="chip-rt">リアルタイム対応</span></span>
       <span class="area-chip has-rt" style="--ac:#57b6ea">川崎市バス<span class="chip-rt">リアルタイム対応</span></span>
-      <span class="area-chip has-rt" style="--ac:#c084fc">東急バス<span class="chip-rt">リアルタイム対応</span></span>
+      <span class="area-chip has-rt" style="--ac:#ff3b2f">東急バス<span class="chip-rt">リアルタイム対応</span></span>
       <span class="area-chip has-rt" style="--ac:#a3e635">都営バス<span class="chip-rt">リアルタイム対応</span></span>
       <span class="area-chip has-rt" style="--ac:#e879f9">京王バス<span class="chip-rt">リアルタイム対応</span></span>
       <span class="area-chip has-rt" style="--ac:#3ddc84">西武バス<span class="chip-rt">リアルタイム対応</span></span>
-      <span class="area-chip has-rt" style="--ac:#fbbf24">横浜市営バス<span class="chip-rt">リアルタイム対応</span></span>
+      <span class="area-chip has-rt" style="--ac:#4a90d9">横浜市営バス<span class="chip-rt">リアルタイム対応</span></span>
       <span class="area-chip has-rt" style="--ac:#2dd4bf">国際興業バス<span class="chip-rt">リアルタイム対応</span></span>
       <span class="area-chip has-rt" style="--ac:#00a0e9">東京BRT<span class="chip-rt">リアルタイム対応</span></span>
       <span class="area-chip has-rt" style="--ac:#7dd3fc">臨港バス<span class="chip-rt">リアルタイム対応</span></span>
@@ -4649,7 +4652,7 @@
       <span class="area-chip" style="--ac:#f472b6">iバス</span>
     </div>
     <p class="ai-areas-note">全24社のバスに対応しています。対応会社でも、非対応の停留所･系統があります</p>
-    <p style="margin:8px 2px 0;font-size:11.5px;line-height:1.7"><a href="stops/" style="color:var(--muted);text-decoration:underline">バス停一覧</a><a href="privacy.html" style="color:var(--muted);text-decoration:underline;margin-left:10px">プライバシーポリシー</a><a href="about.html" style="color:var(--muted);text-decoration:underline;margin-left:10px">運営者情報・お問い合わせ</a><a href="about.html#terms" style="color:var(--muted);text-decoration:underline;margin-left:10px">著作権・利用条件</a><span style="color:var(--muted);margin-left:10px">バージョン 2026.12.20 12:00</span></p>
+    <p style="margin:8px 2px 0;font-size:11.5px;line-height:1.7"><a href="stops/" style="color:var(--muted);text-decoration:underline">バス停一覧</a><a href="privacy.html" style="color:var(--muted);text-decoration:underline;margin-left:10px">プライバシーポリシー</a><a href="about.html" style="color:var(--muted);text-decoration:underline;margin-left:10px">運営者情報・お問い合わせ</a><a href="about.html#terms" style="color:var(--muted);text-decoration:underline;margin-left:10px">著作権・利用条件</a><span style="color:var(--muted);margin-left:10px">バージョン 2026.12.20 13:40</span></p>
   </div>
 
   <div id="shareBar" aria-label="ホーム画面に追加とシェア">
@@ -15607,7 +15610,7 @@ ROUTES.push(
      the chips always agree with the stop's other route selectors
      and the full timetable follows wherever it already did.
      Single-route stops show no chips. */
-  var CHIP_OP_COLORS = { odakyu:"#ff4d4d", city:"#57b6ea", tokyu:"#c084fc", keio:"#e879f9", seibu:"#3ddc84", toei:"#a3e635", keikyu:"#60a5fa", yokocity:"#fbbf24", enoden:"#fb923c", sotetsu:"#38bdf8", kanachu:"#fb923c", kokusai:"#2dd4bf", tobu:"#f59e0b", kbus:"#4ade80", jrbus:"#93c5fd", brt:"#00a0e9", km:"#2dd4bf", rinko:"#7dd3fc", default:"#a8a8a0" };
+  var CHIP_OP_COLORS = { odakyu:"#ff4d4d", city:"#57b6ea", tokyu:"#ff3b2f", keio:"#e879f9", seibu:"#3ddc84", toei:"#a3e635", keikyu:"#60a5fa", yokocity:"#4a90d9", enoden:"#fb923c", sotetsu:"#38bdf8", kanachu:"#fb923c", kokusai:"#2dd4bf", tobu:"#f59e0b", kbus:"#4ade80", jrbus:"#93c5fd", brt:"#00a0e9", km:"#2dd4bf", rinko:"#7dd3fc", default:"#a8a8a0" };
   /* Departures that define the board's own route scope, ignoring
      the route / operator / direction / destination sub-filters, so
      the chip row itself never shrinks when a chip is picked. */
@@ -26482,8 +26485,14 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         var open = e.target.closest ? e.target.closest("[data-fav-open]") : null;
         var list = favLoad();
         if(del){
-          list.splice(parseInt(del.getAttribute("data-fav-del"), 10), 1);
+          var removed = list.splice(parseInt(del.getAttribute("data-fav-del"), 10), 1)[0];
           favSave(list);
+          /* Anonymous favourite counting (public edition only;
+             window.__countFav is undefined in the main app, so
+             the owner's own taps are never counted). */
+          if(removed && window.__countFav)
+            window.__countFav(removed.label,
+              list.some(function(f){ return f.label === removed.label; }));
           renderFavBar();
           syncFavToggle();
           return;
@@ -26511,6 +26520,11 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         if(at >= 0) list.splice(at, 1);
         else list.push(cur);
         favSave(list);
+        /* Anonymous favourite counting, as in the fav-bar
+           delete handler above. */
+        if(window.__countFav)
+          window.__countFav(cur.label,
+            list.some(function(f){ return f.label === cur.label; }));
         renderFavBar();
         syncFavToggle();
       });
@@ -28193,7 +28207,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
        else the stop-to-stop straight line — the map route
        diagram's exact fallback for shapeless patterns. */
     var lineCoords = (data.lineCoords && data.lineCoords.length > 1) ? data.lineCoords : data.coords.filter(function(c){ return !!c; }).map(function(c){ return [c[1], c[0]]; });
-    var lineColor = hachiColorForCls(data.cls) || { odakyu: "#d21f26", toei: "#5da423", tokyu: "#e5007e", city: "#3aa7e8", keio: "#7b1fa2", seibu: "#009944", yokocity: "#f9a825", brt: "#00a0e9", sotetsu: "#1b6ac9", keikyu: "#5b9bd5", enoden: "#e8760c", kokusai: "#0aa58c", kanachu: "#e8890c", tobu: "#d97c06", kbus: "#2e9e5b", rinko: "#0068b7", km: "#26a69a" }[data.opKey] || "#d21f26";
+    var lineColor = hachiColorForCls(data.cls) || { odakyu: "#d21f26", toei: "#5da423", tokyu: "#e60012", city: "#3aa7e8", keio: "#7b1fa2", seibu: "#009944", yokocity: "#1256a8", brt: "#00a0e9", sotetsu: "#1b6ac9", keikyu: "#5b9bd5", enoden: "#e8760c", kokusai: "#0aa58c", kanachu: "#e8890c", tobu: "#d97c06", kbus: "#2e9e5b", rinko: "#0068b7", km: "#26a69a" }[data.opKey] || "#d21f26";
     var focusAtMount = info.focus;
     var opts = {
       places: places,
@@ -37247,7 +37261,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
      while hidden. */
   var rmapShowOtherBuses = false;
   var rmapHlName = null;
-  var RMAP_RAIL = { odakyu:"#e60012", city:"#3aa7e8", tokyu:"#ff5c9e", toei:"#a3d426", brt:"#00a0e9", yokocity:"#f9a825", sotetsu:"#1b6ac9", tobu:"#f39800", kbus:"#2e9e5b", kanachu:"#f6a21c", kokusai:"#2dd4bf", keikyu:"#5b9bd5", km:"#26a69a", keio:"#9c27b0", seibu:"#009944", airport:"#b5822e", jrbus:"#0068b7", hitachi:"#009b77", rinko:"#0068b7", enoden:"#e8760c", default:"#e60012" };
+  var RMAP_RAIL = { odakyu:"#e60012", city:"#3aa7e8", tokyu:"#ff3b2f", toei:"#a3d426", brt:"#00a0e9", yokocity:"#1256a8", sotetsu:"#1b6ac9", tobu:"#f39800", kbus:"#2e9e5b", kanachu:"#f6a21c", kokusai:"#2dd4bf", keikyu:"#5b9bd5", km:"#26a69a", keio:"#9c27b0", seibu:"#009944", airport:"#b5822e", jrbus:"#0068b7", hitachi:"#009b77", rinko:"#0068b7", enoden:"#e8760c", default:"#e60012" };
   function rmapNorm(s){
     return String(s == null ? "" : s).replace(/[Ａ-Ｚａ-ｚ０-９]/g, function(ch){ return String.fromCharCode(ch.charCodeAt(0) - 0xFEE0); }).toLowerCase().replace(/\s+/g, "");
   }
@@ -38540,7 +38554,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     for(var sg = 0; sg + 1 < names.length; sg++){
       var na = names[sg], nb = names[sg + 1];
       var isTokyu = !!(m91Names[na] && m91Names[nb] && !(otherNames[na] && otherNames[nb]));
-      model.segRail.push(isTokyu ? (RMAP_RAIL.tokyu || "#ff5c9e") : (RMAP_RAIL.toei || "#a3d426"));
+      model.segRail.push(isTokyu ? (RMAP_RAIL.tokyu || "#ff3b2f") : (RMAP_RAIL.toei || "#a3d426"));
     }
     model.mainDr = dr;
     model.oppDr = other;
@@ -46744,11 +46758,13 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
 <script>
 /* ===== Anonymous usage counting (public edition, user requests
    2026-12-18: share-button taps, searched bus stops, and the
-   chome-level area location features are used from) =====
+   chome-level area location features are used from; 2026-12-20:
+   favourite bus stops, name and count only) =====
    Counts ONLY, no personal information: each event is one short
    key ("share:x" / "share:line" / "share:home", "stop:<stop
    name>", "page:<stop page name>" from the per-stop static
-   pages, "area:<prefecture+city/ward+town/chome>") POSTed to
+   pages, "area:<prefecture+city/ward+town/chome>",
+   "fav:<stop name>" / "favdel:<stop name>") POSTed to
    the relay worker's /count endpoint, which increments that
    key in KV (see ~/workspace/bus_app/relay/worker.js; totals are
    read back from its /stats endpoint). Nothing else is sent: no
@@ -46796,6 +46812,90 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     lastStop = name; lastStopAt = now;
     send("stop:" + name);
   };
+  /* Favourite bus stops (user request 2026-12-20: お気に入りの
+     バス停名と回数だけ匿名で数える。誰が登録したかは分からない
+     形で). "fav:<stop name>" counts a registration and
+     "favdel:<stop name>" a removal, so fav minus favdel per name
+     is roughly how many devices currently have that stop
+     registered (a device that registers and never returns, or
+     uses both public hosts, is counted as-is; there is no
+     identifier to do better, by design). This device remembers
+     which names it has already reported
+     (busBoard.favorites.counted.v1, names only, kept on this
+     device) and reconciles on every load: favourites registered
+     before this counting existed are reported once, and a change
+     whose send failed (offline, relay not yet accepting fav
+     keys) is retried on a later load. The reported set advances
+     only when the relay confirms, so a failed send neither loses
+     nor double-counts. One name per request, like stop: above;
+     nothing says whose favourites they are. */
+  var FAV_COUNTED_KEY = "busBoard.favorites.counted.v1";
+  function favCountedLoad(){
+    try {
+      var a = JSON.parse(localStorage.getItem(FAV_COUNTED_KEY) || "[]");
+      return Array.isArray(a)
+        ? a.filter(function(s){ return typeof s === "string" && !!s; })
+        : [];
+    } catch(e){ return []; }
+  }
+  function favCountedSave(list){
+    try { localStorage.setItem(FAV_COUNTED_KEY, JSON.stringify(list)); }
+    catch(e){}
+  }
+  var favReported = {}; /* name -> this device's +1 is counted */
+  favCountedLoad().forEach(function(name){ favReported[name] = true; });
+  var favDesired = {};  /* name -> registered on this device now */
+  var favPending = {};  /* name -> a count request is in flight */
+  function favSync(name){
+    if(favPending[name] || !window.fetch) return;
+    var want = !!favDesired[name];
+    if(!!favReported[name] === want) return;
+    favPending[name] = true;
+    fetch(ENDPOINT, { method: "POST", keepalive: true,
+      headers: { "Content-Type": "text/plain" },
+      body: JSON.stringify({ k: (want ? "fav:" : "favdel:") + name }) })
+      .then(function(r){
+        if(!r.ok) return;
+        if(want) favReported[name] = true;
+        else delete favReported[name];
+        favCountedSave(Object.keys(favReported));
+      })
+      .catch(function(){})
+      .then(function(){
+        delete favPending[name];
+        /* Only follow up if the registration changed while this
+           request was in flight. A plain failure (offline, relay
+           rejecting the key) must not retry in a tight loop: the
+           reported set still differs, so the next load's
+           reconcile sends it then. */
+        if(!!favDesired[name] !== want) favSync(name);
+      });
+  }
+  function favWant(name, on){
+    name = String(name || "").trim();
+    if(!name || name.length > 60) return;
+    favDesired[name] = !!on;
+    favSync(name);
+  }
+  /* Called by the favourite register / remove buttons. */
+  window.__countFav = favWant;
+  /* Reconcile with the favourites already on this device, so
+     registrations from before this counting (and removals whose
+     send never landed) are reflected once. */
+  (function(){
+    var current = {};
+    try {
+      var list = JSON.parse(
+        localStorage.getItem("busBoard.favorites.v1") || "[]");
+      if(Array.isArray(list)) list.forEach(function(f){
+        if(f && f.label) current[String(f.label).trim()] = true;
+      });
+    } catch(e){}
+    Object.keys(current).forEach(function(name){ favWant(name, true); });
+    Object.keys(favReported).forEach(function(name){
+      if(!current[name]) favWant(name, false);
+    });
+  })();
   /* Area at town/chome level: at most once per area per 30
      minutes in a session, so watchPosition features and refresh
      taps do not inflate the count. */
