@@ -107,7 +107,7 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
 {"@type":"WebSite","name":"バスクル！","alternateName":"バスクル","url":"https://kumak1030.github.io/bus-annai/","inLanguage":"ja"},
-{"@type":"WebApplication","name":"バスクル！","url":"https://kumak1030.github.io/bus-annai/","applicationCategory":"TravelApplication","operatingSystem":"Any","inLanguage":"ja","softwareVersion":"7.02","description":"バスクル！は、東京・神奈川・埼玉・千葉など首都圏各地のバス時刻表と発車時刻を調べられるページです。小田急バス・東急バス・都営バス・京王バス・西武バス・横浜市営バス・川崎市バス・国際興業バスなどのリアルタイム運行情報や遅れ、乗換案内、路線図に対応しています。主に新百合ヶ丘・百合ヶ丘・原店前・長沢中学校下・東百合丘四丁目・田園調布学園大学前・餅坂・弘法の松などのバス停に対応しています。見やすい表示で、ふりがな付きの子どもモード（こども用表示）にも対応しています。","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"}}
+{"@type":"WebApplication","name":"バスクル！","url":"https://kumak1030.github.io/bus-annai/","applicationCategory":"TravelApplication","operatingSystem":"Any","inLanguage":"ja","softwareVersion":"7.05","description":"バスクル！は、東京・神奈川・埼玉・千葉など首都圏各地のバス時刻表と発車時刻を調べられるページです。小田急バス・東急バス・都営バス・京王バス・西武バス・横浜市営バス・川崎市バス・国際興業バスなどのリアルタイム運行情報や遅れ、乗換案内、路線図に対応しています。主に新百合ヶ丘・百合ヶ丘・原店前・長沢中学校下・東百合丘四丁目・田園調布学園大学前・餅坂・弘法の松などのバス停に対応しています。見やすい表示で、ふりがな付きの子どもモード（こども用表示）にも対応しています。","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"}}
 ]}
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -4672,7 +4672,7 @@
          search result. build_public.py must not append its old
          date version next to the privacy links any more; this
          line is the version, in every edition. -->
-    <p class="ai-areas-note" id="appVersion">バージョン 7.03</p>
+    <p class="ai-areas-note" id="appVersion">バージョン 7.05</p>
   </div>
 
   <div id="shareBar" aria-label="ホーム画面に追加とシェア">
@@ -47292,9 +47292,11 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
 /* ===== Anonymous usage counting (public edition, user requests
    2026-12-18: share-button taps, searched bus stops, and the
    chome-level area location features are used from; 2026-12-20:
-   favourite bus stops, name and count only) =====
+   favourite bus stops, name and count only; 2026-12-21: visits
+   to the site as a whole) =====
    Counts ONLY, no personal information: each event is one short
-   key ("share:x" / "share:line" / "share:home", "stop:<stop
+   key ("visit:total" once per tab session, "share:x" /
+   "share:line" / "share:home", "stop:<stop
    name>", "page:<stop page name>" from the per-stop static
    pages, "area:<prefecture+city/ward+town/chome>",
    "fav:<stop name>" / "favdel:<stop name>") POSTed to
@@ -47318,14 +47320,55 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     try {
       var body = JSON.stringify({ k: key });
       if(navigator.sendBeacon){
-        navigator.sendBeacon(ENDPOINT,
+        return navigator.sendBeacon(ENDPOINT,
           new Blob([body], { type: "text/plain" }));
       } else if(window.fetch){
         fetch(ENDPOINT, { method: "POST", body: body, keepalive: true,
           headers: { "Content-Type": "text/plain" } }).catch(function(){});
+        return true;
       }
     } catch(e){}
+    return false;
   }
+  /* Whole-site visits (user request 2026-12-21: サイト全体の
+     訪問数も記録して): one count per tab session. Both public
+     hosts feed the same "visit:total" key, so the total is the
+     two public sites combined, like every other count here.
+     sessionStorage remembers only that this tab has already
+     been counted, so reloads and moving between screens in the
+     same tab do not inflate the number, while a fresh tab or a
+     later return counts as a new visit. The per-stop static
+     pages are to send the same key under the same session flag
+     (build_stop_pages.js / stop_pages_worker.js), so arriving
+     on a stop page and then opening the app is still one visit
+     and a stop-page-only visit is counted too. Nothing about
+     the visitor is sent — just the one fixed key. The beacon
+     waits for an idle moment (user asked 2026-12-21 that it not
+     make the site heavier), so it never competes with the first
+     paint or the board; a tab hidden or closed before that
+     flushes it on the way out instead. The session flag is set
+     only once the beacon is queued, so a failed queue retries
+     on pagehide rather than losing the visit. */
+  (function(){
+    var KEY = "busBoard.visit.counted.v1";
+    try {
+      if(sessionStorage.getItem(KEY)) return;
+    } catch(e){}
+    var sent = false;
+    function flush(){
+      if(sent || !send("visit:total")) return;
+      sent = true;
+      try { sessionStorage.setItem(KEY, "1"); } catch(e){}
+    }
+    if(window.requestIdleCallback)
+      window.requestIdleCallback(flush, { timeout: 3000 });
+    else
+      setTimeout(flush, 1000);
+    document.addEventListener("visibilitychange", function(){
+      if(document.visibilityState === "hidden") flush();
+    });
+    window.addEventListener("pagehide", flush);
+  })();
   /* Share buttons (both copies: first screen + above 全時刻表). */
   document.addEventListener("click", function(e){
     var t = e.target;
