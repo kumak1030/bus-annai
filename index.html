@@ -178,7 +178,7 @@
      hidden, creates no scroll container, so the sticky route chips
      keep sticking. Intentional sideways-scrolling rows scroll
      inside themselves and are unaffected. */
-  html,body{margin:0;padding:0;overflow-x:clip;background:var(--bg);color:var(--text);font-family:"Noto Sans JP",system-ui,-apple-system,"Hiragino Kaku Gothic ProN",sans-serif;-webkit-font-smoothing:antialiased}
+  html,body{margin:0;padding:0;overflow-x:clip;-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--bg);color:var(--text);font-family:"Noto Sans JP",system-ui,-apple-system,"Hiragino Kaku Gothic ProN",sans-serif;-webkit-font-smoothing:antialiased}
   button{font-family:inherit;min-height:44px}
   .mono{font-family:"Roboto Mono","Noto Sans JP",monospace;font-variant-numeric:tabular-nums;letter-spacing:.02em}
 
@@ -332,17 +332,19 @@
     font-size:clamp(15px,4.2vw,19px);line-height:1.45;letter-spacing:.02em;
     text-align:center;padding:12px 14px;border-radius:10px;
   }
-  /* Snowfall important notice (user request 2026-12-18): the
-     delay-banner red alert shape, left-aligned for its longer
-     text, with its own title line. Shown only on timetable pages
-     that include 百01 / 新17 (see snowBanner in renderBoard). */
-  .snow-notice{text-align:left;font-size:clamp(14px,4vw,17px);overflow-wrap:anywhere;cursor:pointer}
-  .snow-notice-title{display:block;font-size:clamp(17px,4.8vw,21px);margin-bottom:4px}
+  /* Operation-notice banner: the delay-banner red alert shape,
+     left-aligned for its longer text, with its own title line.
+     text-size-adjust is pinned: the collapsed marquee is a very
+     wide nowrap block, and iOS Safari's automatic text inflation
+     blew the banner up to ~2.5x its set size on the public site
+     (user report 2026-12-20: 「公開版でかすぎますて」). */
+  .snow-notice{text-align:left;font-size:clamp(13px,3.6vw,15px);line-height:1.5;overflow-wrap:anywhere;cursor:pointer;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  .snow-notice-title{display:block;font-size:clamp(15px,4.2vw,18px);margin-bottom:4px}
   /* Collapsed: one scrolling line (user request 2026-12-19:
      「1行でスクロール表示にしよう。タップしたら全文がまとめて
      表示されるように」). The text is duplicated so the loop is
      seamless; tapping expands to the full notice. */
-  .snow-notice-line{display:flex;align-items:center;gap:8px;padding-top:9px;padding-bottom:9px}
+  .snow-notice-line{display:flex;align-items:center;gap:8px;padding-top:8px;padding-bottom:8px}
   .snow-marquee{flex:1;min-width:0;overflow:hidden;white-space:nowrap}
   .snow-marquee-inner{display:inline-block;white-space:nowrap;animation:snowScroll 20s linear infinite}
   .snow-marquee-inner>span{padding-right:3em}
@@ -4647,7 +4649,7 @@
       <span class="area-chip" style="--ac:#f472b6">iバス</span>
     </div>
     <p class="ai-areas-note">全24社のバスに対応しています。対応会社でも、非対応の停留所･系統があります</p>
-    <p style="margin:8px 2px 0;font-size:11.5px;line-height:1.7"><a href="stops/" style="color:var(--muted);text-decoration:underline">バス停一覧</a><a href="privacy.html" style="color:var(--muted);text-decoration:underline;margin-left:10px">プライバシーポリシー</a><a href="about.html" style="color:var(--muted);text-decoration:underline;margin-left:10px">運営者情報・お問い合わせ</a><a href="about.html#terms" style="color:var(--muted);text-decoration:underline;margin-left:10px">著作権・利用条件</a><span style="color:var(--muted);margin-left:10px">バージョン 2026.12.20 11:04</span></p>
+    <p style="margin:8px 2px 0;font-size:11.5px;line-height:1.7"><a href="stops/" style="color:var(--muted);text-decoration:underline">バス停一覧</a><a href="privacy.html" style="color:var(--muted);text-decoration:underline;margin-left:10px">プライバシーポリシー</a><a href="about.html" style="color:var(--muted);text-decoration:underline;margin-left:10px">運営者情報・お問い合わせ</a><a href="about.html#terms" style="color:var(--muted);text-decoration:underline;margin-left:10px">著作権・利用条件</a><span style="color:var(--muted);margin-left:10px">バージョン 2026.12.20 12:00</span></p>
   </div>
 
   <div id="shareBar" aria-label="ホーム画面に追加とシェア">
@@ -5548,10 +5550,13 @@
      running after only a 140 ms pause (80 ms after composition
      end) and building its dictionaries on that first run, and
      the data-loaded candidate refresh 60 ms after the data
-     landed. Now: no deferred data load starts while a text
-     field is focused at all (the loader below preloads on blur
-     and pauses between files if typing resumes; submitting
-     still loads at once), candidate renders need a 450 ms
+     landed. Now: no deferred data PARSE starts under typing
+     (the loader below fetches the search / data groups from
+     focus but executes only after a 1.5 s quiet spell — since
+     2026-12-20, so GTFS-only stops like 青葉台駅 reach the
+     candidates — preloads the map group on blur, and pauses
+     between files if typing resumes; submitting still loads
+     at once), candidate renders need a 450 ms
      quiet spell since the last input/composition event (the
      data-loaded refresh 1500 ms), and the candidate indexes
      are pre-built at idle before the first typing whenever
@@ -5682,8 +5687,14 @@
          what scrambled character order (user report again
          2026-12-15). The list still appears the moment typing
          really pauses, because lastInputAt then stops moving. */
+      /* Bounded all the same: after ~30 rounds (6 s+) of
+         rescheduling the render runs anyway unless a composition
+         or a pressing finger is really in the way — a field
+         whose input timestamp keeps moving without the user
+         typing (probe 2026-12-20) must not suppress the
+         candidate list forever. */
       if(sugInputState.composing || sugInputState.sugPointerDown ||
-         sinceInput < quiet){
+         (sinceInput < quiet && (attempts || 0) < 30)){
         scheduleSugRender(input, renderFn,
           Math.max(150, quiet - sinceInput), quiet, (attempts || 0) + 1);
         return;
@@ -7025,7 +7036,7 @@
       hol: ["08:00","09:10","10:20","11:30","12:40","13:50","15:00","16:10","17:20","18:30","19:40"]
     },
     {
-      route: "羽田新百合線", dest: "羽田空港", via: "空港バス ・ 小田急バス／京急バス 共同運行 ・ 先着順座席定員制", cls: "rHND", platform: 8, op: "airport",
+      route: "羽田新百合線", dest: "羽田空港", via: "空港バス ・ 先着順座席定員制", cls: "rHND", platform: 8, op: "airport",
       weekday: ["04:50","05:45","06:45","07:45","08:50","09:50","10:50","12:45","14:50","16:10","17:25","18:25"],
       sat: ["04:50","05:45","06:45","07:45","08:50","09:50","10:50","12:45","14:50","16:10","17:25","18:25"],
       hol: ["04:50","05:45","06:45","07:45","08:50","09:50","10:50","12:45","14:50","16:10","17:25","18:25"],
@@ -14037,15 +14048,22 @@ ROUTES.push(
     return "";
   }
   /* Shinyurigaoka airport buses （羽田新百合線・成田新百合線） are
-     jointly operated trip by trip (Odakyu / Keikyu), but in the
-     運行会社で表示を切り替え switch and the row label they are
-     空港バス as one — picking 空港バス shows the Odakyu trips too,
-     not 京急バス only (user request 2026-12-20). The per-trip
-     operator stays in d.op for operation notices. */
+     jointly operated trip by trip (Odakyu / Keikyu), but at
+     Shinyurigaoka they are 空港バス as one — in the
+     運行会社で表示を切り替え switch, the row label, the via
+     wording and the operation notices alike: 京急バス is never
+     displayed at Shinyurigaoka (user requests 2026-12-20:
+     picking 空港バス shows the Odakyu trips too, not 京急バス
+     only; then 「新百合ヶ丘に京急バス表示しないで」). The
+     search-opened custom board for 新百合ヶ丘駅 counts as
+     Shinyurigaoka too. */
   function isShinyuriAirportDep(d){
     if(!d || (d.route!=="羽田新百合線" && d.route!=="成田新百合線")) return false;
     var st = d.stop || currentStop;
-    return st==="shinyuri" || st==="shinyuri-all";
+    if(st==="shinyuri" || st==="shinyuri-all") return true;
+    return currentStop==="custom" &&
+      (customStopName==="新百合ヶ丘駅" || customStopName==="新百合ケ丘駅" ||
+       customStopName==="新百合丘駅前");
   }
   function platText(d){
     /* Higashi-Yurigaoka 4-chome: no platform (のりば) is shown for
@@ -14222,7 +14240,7 @@ ROUTES.push(
   }
   function platHtmlForRoute(r){
     if(r.route==="羽田新百合線"){
-      return '<span class="plat-op"><span class="plat-box">'+esc(String(r.platform))+'番のりば</span><span class="op-box op-default">小田急バス／京急バス（便ごとに表示）</span></span>';
+      return '<span class="plat-op"><span class="plat-box">'+esc(String(r.platform))+'番のりば</span><span class="op-box op-default">空港バス</span></span>';
     }
     return platHtml(r);
   }
@@ -29340,13 +29358,6 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     return d.mins;
   }
 
-  /* 重要なお知らせ banner: collapsed to one scrolling line,
-     tap to expand the full text (user request 2026-12-19). The
-     open state survives board re-renders, and the hero slot is
-     only rewritten when its HTML actually changes — rewriting
-     it on every tick would restart the marquee animation (every
-     second once the next bus is under five minutes away). */
-  var snowNoticeOpen = false;
   /* Operation notices for every operator (user requests
      2026-12-20: 「小田急バス公式Xのような運行情報を、該当の
      路線に自動で表示されるようにして。百01・新17の迂回
@@ -29413,7 +29424,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
      saying it is still in force — is stale and never shows
      (a genuinely current long-running notice carries a recent
      最終更新日 or an end date, so it stays). */
-  var ALERT_JUNK_TITLE = /遅延証明|証明書|忘れ物|落とし物|採用|募集|入札|落札|契約|発売|販売|キャンペーン|イベント|グッズ|フォトコンテスト|アンケート|バスまつり|見学会|よくある質問|お問い合わせ|プライバシー|サイトマップ|外部リンク|リンク集|広告募集/;
+  var ALERT_JUNK_TITLE = /遅延証明|証明書|忘れ物|落とし物|採用|募集|入札|落札|契約|発売|販売|キャンペーン|イベント|グッズ|フォトコンテスト|アンケート|バスまつり|見学会|よくある質問|お問い合わせ|プライバシー|サイトマップ|外部リンク|リンク集|広告募集|接近情報|バスロケーション|バスロケ|時刻表検索|経路検索|運賃・経路|発着時刻表|バス停時刻表|停留所検索|路線検索|バスを探す/;
   var ALERT_OP_WORD = /運行|運休|迂回|遅延|ダイヤ|時刻変更|経路変更|停留所|乗り場|のりば|臨時|増発|減便|通行止|交通規制|年末年始|お盆|ゴールデンウィーク|終夜|深夜バス|運賃改定|料金改定|路線廃止|系統廃止|新設|延伸|振替|折返|折り返し|見合わせ|運賃|定期券の取扱|発売開始.*バス|バス.*発売開始/;
   function alertNoticeWanted(n, t){
     var text = String((n && n.text) || "");
@@ -29435,6 +29446,15 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     if(ALERT_JUNK_TITLE.test(String(n.title || "")) ||
        ALERT_JUNK_TITLE.test(head)) return false;
     if(/遅延証明区間の設定|ご利用の区間と降車日時/.test(text)) return false;
+    /* Search-form pages scraped whole (user report 2026-12-20:
+       「これはなに？」 — Kokusai Kogyo's 接近情報 page, menu
+       lines and all: 運賃・経路 / 発着時刻表 / バス停時刻表 /
+       お知らせ3件 / 乗車する区間のバス停を指定して、リアル
+       タイムなバスの運行状況（バスロケ）を検索できます).
+       Form instructions are not operation information, however
+       many operation words the form description contains. */
+    if(/乗車する区間のバス停を指定|乗車バス停の指定は必須|バス停を指定して、?リアルタイム|運行状況（バスロケ）を検索|のりば別の運行状況も検索/.test(text))
+      return false;
     /* Binary scrapes (user audit 2026-12-20, all operators:
        Keio's 深大寺初詣バス notice arrived as raw %PDF bytes)
        and index pages that only say every route is normal
@@ -29486,7 +29506,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
      公開日・更新日-style date stamps, standalone greetings,
      consecutive duplicate lines, and repeats of the title
      near the top. The body itself is never rewritten. */
-  var ALERT_CHROME_LINE = /^(現在位置.*|トップ|ホーム|HOME|Home|ご利用案内|お知らせ|お知らせ一覧|ニュース一覧|ニュースリリース|注意文一覧|新着情報|メインコンテンツへスキップ|Information|重要なお知らせ|運行情報トピックス|運行情報|運行情報一覧|TOP|TOPへ戻る|トップへ|戻る|メニュー|閉じる|印刷する|日本語|やさしい日本語|English\s*｜?|中文.*|简体中文\s*｜?|繁體中文\s*｜?|한국.*|Português|Español|Français|Language|検索|サイト内検索|文字サイズ.*|背景色.*|小|中|大|ページの先頭へ.*|ページの上部へ戻る|ページトップへ.*|PAGETOP|トップへ戻る|一覧へ戻る|一覧に戻る|一覧を見る|前のページへ戻る|＜\s*前の投稿.*|お問い合わせ|お問い合わせ・|よくある質問|サイトマップ|プライバシーポリシー|個人情報の取り扱いについて|Copyright.*|All rights reserved.*|令和\d+年度|\d{4}年度|空港・高速バス|高速バス|路線バス|空港バス|空港連絡バス|終電後の深夜バス・深夜急行バス|終電後の深夜バス・|深夜急行バス|観光バス・貸切バス|観光バス|路線バス貸切|ハイヤー|時刻表・経路検索|運賃・経路検索|時刻表・バス停|運行状況|運行情報／遅延証明書|運行エリア・路線図|路線図|運賃・距離証明書|定期券|PASMO・Suica|1日乗車券|IC一日乗車券|回数券|サッカー場アクセスバス|バス停の周辺地図一覧|目的地の最寄駅から|目的地の最寄り駅からバスを探す|バスを探す|出発駅から|バスを探す（路線一覧）|出発駅からバスを探す（路線一覧）|バスのご利用案内|営業所・案内所|お忘れ物をされた方|お問い合わせ・よくあるご質問|ご意見・ご要望|採用情報|リンクについて|運送約款他|カスタマーハラスメントに対する基本方針|カスタマーハラスメント対応方針|国際興業バス キッズページ|会社情報|環境経営への取り組み|運輸安全マネジメント|国民の保護に関する業務計画|メディアの皆さまへ|ソーシャルメディアポリシー|ライセンスについて|コンプライアンス|空席照会・|予約・購入方法|運賃表|のりば案内|停留所名|情報更新|TOKYO BRT)$/i;
+  var ALERT_CHROME_LINE = /^(現在位置.*|トップ|ホーム|HOME|Home|ご利用案内|お知らせ|お知らせ一覧|ニュース一覧|ニュースリリース|注意文一覧|新着情報|メインコンテンツへスキップ|Information|重要なお知らせ|運行情報トピックス|運行情報|運行情報一覧|TOP|TOPへ戻る|トップへ|戻る|メニュー|閉じる|印刷する|日本語|やさしい日本語|English\s*｜?|中文.*|简体中文\s*｜?|繁體中文\s*｜?|한국.*|Português|Español|Français|Language|検索|サイト内検索|文字サイズ.*|背景色.*|小|中|大|ページの先頭へ.*|ページの上部へ戻る|ページトップへ.*|PAGETOP|トップへ戻る|一覧へ戻る|一覧に戻る|一覧を見る|前のページへ戻る|＜\s*前の投稿.*|お問い合わせ|お問い合わせ・|よくある質問|サイトマップ|プライバシーポリシー|個人情報の取り扱いについて|Copyright.*|All rights reserved.*|令和\d+年度|\d{4}年度|空港・高速バス|高速バス|路線バス|空港バス|空港連絡バス|終電後の深夜バス・深夜急行バス|終電後の深夜バス・|深夜急行バス|観光バス・貸切バス|観光バス|路線バス貸切|ハイヤー|時刻表・経路検索|運賃・経路検索|運賃・経路|発着時刻表|バス停時刻表|接近情報|お知らせ\s*\d+件|入替|時刻表・バス停|運行状況|運行情報／遅延証明書|運行エリア・路線図|路線図|運賃・距離証明書|定期券|PASMO・Suica|1日乗車券|IC一日乗車券|回数券|サッカー場アクセスバス|バス停の周辺地図一覧|目的地の最寄駅から|目的地の最寄り駅からバスを探す|バスを探す|出発駅から|バスを探す（路線一覧）|出発駅からバスを探す（路線一覧）|バスのご利用案内|営業所・案内所|お忘れ物をされた方|お問い合わせ・よくあるご質問|ご意見・ご要望|採用情報|リンクについて|運送約款他|カスタマーハラスメントに対する基本方針|カスタマーハラスメント対応方針|国際興業バス キッズページ|会社情報|環境経営への取り組み|運輸安全マネジメント|国民の保護に関する業務計画|メディアの皆さまへ|ソーシャルメディアポリシー|ライセンスについて|コンプライアンス|空席照会・|予約・購入方法|運賃表|のりば案内|停留所名|情報更新|TOKYO BRT)$/i;
   function alertCleanText(raw){
     var lines = String(raw || "")
       .replace(/&reg;/gi, "®").replace(/&copy;/gi, "©")
@@ -29775,6 +29795,12 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     });
   }
   function alertOpOf(d){
+    /* Shinyurigaoka airport buses never surface 京急バス there
+       (user request 2026-12-20): their notices come through
+       Odakyu, whose 羽田新百合線-scoped notices still show,
+       while Keikyu's own notices (the 初日の出 one reached
+       Shinyurigaoka before) stay off this board. */
+    if(isShinyuriAirportDep(d)) return "odakyu";
     var op = d.op || opInfoForDep(d).key;
     /* 相鉄バス is one operator under two codes — fetch/show once. */
     if(op==="sotetsu_b") op = "sotetsu";
@@ -29966,33 +29992,14 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       yamaWedWarn = '<div class="delay-banner" role="alert" style="margin-top:16px">山ゆり号は今日（' + yamaDayName + '）運休です（月・火・木・金のみ運行）</div>';
     }
     var nyBanner = nyBannerText(now) ? '<div class="delay-banner" role="alert" style="margin-top:16px">' + esc(nyBannerText(now)) + "</div>" : "";
-    /* Snowfall important notice (user request 2026-12-18): snow is
-       forecast for 2026-12-20 and 2026-12-21 (extended to the
-       21st at the user's request 2026-12-18), and 百01 / 新17 may run a detour
-       that does not stop between 原店前 and 餅坂 (section corrected
-       by the user 2026-12-18). Shown ONLY on
-       timetable pages whose current list includes 百01 or 新17
-       (never on the top screen or other routes' pages), and only
-       until the end of 2026-12-21, after which it removes itself. */
-    var snowText = '12月20日・21日は降雪予報のため、百01・新17は迂回運行となり、原店前～餅坂の区間には停車しない可能性があります。ご利用の際は最新の運行情報をご確認ください。';
-    var snowBanner = (now < new Date(2026, 11, 22) &&
-        list.some(function(d){ return d.route === "百01" || d.route === "新17"; }))
-      ? (snowNoticeOpen
-        ? '<div class="delay-banner snow-notice" data-snow-toggle="1" role="button" tabindex="0" aria-expanded="true" aria-label="重要なお知らせ（タップで閉じる）" style="margin-top:16px">' +
-          '<span class="snow-notice-title">重要なお知らせ <span class="snow-notice-chev" aria-hidden="true">▲</span></span>' +
-          snowText + '</div>'
-        : '<div class="delay-banner snow-notice snow-notice-line" data-snow-toggle="1" role="button" tabindex="0" aria-expanded="false" aria-label="重要なお知らせ（タップで全文表示）" style="margin-top:16px">' +
-          '<span class="snow-marquee"><span class="snow-marquee-inner">' +
-          '<span>重要なお知らせ：' + snowText + '</span>' +
-          '<span aria-hidden="true">重要なお知らせ：' + snowText + '</span>' +
-          '</span></span><span class="snow-notice-chev" aria-hidden="true">▼</span></div>')
-      : "";
     /* Operation notices for every operator on this board (see
        alertBannerHtml), shown only when that operator actually
-       has a current notice. Also shown where the 百01・新17
-       snow banner above is up (user report 2026-12-20:
+       has a current notice (user report 2026-12-20:
        「新17百01のお知らせがある停留所には小田急バスの
-       お知らせ表示されてないよ」). */
+       お知らせ表示されてないよ」; the self-made 百01・新17
+       snow notice itself was removed the same day at the
+       user's request: 「百01.新17のこっちが出したやつ
+       消していいや」). */
     maybeFetchAlerts(list, now);
     var alertBanner = alertBannerHtml(list, now);
     /* Realtime delay stamps (see boardRtAnnotate): a delayed bus
@@ -30072,7 +30079,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     title.textContent = kidsOn() ? "つぎに来るバス" : "つぎの発車";
 
     if(display.length===0){
-      setHeroHtml(heroSlot, snowBanner + alertBanner + yamaWedWarn + nyBanner + noRideBanner + termBanner + fcBannerHtml());
+      setHeroHtml(heroSlot, alertBanner + yamaWedWarn + nyBanner + noRideBanner + termBanner + fcBannerHtml());
       var tm = tomorrowOf(now);
       var tmDia = dayType(tm);
       var prevRefB = RINJI_REF_DATE; RINJI_REF_DATE = tm;
@@ -30106,7 +30113,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
        ride button (see rideBtnVisible for its windows). Only
        the warning banners that
        shared the hero slot remain above the list. */
-    setHeroHtml(heroSlot, snowBanner + alertBanner + yamaWedWarn + nyBanner + noRideBanner + fcBannerHtml());
+    setHeroHtml(heroSlot, alertBanner + yamaWedWarn + nyBanner + noRideBanner + fcBannerHtml());
 
     var show = display.slice(0, MAX_ROWS);
     /* 行き先ごと view: frequent-destination chips. Counts come from
@@ -31306,20 +31313,10 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     var d = rmapBtnRegistry[b.getAttribute("data-rmapview")];
     if(d) rmapOpenForDep(d);
   });
-  /* 重要なお知らせ: tap the one-line scrolling banner to expand
-     the full text, tap again to fold it back (2026-12-19). */
-  function snowNoticeToggle(){
-    snowNoticeOpen = !snowNoticeOpen;
-    renderBoard();
-  }
+  /* Operation-notice banners: tap the one-line scrolling banner
+     to expand the full text, tap again to fold it back; the
+     source link inside an expanded notice stays a link. */
   document.addEventListener("click", function(e){
-    if(e.target && e.target.closest && e.target.closest("[data-snow-toggle]")){
-      e.stopPropagation();
-      snowNoticeToggle();
-      return;
-    }
-    /* Operation-notice banners: same tap-to-expand, per notice;
-       the source link inside an expanded notice stays a link. */
     var ab = e.target && e.target.closest ? e.target.closest("[data-alert-toggle]") : null;
     if(ab && !(e.target.closest && e.target.closest("a"))){
       e.stopPropagation();
@@ -31329,12 +31326,6 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     }
   });
   document.addEventListener("keydown", function(e){
-    if((e.key === "Enter" || e.key === " ") &&
-       e.target && e.target.closest && e.target.closest("[data-snow-toggle]")){
-      e.preventDefault();
-      snowNoticeToggle();
-      return;
-    }
     if((e.key === "Enter" || e.key === " ") &&
        e.target && e.target.closest && e.target.closest("[data-alert-toggle]")){
       e.preventDefault();
@@ -46060,22 +46051,39 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
   var groupState = {}; /* name -> "loading" | "done" */
   var groupQueue = {}; /* name -> [callbacks] */
   var groupUrgent = {}; /* name -> true once a tapped action needs it now */
-  /* True while the user may be flick-typing: a text field is
-     focused, an IME composition is open, or an input landed in
-     the last 2 s. A preload (not a tapped action) must never
-     start a file parse in that state — each deferred file is a
-     multi-MB main-thread block, and one landing under the first
-     fast flick burst scrambled the character order (user report
-     2026-12-14, after the earlier 650-900 ms pause-based preload
-     still collided with that first burst). */
-  function typingInWay(){
+  /* True while the user may be flick-typing: an IME composition
+     is open, or an input landed recently. A preload (not a tapped
+     action) must never start a file parse in that state — each
+     deferred file is a multi-MB main-thread block, and one
+     landing under the first fast flick burst scrambled the
+     character order (user report 2026-12-14, after the earlier
+     650-900 ms pause-based preload still collided with that
+     first burst).
+     The search / data groups are the exception (user report
+     2026-12-20: 「データは入ってるのに路線図検索とかバス停
+     候補に出てこないバス停がある 青葉台駅とか」「南61とか」):
+     their stops and routes live ONLY in the deferred GTFS asset,
+     so while the load waited for blur the candidate lists —
+     built from the built-in catalogue alone — never offered
+     青葉台駅 or 南61 however long the user stared at the field.
+     Those groups now start fetching the moment the field is
+     focused (network only) and execute once typing has been
+     quiet for 1.5 s, focused or not — the same long quiet spell
+     the data-loaded candidate refresh already requires — and
+     the candidate list then refreshes with the full data
+     (bg-data-loaded). The map group keeps the strict rule:
+     no parse while any text field is focused. */
+  function typingInWay(group){
     var t = window.__textTyping;
-    if(t && t.composing) return true;
-    var ae = document.activeElement;
-    if(ae && ae.tagName === "INPUT" &&
-       (ae.type === "text" || ae.type === "search" || ae.type === "")) return true;
-    if(t && t.focused && document.contains(t.focused)) return true;
-    return !!(t && Date.now() - t.lastInputAt < 2000);
+    if(t && t.composing && Date.now() - t.lastInputAt <= 2500) return true;
+    if(group === "map"){
+      var ae = document.activeElement;
+      if(ae && ae.tagName === "INPUT" &&
+         (ae.type === "text" || ae.type === "search" || ae.type === "")) return true;
+      if(t && t.focused && document.contains(t.focused)) return true;
+      return !!(t && Date.now() - t.lastInputAt < 2000);
+    }
+    return !!(t && Date.now() - t.lastInputAt < 1500);
   }
   var loadingCount = 0;
   /* Waiting progress (user request 2026-12-15): the pill and the
@@ -46159,61 +46167,39 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     hideMapWait();
     updateWaitUI();
   });
-  var preloadText = {};
-  function loadFiles(files, i, done, attempt, group){
+  function loadFiles(files, i, done, attempt, group, waited){
     if(i >= files.length){ done(); return; }
     var src = files[i];
-    if(fileDone[src]){ loadFiles(files, i + 1, done, 0, group); return; }
-    /* Preload path: fetch the bytes now (network only, no
-       main-thread block) but execute them only when no typing
-       is in the way. A src script executes the moment its
-       download lands — for the 6 MB GTFS asset that parse +
-       registration block could land mid-flick-burst and
-       reorder characters, even though the preload itself had
-       waited for blur. A tapped action (groupUrgent) executes
-       at once: the user has finished typing and asked. */
-    if(group && !groupUrgent[group] && window.fetch && preloadText[src] !== false){
-      if(!preloadText[src]){
-        preloadText[src] = fetch(src + "?v=" + ASSET_V)
-          .then(function(r){ if(!r.ok) throw new Error(r.status); return r.text(); });
-      }
-      preloadText[src].then(function(text){
-        var inject = function(){
-          if(fileDone[src]){ loadFiles(files, i + 1, done, 0, group); return; }
-          if(!groupUrgent[group] && typingInWay()){
-            setTimeout(inject, 400);
-            return;
-          }
-          fileDone[src] = true;
-          var sc = document.createElement("script");
-          sc.textContent = text + "\n//# sourceURL=" + src;
-          document.body.appendChild(sc);
-          if(src === "assets/catalog-patterns.js" && window.CATALOG_GTFS_ROUTES && window.__catalogGtfsPending){
-            window.__catalogGtfsPending.forEach(function(row){ window.CATALOG_GTFS_ROUTES.push(row); });
-            window.__catalogGtfsPending = null;
-          }
-          updateWaitUI();
-          setTimeout(function(){ loadFiles(files, i + 1, done, 0, group); }, 0);
-        };
-        inject();
-      }).catch(function(){
-        delete preloadText[src];
-        if((attempt || 0) < 3){
-          setTimeout(function(){ loadFiles(files, i, done, (attempt || 0) + 1, group); }, 800);
-        } else {
-          /* Fetch unavailable (e.g. file://): fall back to the
-             plain script path rather than skipping the file. */
-          preloadText[src] = false;
-          loadFiles(files, i, done, 0, group);
-        }
-      });
-      return;
-    }
-    /* Between files of a preload, wait out any typing that
-       started after the preload began; a tapped action that
-       needs the group (groupUrgent) overrides the wait. */
-    if(group && !groupUrgent[group] && typingInWay()){
-      setTimeout(function(){ loadFiles(files, i, done, attempt, group); }, 400);
+    if(fileDone[src]){ loadFiles(files, i + 1, done, 0, group, 0); return; }
+    /* A src script executes the moment its download lands, so
+       the append itself is the timing gate: a preload waits
+       until no typing is in the way (typingInWay(group)) —
+       for the 7 MB GTFS asset that parse + registration block
+       landing mid-flick-burst is what reordered characters —
+       and until the main script has finished booting, because
+       the GTFS asset registers through
+       window.__registerGtfsRoutes, published near the end of
+       boot; executing before that would drop the registration
+       for the whole session (the file is then marked done).
+       A tapped action (groupUrgent) skips the typing wait: the
+       user has finished typing and asked. (This used to fetch
+       the bytes early and inject them as inline script; the
+       fetch could hang where a plain script load succeeds —
+       audit probe 2026-12-20, candidate load stuck at 0% —
+       so the plain script path is the only path now.) */
+    /* The typing wait is capped: six seconds without the wait
+       clearing means no input event is actually landing (a
+       focused field alone must not hold the candidates hostage
+       forever — probe 2026-12-20: the search group sat at 96%
+       between files indefinitely while the field stayed
+       focused, and only a submit's urgent flag released it).
+       Six quiet seconds is far past any flick burst's gap. */
+    if(!window.__bootReady ||
+       (group && !groupUrgent[group] && (waited || 0) < 6000 &&
+        typingInWay(group))){
+      setTimeout(function(){
+        loadFiles(files, i, done, attempt, group, (waited || 0) + 400);
+      }, 400);
       return;
     }
     var sc = document.createElement("script");
@@ -46226,12 +46212,12 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
          report 2026-12-13). Retry a few times before giving
          up on the file. */
       if((attempt || 0) < 3){
-        setTimeout(function(){ loadFiles(files, i, done, (attempt || 0) + 1, group); }, 800);
+        setTimeout(function(){ loadFiles(files, i, done, (attempt || 0) + 1, group, 0); }, 800);
         return;
       }
       fileDone[src] = true;
       updateWaitUI();
-      setTimeout(function(){ loadFiles(files, i + 1, done, 0, group); }, 0);
+      setTimeout(function(){ loadFiles(files, i + 1, done, 0, group, 0); }, 0);
     };
     sc.onload = function(){
       fileDone[src] = true;
@@ -46365,21 +46351,28 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
   gateButton("gmapShinBtn", "map", "マップ型路線図");
   gateButton("amapOpenBtn", "map", "全路線マップ");
   gateButton("modeTrainBtn", "train");
-  /* Preload a group only once the user has LEFT its text field
-     (blur), never while a field is focused — however long the
-     pause in typing (user reports 2026-12-14: typing in every
-     text field lagged and characters landed out of order, and
-     the first fast flick burst still scrambled after preloads
-     were moved to a 650-900 ms pause: the burst either started
-     inside that window or resumed into the parse). Each
+  /* The map group preloads only once the user has LEFT its text
+     field (blur), never while a field is focused — however long
+     the pause in typing (user reports 2026-12-14: typing in
+     every text field lagged and characters landed out of order,
+     and the first fast flick burst still scrambled after
+     preloads were moved to a 650-900 ms pause: the burst either
+     started inside that window or resumed into the parse). Each
      deferred file parses/executes as one main-thread block, so
      any start time that can coincide with flick input is too
-     early. Focusing / typing / composing cancels a pending
+     early. Focusing / typing / composing cancels a pending map
      preload, the timer re-checks at fire time, and loadFiles
      pauses between files if typing resumes mid-preload.
-     Submitting still loads at once via gateForm (urgent), and
-     candidate lists refresh when the data lands
-     (bg-data-loaded, after a long quiet spell). */
+     The search / data groups instead start on focus / input
+     (user report 2026-12-20, 青葉台駅・南61 missing from the
+     candidates): fetching is network-only, and execution still
+     waits for a 1.5 s quiet spell via typingInWay(group), so
+     no parse lands under a flick burst, while the candidate
+     lists gain the full GTFS stops and routes without the user
+     having to blur or submit first. Submitting still loads at
+     once via gateForm (urgent), and candidate lists refresh
+     when the data lands (bg-data-loaded, after a long quiet
+     spell). */
   var ensureTimers = {};
   function cancelEnsure(group){
     if(ensureTimers[group]){ clearTimeout(ensureTimers[group]); ensureTimers[group] = null; }
@@ -46390,7 +46383,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     ensureTimers[group] = setTimeout(function(){
       ensureTimers[group] = null;
       if(groupState[group]) return;
-      if(typingInWay()){ scheduleEnsure(group, 600); return; }
+      if(typingInWay(group)){ scheduleEnsure(group, 600); return; }
       ensure(group);
     }, delay);
   }
@@ -46398,10 +46391,16 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
    ["tfFrom","search"],["tfTo","search"]].forEach(function(pair){
     var el = document.getElementById(pair[0]);
     if(!el) return;
-    el.addEventListener("focus", function(){ cancelEnsure(pair[1]); });
-    el.addEventListener("compositionstart", function(){ cancelEnsure(pair[1]); });
-    el.addEventListener("input", function(){ cancelEnsure(pair[1]); });
-    el.addEventListener("blur", function(){ scheduleEnsure(pair[1], 500); });
+    if(pair[1] === "map"){
+      el.addEventListener("focus", function(){ cancelEnsure(pair[1]); });
+      el.addEventListener("compositionstart", function(){ cancelEnsure(pair[1]); });
+      el.addEventListener("input", function(){ cancelEnsure(pair[1]); });
+      el.addEventListener("blur", function(){ scheduleEnsure(pair[1], 500); });
+    } else {
+      el.addEventListener("focus", function(){ ensure(pair[1]); });
+      el.addEventListener("input", function(){ ensure(pair[1]); });
+      el.addEventListener("blur", function(){ ensure(pair[1]); });
+    }
   });
 })();
 </script>
