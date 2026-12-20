@@ -107,7 +107,7 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
 {"@type":"WebSite","name":"バスクル！","alternateName":"バスクル","url":"https://kumak1030.github.io/bus-annai/","inLanguage":"ja"},
-{"@type":"WebApplication","name":"バスクル！","url":"https://kumak1030.github.io/bus-annai/","applicationCategory":"TravelApplication","operatingSystem":"Any","inLanguage":"ja","description":"バスクル！は、東京・神奈川・埼玉・千葉など首都圏各地のバス時刻表と発車時刻を調べられるページです。小田急バス・東急バス・都営バス・京王バス・西武バス・横浜市営バス・川崎市バス・国際興業バスなどのリアルタイム運行情報や遅れ、乗換案内、路線図に対応しています。主に新百合ヶ丘・百合ヶ丘・原店前・長沢中学校下・東百合丘四丁目・田園調布学園大学前・餅坂・弘法の松などのバス停に対応しています。見やすい表示で、ふりがな付きの子どもモード（こども用表示）にも対応しています。","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"}}
+{"@type":"WebApplication","name":"バスクル！","url":"https://kumak1030.github.io/bus-annai/","applicationCategory":"TravelApplication","operatingSystem":"Any","inLanguage":"ja","softwareVersion":"7.0","description":"バスクル！は、東京・神奈川・埼玉・千葉など首都圏各地のバス時刻表と発車時刻を調べられるページです。小田急バス・東急バス・都営バス・京王バス・西武バス・横浜市営バス・川崎市バス・国際興業バスなどのリアルタイム運行情報や遅れ、乗換案内、路線図に対応しています。主に新百合ヶ丘・百合ヶ丘・原店前・長沢中学校下・東百合丘四丁目・田園調布学園大学前・餅坂・弘法の松などのバス停に対応しています。見やすい表示で、ふりがな付きの子どもモード（こども用表示）にも対応しています。","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"}}
 ]}
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1993,6 +1993,11 @@
   .area-chip.has-rt{padding:1px 10px;line-height:1.1;text-align:center}
   .area-chip .chip-rt{display:block;font-size:9px;line-height:1.1;font-weight:700;letter-spacing:.04em;opacity:.9;text-align:center}
   .ai-areas-note{margin:6px 2px 0;font-size:11.5px;color:var(--muted);line-height:1.5}
+  /* Version on one line, never split between バージョン and the
+     number (user request 2026-12-20: バージョンの改行位置
+     気をつけて。1行にしよう — the old dated stamp wrapped after
+     バージョン in the public footer). */
+  #appVersion{white-space:nowrap}
   /* Supported operators in their OWN box below the transfer guide,
      shown only on the pick-a-stop screen (user request 2026-12-07;
      changed from 対応エリア areas to 対応会社 operators 2026-12-12). */
@@ -4031,12 +4036,18 @@
     /* iOS occasionally drops compositionend; a composition
        with no event for 2.5 s is over, and must not hold the
        boot (and with it every search handler) forever. */
-    if(bootTyping.composing && now - bootTyping.lastAt > 2500)
+    if(bootTyping.composing && now - bootTyping.lastAt > 4000)
       bootTyping.composing = false;
     if(bootTyping.composing) return true;
+    /* A focused field holds the boot for a long quiet spell
+       (3.2 s, user report again 2026-12-20: 起動した直後に
+       時刻表検索へ文字を入れると順番がぐちゃぐちゃになる):
+       the old 1.6 s let a boot chunk start during a natural
+       conversion pause, and the resumed flick burst then
+       landed inside that chunk. */
     if(bootTyping.focused && document.contains(bootTyping.focused) &&
-       now - bootTyping.lastAt < 1600) return true;
-    return now - bootTyping.lastAt < 1200;
+       now - bootTyping.lastAt < 3200) return true;
+    return now - bootTyping.lastAt < 2000;
   }
   ["compositionstart","compositionupdate","beforeinput","input"].forEach(function(ev){
     document.addEventListener(ev, function(e){
@@ -4069,7 +4080,7 @@
          field restamps the guard, so a new burst is protected
          again from its first flick. */
       var now = Date.now();
-      if(now - bootTyping.lastAt < 1200) bootTyping.lastAt = now - 1200;
+      if(now - bootTyping.lastAt < 2000) bootTyping.lastAt = now - 2000;
       flushBootWaiters();
     }
   }, true);
@@ -4652,7 +4663,15 @@
       <span class="area-chip" style="--ac:#f472b6">iバス</span>
     </div>
     <p class="ai-areas-note">全24社のバスに対応しています。対応会社でも、非対応の停留所･系統があります</p>
-    <p style="margin:8px 2px 0;font-size:11.5px;line-height:1.7"><a href="stops/" style="color:var(--muted);text-decoration:underline">バス停一覧</a><a href="privacy.html" style="color:var(--muted);text-decoration:underline;margin-left:10px">プライバシーポリシー</a><a href="about.html" style="color:var(--muted);text-decoration:underline;margin-left:10px">運営者情報・お問い合わせ</a><a href="about.html#terms" style="color:var(--muted);text-decoration:underline;margin-left:10px">著作権・利用条件</a><span style="color:var(--muted);margin-left:10px">バージョン 2026.12.20 13:40</span></p>
+    <p style="margin:8px 2px 0;font-size:11.5px;line-height:1.7"><a href="stops/" style="color:var(--muted);text-decoration:underline;white-space:nowrap">バス停一覧</a> <a href="privacy.html" style="color:var(--muted);text-decoration:underline;margin-left:10px;white-space:nowrap">プライバシーポリシー</a> <a href="about.html" style="color:var(--muted);text-decoration:underline;margin-left:10px;white-space:nowrap">運営者情報・お問い合わせ</a> <a href="about.html#terms" style="color:var(--muted);text-decoration:underline;margin-left:10px;white-space:nowrap">著作権・利用条件</a></p>
+    <!-- Version (user decision 2026-12-20): a plain version number,
+         NOT the build date. The public edition used to append a
+         date-and-time version stamp here, and Google picked that
+         date up as the page's date, showing 「2日前」 in the
+         search result. build_public.py must not append its old
+         date version next to the privacy links any more; this
+         line is the version, in every edition. -->
+    <p class="ai-areas-note" id="appVersion">バージョン 7.0</p>
   </div>
 
   <div id="shareBar" aria-label="ホーム画面に追加とシェア">
@@ -5640,7 +5659,7 @@
        Date.now() - sugInputState.lastInputAt <= 2500) return true;
     if(!textFieldFocused()) return false;
     if(strict) return true;
-    return Date.now() - sugInputState.lastInputAt < 2500;
+    return Date.now() - sugInputState.lastInputAt < 3500;
   }
   var deferTypingTimers = {};
   function deferWhileTyping(key, fn, strict){
@@ -5690,14 +5709,14 @@
          what scrambled character order (user report again
          2026-12-15). The list still appears the moment typing
          really pauses, because lastInputAt then stops moving. */
-      /* Bounded all the same: after ~30 rounds (6 s+) of
-         rescheduling the render runs anyway unless a composition
-         or a pressing finger is really in the way — a field
-         whose input timestamp keeps moving without the user
-         typing (probe 2026-12-20) must not suppress the
-         candidate list forever. */
+      /* No bounded-round escape any more (user report again
+         2026-12-20): after ~30 rounds the old code ran the
+         candidate search even though a keystroke had landed
+         100 ms earlier, and that search under the resumed
+         flick burst scrambled the character order. The list
+         appears at the first real pause instead. */
       if(sugInputState.composing || sugInputState.sugPointerDown ||
-         (sinceInput < quiet && (attempts || 0) < 30)){
+         sinceInput < quiet){
         scheduleSugRender(input, renderFn,
           Math.max(150, quiet - sinceInput), quiet, (attempts || 0) + 1);
         return;
@@ -5749,7 +5768,7 @@
         r.input.__sugRenderedValue = null;
         /* The first render after registration rebuilds the
            candidate caches, so it needs a long quiet spell. */
-        scheduleSugRender(r.input, r.renderFn, 1500, 1500);
+        scheduleSugRender(r.input, r.renderFn, 2500, 2500);
       }
     });
   });
@@ -6176,7 +6195,7 @@
       /* Mizoguchi Sta. South Exit (Kawasaki City Bus). Mizo11 for Shinyurigaoka = platform 4.
          Supplied: City Bus Navi, 2026-11-01 (Reiwa 8) revision. Source destination label is
          "Shinyurigaoka-ekimae"; shown as Shinyurigaoka Sta. to match the rest of the app. */
-      route: "溝11", dest: "新百合ヶ丘駅", via: "川崎市バス", cls: "rM11", platform: 4, stop: "mizoguchi", op: "city",
+      route: "溝11", dest: "新百合ヶ丘駅", via: "川崎市バス ・ 稗原・田園調布学園大学前 経由", cls: "rM11", platform: 4, stop: "mizoguchi", op: "city",
       weekday: ["06:29","06:59","07:17","08:07","09:13","10:13","11:07","12:00","13:00","14:03","15:02","15:27","16:04","16:43","17:19","17:49","18:15","19:05","19:54","20:52"],
       sat: ["07:00","07:42","08:25","08:56","09:27","10:02","11:05","11:58","12:51","13:59","15:09","15:34","16:07","16:40","17:04","17:32","18:20","19:02","20:01"],
       hol: ["07:07","07:44","08:34","08:59","09:26","10:05","11:08","12:01","13:04","14:10","15:12","15:34","16:11","16:38","17:13","17:49","18:27","18:59","19:59"]
@@ -13266,17 +13285,31 @@ ROUTES.push(
        buses twice. destVariantEq is pairwise (a plain station
        equals its exit-labelled form, but 東口 never equals 西口),
        so the seen list is kept per route with destinations. */
-    function nearDup(route, dest, mins){
+    function depOriginKey2(d){
+      try {
+        var sq = seqForDep(d);
+        return sq && sq.names && sq.names.length
+          ? aiNameCore(aiNorm(sq.names[0])) : "";
+      } catch(e){ return ""; }
+    }
+    function nearDup(route, dest, mins, originKey){
       var arr = nearBy[route] || [];
-      for(var i = 0; i < arr.length; i++)
-        if(Math.abs(arr[i].mins - mins) <= 2 &&
-           destVariantEq(route, arr[i].dest, dest)) return true;
+      for(var i = 0; i < arr.length; i++){
+        if(Math.abs(arr[i].mins - mins) > 2 ||
+           !destVariantEq(route, arr[i].dest, dest)) continue;
+        /* Different-origin buses passing within 2 minutes are
+           two buses, not one (Tokyo BRT at 豊洲市場前, user
+           report 2026-12-20). */
+        if(originKey && arr[i].origin && originKey !== arr[i].origin) continue;
+        return true;
+      }
       return false;
     }
-    function nearAdd(route, dest, mins){
-      (nearBy[route] = nearBy[route] || []).push({ dest: dest, mins: mins });
+    function nearAdd(route, dest, mins, originKey){
+      (nearBy[route] = nearBy[route] || []).push(
+        { dest: dest, mins: mins, origin: originKey || "" });
     }
-    base.forEach(function(d){ nearAdd(d.route, d.dest, d.mins); });
+    base.forEach(function(d){ nearAdd(d.route, d.dest, d.mins, depOriginKey2(d)); });
     var p = { origin: null, originPhrase: aiNorm(stopName()), routes: [], unknownRoutes: [], destPhrase: "", destStop: null, isDestSet: false, stopOnly: null, mode: "next", _dia: dia };
     var wq = aiWardQualifier(stopName()); if(wq) p.wardFilter = wq;
     /* A bare same-name board （清水, whose own list is Tokyu Bus
@@ -13332,8 +13365,8 @@ ROUTES.push(
          anchor stop. */
       if(c._aiSeqIdx === 0 && c.stop && c.stop !== currentStop && !c.ustart && !c.campus &&
          aiNameCore(aiNorm(stopNameFor(c.stop))) !== aiNameCore(aiNorm(stopName()))) return;
-      if(nearDup(c.route, c.dest, c.mins)) return;
-      nearAdd(c.route, c.dest, c.mins);
+      if(nearDup(c.route, c.dest, c.mins, depOriginKey2(c))) return;
+      nearAdd(c.route, c.dest, c.mins, depOriginKey2(c));
       var cc = {};
       for(var kk in c) cc[kk] = c[kk];
       cc.stop = currentStop;
@@ -13350,8 +13383,8 @@ ROUTES.push(
       buildList(dia, "higashiyuri").forEach(function(c){
         if(c.dest !== "新百合ヶ丘駅") return;
         if(c.route !== "新19" && c.route !== "新20") return;
-        if(nearDup(c.route, c.dest, c.mins)) return;
-        nearAdd(c.route, c.dest, c.mins);
+        if(nearDup(c.route, c.dest, c.mins, depOriginKey2(c))) return;
+        nearAdd(c.route, c.dest, c.mins, depOriginKey2(c));
         var cc = {};
         for(var kk in c) cc[kk] = c[kk];
         cc.stop = "denmae";
@@ -22093,12 +22126,23 @@ var TOEI88_SEQ = {
         if(lds2 > 0 && lds2 < LOC_BTN_WINDOW_SEC){ var lu = locUrlForDep(g.list[li2]); if(lu){ ttLocHtml = locBtnSmallHtml(lu); break; } }
       }
     }
+    /* Mizoguchi Mizo11 timetable card names its via points
+       （稗原・田園調布学園大学前 経由, user request 2026-12-20):
+       timetable cards otherwise show only destination + platform /
+       operator, so this one card carries the via text from its
+       departures (boardVia strips the operator already boxed). */
+    var mizo11Via = "";
+    if(currentStop === "mizoguchi" && g.dest === "新百合ヶ丘駅"){
+      for(var mv = 0; mv < g.list.length; mv++){
+        if(g.list[mv].route === "溝11"){ mizo11Via = boardVia(g.list[mv]); break; }
+      }
+    }
     var html = '<div class="tt-card wide"><div class="tt-head">' + badges +
       '<span class="dest">' + destYomiHtml(g.dest) + ' ゆき</span>' + (anyTerm ? '<span class="start-badge">終点・到着</span>' : '') +
       (allUniv ? '<span class="univ-badge">大学始発</span>' : '') + (allCampus ? '<span class="campus-badge">キャンパス始発</span>' : '') +
       (anyDiffPole ? '<span class="pole-badge">のりばが異なります</span>' : '') +
       '<span class="tt-loc">' + ttLocHtml + '</span>' +
-      ((noteText || platsHtml || ta83Joint) ? '<span class="via">' + [noteText ? estimateNoteHtml(noteText) : '', platsHtml, ta83Joint ? '東急・市バス共同運行' : ''].filter(Boolean).join(' ・ ') + '</span>' : '') +
+      ((noteText || platsHtml || ta83Joint || mizo11Via) ? '<span class="via">' + [noteText ? estimateNoteHtml(noteText) : '', platsHtml, mizo11Via ? '<span style="white-space:nowrap">' + esc(mizo11Via) + '</span>' : '', ta83Joint ? '東急・市バス共同運行' : ''].filter(Boolean).join(' ・ ') + '</span>' : '') +
       (isShinyuriFamily(currentStop) && g.routes.some(function(r){ return r.route === "新13"; }) ? '<div class="s13-alert" role="alert"><span class="nb">このバスは</span><span class="nb">田園調布学園大学方面には</span><span class="nb">行きません</span></div>' : '') +
       (currentStop === "yurigaoka" && g.routes.some(function(r){ return r.route === "百02"; }) ? '<div class="s13-alert" role="alert"><span class="nb">このバスは</span><span class="nb">原店前方面には</span><span class="nb">行きません</span></div>' : '') +
       (currentStop === "yurigaoka" && g.routes.some(function(r){ return r.route === "百01"; }) ? '<div class="y01-note"><span class="nb">このバスは</span><span class="nb">原店前方面に</span><span class="nb">行きます</span></div>' : '') +
@@ -26206,7 +26250,18 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
   function favLoad(){
     try{
       var a = JSON.parse(localStorage.getItem(FAV_KEY) || "[]");
-      return Array.isArray(a) ? a.filter(function(f){ return f && (f.id || f.name) && f.label; }) : [];
+      if(!Array.isArray(a)) return [];
+      return a.filter(function(f){ return f && (f.id || f.name) && f.label; })
+        .map(function(f){
+          /* The all-routes Shin-Yurigaoka board is just
+             「新百合ヶ丘駅」 as a favourite (user request
+             2026-12-20: the 全系統 qualifier is not wanted);
+             favourites saved under the old label are renamed
+             on load. The 2・7番 board keeps its qualifier,
+             so the two stay apart. */
+          if(f.id === "shinyuri-all") f.label = "新百合ヶ丘駅";
+          return f;
+        });
     }catch(e){ return []; }
   }
   function favSave(list){ try{ localStorage.setItem(FAV_KEY, JSON.stringify(list)); }catch(e){} }
@@ -26219,7 +26274,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     }
     var label = stopName();
     if(currentStop === "shinyuri") label = "新百合ヶ丘駅（2・7番）";
-    else if(currentStop === "shinyuri-all") label = "新百合ヶ丘駅（全系統）";
+    else if(currentStop === "shinyuri-all") label = "新百合ヶ丘駅";
     return { id: currentStop, label: label };
   }
   function favIsCurrent(){
@@ -29181,6 +29236,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
   function boardRtAnnotate(list, now){
     var nowMins = now.getHours()*60 + now.getMinutes();
     var tokyuClaims = [];
+    var brtClaims = [];
     for(var i = 0; i < list.length; i++){
       var d = list[i];
       d._rtDelay = 0;
@@ -29223,6 +29279,8 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       if(m){
         if(m.stopWanted != null)
           tokyuClaims.push({ d: d, m: m });
+        if(m.entryKey)
+          brtClaims.push({ d: d, m: m });
         d._rtLive = true;
         if(m.delay >= 1) d._rtDelay = m.delay;
         /* Fleet number, when the match carries one: the
@@ -29307,6 +29365,37 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         g.slice().sort(function(a, b){
           return (a.m.score || 0) - (b.m.score || 0);
         }).slice(cap).forEach(function(cl){
+          cl.d._rtDelay = 0;
+          cl.d._rtLive = false;
+          cl.d._rtExp = null;
+          cl.d._rtVeh = null;
+          cl.d._rtNote = null;
+          cl.d._rtPassed = null;
+          cl.d._rtPos = null;
+          cl.d._rtDeparted = false;
+          cl.d._rtDepMins = null;
+          cl.d._rtPassedIdx = null;
+          cl.d._rtStus = null;
+          cl.d._rtPassedAt = null;
+        });
+      });
+    }
+    /* One official BRT approach entry is one bus: award it to
+       the departure whose scheduled minute is closest, and
+       clear the stamp from any other row it matched (the
+       新橋 / HARUMI FLAG workings passing 豊洲市場前 a minute
+       apart, user report 2026-12-20). */
+    if(brtClaims.length > 1){
+      var brtGroups = {};
+      brtClaims.forEach(function(cl){
+        (brtGroups[cl.m.entryKey] = brtGroups[cl.m.entryKey] || []).push(cl);
+      });
+      Object.keys(brtGroups).forEach(function(k){
+        var g = brtGroups[k];
+        if(g.length < 2) return;
+        g.slice().sort(function(a, b){
+          return (a.m.diff || 0) - (b.m.diff || 0);
+        }).slice(1).forEach(function(cl){
           cl.d._rtDelay = 0;
           cl.d._rtLive = false;
           cl.d._rtExp = null;
@@ -32747,11 +32836,31 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         }); }
       });
       var merged = p.origin ? out.slice() : [];
+      function depOriginKey(d){
+        try {
+          var sq = seqForDep(d);
+          return sq && sq.names && sq.names.length
+            ? aiNameCore(aiNorm(sq.names[0])) : "";
+        } catch(e){ return ""; }
+      }
       copies.forEach(function(c){
         var dupIdx = -1;
+        var cOrigin = depOriginKey(c);
         for(var mi = 0; mi < merged.length; mi++){
           var m = merged[mi];
-          if(m.route === c.route && destVariantEq(m.route, m.dest, c.dest) && Math.abs(m.mins - c.mins) <= 2){ dupIdx = mi; break; }
+          if(m.route !== c.route ||
+             !destVariantEq(m.route, m.dest, c.dest) ||
+             Math.abs(m.mins - c.mins) > 2) continue;
+          /* Different origins are different buses however close
+             their passing minutes are (user report 2026-12-20:
+             at 豊洲市場前 the 新橋-origin 14:10 and the
+             HARUMI FLAG-origin 14:11 国際展示場 buses merged
+             into one, and the surviving copy read as
+             HARUMI FLAG 始発). Only same-origin sightings of
+             one bus dedupe. */
+          var mOrigin = depOriginKey(m);
+          if(cOrigin && mOrigin && cOrigin !== mOrigin) continue;
+          dupIdx = mi; break;
         }
         if(dupIdx < 0) merged.push(c);
         /* A copy carrying the trip's published per-trip stop times
@@ -33604,7 +33713,19 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     groups.forEach(function(g){
       var seen = {}, chips = "", openDep = null;
       g.list.forEach(function(d){
-        var sk = d.route + "|" + d.time;
+        /* Origin in the key: two different-origin buses can pass
+           in the same displayed minute (Tokyo BRT at 豊洲市場前:
+           新橋 14:01 発 and HARUMI FLAG 14:05 発 both pass at
+           14:11) and each needs its own chip / 途中停留所 panel
+           (user report 2026-12-20). Same-origin sightings of one
+           bus still collapse. */
+        var orgKey = "";
+        try {
+          var sq0 = seqForDep(d);
+          if(sq0 && sq0.names && sq0.names.length)
+            orgKey = aiNameCore(aiNorm(sq0.names[0]));
+        } catch(e){}
+        var sk = d.route + "|" + d.time + "|" + (orgKey || d.stop || "");
         if(seen[sk]) return;
         seen[sk] = true;
         /* Times only here too (2026-12-19 「時刻表は時刻だけでいい」):
@@ -39510,7 +39631,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     if(!R || !dr || !dr.seq) return null;
     var di = toeiRtDirForSeq(R.route, dr.seq);
     if(!di) return null;
-    var out = [];
+    var out = [], seenVeh = {};
     toeiRt.vehicles.forEach(function(v){
       if(v.routeId !== di.rid || v.origin == null) return;
       if(di.dir != null && v.dir !== di.dir) return;
@@ -39518,6 +39639,12 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       if(!stopName) return;
       var idx = rtNameIdx(dr.seq.names, stopName);
       if(idx < 0) return;
+      /* One vehicle, one bus: duplicate feed entities for the
+         same vehicle / trip must not draw twice (user report
+         2026-12-20: 都営バスも同じバスが2台やら3台やら). */
+      var vk = (v.veh || v.trip || "") + "|" + v.origin + "|" + idx;
+      if(seenVeh[vk]) return;
+      seenVeh[vk] = true;
       out.push({ pos: idx, dpos: idx, origin: v.origin, dest: dr.to, seq: dr.seq, segA: idx, segB: idx, rt: { veh: v.veh, ts: v.ts, rid: di.rid, delay: toeiRtDelayMin(v, dr.seq.offs, idx) } });
     });
     out.sort(function(x, y){ return x.pos - y.pos; });
@@ -40009,8 +40136,10 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       if(gp < 0) return;
       var appIdx = rtNameIdx(seq.names, stopName);
       var nextName = gp + 1 < gNames.length ? gNames[gp + 1] : null;
+      var rtDelay = toeiRtDelayMin(v, seq.offs, appIdx);
       var nextTime = null;
-      if(appIdx >= 0 && appIdx + 1 < seq.names.length && seq.offs[appIdx + 1] != null) nextTime = v.origin + seq.offs[appIdx + 1];
+      if(appIdx >= 0 && appIdx + 1 < seq.names.length && seq.offs[appIdx + 1] != null)
+        nextTime = v.origin + seq.offs[appIdx + 1] + (rtDelay >= 1 ? rtDelay : 0);
       out.push({
         gpos: gp, route: g[1], cls: best.R.cls, dest: gNames[gNames.length - 1],
         origin: v.origin, originName: gNames[0],
@@ -40018,10 +40147,10 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         segFrom: gNames[gp], segTo: gNames[gp],
         nextName: nextName, nextTime: nextTime,
         termName: lastK >= 0 ? seq.names[lastK] : gNames[gNames.length - 1],
-        termTime: lastK >= 0 ? v.origin + seq.offs[lastK] : null,
+        termTime: lastK >= 0 ? v.origin + seq.offs[lastK] + (rtDelay >= 1 ? rtDelay : 0) : null,
         key: "rt" + gRid + "|" + v.veh, opName: best.R.opName, opKey: best.R.opKey,
         seqNames: seq.names, seqOffs: seq.offs,
-        rt: { veh: v.veh, ts: v.ts, delay: toeiRtDelayMin(v, seq.offs, appIdx) }
+        rt: { veh: v.veh, ts: v.ts, delay: rtDelay }
       });
     });
     out.sort(function(x, y){ return x.gpos - y.gpos; });
@@ -42043,7 +42172,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     route = tokyuRouteQuery(route);
     var now = new Date();
     var nowMins = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
-    var best = null, bestScore = 999, ambiguous = false;
+    var matches = [];
     tokyuApproachAnchorIdxs(seq).forEach(function(ai){
       if(seq.offs[ai] == null) return;
       var anchorName = seq.names[ai];
@@ -42054,32 +42183,67 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       st.entries.forEach(function(e){
         if(tokyuRouteComponents(e.route).indexOf(route) < 0) return;
         if(!tokyuEntryDestOk(e, anchorName, dest, route)) return;
+        /* A (折) / 終） entry names the NEXT working after the
+           terminus, so its waiting minutes are only trustworthy
+           as this trip's terminus arrival once the bus is
+           actually at / just short of the terminus. Farther out
+           the same entry placed a bus that was not there
+           (user report 2026-12-20: さんま 14:07発 目黒駅前ゆき
+           shown just past 田道ふれあい館前 at 14:41, +23分遅れ,
+           while both sanma buses were waiting at their termini
+           for the 14:49 / 14:57 workings and no bus was at
+           田道). Earlier anchors see a genuinely approaching
+           bus, so nothing real is lost by refusing the far-out
+           turnaround placement. */
+        if((e.turnaround || e.final) && !e.arrived && e.away > 1) return;
         var passed = tokyuPassedIdx(ai, e);
         if(passed < 0 || passed >= seq.names.length) return;
         var schedAt = origin + seq.offs[ai];
         var delay = relayMinDiff(Math.round(nowMins + e.wait), schedAt);
         if(delay < -4 || delay > 45) return;
-        var score = Math.abs(delay);
-        if(score < bestScore - 2){
-          var count = 0;
-          st.entries.forEach(function(e2){
-            if(tokyuRouteComponents(e2.route).indexOf(route) < 0 ||
-               e2.away !== e.away) return;
-            if(tokyuEntryDestOk(e2, anchorName, dest, route)) count++;
-          });
-          best = { passedIdx: passed,
-                   delay: Math.max(0, Math.min(59, delay)),
-                   ts: Math.floor(st.at / 1000), away: e.away,
-                   score: score, count: Math.max(1, count) };
-          bestScore = score;
-          ambiguous = false;
-        } else if(score <= bestScore + 2 && best &&
-                  Math.abs(passed - best.passedIdx) > 1){
-          ambiguous = true;
-        }
+        var count = 0;
+        st.entries.forEach(function(e2){
+          if(tokyuRouteComponents(e2.route).indexOf(route) < 0 ||
+             e2.away !== e.away) return;
+          if(tokyuEntryDestOk(e2, anchorName, dest, route)) count++;
+        });
+        matches.push({ passedIdx: passed,
+                       delay: Math.max(0, Math.min(59, delay)),
+                       ts: Math.floor(st.at / 1000), away: e.away,
+                       score: Math.abs(delay), count: Math.max(1, count),
+                       anchor: official });
       });
     });
-    return ambiguous ? null : best;
+    var best = null, bestScore = 999, ambiguous = false;
+    matches.forEach(function(m){
+      if(m.score < bestScore - 2){
+        best = m;
+        bestScore = m.score;
+        ambiguous = false;
+      } else if(m.score <= bestScore + 2 && best &&
+                Math.abs(m.passedIdx - best.passedIdx) > 1){
+        ambiguous = true;
+      }
+    });
+    if(ambiguous || !best) return null;
+    /* A large-delay placement needs a second anchor stop to
+       agree (same passed stop within one, same delay within
+       three minutes). One pole's stale or misread entry must
+       not invent a bus: the sanma phantom above was a single
+       +23-minute placement with no other anchor reporting that
+       bus, while a genuinely delayed bus is reported by the
+       approach lists of the stops ahead of it as well. Small
+       delays keep the single-anchor behaviour — a bus waiting
+       at its origin is often only listed at one anchor. */
+    if(best.delay >= 15){
+      var corroborated = matches.some(function(m){
+        return m !== best && m.anchor !== best.anchor &&
+          Math.abs(m.passedIdx - best.passedIdx) <= 1 &&
+          Math.abs(m.delay - best.delay) <= 3;
+      });
+      if(!corroborated) return null;
+    }
+    return best;
   }
   /* Approach-placed Tokyu buses as pseudo en-route records,
      positioned ON the stop the approach information says the
@@ -42869,10 +43033,22 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     brtRtFetch(stopWanted, false, brtOfficialStopName(d.dest || ""));
     var st = brtRtState(stopWanted);
     if(!st.entries || Date.now() - st.at > 240000) return null;
+    /* The official working names its origin; a working from
+       another origin is a different bus even at the same
+       destination and minute (user report 2026-12-20:
+       intermediate-stop buses all reading HARUMI FLAG 始発).
+       The sequence origin is this departure's true origin. */
+    var seqOrigin = null;
+    try {
+      var dSeq = seqForDep(d);
+      if(dSeq && dSeq.names && dSeq.names.length) seqOrigin = dSeq.names[0];
+    } catch(e){}
     var best = null, bestDiff = 99, ambiguous = false;
     for(var i = 0; i < st.entries.length; i++){
       var e = st.entries[i];
       if(!brtRtDestEq(e.dest, d.dest)) continue;
+      if(e.originName && seqOrigin &&
+         !brtRtDestEq(seqOrigin, e.originName)) continue;
       var diff = Math.abs(relayMinDiff(toMins(e.sched), d.mins));
       if(diff > 2) continue;
       if(diff < bestDiff){ best = e; bestDiff = diff; ambiguous = false; }
@@ -42886,7 +43062,13 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       expMins: expMins,
       bi: 0, pos: null, passedIdx: 0,
       passedName: best.away != null ? (best.away + "個前の停留所") : null,
-      note: best.origin ? "始発停留所で発車待ち" : null
+      note: best.origin ? "始発停留所で発車待ち" : null,
+      /* Identity of the official entry claimed, so the board
+         can award one entry to one departure only. */
+      entryKey: stopWanted + "|" + (best.originName || "") + "|" +
+        best.dest + "|" + best.sched + "|" + best.pred + "|" +
+        (best.away == null ? "" : best.away),
+      diff: bestDiff
     };
   }
   function brtApproachAnchorIdxs(seq, bulk){
@@ -42952,13 +43134,8 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
           if(brtRtDestEq(seq.names[k], e.dest)){ destOk = true; break; }
         }
         if(!destOk) return;
-        if(e.originName){
-          var originOk = false;
-          for(var j = 0; j <= ai; j++){
-            if(brtRtDestEq(seq.names[j], e.originName)){ originOk = true; break; }
-          }
-          if(!originOk) return;
-        }
+        if(e.originName &&
+           !brtRtDestEq(seq.names[0], e.originName)) return;
         usable = true;
       });
     });
@@ -42982,17 +43159,13 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         if(!brtRtDestEq(e.dest, dest)) return;
         /* The official working name carries its origin; a working
            from another origin with the same destination and minute
-           is a different bus (e.g. Shinbashi- and Toranomon-origin
-           Kokusai-Tenjijo workings at Kachidoki). Only entries
-           whose origin is on this sequence before the anchor can
-           be this trip. */
-        if(e.originName){
-          var oi = -1;
-          for(var k = 0; k <= ai; k++){
-            if(brtRtDestEq(seq.names[k], e.originName)){ oi = k; break; }
-          }
-          if(oi < 0) return;
-        }
+           is a different bus (e.g. Shinbashi- and HARUMI FLAG-
+           origin Kokusai-Tenjijo workings at Toyosu-Shijo-mae,
+           user report 2026-12-20: the Shinbashi bus drawn again
+           as a HARUMI FLAG bus). The origin must be THIS
+           sequence's origin, not merely a stop on it. */
+        if(e.originName &&
+           !brtRtDestEq(seq.names[0], e.originName)) return;
         var diff = Math.abs(relayMinDiff(toMins(e.sched), schedAt));
         if(diff > 2) return;
         if(diff < candDiff){ cand = e; candDiff = diff; amb = false; }
@@ -43006,7 +43179,11 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       if(delay < -5 || delay > 60) return;
       var rec = { passedIdx: passed,
                   delay: Math.max(0, Math.min(59, delay)),
-                  ts: Math.floor(st.at / 1000), away: cand.away };
+                  ts: Math.floor(st.at / 1000), away: cand.away,
+                  diff: candDiff,
+                  entryKey: stopName + "|" + (cand.originName || "") +
+                    "|" + cand.dest + "|" + cand.sched + "|" +
+                    cand.pred + "|" + cand.away };
       if(!best || rec.away < best.away ||
          (rec.away === best.away && rec.passedIdx > best.passedIdx)) best = rec;
     });
@@ -43014,10 +43191,32 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
   }
   function brtApproachBusesFor(R, dr, cands, bulk){
     var out = [];
+    /* Exclusive assignment: one official approach entry is one
+       physical bus. Without this, the Shinbashi-origin entry
+       at 豊洲市場前 could also claim the HARUMI FLAG candidate
+       whose scheduled passing minute sits within 2 minutes,
+       drawing one bus as two (user report 2026-12-20). The
+       closest scheduled minute wins the entry. */
+    var matched = [];
     (cands || []).forEach(function(c){
       if(c.op && c.op !== "brt") return;
       var m = brtApproachMatchTrip(c.dest, c.seq, c.origin, bulk);
-      if(!m) return;
+      if(m) matched.push({ c: c, m: m });
+    });
+    var byEntry = {};
+    matched.forEach(function(x){
+      var k = x.m.entryKey || "";
+      if(!k) return;
+      var cur = byEntry[k];
+      if(!cur || (x.m.diff || 0) < (cur.m.diff || 0) ||
+         ((x.m.diff || 0) === (cur.m.diff || 0) &&
+          x.m.passedIdx > cur.m.passedIdx)) byEntry[k] = x;
+    });
+    matched = matched.filter(function(x){
+      return !x.m.entryKey || byEntry[x.m.entryKey] === x;
+    });
+    matched.forEach(function(x){
+      var c = x.c, m = x.m;
       var passed = m.passedIdx, dpos = passed;
       if(c.sib){
         var jA = dr.seq.names.indexOf(c.seq.names[passed]);
@@ -43403,6 +43602,21 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
   function exactSeqForDep(d){
     var seq = d && d._exactSeq;
     if(!seq || !seq.names || !seq.offs) return null;
+    /* Tokyo BRT: every working shares the route name 東京BRT, so
+       a loose exact attachment can in principle land another
+       origin's sequence on a departure (user report 2026-12-20:
+       途中停留所のバスが全部 HARUMI FLAG 始発, and the Shinbashi
+       bus drawn again as a HARUMI FLAG bus on the diagram).
+       The collected pattern's own origin is authoritative for
+       BRT: an exact sequence starting anywhere else is not
+       this bus, whatever minute it matched on. */
+    if(d.op === "brt"){
+      var innerSeq = null;
+      try { innerSeq = seqForDepInner(d); } catch(e){}
+      if(innerSeq && innerSeq.names && innerSeq.names.length &&
+         gtfsSigName(seq.names[0]) !== gtfsSigName(innerSeq.names[0]))
+        return null;
+    }
     /* The BRT exact feed is the 2026-12-25 revision (Shin-Toyosu
        included); before that date the stop does not exist, so
        drop it from the exact sequence (every other published
@@ -44464,7 +44678,11 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
        anchor that absorbs the skewed mid-route sightings. */
     var seenOrigin = {};
     cands = cands.filter(function(c){
-      var key = c.origin + "|" + c.dest;
+      /* The origin STOP is part of the identity: two buses of
+         one route leaving different origins in the same minute
+         for the same destination are two buses (Tokyo BRT
+         新橋 / HARUMI FLAG workings, user report 2026-12-20). */
+      var key = c.seq.names[0] + "|" + c.origin + "|" + c.dest;
       if(seenOrigin[key]) return false;
       seenOrigin[key] = true;
       return true;
@@ -44503,7 +44721,9 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     var accepted = [], buses = [];
     cands.forEach(function(c){
       for(var i = 0; i < accepted.length; i++){
-        if(accepted[i].dest === c.dest && Math.abs(accepted[i].origin - c.origin) <= 2) return;
+        if(accepted[i].dest === c.dest &&
+           accepted[i].seq.names[0] === c.seq.names[0] &&
+           Math.abs(accepted[i].origin - c.origin) <= 2) return;
       }
       accepted.push(c);
       var seq = c.seq, known = [];
@@ -44561,15 +44781,22 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     var atIdx = -1, atStop = null;
     if(frac <= 0){ atIdx = b.segA; atStop = names[b.segA]; }
     else if(frac >= 1){ atIdx = b.segB; atStop = names[b.segB]; }
+    /* Next-stop / terminus times are predictions, so a realtime
+       bus's delay is added — showing the scheduled minute beside
+       a +23分遅れ row put the next stop in the past (user report
+       2026-12-20, sanma detail: 次の停留所 14:21着予定 at 14:41
+       with +23分遅れ). Estimates carry no rt delay and keep the
+       scheduled minute. */
+    var rtDelay = (b.rt && b.rt.delay >= 1) ? b.rt.delay : 0;
     var nextName = null, nextTime = null;
     if(atStop){
       if(atIdx + 1 < names.length){
         nextName = names[atIdx + 1];
-        if(seq.offs[atIdx + 1] != null) nextTime = b.origin + seq.offs[atIdx + 1];
+        if(seq.offs[atIdx + 1] != null) nextTime = b.origin + seq.offs[atIdx + 1] + rtDelay;
       }
     } else {
       nextName = names[b.segB];
-      if(seq.offs[b.segB] != null) nextTime = b.origin + seq.offs[b.segB];
+      if(seq.offs[b.segB] != null) nextTime = b.origin + seq.offs[b.segB] + rtDelay;
     }
     var lastKnown = -1;
     for(var i = names.length - 1; i >= 0; i--){ if(seq.offs[i] != null){ lastKnown = i; break; } }
@@ -44588,7 +44815,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       segFrom: names[b.segA], segTo: names[b.segB],
       nextName: nextName, nextTime: nextTime,
       termName: lastKnown >= 0 ? names[lastKnown] : names[names.length - 1],
-      termTime: lastKnown >= 0 ? b.origin + seq.offs[lastKnown] : null,
+      termTime: lastKnown >= 0 ? b.origin + seq.offs[lastKnown] + rtDelay : null,
       atTerm: !!atStop && atIdx === names.length - 1
     };
   }
@@ -44664,6 +44891,39 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     return "rt" + (rt.rid || "148") + "|" +
       (rt.veh ? rt.veh : b.origin + "|" + b.dest);
   }
+  /* Is det the same physical bus as one already collected?
+     Merged pages collect every member direction, and a folded
+     short working's member re-draws the keeper's buses: Toei
+     realtime pseudo-buses carry the member's own destination,
+     so the origin|dest key never matched and one bus showed
+     two or three times (user report 2026-12-20). A vehicle
+     number settles it outright; vehicle-less approach buses
+     are the same bus when route, last passed stop and its
+     scheduled minute agree and one sequence contains the
+     other (short working inside the keeper pattern). */
+  function rmapSamePhysicalBus(det, out){
+    for(var i = 0; i < out.length; i++){
+      var o = out[i];
+      var dv = det.rt && det.rt.veh, ov = o.rt && o.rt.veh;
+      if(dv && ov){
+        if(dv === ov && det.opKey === o.opKey) return true;
+        continue;
+      }
+      if(det.route !== o.route || !det.atStop || det.atStop !== o.atStop)
+        continue;
+      if(!det.seqNames || !o.seqNames) continue;
+      if(!rmapSeqSubseq(det.seqNames, o.seqNames) &&
+         !rmapSeqSubseq(o.seqNames, det.seqNames)) continue;
+      var di2 = det.seqNames.indexOf(det.atStop);
+      var oi2 = o.seqNames.indexOf(o.atStop);
+      if(di2 < 0 || oi2 < 0) continue;
+      var dOff = det.seqOffs && det.seqOffs[di2];
+      var oOff = o.seqOffs && o.seqOffs[oi2];
+      if(dOff == null || oOff == null) continue;
+      if(det.origin + dOff === o.origin + oOff) return true;
+    }
+    return false;
+  }
   function rmapCollectBuses(){
     if(!rmapRoute) return [];
     var R = rmapRoute, dr = R.dirs[rmapDir];
@@ -44688,9 +44948,10 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
           if(seenBus[key]) return;
           var dpos = rmapMapToMerged(b, mNames);
           if(dpos == null) return;
-          seenBus[key] = true;
           var det = rmapBusDetail(b, m.R, dpos, m.R === R || !!mm.allMain);
           if(b.rt){ det.key = rmapRtKey(b); det.rt = b.rt; }
+          if(rmapSamePhysicalBus(det, out)) return;
+          seenBus[key] = true;
           det.side = m.side;
           out.push(det);
         });
@@ -44719,9 +44980,10 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
             if(seenBus[key]) return;
             var dpos = rmapMapToMerged(b, mNames);
             if(dpos == null) return;
-            seenBus[key] = true;
             var det = rmapBusDetail(b, R2, dpos, false);
             if(b.rt){ det.key = rmapRtKey(b); det.rt = b.rt; }
+            if(rmapSamePhysicalBus(det, out)) return;
+            seenBus[key] = true;
             var jA = rmapNameIdx(mNames, b.seq.names[b.segA]), jB = rmapNameIdx(mNames, b.seq.names[b.segB]);
             det.side = (jA >= 0 && jB >= 0 && jB < jA) ? "l" : "r";
             out.push(det);
@@ -44735,6 +44997,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       var det = rmapBusDetail(b, R, b.dpos != null ? b.dpos : b.pos, true);
       if(b.rt){ det.key = rmapRtKey(b); det.rt = b.rt; }
       if(seenBus[det.key]) return;
+      if(rmapSamePhysicalBus(det, out)) return;
       seenBus[det.key] = true;
       out.push(det);
     });
@@ -44760,9 +45023,10 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
           if(seenBus[key]) return;
           var dpos = rmapMapToDisplay(b, dNames);
           if(dpos == null) return;
-          seenBus[key] = true;
           var det2 = rmapBusDetail(b, R2, dpos, false);
           if(b.rt){ det2.key = rmapRtKey(b); det2.rt = b.rt; }
+          if(rmapSamePhysicalBus(det2, out)) return;
+          seenBus[key] = true;
           out.push(det2);
         });
       });
@@ -46082,8 +46346,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
      青葉台駅 or 南61 however long the user stared at the field.
      Those groups now start fetching the moment the field is
      focused (network only) and execute once typing has been
-     quiet for 1.5 s, focused or not — the same long quiet spell
-     the data-loaded candidate refresh already requires — and
+     quiet for 3.2 s, focused or not, and
      the candidate list then refreshes with the full data
      (bg-data-loaded). The map group keeps the strict rule:
      no parse while any text field is focused. */
@@ -46095,9 +46358,13 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       if(ae && ae.tagName === "INPUT" &&
          (ae.type === "text" || ae.type === "search" || ae.type === "")) return true;
       if(t && t.focused && document.contains(t.focused)) return true;
-      return !!(t && Date.now() - t.lastInputAt < 2000);
+      return !!(t && Date.now() - t.lastInputAt < 3200);
     }
-    return !!(t && Date.now() - t.lastInputAt < 1500);
+    /* 3.2 s, not 1.5 s (user report again 2026-12-20): a
+       conversion pause of ~2 s in the timetable search let
+       the multi-MB GTFS parse start, and the resumed flick
+       burst landed inside it and scrambled. */
+    return !!(t && Date.now() - t.lastInputAt < 3200);
   }
   var loadingCount = 0;
   /* Waiting progress (user request 2026-12-15): the pill and the
@@ -46181,72 +46448,123 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     hideMapWait();
     updateWaitUI();
   });
+  var fetchedFileText = {};
+  var fileStarted = {};   /* src -> true once execution began */
   function loadFiles(files, i, done, attempt, group, waited){
     if(i >= files.length){ done(); return; }
     var src = files[i];
     if(fileDone[src]){ loadFiles(files, i + 1, done, 0, group, 0); return; }
-    /* A src script executes the moment its download lands, so
-       the append itself is the timing gate: a preload waits
-       until no typing is in the way (typingInWay(group)) —
-       for the 7 MB GTFS asset that parse + registration block
-       landing mid-flick-burst is what reordered characters —
-       and until the main script has finished booting, because
-       the GTFS asset registers through
-       window.__registerGtfsRoutes, published near the end of
-       boot; executing before that would drop the registration
-       for the whole session (the file is then marked done).
-       A tapped action (groupUrgent) skips the typing wait: the
-       user has finished typing and asked. (This used to fetch
-       the bytes early and inject them as inline script; the
-       fetch could hang where a plain script load succeeds —
-       audit probe 2026-12-20, candidate load stuck at 0% —
-       so the plain script path is the only path now.) */
-    /* The typing wait is capped: six seconds without the wait
-       clearing means no input event is actually landing (a
-       focused field alone must not hold the candidates hostage
-       forever — probe 2026-12-20: the search group sat at 96%
-       between files indefinitely while the field stayed
-       focused, and only a submit's urgent flag released it).
-       Six quiet seconds is far past any flick burst's gap. */
-    if(!window.__bootReady ||
-       (group && !groupUrgent[group] && (waited || 0) < 6000 &&
-        typingInWay(group))){
-      setTimeout(function(){
-        loadFiles(files, i, done, attempt, group, (waited || 0) + 400);
-      }, 400);
-      return;
-    }
-    var sc = document.createElement("script");
-    sc.src = src + "?v=" + ASSET_V + (attempt ? "&r=" + attempt : "");
-    sc.onerror = function(){
-      /* One transient failure must not stick for the session:
-         a shape asset that failed once used to be marked done,
-         and every map then drew the expressway patterns as
-         straight spokes until the page was reopened (user
-         report 2026-12-13). Retry a few times before giving
-         up on the file. */
-      if((attempt || 0) < 3){
-        setTimeout(function(){ loadFiles(files, i, done, (attempt || 0) + 1, group, 0); }, 800);
-        return;
-      }
+    /* Fetch the bytes first (network only, safe under typing),
+       then inject the code ONLY in a quiet spell, re-checked at
+       injection time. A plain <script src> executes whenever
+       its download lands — the old gate checked typing before
+       appending, but a multi-MB download finishing after the
+       user resumed flick-typing parsed right under their
+       fingers and scrambled the character order (user report
+       again 2026-12-20, 起動した直後の時刻表検索). Injecting
+       fetched text makes the execution moment ours to choose.
+       The wait is never capped into forcing a parse while a
+       field is focused / composing / recently typed in: the
+       old 6 s cap did exactly that to a >6 s first burst.
+       A tapped action (groupUrgent) still loads at once: the
+       user has finished typing and asked. Execution also waits
+       for boot completion, because the GTFS asset registers
+       through window.__registerGtfsRoutes, published near the
+       end of boot. */
+    function finishFile(){
+      if(fileDone[src]) return;
       fileDone[src] = true;
+      delete fetchedFileText[src];
       updateWaitUI();
-      setTimeout(function(){ loadFiles(files, i + 1, done, 0, group, 0); }, 0);
-    };
-    sc.onload = function(){
-      fileDone[src] = true;
-      updateWaitUI();
-      /* GTFS catalog rows registered before the catalogue asset
-         loaded (search group first) join it now. */
       if(src === "assets/catalog-patterns.js" && window.CATALOG_GTFS_ROUTES && window.__catalogGtfsPending){
         window.__catalogGtfsPending.forEach(function(row){ window.CATALOG_GTFS_ROUTES.push(row); });
         window.__catalogGtfsPending = null;
       }
-      /* Yield between files so a tap or scroll can paint
-         (and typing can pause the rest of a preload). */
       setTimeout(function(){ loadFiles(files, i + 1, done, 0, group); }, 0);
-    };
-    document.body.appendChild(sc);
+    }
+    function failFile(){
+      if(fileDone[src]) return;
+      fileStarted[src] = false;
+      if((attempt || 0) < 3){
+        delete fetchedFileText[src];
+        setTimeout(function(){ loadFiles(files, i, done, (attempt || 0) + 1, group, 0); }, 800);
+        return;
+      }
+      fileDone[src] = true;
+      delete fetchedFileText[src];
+      updateWaitUI();
+      setTimeout(function(){ loadFiles(files, i + 1, done, 0, group, 0); }, 0);
+    }
+    function injectFetched(){
+      if(!window.__bootReady ||
+         (group && !groupUrgent[group] && typingInWay(group))){
+        setTimeout(injectFetched, 400);
+        return;
+      }
+      if(fileStarted[src]) return;
+      fileStarted[src] = true;
+      var sc = document.createElement("script");
+      sc.textContent = fetchedFileText[src] + "\n//# sourceURL=" + src;
+      document.body.appendChild(sc);
+      finishFile();
+    }
+    function injectViaSrc(){
+      if(!window.__bootReady ||
+         (group && !groupUrgent[group] && typingInWay(group))){
+        setTimeout(injectViaSrc, 400);
+        return;
+      }
+      if(fileStarted[src]) return;
+      fileStarted[src] = true;
+      var sc = document.createElement("script");
+      sc.src = src + "?v=" + ASSET_V + (attempt ? "&r=" + attempt : "");
+      sc.onerror = failFile;
+      sc.onload = finishFile;
+      document.body.appendChild(sc);
+    }
+    if(fetchedFileText[src] != null){ injectFetched(); return; }
+    if(typeof fetch !== "function"){ injectViaSrc(); return; }
+    var abort = null, abortTimer = null;
+    try {
+      if(typeof AbortController !== "undefined"){
+        abort = new AbortController();
+        abortTimer = setTimeout(function(){
+          try { abort.abort(); } catch(e){}
+        }, 20000);
+      }
+    } catch(e){ abort = null; }
+    /* A tapped action must not wait out a hung fetch (the audit
+       probe's fetch never resolves; a phone on a captive portal
+       can hang the same way): after 4 s, an urgent group races
+       the plain script tag, and fileStarted keeps whichever
+       lands first the only execution. Non-urgent preloads keep
+       waiting for the fetch, so no parse can land under typing. */
+    setTimeout(function(){
+      if(group && groupUrgent[group] && !fileDone[src] &&
+         !fileStarted[src] && fetchedFileText[src] == null)
+        injectViaSrc();
+    }, 4000);
+    fetch(src + "?v=" + ASSET_V + (attempt ? "&r=" + attempt : ""),
+      abort ? { signal: abort.signal } : undefined)
+      .then(function(r){
+        if(!r.ok) throw new Error("http " + r.status);
+        return r.text();
+      })
+      .then(function(text){
+        if(abortTimer) clearTimeout(abortTimer);
+        if(fileDone[src]) return;
+        fetchedFileText[src] = text;
+        injectFetched();
+      })
+      .catch(function(){
+        if(abortTimer) clearTimeout(abortTimer);
+        if(fileDone[src] || fileStarted[src]) return;
+        /* Fetch can hang where a plain script load succeeds
+           (audit probe 2026-12-20): fall back to the script
+           tag, still gated on a quiet spell before appending. */
+        if((attempt || 0) < 1) injectViaSrc();
+        else failFile();
+      });
   }
   /* mapTitle (e.g. "バス停マップ") marks a tapped map opening:
      while the group loads, the full-screen overlay shows instead
@@ -46380,7 +46698,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
      The search / data groups instead start on focus / input
      (user report 2026-12-20, 青葉台駅・南61 missing from the
      candidates): fetching is network-only, and execution still
-     waits for a 1.5 s quiet spell via typingInWay(group), so
+     waits for a 3.2 s quiet spell via typingInWay(group), so
      no parse lands under a flick burst, while the candidate
      lists gain the full GTFS stops and routes without the user
      having to blur or submit first. Submitting still loads at
