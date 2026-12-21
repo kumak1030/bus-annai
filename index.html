@@ -66,10 +66,10 @@
       if (themeColor) themeColor.setAttribute("content", theme === "light" ? "#ffffff" : "#000326");
     })();
   </script>
-<!-- Home-screen icon = the バスクル！ logo (user request 2026-12-17, all editions) -->
-<link rel="icon" type="image/png" sizes="192x192" href="assets/buskuru-icon-192.png" />
-<link rel="icon" type="image/png" sizes="512x512" href="assets/buskuru-icon-512.png" />
-<link rel="apple-touch-icon" sizes="180x180" href="assets/buskuru-apple-touch-icon.png" />
+<!-- Home-screen icon: new square bus + バスクル！ icon (user request 2026-12-21, all editions). ?v= busts Safari/home-screen icon cache so the new icon is picked up. -->
+<link rel="icon" type="image/png" sizes="192x192" href="assets/buskuru-icon-192.png?v=20261221" />
+<link rel="icon" type="image/png" sizes="512x512" href="assets/buskuru-icon-512.png?v=20261221" />
+<link rel="apple-touch-icon" sizes="180x180" href="assets/buskuru-apple-touch-icon.png?v=20261221" />
 <link rel="manifest" href="manifest.webmanifest" />
 <meta name="google-adsense-account" content="ca-pub-3588004737970975">
 <meta name="apple-mobile-web-app-title" content="バスクル！" />
@@ -107,7 +107,7 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
 {"@type":"WebSite","name":"バスクル！","alternateName":"バスクル","url":"https://kumak1030.github.io/bus-annai/","inLanguage":"ja"},
-{"@type":"WebApplication","name":"バスクル！","url":"https://kumak1030.github.io/bus-annai/","applicationCategory":"TravelApplication","operatingSystem":"Any","inLanguage":"ja","softwareVersion":"7.14","description":"バスクル！は、東京・神奈川・埼玉・千葉など首都圏各地のバス時刻表と発車時刻を調べられるページです。小田急バス・東急バス・都営バス・京王バス・西武バス・横浜市営バス・川崎市バス・国際興業バスなどのリアルタイム運行情報や遅れ、乗換案内、路線図に対応しています。主に新百合ヶ丘・百合ヶ丘・原店前・長沢中学校下・東百合丘四丁目・田園調布学園大学前・餅坂・弘法の松などのバス停に対応しています。見やすい表示で、ふりがな付きの子どもモード（こども用表示）にも対応しています。","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"}}
+{"@type":"WebApplication","name":"バスクル！","url":"https://kumak1030.github.io/bus-annai/","applicationCategory":"TravelApplication","operatingSystem":"Any","inLanguage":"ja","softwareVersion":"7.19","description":"バスクル！は、東京・神奈川・埼玉・千葉など首都圏各地のバス時刻表と発車時刻を調べられるページです。小田急バス・東急バス・都営バス・京王バス・西武バス・横浜市営バス・川崎市バス・国際興業バスなどのリアルタイム運行情報や遅れ、乗換案内、路線図に対応しています。主に新百合ヶ丘・百合ヶ丘・原店前・長沢中学校下・東百合丘四丁目・田園調布学園大学前・餅坂・弘法の松などのバス停に対応しています。見やすい表示で、ふりがな付きの子どもモード（こども用表示）にも対応しています。","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"}}
 ]}
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -309,6 +309,12 @@
      the depot subtitle flows below the rule — an inline border on
      a wrapping name struck through the second line and subtitle. */
   .station-name .st-name-main{display:inline-block;max-width:100%;white-space:nowrap;border-bottom:3px solid var(--amber);padding-bottom:2px}
+  /* Merged 溝口駅南口（市バス）／溝の口駅南口（東急バス） board
+     (user request 2026-12-21): both operator names stacked in
+     two lines as the one board title, gold rule under the pair. */
+  .station-name .st-name-lines{display:inline-block;max-width:100%;border-bottom:3px solid var(--amber);padding-bottom:2px}
+  .station-name .st-name-line{display:block}
+  .station-name .st-name-lines .st-name-main{border-bottom:none;padding-bottom:0}
   /* Furigana above the board's stop name (user request 2026-12-07):
      the collected reading (STOP_YOMI) as a small line over the name. */
   .station-name .st-yomi{display:block;font-size:11.5px;font-weight:700;letter-spacing:.1em;line-height:1.25;color:#d6c07a;margin-bottom:1px;white-space:nowrap;overflow:hidden}
@@ -334,6 +340,25 @@
     margin-top:12px;background:#cc0000;color:#fff;font-weight:900;
     font-size:clamp(15px,4.2vw,19px);line-height:1.45;letter-spacing:.02em;
     text-align:center;padding:12px 14px;border-radius:10px;
+  }
+  /* 溝口駅前／溝の口駅 north-rotary note (user requests
+     2026-12-21): the red banner shape, small text, under the
+     「バス停の位置」 button, spanning the same full width.
+     The inline link button must opt out of the global
+     button{min-height:44px}: as an inline-block it inflated its
+     whole line box, leaving big blank gaps above and below the
+     line carrying 溝の口駅南口 (user report: 空白違和感). */
+  .mizo-eki-note{
+    margin:8px 0 0;background:#cc0000;color:#fff;
+    font-weight:700;font-size:12.5px;line-height:1.55;
+    padding:8px 10px;border-radius:8px;
+  }
+  .mizo-eki-note button{
+    appearance:none;display:inline;min-height:0;margin:0;
+    background:none;border:none;color:inherit;font:inherit;
+    font-weight:900;line-height:inherit;vertical-align:baseline;
+    text-decoration:underline;text-underline-offset:2px;
+    padding:0;cursor:pointer;
   }
   /* Operation-notice banner: the delay-banner red alert shape,
      left-aligned for its longer text, with its own title line.
@@ -716,7 +741,7 @@
   #stopFilters .plat-tab[data-stop="nagasawa"] .plat-main{display:inline;font-size:13.5px;line-height:1.2}
   #stopFilters .plat-tab[data-stop="nagasawa"] .plat-sub{display:inline;margin-top:0;font-size:10px;line-height:1.2;white-space:nowrap}
   #stopFilters .plat-tab[data-stop="mizoguchi"]{padding:7px 5px 6px}
-  #stopFilters .plat-tab[data-stop="mizoguchi"] .plat-main{font-size:13.5px;line-height:1.2}
+  #stopFilters .plat-tab[data-stop="mizoguchi"] .plat-main{font-size:12px;line-height:1.2}
   #stopFilters .plat-tab[data-stop="mizoguchi"] .plat-sub{font-size:clamp(8.5px,2.4vw,10px);line-height:1.25;margin-top:2px;white-space:nowrap}
   #stopFilters .stop-group-grid.cols-2 .plat-tab[data-stop="denmae"] .plat-main{font-size:clamp(10px,2.9vw,11.5px);line-height:1.25}
   #stopFilters .stop-group-grid.cols-2 .plat-tab[data-stop="utsukushi"] .plat-main{font-size:clamp(11.5px,3.3vw,13px);line-height:1.25}
@@ -1015,7 +1040,7 @@
 .ride-monitor.op-enoden{--rm-accent:#e8760c;--rm-accent-ink:#fff;--rm-accent-soft:rgba(232,118,12,.30);--rm-accent-dim:#1d0f00}
 .tfd-stops.op-enoden{--tfd-rail:#e8760c}
 /* Sotetsu Bus （相鉄バス） badges: Sotetsu blue over white. */
-.rA09,.rA10,.rA13,.rA14,.rA33,.rA34,.rA37,.rA01,.rA02,.rA04,.rA06,.rA19,.rA20,.rA21,.rA22,.rA23,.rA24,.rA26,.rA32,.rA88,.rA89,.rA99{background:linear-gradient(180deg,#1b6ac9 0%,#1b6ac9 54%,#ffffff 54%,#ffffff 100%);color:#0a2c52}
+.rA09,.rA10,.rA13,.rA14,.rA33,.rA34,.rA37,.rA01,.rA02,.rA04,.rA06,.rA19,.rA20,.rA21,.rA22,.rA23,.rA24,.rA26,.rA32,.rA88,.rA89,.rA99,.rSOTETSU{background:linear-gradient(180deg,#1b6ac9 0%,#1b6ac9 54%,#ffffff 54%,#ffffff 100%);color:#0a2c52}
 .op-box.op-sotetsu{background:rgba(27,106,201,.25);border-color:rgba(27,106,201,.6);color:#bcd8ff}
 .ride-monitor.op-sotetsu{--rm-accent:#1b6ac9;--rm-accent-ink:#fff;--rm-accent-soft:rgba(27,106,201,.32);--rm-accent-dim:#060f1e}
 .tfd-stops.op-sotetsu{--tfd-rail:#1b6ac9}
@@ -3104,9 +3129,52 @@
   .fav-chip{appearance:none;border:0;background:transparent;color:var(--text);font-family:inherit;font-size:12.5px;font-weight:900;padding:6px 2px 6px 10px;cursor:pointer;min-height:34px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   .fav-del{appearance:none;border:0;background:transparent;color:var(--muted);font-family:inherit;font-size:11px;font-weight:900;padding:6px 9px 6px 4px;cursor:pointer;min-height:34px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   .fav-chip:active,.fav-del:active{opacity:.6}
+  /* Favourite reorder (user request 2026-12-21: 「お気に入りの
+     並び順を変えられるようにしてほしい」): the 並び替え toggle in
+     the bar head switches the chips to edit mode, where each
+     chip carries ◀ ▶ move buttons beside its ✕. */
+  .fav-edit-btn{appearance:none;border:1px solid var(--line2);background:var(--panel);color:var(--muted);border-radius:999px;padding:3px 10px;font-family:inherit;font-size:11px;font-weight:900;cursor:pointer;min-height:28px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;white-space:nowrap}
+  .fav-edit-btn.on{border-color:var(--amber);background:var(--amber-fill);color:#111}
+  .fav-move{appearance:none;border:0;background:transparent;color:var(--muted);font-family:inherit;font-size:12px;font-weight:900;padding:6px 3px;cursor:pointer;min-height:34px;min-width:30px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  .fav-move:disabled{opacity:.25;cursor:default}
+  .fav-move:active{opacity:.6}
+  /* Favourite reorder from 設定 (user request 2026-12-21:
+     お気に入りの並び替えできるようにしよう。設定から): one
+     row per favourite in the settings bar, ↑↓ move buttons on
+     the right; stops and routes each get their own group. The
+     saved order is the same one the favourite bars show. */
+  .fav-order{display:flex;flex-direction:column;gap:10px;min-width:0}
+  .fav-order-group-title{font-size:11.5px;font-weight:900;color:var(--amber);letter-spacing:.03em;margin-bottom:5px}
+  .fav-order-list{display:flex;flex-direction:column;gap:5px}
+  .fav-order-row{display:flex;align-items:center;gap:6px;border:1px solid var(--line2);background:var(--panel2);border-radius:10px;padding:4px 4px 4px 11px;min-width:0}
+  .fav-order-name{flex:1 1 auto;min-width:0;font-size:13px;font-weight:800;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .fav-order-name .route-badge{font-size:12px;padding:3px 7px;border-radius:6px}
+  .fav-order-btn{flex:none;appearance:none;border:1px solid var(--line2);background:var(--panel);color:var(--text);border-radius:8px;width:42px;min-height:38px;font-family:inherit;font-size:15px;font-weight:900;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;line-height:1}
+  .fav-order-btn:active{transform:scale(.94)}
+  .fav-order-btn:disabled{opacity:.25;cursor:default;transform:none}
+  .fav-order-empty{margin:0;font-size:11.5px;line-height:1.45;color:var(--muted)}
+  /* Route-diagram favourites (user request 2026-12-21:
+     「バス路線図(位置情報)にもお気に入り機能ほしい」): favourite
+     routes pinned under the route-map search, registered from
+     the opened diagram's ☆ button. Chips reuse the stop
+     favourites' look, with the route badge inside. */
+  .rmap-fav{margin-top:8px;border-top:1px solid var(--line2);padding-top:7px;text-align:left}
+  .rmap-fav .fav-list{margin-top:5px}
+  .rmap-fav-chip{display:inline-flex;align-items:center;gap:6px}
+  .rmap-fav-chip .route-badge{font-size:12px;padding:3px 7px;border-radius:6px}
+  .rmap-fav-op{font-size:10.5px;font-weight:800;color:var(--muted)}
+  .rmap-fav-msg{margin:4px 0 0;font-size:11.5px;line-height:1.45;color:var(--muted)}
+  /* Favourite-register buttons (user report 2026-12-21: ラグくて
+     一発でできない時ある): no colour transition (the global
+     button transition made the ★ flip feel delayed, inviting a
+     second tap that toggled it back off), a taller tap target,
+     and an instant :active press so the tap visibly lands. */
+  .rmap-fav-toggle{appearance:none;border:1px solid var(--line2);background:var(--panel2);color:var(--muted);border-radius:999px;padding:8px 14px;font-family:inherit;font-size:12.5px;font-weight:900;cursor:pointer;min-height:40px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;white-space:nowrap;transition:none;-webkit-user-select:none;user-select:none}
+  .rmap-fav-toggle.on{border-color:var(--amber);background:var(--amber-fill);color:#111}
   .station-side{display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:0 1 auto;min-width:0;max-width:100%}
-  .fav-toggle{appearance:none;border:1px solid var(--line2);background:var(--panel2);color:var(--muted);border-radius:999px;padding:6px 12px;font-family:inherit;font-size:12.5px;font-weight:900;cursor:pointer;min-height:36px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;white-space:nowrap}
+  .fav-toggle{appearance:none;border:1px solid var(--line2);background:var(--panel2);color:var(--muted);border-radius:999px;padding:8px 14px;font-family:inherit;font-size:12.5px;font-weight:900;cursor:pointer;min-height:40px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;white-space:nowrap;transition:none;-webkit-user-select:none;user-select:none}
   .fav-toggle.on{border-color:var(--amber);background:var(--amber-fill);color:#111}
+  .fav-toggle:active,.rmap-fav-toggle:active{transform:scale(.96)}
   .settings-row.settings-row-wide{grid-template-columns:minmax(0,1fr);row-gap:6px}
   .settings-row-wide .settings-seg{width:100%;min-width:0}
   .settings-row-wide .settings-label{white-space:normal;overflow:visible}
@@ -4406,6 +4474,7 @@
       <span class="sl-arrow" aria-hidden="true">›</span>
     </button>
   </div>
+  <div class="mizo-eki-note" id="mizoEkiNote" style="display:none">このバス停は溝の口駅の北口ロータリーにあります。<br>蔵敷・鷲ヶ峰営業所・蟹ヶ谷方面のバスは<button type="button" id="mizoEkiNoteLink">溝の口駅南口</button>ロータリーから発車します。</div>
 
   <div class="back-bar" id="backBar" style="display:none"><button class="back-btn" id="backBtn" type="button">&#8592; バス停選択に戻る</button><button id="navBackBtn" class="nav-back-btn" type="button" style="display:none">&#8249; 1つ前に戻る</button></div>
 
@@ -4465,7 +4534,7 @@
       <div class="stop-group half" role="group" aria-label="稗原方面">
         <div class="stop-group-label">稗原方面</div>
         <div class="stop-group-grid cols-1">
-          <button class="plat-tab" data-stop="mizoguchi" type="button"><span class="plat-main">溝口駅南口</span><span class="plat-sub">川崎市バス 溝11・溝18</span></button>
+          <button class="plat-tab" data-stop="mizoguchi" type="button"><span class="plat-main">溝口駅南口（市バス）</span><span class="plat-sub">川崎市バス・東急バス</span></button>
         </div>
       </div>
       <div class="stop-group half" role="group" aria-label="田園都市線方面">
@@ -4495,6 +4564,7 @@
       <button class="ai-btn" type="submit">表示</button>
     </form>
     <div class="rmap-sug" id="rmapSug"></div>
+    <div class="rmap-fav" id="rmapFavBar" hidden></div>
   </div>
 
   <div class="pmap-bar" id="poleMapBar" aria-label="バス停マップ">
@@ -4688,7 +4758,7 @@
       <span class="area-chip has-rt" style="--ac:#00a0e9">東京BRT<span class="chip-rt">リアルタイム対応</span></span>
       <span class="area-chip has-rt" style="--ac:#7dd3fc">臨港バス<span class="chip-rt">リアルタイム対応</span></span>
       <span class="area-chip" style="--ac:#60a5fa">京急バス</span>
-      <span class="area-chip" style="--ac:#38bdf8">相鉄バス</span>
+      <span class="area-chip has-rt" style="--ac:#38bdf8">相鉄バス<span class="chip-rt">リアルタイム対応</span></span>
       <span class="area-chip" style="--ac:#e8e8e0">羽田･成田空港バス</span>
       <span class="area-chip" style="--ac:#fb7185">あじさい号</span>
       <span class="area-chip" style="--ac:#fde68a">山ゆり号</span>
@@ -4711,7 +4781,7 @@
          search result. build_public.py must not append its old
          date version next to the privacy links any more; this
          line is the version, in every edition. -->
-    <p class="ai-areas-note" id="appVersion">バージョン 7.15</p>
+    <p class="ai-areas-note" id="appVersion">バージョン 7.19</p>
   </div>
 
   <div id="shareBar" aria-label="ホーム画面に追加とシェア">
@@ -4952,6 +5022,13 @@
         <button type="button" class="settings-btn" data-alight-mode="vibrate" aria-pressed="false">振動のみ</button>
         <button type="button" class="settings-btn" data-alight-mode="sound" aria-pressed="false">音のみ</button>
         <button type="button" class="settings-btn" data-alight-mode="screen" aria-pressed="false">画面のみ</button>
+      </div>
+    </div>
+    <div class="settings-row settings-row-wide">
+      <div class="settings-label">お気に入りの並び替え<small>↑↓で順番を変えられます</small></div>
+      <div class="fav-order" id="favOrderSettings">
+        <div id="favOrderStops"></div>
+        <div id="favOrderRoutes"></div>
       </div>
     </div>
     <!-- FAV-ALARM-END -->
@@ -13287,6 +13364,18 @@ ROUTES.push(
      keep their regular one-direction display. */
   await window.__bootYield(46);
   var boardFromSearch = false;
+  /* The merged 溝口／溝の口 boards (south exit and station front,
+     user requests 2026-12-21) always show EVERY route of both
+     operators, however they were opened — selector button,
+     favourite, search candidate of either spelling. Before this,
+     only a search-opened board merged the passing services and
+     the audit routes, so the selector-opened south-exit board
+     hid 溝21 有馬第二団地前行き・溝22 etc. from the board and
+     the 全時刻表 (user report 2026-12-21). */
+  function boardShowsAllRoutes(){
+    return boardFromSearch || currentStop === "mizoguchi" ||
+      currentStop === "mizoguchi_eki";
+  }
   function customDeps(dia){
     ensureAiKnownStops();
     var p = { origin: null, originPhrase: aiNorm(customStopName), routes: [], unknownRoutes: [], destPhrase: "", destStop: null, isDestSet: false, stopOnly: null, mode: "next", _dia: dia };
@@ -13438,7 +13527,7 @@ ROUTES.push(
   }
   var extraDepsCache = {};
   function extraSearchDeps(dia){
-    if(!boardFromSearch) return [];
+    if(!boardShowsAllRoutes()) return [];
     if(currentStop === "custom" || currentStop === "none" || currentStop === "nagasawa") return [];
     var cacheKey = dia + "|" + currentStop + "|" + rinjiRefKey() + "|" + ROUTES.length + "|" + (NY_OFF ? 1 : 0);
     var cached = extraDepsCache[cacheKey];
@@ -13590,7 +13679,7 @@ ROUTES.push(
          extraSearchDeps bring their routes with them — the route
          selector must offer every route the board can show
          (2026-12-14 all-stop audit). */
-      if(boardFromSearch && s === currentStop) list = list.concat(extraSearchDeps(dia));
+      if(boardShowsAllRoutes() && s === currentStop) list = list.concat(extraSearchDeps(dia));
       /* Operator / destination switches: the route selector only
          offers routes serving the picked operator / destination. */
       if(s === currentStop && opFilter !== "all") list = list.filter(function(d){ return opNameForDep(d) === opFilter; });
@@ -13623,7 +13712,7 @@ ROUTES.push(
     if(s==="miyamaedaira") return "宮前平駅";
     if(s==="ikuta") return "生田駅";
     if(s==="washimine") return "鷲ヶ峰営業所前";
-    if(s==="mizoguchi") return "溝口駅南口";
+    if(s==="mizoguchi") return "溝口駅南口（市バス）"; /* user 2026-12-21: city-bus pole named 溝口駅南口（市バス）, Tokyu pole 溝の口駅南口（東急バス） */
     if(s==="denmae") return "田園調布学園大学前";
     if(s==="utsukushi") return "美しが丘西";
     if(s==="socola") return "ソコラ若葉台";
@@ -13693,7 +13782,7 @@ ROUTES.push(
     if(s==="azamino") return "あざみ野駅";
     if(s==="saginuma") return "鷺沼駅";
     if(s==="mukogaoka_north") return "向丘遊園駅北口";
-    if(s==="mizoguchi_eki") return "溝口駅前";
+    if(s==="mizoguchi_eki") return "溝口駅前（市バス）"; /* user 2026-12-21: city-bus pole 溝口駅前（市バス）, Tokyu pole 溝の口駅（東急バス） */
     if(s==="senshu_mae") return "専修大学前";
     if(s==="senshu_9") return "専修大学9号館";
     if(s==="meiji_seimon") return "明治大学正門";
@@ -14736,7 +14825,7 @@ ROUTES.push(
     if(currentStop==="miyamaedaira") return "生01 生田駅ゆき";
     if(currentStop==="ikuta") return "宮前平駅・鷲ヶ峰方面";
     if(currentStop==="washimine") return washiFilter==="all" ? "宮04・溝16・生02・生03・溝18" : (washiFilter+" のみ表示");
-    if(currentStop==="mizoguchi") return mizoFilter==="all" ? "溝11・溝18" : (mizoFilter+" のみ表示");
+    if(currentStop==="mizoguchi") return mizoFilter==="all" ? "全系統" : (mizoFilter+" のみ表示");
     if(currentStop==="denmae") return denmaeFilter==="all" ? "全系統" : (denmaeFilter+" のみ表示");
     if(currentStop==="utsukushi") return utsuFilter==="all" ? "た71・あ29" : (utsuFilter+" のみ表示");
     if(currentStop==="yurigaoka") return yuriFilter==="all" ? "百01・百02・山ゆり号" : (yuriFilter+" のみ表示");
@@ -14877,10 +14966,9 @@ ROUTES.push(
       return out;
     }
     if(currentStop==="mizoguchi"){
-      /* Audit Mizo15/16/17/19/21/23/25/22 departures are search-only:
-         the regular Mizoguchi board keeps showing Mizo11/Mizo18 only,
-         but a search-opened board shows every route. */
-      if(!boardFromSearch) out = out.filter(function(d){ return !d.aiOnly; });
+      /* Merged south-exit board (2026-12-21): every route of both
+         operators always — 溝15/16/17/19/21/23/25 and Tokyu 溝22
+         included, not only when opened from search. */
       if(mizoFilter!=="all") out = out.filter(function(d){ return d.route===mizoFilter; });
       return out;
     }
@@ -15036,7 +15124,7 @@ ROUTES.push(
     var route = selectedRouteForDest();
     if(!route) return [];
     var list = applyFilterBase(buildList(dia, currentStop));
-    if(boardFromSearch) list = list.concat(applyFilterBase(extraSearchDeps(dia)));
+    if(boardShowsAllRoutes()) list = list.concat(applyFilterBase(extraSearchDeps(dia)));
     var seen = {}, dests = [];
     list.forEach(function(d){
       if(d.route!==route) return;
@@ -15085,7 +15173,7 @@ ROUTES.push(
     boardDestSig = sig;
     var counts = {};
     var countList = applyFilterBase(buildList(dia, currentStop));
-    if(boardFromSearch) countList = countList.concat(applyFilterBase(extraSearchDeps(dia)));
+    if(boardShowsAllRoutes()) countList = countList.concat(applyFilterBase(extraSearchDeps(dia)));
     countList.forEach(function(d){
       if(d.route===route) counts[destKeyFor(d)] = (counts[destKeyFor(d)]||0) + 1;
     });
@@ -15148,7 +15236,7 @@ ROUTES.push(
     var savedOp = opFilter, savedDest = destSelFilter;
     opFilter = "all"; destSelFilter = "all";
     var list = applyFilterBase(buildList(dia, currentStop));
-    if(boardFromSearch) list = list.concat(applyFilterBase(extraSearchDeps(dia)));
+    if(boardShowsAllRoutes()) list = list.concat(applyFilterBase(extraSearchDeps(dia)));
     opFilter = savedOp; destSelFilter = savedDest;
     var opCounts = {}, opFirst = {}, opRoutes = {};
     list.forEach(function(d){
@@ -15612,7 +15700,7 @@ ROUTES.push(
     var savedCore = alightStopCore;
     alightStopCore = "";
     var pool = applyFilterBase(buildList(dia, currentStop));
-    if(boardFromSearch) pool = pool.concat(applyFilterBase(extraSearchDeps(dia)));
+    if(boardShowsAllRoutes()) pool = pool.concat(applyFilterBase(extraSearchDeps(dia)));
     alightStopCore = savedCore;
     /* Terminus arrivals cannot be boarded, so their terminus (this
        stop itself) is never offered as a place to alight. */
@@ -15823,10 +15911,10 @@ ROUTES.push(
     if(currentStop === "shinyuri"){
       list = list.filter(function(d){ var rp = String(d.platform || 7); return rp === "2" || rp === "7"; });
     }
-    if(boardFromSearch && currentStop !== "shinyuri-all" && currentStop !== "tamaplaza" && currentStop !== "azamino"){
+    if(boardShowsAllRoutes() && currentStop !== "shinyuri-all" && currentStop !== "tamaplaza" && currentStop !== "azamino"){
       list = list.concat(extraSearchDeps(dia));
     }
-    if(!boardFromSearch && (currentStop === "ikuta" || currentStop === "mizoguchi" || currentStop === "yurigaoka")){
+    if(!boardFromSearch && (currentStop === "ikuta" || currentStop === "yurigaoka")){
       list = list.filter(function(d){ return !d.aiOnly; });
     }
     if(currentStop === "miyamaedaira" && !boardFromSearch){
@@ -19373,6 +19461,26 @@ const SEQ_FM32_IN = S(["三ツ境駅","楽老峰","笹野台","露木","岸本",
   var ZOSHIKI_OP_LABEL = { city: "市バス", odakyu: "小田急バス", tokyu: "小田急バス" };
   await window.__bootYield(59);
   var zoshikiSeqCache = new WeakMap();
+  function mizoDispName(nm, op){
+    /* 溝口／溝の口 south exit split by operator (user 2026-12-21):
+       city bus 溝口駅南口（市バス）, Tokyu 溝の口駅南口（東急バス）.
+       Collected Tokyu sequences spell it 溝口駅南口 too. The two
+       south-exit names open ONE merged board (user 2026-12-21);
+       the per-operator spellings stay in the sequences. */
+    if(op === "city" && nm === "溝口駅南口") return "溝口駅南口（市バス）";
+    if(op === "tokyu" && (nm === "溝口駅南口" || nm === "溝の口駅南口"))
+      return "溝の口駅南口（東急バス）";
+    /* 溝口駅前／溝の口駅 likewise (user 2026-12-21): city bus
+       溝口駅前（市バス）, Tokyu 溝の口駅（東急バス）. The collected
+       spellings cross over — city 溝06 sequences call it 溝の口駅,
+       Tokyu 溝02／川31／川32 sequences call it 溝口駅前 — so both
+       spellings map by operator. */
+    if(op === "city" && (nm === "溝口駅前" || nm === "溝の口駅"))
+      return "溝口駅前（市バス）";
+    if(op === "tokyu" && (nm === "溝口駅前" || nm === "溝の口駅"))
+      return "溝の口駅（東急バス）";
+    return nm;
+  }
   function zoshikiDispName(nm, label, route){
     if(nm === "蔵敷" || nm === "蔵敷（宮前区）"){
       if(route === "鷺32" && label === "市バス") return "蔵敷［浄水場通り］（市バス）";
@@ -19385,18 +19493,18 @@ const SEQ_FM32_IN = S(["三ツ境駅","楽老峰","笹野台","露木","岸本",
   function zoshikiSeqForDep(d, seq){
     if(!seq || !seq.names || !d) return seq;
     var label = ZOSHIKI_OP_LABEL[d.op];
-    if(!label) return seq;
     var hit = false;
     for(var i = 0; i < seq.names.length; i++){
-      if(zoshikiDispName(seq.names[i], label, d.route) !== seq.names[i]){ hit = true; break; }
+      if((label && zoshikiDispName(seq.names[i], label, d.route) !== seq.names[i]) ||
+         mizoDispName(seq.names[i], d.op) !== seq.names[i]){ hit = true; break; }
     }
     if(!hit) return seq;
-    var cacheKey = label + (d.route === "鷺32" ? "|鷺32" : "");
+    var cacheKey = (label || "") + "|" + (d.op || "") + (d.route === "鷺32" ? "|鷺32" : "");
     var byLabel = zoshikiSeqCache.get(seq);
     if(!byLabel){ byLabel = {}; zoshikiSeqCache.set(seq, byLabel); }
     if(!byLabel[cacheKey]){
       byLabel[cacheKey] = {
-        names: seq.names.map(function(nm){ return zoshikiDispName(nm, label, d.route); }),
+        names: seq.names.map(function(nm){ return mizoDispName(label ? zoshikiDispName(nm, label, d.route) : nm, d.op); }),
         offs: seq.offs
       };
     }
@@ -22219,6 +22327,24 @@ var TOEI88_SEQ = {
     /* Kakio: the board's display name is 柿生駅前(南口) but the stop
        sequences name the pole 柿生駅前. */
     if(stop==="kakio") return seq.names.indexOf("柿生駅前");
+    /* 溝口駅南口（市バス） board also carries the Tokyu 溝22, whose
+       sequence names the pole 溝の口駅南口（東急バス） (2026-12-21). */
+    if(stop==="mizoguchi"){
+      var mzIdx = seq.names.indexOf("溝口駅南口（市バス）");
+      if(mzIdx < 0) mzIdx = seq.names.indexOf("溝の口駅南口（東急バス）");
+      if(mzIdx < 0) mzIdx = seq.names.indexOf("溝口駅南口");
+      if(mzIdx < 0) mzIdx = seq.names.indexOf("溝の口駅南口");
+      if(mzIdx >= 0) return mzIdx;
+    }
+    /* 溝口駅前（市バス） board also carries the Tokyu services,
+       whose sequences name the pole 溝の口駅（東急バス） (2026-12-21). */
+    if(stop==="mizoguchi_eki"){
+      var meIdx = seq.names.indexOf("溝口駅前（市バス）");
+      if(meIdx < 0) meIdx = seq.names.indexOf("溝の口駅（東急バス）");
+      if(meIdx < 0) meIdx = seq.names.indexOf("溝口駅前");
+      if(meIdx < 0) meIdx = seq.names.indexOf("溝の口駅");
+      if(meIdx >= 0) return meIdx;
+    }
     var name = stopNameFor(stop);
     var idx = seq.names.indexOf(name);
     if(idx >= 0) return idx;
@@ -22958,6 +23084,11 @@ var STOP_YOMI = {"渋谷駅":"しぶやえき","スーパー三和前":"すー�
 "麻生高校前":"あさおこうこうまえ","黒須田":"くろすだ","黒須田小学校入口":"くろすだしょうがっこういりぐち","ＮＨＫ技術研究所":"えぬえいちけーぎじゅつけんきゅうしょ"
 ,"さいたま新都心駅西口": "さいたましんとしんえきにしぐち", "さいたま東営業所": "さいたまひがしえいぎょうしょ", "さぎ山記念公園": "さぎやまきねんこうえん", "アーバンみらい(春野図書館)": "あーばんみらい（はるのとしょかん）", "イオンモール北戸田": "いおんもーるきたとだ", "イオンモール川口": "いおんもーるかわぐち", "イオンモール川口前川": "いおんもーるかわぐちまえかわ", "上木崎": "かみきざき", "上板橋駅前": "かみいたばしえきまえ", "上根橋": "かみねばし", "下宗岡二丁目": "しもむねおかにちょうめ", "下笹目": "しもささめ", "中浦和駅": "なかうらわえき", "二十三夜坂下": "にじゅうさんやざかした", "北朝霞駅": "きたあさかえき", "北浦和駅東口": "きたうらわえきひがしぐち", "北浦和駅西口": "きたうらわえきにしぐち", "北足立市場南": "きたあだちしじょうみなみ", "南与野駅西口": "みなみよのえきにしぐち", "南台": "みなみだい", "南浦和駅西口": "みなみうらわえきにしぐち", "原山": "はらやま", "埼玉大学": "さいたまだいがく", "大和田駅": "おおわだえき", "大宮駅東口": "おおみやえきひがしぐち", "大正坂": "たいしょうざか", "大谷県営住宅": "おおやけんえいじゅうたく", "大崎園芸植物園": "おおさきえんげいしょくぶつえん", "天沼町": "あまぬまちょう", "岩槻駅": "いわつきえき", "川口市立医療センター": "かわぐちしりついりょうせんたー", "川口駅東口": "かわぐちえきひがしぐち", "市民医療センター(さいたま市)": "しみんいりょうせんたー（さいたまし）", "市立病院(さいたま市緑区)": "しりつびょういん（さいたましみどりく）", "志村三丁目駅": "しむらさんちょうめえき", "成増駅南口": "なりますえきみなみぐち", "戸田公園駅西口": "とだこうえんえきにしぐち", "戸田車庫": "とだしゃこ", "新中里三丁目": "しんなかざとさんちょうめ", "新井宿駅": "あらいじゅくえき", "新越谷駅西口(南越谷駅)": "しんこしがやえきにしぐち（みなみこしがやえき）", "明花": "みょうか", "東中学校南(川口市)": "ひがしちゅうがっこうみなみ（かわぐちし）", "東大宮駅": "ひがしおおみやえき", "東川口駅北口": "ひがしかわぐちえききたぐち", "東浦和駅": "ひがしうらわえき", "松本三丁目": "まつもとさんちょうめ", "板橋市場": "いたばしいちば", "武蔵浦和駅": "むさしうらわえき", "武蔵浦和駅西口": "むさしうらわえきにしぐち", "武蔵浦和駅西口(南区役所)": "むさしうらわえきにしぐち（みなみくやくしょ）", "池袋車庫": "いけぶくろしゃこ", "沖郷会館": "おきごうかいかん", "浦和東高校": "うらわひがしこうこう", "浦和美園駅": "うらわみそのえき", "浦和美園駅西口": "うらわみそのえきにしぐち", "浦和駅東口": "うらわえきひがしぐち", "浦和駅西口": "うらわえきにしぐち", "深作中": "ふかさくちゅう", "王子駅": "おうじえき", "白鍬電建住宅": "しらくわでんけんじゅうたく", "石神中": "いしがみちゅう", "石神井公園駅北口": "しゃくじいこうえんえききたぐち", "緑区役所入口": "みどりくやくしょいりぐち", "芝支所入口": "しばししょいりぐち", "芝氷室公園": "しばひむろこうえん", "花月": "かげつ", "蕨駅東口": "わらびえきひがしぐち", "蕨駅西口": "わらびえきにしぐち", "藤右ヱ門橋": "とうえもんばし", "西新井駅": "にしあらいえき", "西沼": "にしぬま", "西浦": "にしうら", "西浦和車庫": "にしうらわしゃこ", "赤羽車庫": "あかばねしゃこ", "赤羽駅西口": "あかばねえきにしぐち", "領家二丁目(浦和区)": "りょうけにちょうめ（うらわく）", "高島平駅": "たかしまだいらえき", "高島平操車場": "たかしまだいらそうしゃじょう", "鳩ケ谷車庫": "はとがやしゃこ", "鳩ケ谷駅東口": "はとがやえきひがしぐち", "鳩ケ谷駅西口": "はとがやえきにしぐち","メッツァ": "めっつぁ", "上赤沢": "かみあかさわ", "与野本町駅": "よのほんまちえき", "中沢": "なかざわ", "中藤(青石橋)": "なかとう（あおいしばし）", "内間木": "うちまぎ", "南浦和駅東口": "みなみうらわえきひがしぐち", "名栗車庫": "なぐりしゃこ", "名郷": "なごう", "埼玉医大(毛呂山町)": "さいたまいだい（もろやままち）", "埼玉医大国際医療センター": "さいたまいだいこくさいいりょうせんたー", "工場前": "こうじょうまえ", "朝霞駅東口": "あさかえきひがしぐち", "比丘尼橋": "びくにばし", "湯の沢": "ゆのさわ", "牛田橋": "うしだばし", "神田": "かんだ", "西台中学校": "にしだいちゅうがっこう", "西武飯能日高": "せいぶはんのうひだか", "陣屋": "じんや", "飯能駅": "はんのうえき", "高麗川駅": "こまがわえき"};
   STOP_YOMI["新豊洲（東京BRT）"] = "しんとよす";
+  STOP_YOMI["溝口駅南口（市バス）"] = "みぞのくちえきみなみぐち（しばす）";
+  STOP_YOMI["溝の口駅南口（東急バス）"] = "みぞのくちえきみなみぐち（とうきゅうばす）";
+  STOP_YOMI["溝の口駅南口"] = "みぞのくちえきみなみぐち";
+  STOP_YOMI["溝口駅前（市バス）"] = "みぞぐちえきまえ（しばす）";
+  STOP_YOMI["溝の口駅（東急バス）"] = "みぞのくちえき（とうきゅうばす）";
   STOP_YOMI["葛西臨海営業所"] = "かさいりんかいえいぎょうしょ";
   await window.__bootYield(69);
   Object.assign(STOP_YOMI, {"上町駅": "かみまちえき", "祖師ヶ谷大蔵駅": "そしがやおおくらえき", "田園調布駅": "でんえんちょうふえき", "若林折返所": "わかばやしおりかえしじょ", "世田谷区民会館": "せたがやくみんかいかん", "等々力": "とどろき", "五反田駅": "ごたんだえき", "新橋駅前": "しんばしえきまえ", "六本木ヒルズ": "ろっぽんぎひるず", "日赤医療センター前": "にっせきいりょうせんたーまえ", "田町駅前": "たまちえきまえ", "早大正門": "そうだいせいもん", "阿佐ヶ谷駅前": "あさがやえきまえ", "渋谷区役所": "しぶやくやくしょ", "渋谷駅ハチ公口": "しぶやえきはちこうぐち", "渋谷駅西口": "しぶやえきにしぐち", "笹塚駅": "ささづかえき", "代々木上原駅": "よよぎうえはらえき", "千駄ヶ谷駅（東京体育館）": "せんだがやえき", "鶴川駅": "つるかわえき", "吉祥寺駅": "きちじょうじえき", "北野": "きたの", "千歳烏山駅北口": "ちとせからすやまえききたぐち", "武蔵境駅南口": "むさしさかいえきみなみぐち", "大沢": "おおさわ", "仙川": "せんがわ", "新川団地中央": "しんかわだんちちゅうおう", "深大寺": "じんだいじ", "野ヶ谷": "のがや", "調布駅北口": "ちょうふえききたぐち", "杏林大学井の頭キャンパス": "きょうりんだいがく いのかしらキャンパス", "牟礼団地・三鷹イースト前": "むれだんち・みたかイーストまえ", "公園入口": "こうえんいりぐち", "文化園前": "ぶんかえんまえ", "万助橋": "まんすけばし", "明星学園入口": "みょうじょうがくえんいりぐち", "下連雀": "しもれんじゃく", "下連雀六丁目": "しもれんじゃくろくちょうめ", "下連雀七丁目": "しもれんじゃくななちょうめ", "下連雀五丁目": "しもれんじゃくごちょうめ", "ＮＴＴデータビル前": "えぬてぃてぃデータビルまえ", "新川": "しんかわ", "新川通り": "しんかわどおり", "三鷹農協前": "みたかのうきょうまえ", "三鷹市役所前": "みたかしやくしょまえ", "三鷹駅": "みたかえき", "調布飛行場": "ちょうふひこうじょう", "明星学園前": "みょうじょうがくえんまえ", "新小金井駅": "しんこがねいえき", "武蔵境営業所": "むさしさかいえいぎょうしょ", "武蔵境駅北口": "むさしさかいえききたぐち", "桜堤上水端「hocco」": "さくらづつみじょうすいたんほっこ", "団地上水端": "だんちじょうすいたん", "国際基督教大学": "こくさいきりすときょうだいがく", "ICU高校": "あいしーゆーこうこう", "狛江駅北口": "こまええききたぐち", "狛江営業所": "こまええいぎょうしょ", "境一丁目": "さかいいっちょうめ", "市民会館前": "しみんかいかんまえ", "武蔵高校前": "むさしこうこうまえ", "桜堤団地入口": "さくらづつみだんちいりぐち", "西部コミュニティセンター": "せいぶこみゅにてぃせんたー", "亜細亜大学北": "あじあだいがくきた", "団地中央（桜堤団地）": "だんちちゅうおう（さくらづつみだんち）", "西一番通り": "にしいちばんどおり", "桜二の橋": "さくらにのはし", "国際基督教大学入口": "こくさいきりすときょうだいがくいりぐち", "日本製鋼住宅前": "にっぽんせいこうじゅうたくまえ", "西児童館入口": "にしじどうかんいりぐち", "京王ストアー前": "けいおうすとあーまえ", "吉野南": "よしのみなみ", "国領駅": "こくりょうえき", "慈恵医大西部医療センター": "じけいいだいせいぶいりょうせんたー", "国領八丁目": "こくりょうはっちょうめ", "南国領": "みなみこくりょう", "国領四丁目": "こくりょうよんちょうめ", "調布銀座": "ちょうふぎんざ", "火の見下": "ひのみした", "下石原一丁目": "しもいしわらいっちょうめ", "上石原": "かみいしわら", "浄水場": "じょうすいじょう", "萩の原住宅": "はぎのはらじゅうたく", "調布中学校": "ちょうふちゅうがっこう", "狛江市役所前": "こまえしやくしょまえ", "和泉本町": "いずみほんちょう", "松原（狛江市）": "まつばら（こまえし）", "狛江市立緑野小学校": "こまえしりつみどりのしょうがっこう", "都営狛江団地": "とえいこまえだんち", "山中南公園": "やまなかみなみこうえん", "境二丁目": "さかいにちょうめ", "境五丁目": "さかいごちょうめ", "亜細亜大学": "あじあだいがく", "晃華学園東「ｍｅｅｄｏ」": "こうかがくえんひがし", "多磨駅": "たまえき", "榊原記念病院": "さかきばらきねんびょういん", "法専寺前": "ほうせんじまえ", "三鷹第三小学校入口": "みたかだいさんしょうがっこういりぐち", "八幡前": "はちまんまえ", "変電所前": "へんでんしょまえ", "大成高校前": "たいせいこうこうまえ", "三鷹警察署前": "みたかけいさつしょまえ", "北浦（三鷹市）": "きたうら（みたかし）", "本町通り": "ほんちょうどおり", "本町通り（三鷹市）": "ほんちょうどおり（みたかし）", "上町（世田谷区）": "かみまち（せたがやく）", "中原（磯子区）": "なかはら（いそごく）", "本町四丁目（横浜市）": "ほんちょうよんちょうめ（よこはまし）", "辻（旭区）": "つじ（あさひく）", "農協前（旭区）": "のうきょうまえ（あさひく）", "団地南（鶴川団地）": "だんちみなみ（つるかわだんち）", "仲町通り": "なかちょうどおり", "南浦": "みなみうら", "むらさき橋": "むらさきばし", "文化園西": "ぶんかえんにし", "三鷹の森ジブリ美術館": "みたかのもりじぶりびじゅつかん", "厚生園裏": "こうせいえんうら", "牟礼西町": "むれにしまち", "山本有三記念館": "やまもとゆうぞうきねんかん", "海上技研前": "かいじょうぎけんまえ", "都営深大寺住宅前": "とえいじんだいじじゅうたくまえ", "吉野東": "よしのひがし", "野崎八幡": "のざきはちまん", "松下電工": "まつしたでんこう", "吉野西": "よしのにし", "大沢台小学校前": "おおさわだいしょうがっこうまえ", "天文台裏": "てんもんだいうら", "天文台前": "てんもんだいまえ", "大沢橋・羽沢小学校前": "おおさわばし・はざわしょうがっこうまえ", "大沢コミュニティセンター": "おおさわこみゅにてぃせんたー", "大沢五丁目": "おおさわごちょうめ", "大沢グランド入口": "おおさわぐらんどいりぐち", "東町一丁目": "ひがしちょういっちょうめ", "市境": "しざかい", "井口・日赤入口": "いぐち・にっせきいりぐち", "第七小学校前": "だいななしょうがっこうまえ", "曙住宅・三鷹中央病院前": "あけぼのじゅうたく・みたかちゅうおうびょういんまえ", "塚": "つか", "配水場前": "はいすいじょうまえ", "南横丁": "みなみよこちょう", "山中": "やまなか", "新道北": "しんどうきた", "井之頭病院裏": "いのかしらびょういんうら", "上五郵便局前": "かみごゆうびんきょくまえ", "境南一丁目": "きょうなんいっちょうめ", "境南二丁目": "きょうなんなちょうめ", "晃華学園": "こうかがくえん", "深大寺東町一丁目": "じんだいじひがしちょういっちょうめ", "深大寺市営住宅": "じんだいじしえいじゅうたく", "原山交差点": "はらやまこうさてん", "東町三丁目": "ひがしちょうさんちょうめ", "都営団地前": "とえいだんちまえ", "二中前": "にちゅうまえ", "東野住宅": "とうのじゅうたく", "井口八幡入口": "いぐちはちまんいりぐち", "山中住宅": "やまなかじゅうたく", "大成高校西": "たいせいこうこうにし", "大成高校変電所前": "たいせいこうこうへんでんしょまえ", "大沢四丁目": "おおさわよんちょうめ", "第五中学校": "だいごちゅうがっこう", "新川五丁目": "しんかわごちょうめ", "新川天神山青少年広場": "しんかわてんじんやませいしょうねんひろば", "新川谷端児童公園入口": "しんかわやばたじどうこうえんいりぐち", "北野公園": "きたのこうえん", "三鷹新川浄水所": "みたかしんかわじょうすいじょ", "六中前": "ろくちゅうまえ", "車返団地": "くるまがえしだんち", "朝日町三丁目": "あさひちょうさんちょうめ", "大沢十字路": "おおさわじゅうじろ", "多磨駅入口": "たまえきいりぐち", "多磨町一丁目": "たまちょういっちょうめ", "野水一丁目": "のみずいっちょうめ", "野川公園入口": "のがわこうえんいりぐち", "竜源寺": "りゅうげんじ", "大沢公会堂": "おおさわこうかいどう", "東京外国語大学前": "とうきょうがいこくごだいがくまえ", "朝日町": "あさひちょう", "白糸台": "しらいとだい", "北ノ台小学校": "きたのだいしょうがっこう", "上連雀八丁目": "かみれんじゃくはっちょうめ", "医師会館": "いしかいかん", "野崎": "のざき", "野崎二丁目": "のざきにちょうめ", "第二小学校前": "だいにしょうがっこうまえ", "富士重工前": "ふじじゅうこうまえ", "西野": "にしの", "第二住宅": "だいにじゅうたく", "井口新田": "いぐちしんでん", "富士見通り": "ふじみどおり", "境南町三丁目": "きょうなんちょうさんちょうめ", "境南町": "きょうなんちょう", "プラウドシティ吉祥寺": "ぷらうどしてぃきちじょうじ", "三鷹三中前": "みたかさんちゅうまえ", "牟礼西ヶ原": "むれにしがはら", "三鷹台団地": "みたかだいだんち", "団地中央（三鷹台団地）": "だんちちゅうおう（みたかだいだんち）", "下本宿": "しもほんじゅく", "北野二丁目": "きたのにちょうめ", "北野小東": "きたのしょうひがし", "北野三丁目": "きたのさんちょうめ", "北野一丁目": "きたのいっちょうめ", "三鷹第一小学校前": "みたかだいいちしょうがっこうまえ", "新川宿": "しんかわじゅく", "天神前（三鷹市）": "てんじんまえ（みたかし）", "南牟礼": "みなみむれ", "牟礼前": "むれまえ", "北野水無": "きたのみずなし", "日本女子体育大学前": "にほんじょしたいいくだいがくまえ", "ときわ橋": "ときわばし", "昭和大学附属烏山病院": "しょうわだいがくふぞくからすやまびょういん", "北烏山九丁目屋敷林": "きたからすやまくちょうめやしきばやし", "烏山総合支所前": "からすやまそうごうししょまえ", "三鷹中等教育学校": "みたかちゅうとうきょういくがっこう", "杏林大学病院前": "きょうりんだいがくびょういんまえ", "アジア・アフリカ語学院前（団地西口）": "あじあ・あふりかごがくいんまえ（だんちにしぐち）", "中原小学校": "なかはらしょうがっこう", "コミュニティセンター西": "こみゅにてぃせんたーにし", "コミュニティセンター入口": "こみゅにてぃせんたーいりぐち", "中原一丁目": "なかはらいっちょうめ", "白百合女子大学入口": "しらゆりじょしだいがくいりぐち", "団地南口（新川団地）": "だんちみなみぐち（しんかわだんち）", "南新川": "みなみしんかわ", "杏林大学病院入口": "きょうりんだいがくびょういんいりぐち", "丸池公園入口": "まるいけこうえんいりぐち", "中原三丁目": "なかはらさんちょうめ", "消防大学前": "しょうぼうだいがくまえ", "北の台": "きたのだい", "西原": "にしはら", "調布市総合体育館前": "ちょうふしそうごうたいいくかんまえ", "神代植物公園前": "じんだいしょくぶつこうえんまえ", "深大寺入口": "じんだいじいりぐち", "青渭神社前": "あおいじんじゃまえ", "野村病院": "のむらびょういん", "調布北高校前": "ちょうふきたこうこうまえ", "山野": "やまの", "深大寺北町": "じんだいじきたまち", "御塔坂": "おとうざか", "御塔坂下": "おとうざかした", "富士見町住宅前": "ふじみちょうじゅうたくまえ", "電通大学生寮前": "でんつうだいがくせいりょうまえ", "調布消防署前": "ちょうふしょうぼうしょまえ", "調布": "ちょうふ", "富士見町三丁目": "ふじみちょうさんちょうめ", "電気通信大学前": "でんきつうしんだいがくまえ", "連雀通り商店街": "れんじゃくどおりしょうてんがい", "篠原病院入口": "しのはらびょういんいりぐち", "ＭＣＣ三鷹ビル": "えむしーしーみたかびる", "航研前": "こうけんまえ", "諏訪神社": "すわじんじゃ", "北ノ台小学校": "きたのだいしょうがっこう", "深大寺小学校": "じんだいじしょうがっこう", "中央道深大寺バス停下": "ちゅうおうどうじんだいじばすていした", "佐須": "さす", "八雲台": "やくもだい", "八雲台郵便局": "やくもだいゆうびんきょく", "八雲台小学校": "やくもだいしょうがっこう", "布田": "ふだ", "布田一丁目": "ふだいっちょうめ", "平和台入口": "へいわだいいりぐち", "奈良北団地": "ならきただんち", "三菱ケミカル前": "みつびしけみかるまえ", "鶴川団地": "つるかわだんち", "真光寺公園": "しんこうじこうえん", "鶴川一丁目": "つるかわいっちょうめ", "鶴川二丁目": "つるかわにちょうめ", "鶴川三丁目": "つるかわさんちょうめ", "鶴川六丁目": "つるかわろくちょうめ", "能ヶ谷二丁目": "のうがやにちょうめ", "能ヶ谷神社下": "のうがやじんじゃした", "千都の杜中央": "せんとのもりちゅうおう", "国士舘大学前": "こくしかんだいがくまえ", "鶴川中央公園": "つるかわちゅうおうこうえん", "真光寺中学校入口": "しんこうじちゅうがっこういりぐち", "小杉駅前": "こすぎえきまえ", "小杉駅東口": "こすぎえきひがしぐち", "横須賀線小杉駅": "よこすかせんこすぎえき", "川崎駅ラゾーナ広場": "かわさきえきらぞーなひろば", "中原駅前": "なかはらえきまえ", "上平間": "かみひらま", "東山田駅入口": "ひがしやまたえきいりぐち", "野川台公園前": "のがわだいこうえんまえ", "高津駅前": "たかつえきまえ", "東横線小杉駅": "とうよこせんこすぎえき", "市民ミュージアム": "しみんみゅーじあむ", "神木本町": "しんぼくほんちょう", "市民プラザ線溝口駅": "しみんぷらざせんみぞぐちえき"});
@@ -26518,21 +26649,98 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     var k = favKeyOf(cur);
     return favLoad().some(function(f){ return favKeyOf(f) === k; });
   }
+  /* Favourite reorder (user request 2026-12-21: 「お気に入りの
+     並び順を変えられるようにしてほしい」). The 並び替え toggle
+     (shown with two or more favourites) puts the chips in
+     edit mode: each carries ◀ ▶ move buttons and tapping the
+     chip itself no longer opens the board, so a stray tap
+     cannot navigate away mid-reorder. The saved order is
+     what the board's favourite arrival lines read too, so a
+     move persists at once and repaints the board.
+     Reordering is not a registration, so it never triggers
+     the public edition's anonymous favourite count. */
+  var favEditMode = false;
   function renderFavBar(){
+    /* The 設定 reorder list mirrors this bar (user request
+       2026-12-21: 設定から並び替え), so every repaint of one
+       repaints the other — registration, deletion and moves
+       from either place stay in step. */
+    renderFavOrderSettings();
     var bar = document.getElementById("favBar");
     if(!bar) return;
     var list = favLoad();
+    if(list.length < 2) favEditMode = false;
     var html = '<div class="fav-head"><span class="fav-title">★ お気に入り</span>' +
+      (list.length >= 2
+        ? '<button type="button" class="fav-edit-btn' +
+          (favEditMode ? ' on' : '') + '" data-fav-edit="1" aria-pressed="' +
+          (favEditMode ? 'true' : 'false') + '">' +
+          (favEditMode ? '完了' : '並び替え') + '</button>'
+        : '') +
       '</div>';
     if(!list.length){
       html += '<p class="fav-empty">バス停を☆ お気に入りで登録すると、ここに表示されます。</p>';
     } else {
       html += '<div class="fav-list">' + list.map(function(f, i){
+        if(favEditMode){
+          return '<span class="fav-item">' +
+            '<button type="button" class="fav-move" data-fav-move="' + i + ':-1"' +
+              (i === 0 ? ' disabled' : '') +
+              ' aria-label="' + esc(f.label) + 'を前に移動">◀</button>' +
+            '<span class="fav-chip" aria-label="' + esc(f.label) + '">★ ' + esc(f.label) + '</span>' +
+            '<button type="button" class="fav-move" data-fav-move="' + i + ':1"' +
+              (i === list.length - 1 ? ' disabled' : '') +
+              ' aria-label="' + esc(f.label) + 'を後ろに移動">▶</button>' +
+            '<button type="button" class="fav-del" data-fav-del="' + i + '" aria-label="' + esc(f.label) + 'をお気に入りから外す">✕</button></span>';
+        }
         return '<span class="fav-item"><button type="button" class="fav-chip" data-fav-open="' + i + '" aria-label="' + esc(f.label) + 'の時刻表を開く">★ ' + esc(f.label) + '</button>' +
           '<button type="button" class="fav-del" data-fav-del="' + i + '" aria-label="' + esc(f.label) + 'をお気に入りから外す">✕</button></span>';
       }).join("") + '</div>';
     }
     bar.innerHTML = html;
+  }
+  function favMove(idx, dir, fromSettings){
+    var list = favLoad();
+    var j = idx + dir;
+    if(idx < 0 || idx >= list.length || j < 0 || j >= list.length) return;
+    var tmp = list[idx]; list[idx] = list[j]; list[j] = tmp;
+    favSave(list);
+    renderFavBar();
+    renderBoard();
+    /* Keep focus on the moved row's button in whichever list the
+       tap came from, so repeated ↑↓ taps keep working; at the
+       end of the list that button is disabled, so focus its
+       opposite instead of dropping to the page. */
+    var sel = fromSettings
+      ? '#favOrderStops [data-fav-order-move="'
+      : '#favBar [data-fav-move="';
+    var btn = document.querySelector(sel + j + ':' + dir + '"]');
+    if(!btn || btn.disabled)
+      btn = document.querySelector(sel + j + ':' + (-dir) + '"]');
+    if(btn && !btn.disabled) btn.focus({ preventScroll: true });
+  }
+  /* 設定 → お気に入りの並び替え (stops half; routes render into
+     #favOrderRoutes from the route-favourite module). */
+  function renderFavOrderSettings(){
+    var box = document.getElementById("favOrderStops");
+    if(!box) return;
+    var list = favLoad();
+    var html = '<div class="fav-order-group-title">★ お気に入りバス停</div>';
+    if(!list.length){
+      html += '<p class="fav-order-empty">まだ登録されていません。バス停の☆ お気に入りで登録できます。</p>';
+    } else {
+      html += '<div class="fav-order-list">' + list.map(function(f, i){
+        return '<div class="fav-order-row">' +
+          '<span class="fav-order-name">★ ' + esc(f.label) + '</span>' +
+          '<button type="button" class="fav-order-btn" data-fav-order-move="' + i + ':-1"' +
+            (i === 0 ? ' disabled' : '') +
+            ' aria-label="' + esc(f.label) + 'を上へ移動">↑</button>' +
+          '<button type="button" class="fav-order-btn" data-fav-order-move="' + i + ':1"' +
+            (i === list.length - 1 ? ' disabled' : '') +
+            ' aria-label="' + esc(f.label) + 'を下へ移動">↓</button></div>';
+      }).join("") + '</div>';
+    }
+    box.innerHTML = html;
   }
   function syncFavToggle(){
     var btn = document.getElementById("favToggleBtn");
@@ -26773,7 +26981,19 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       bar.addEventListener("click", function(e){
         var del = e.target.closest ? e.target.closest("[data-fav-del]") : null;
         var open = e.target.closest ? e.target.closest("[data-fav-open]") : null;
+        var edit = e.target.closest ? e.target.closest("[data-fav-edit]") : null;
+        var move = e.target.closest ? e.target.closest("[data-fav-move]") : null;
         var list = favLoad();
+        if(edit){
+          favEditMode = !favEditMode;
+          renderFavBar();
+          return;
+        }
+        if(move){
+          var parts = String(move.getAttribute("data-fav-move")).split(":");
+          favMove(parseInt(parts[0], 10), parseInt(parts[1], 10));
+          return;
+        }
         if(del){
           var removed = list.splice(parseInt(del.getAttribute("data-fav-del"), 10), 1)[0];
           favSave(list);
@@ -26791,6 +27011,18 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       });
       renderFavBar();
     }
+    /* 設定 reorder buttons (stops): delegated once; the rows
+       themselves are rebuilt by renderFavOrderSettings. */
+    var favOrderStopsEl = document.getElementById("favOrderStops");
+    if(favOrderStopsEl){
+      favOrderStopsEl.addEventListener("click", function(e){
+        var move = e.target.closest ? e.target.closest("[data-fav-order-move]") : null;
+        if(!move || move.disabled) return;
+        var parts = String(move.getAttribute("data-fav-order-move")).split(":");
+        favMove(parseInt(parts[0], 10), parseInt(parts[1], 10), true);
+      });
+      renderFavOrderSettings();
+    }
     var chip = document.getElementById("stationChip");
     if(chip && chip.parentNode){
       var side = document.createElement("div");
@@ -26802,7 +27034,20 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       btn.id = "favToggleBtn";
       btn.className = "fav-toggle";
       btn.textContent = "☆ お気に入り";
-      btn.addEventListener("click", function(){
+      /* One-tap registration (user report 2026-12-21: お気に入り
+         登録のボタンがラグくて一発でできない時ある). The board
+         re-renders every second and can shift this button between
+         touch-down and touch-up, which swallows the click — the
+         tap looked dead and a second tap then toggled it back.
+         So commit on pointerup under pointer capture (the up is
+         delivered to this button wherever it has moved to, as
+         long as the finger itself stayed put; a scroll cancels),
+         paint the ★ state first, and push the invisible fav-bar
+         repaint + counting to the next task so nothing delays
+         the flip. The click path stays for keyboard activation,
+         suppressed only for the click that follows a pointerup
+         commit so one tap never toggles twice. */
+      function favToggleCurrent(){
         var cur = favCurrent();
         if(!cur) return;
         var list = favLoad(), k = favKeyOf(cur), at = -1;
@@ -26810,13 +27055,35 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         if(at >= 0) list.splice(at, 1);
         else list.push(cur);
         favSave(list);
-        /* Anonymous favourite counting, as in the fav-bar
-           delete handler above. */
-        if(window.__countFav)
-          window.__countFav(cur.label,
-            list.some(function(f){ return f.label === cur.label; }));
-        renderFavBar();
         syncFavToggle();
+        var label = cur.label;
+        var stillOn = list.some(function(f){ return f.label === label; });
+        setTimeout(function(){
+          renderFavBar();
+          /* Anonymous favourite counting, as in the fav-bar
+             delete handler above. */
+          if(window.__countFav) window.__countFav(label, stillOn);
+        }, 0);
+      }
+      var favPress = null, favSuppressClickUntil = 0;
+      btn.addEventListener("pointerdown", function(e){
+        if(e.isPrimary === false) return;
+        if(e.pointerType === "mouse" && e.button !== 0) return;
+        favPress = { id: e.pointerId, x: e.clientX, y: e.clientY };
+        try{ btn.setPointerCapture(e.pointerId); }catch(err){}
+      });
+      btn.addEventListener("pointerup", function(e){
+        if(!favPress || e.pointerId !== favPress.id) return;
+        var dx = e.clientX - favPress.x, dy = e.clientY - favPress.y;
+        favPress = null;
+        if(dx * dx + dy * dy > 24 * 24) return;
+        favSuppressClickUntil = Date.now() + 700;
+        favToggleCurrent();
+      });
+      btn.addEventListener("pointercancel", function(){ favPress = null; });
+      btn.addEventListener("click", function(){
+        if(Date.now() < favSuppressClickUntil) return;
+        favToggleCurrent();
       });
       side.appendChild(btn);
       syncFavToggle();
@@ -27298,6 +27565,13 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
          stop it last passed, like Odakyu. */
       var tM = tokyuApproachMatchTrip(d.route, d.dest, seq, d.mins - boardOff);
       if(tM) rtBus = { idx: tM.passedIdx, delay: tM.delay, approach: true, opName: "東急バス" };
+    }
+    if(!rtBus && sotetsuDepIsSotetsu(d)){
+      /* Sotetsu Bus, all routes (user request 2026-12-21):
+         the official approach information places this bus at
+         the stop it last passed, like Odakyu / Tokyu. */
+      var sM = sotetsuApproachMatchTrip(d.route, d.dest, seq, d.mins - boardOff);
+      if(sM) rtBus = { idx: sM.passedIdx, delay: sM.delay, approach: true, opName: "相鉄バス" };
     }
     var rtPhraseHtml = "";
     if(rtBus){
@@ -29496,6 +29770,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       else if(kokusaiRtIsKokusai(d)) m = kokusaiRtMatchDep(d);
       else if(brtRtIsBrt(d)) m = brtRtMatchDep(d);
       else if(odakyuRtIsOdakyu(d)) m = odakyuRtMatchDep(d);
+      else if(sotetsuRtIsSotetsu(d)) m = sotetsuRtMatchDep(d);
       else if(toeiRtIsToeiRoute(d.route)) m = boardRtMatch(d);
       else if(relayOpKeyForDep(d)){
         var rseq = seqForDep(d);
@@ -30527,19 +30802,20 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       var dDestLine = opts.hideDest
         ? (dBadges ? '<div class="row-dest row-badges-only">'+dBadges+'</div>' : '')
         : '<div class="row-dest">'+destYomiHtml(dispDest(d))+' ゆき'+dBadges+'</div>';
-      /* Delayed rows read top-to-bottom as scheduled time →
+      /* Every row reads top-to-bottom as scheduled time →
          発車見込み → ○○を通過 → あと○分 (user request
          2026-12-21: 「遅れてる時は21:23／発車見込み21:27／
-         〇〇を通過みたいな順番」); the countdown drops below
-         the realtime lines instead of sitting between the time
-         and the estimate. On-time / live-only rows keep time →
-         あと○分 → 発車見込み. */
+         〇〇を通過みたいな順番」, then the same day
+         「遅れてないバスでもその表示にして」); the countdown
+         drops below the realtime lines instead of sitting
+         between the time and the estimate, delayed or not.
+         Rows with no realtime estimate simply have no
+         発車見込み / position line above the countdown. */
       var dCountHtml = '<div class="row-count '+c.cls+'">'+esc(c.text)+'</div>';
       var dEstHtml = !dLeaving && dRtR ? '<div class="row-rt-est"><span class="rt-delay">発車見込み '+fmtMins(d._rtExp != null ? d._rtExp : d.mins + dRtR)+' 頃</span></div>' : (!dLeaving && d._rtLive && d._rtExp != null ? '<div class="row-rt-est"><span class="rt-live">発車見込み '+fmtMins(d._rtExp)+' 頃</span></div>' : '');
       var dPosHtml = !dLeaving ? rtPosHtml(d) : '';
       var dTimeCol = '<div><div class="row-time mono">'+d.time+'</div>' +
-        (!dLeaving && dRtR ? dEstHtml + dPosHtml + dCountHtml
-                           : dCountHtml + dEstHtml + dPosHtml) + '</div>';
+        dEstHtml + dPosHtml + dCountHtml + '</div>';
       return '<div class="row'+(dNext?' is-next':'')+(d.last?' is-final':'')+(urg?' is-final-urgent':'')+(dTap?' tappable':'')+(dLeaving?' is-leaving':'')+'"'+(dLeaving?' data-leaving="1"':'')+(dTap?' data-depkey="'+esc(depKey(d))+'" role="button" tabindex="0" aria-expanded="'+(dOpen?'true':'false')+'" title="タップで途中停留所を表示"':'')+'>' +
         dTimeCol +
         '<div>'+dDestLine +
@@ -30670,7 +30946,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     var destsByRoute = {};
     var list = currentStop === "custom" ? customDeps(dia) : buildList(dia, currentStop);
     if(currentStop === "ikuta" && !boardFromSearch) list = list.filter(function(d){ return !d.aiOnly; });
-    if(boardFromSearch && currentStop !== "custom") list = list.concat(extraSearchDeps(dia));
+    if(boardShowsAllRoutes() && currentStop !== "custom") list = list.concat(extraSearchDeps(dia));
     list.forEach(function(d){
       (destsByRoute[d.route] = destsByRoute[d.route] || []);
       var dk2 = destKeyFor(d);
@@ -30806,7 +31082,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     /* Passing services merged into a search-opened board get
        timetable cards below; their routes belong in the timetable
        route tabs too (2026-12-14 all-stop audit). */
-    var exTtDeps = boardFromSearch ? extraSearchDeps(ttDia) : [];
+    var exTtDeps = boardShowsAllRoutes() ? extraSearchDeps(ttDia) : [];
     exTtDeps.forEach(function(d){
       if(opFilter!=="all" && opNameForDep(d)!==opFilter) return;
       if(destSelFilter!=="all" && destKeyFor(d)!==destSelFilter) return;
@@ -30830,7 +31106,12 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
        is search-only and gets no card here. */
     var gDeps = buildList(ttDia, ttDataStop);
     if(isToday && !nyBannerText(now)) boardRtAnnotate(gDeps, now);
-    if(VALID_STOPS.indexOf(currentStop)>=0) gDeps = gDeps.filter(function(d){ return !d.aiOnly; });
+    /* The merged 溝口駅南口／溝の口駅南口 board's 全時刻表 keeps
+       its audit routes too (溝21 有馬第二団地前行き・溝22 蟹ヶ谷
+       ゆき etc. were missing here while the departure board
+       showed them — user report 2026-12-21). */
+    if(VALID_STOPS.indexOf(currentStop)>=0 && currentStop!=="mizoguchi")
+      gDeps = gDeps.filter(function(d){ return !d.aiOnly; });
     if(currentStop==="miyamaedaira") gDeps = gDeps.filter(function(d){ return d.route!=="宮04"; });
     if(currentStop==="nagasawa" && (dirFilter==="miyamae" || dirFilter==="ikuta")) gDeps = gDeps.filter(function(d){ return d.dir===dirFilter; });
     else if(currentStop==="mizoguchi"){ if(mizoFilter!=="all") gDeps = gDeps.filter(function(d){ return d.route===mizoFilter; }); }
@@ -31093,19 +31374,44 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         var snLabel = boardPlaceLabel(currentStop, snName);
         if(snLabel) snName = snName + "（" + snLabel + "）";
       }
-      var snYomi = STOP_YOMI[snName] || STOP_YOMI[aiNameCore(aiNorm(snName))];
-      var snMain = '<span class="st-name-main">' + esc(snName) + '</span>';
-      if(snYomi && hiraYomi(snYomi) !== hiraYomi(snName)) sn.innerHTML = '<span class="st-yomi">' + plainYomiHtml(snName, snYomi) + '</span>' + snMain + stopNoteHtml(snName);
-      else sn.innerHTML = snMain + stopNoteHtml(snName);
+      /* Merged 溝口／溝の口 boards (user requests 2026-12-21):
+         both operator names stacked in two lines as the one
+         board title — 溝口駅南口（市バス）／溝の口駅南口
+         （東急バス）, and 溝口駅前（市バス）／溝の口駅
+         （東急バス） — whichever name opened the board. */
+      var snPair = currentStop === "mizoguchi"
+        ? ["溝口駅南口（市バス）", "溝の口駅南口（東急バス）"]
+        : currentStop === "mizoguchi_eki"
+        ? ["溝口駅前（市バス）", "溝の口駅（東急バス）"] : null;
+      if(snPair){
+        sn.innerHTML = '<span class="st-name-lines">' + snPair.map(function(nm){
+          var y = STOP_YOMI[nm] || STOP_YOMI[aiNameCore(aiNorm(nm))];
+          return '<span class="st-name-line">' +
+            (y && hiraYomi(y) !== hiraYomi(nm)
+              ? '<span class="st-yomi">' + plainYomiHtml(nm, y) + '</span>' : "") +
+            '<span class="st-name-main">' + esc(nm) + '</span></span>';
+        }).join("") + '</span>' + stopNoteHtml(snName);
+      } else {
+        var snYomi = STOP_YOMI[snName] || STOP_YOMI[aiNameCore(aiNorm(snName))];
+        var snMain = '<span class="st-name-main">' + esc(snName) + '</span>';
+        if(snYomi && hiraYomi(snYomi) !== hiraYomi(snName)) sn.innerHTML = '<span class="st-yomi">' + plainYomiHtml(snName, snYomi) + '</span>' + snMain + stopNoteHtml(snName);
+        else sn.innerHTML = snMain + stopNoteHtml(snName);
+      }
       /* One-line fit: shrink the name (and its reading) until each
          fits the bar on a single line, never wrapping under the
          gold rule or into the subtitle. */
-      [".st-name-main", ".st-yomi"].forEach(function(sel){
-        var el = sn.querySelector(sel);
-        if(!el) return;
+      sn.querySelectorAll(".st-name-main, .st-yomi").forEach(function(el){
         var size = parseFloat(window.getComputedStyle(el).fontSize) || 16;
         var guard = 0;
-        while(el.scrollWidth > sn.clientWidth + 1 && size > 12 && guard < 60){
+        /* Available width is from the element's own left edge to
+           the header's right edge, not the header's full width:
+           the name starts right of the menu button, so comparing
+           against clientWidth alone let a long reading run past
+           the right edge and get cut (user report 2026-12-21,
+           溝の口駅南口（東急バス）のフリガナ). */
+        var avail = sn.getBoundingClientRect().right -
+          el.getBoundingClientRect().left;
+        while(el.scrollWidth > avail + 1 && size > 10 && guard < 60){
           size -= 1; el.style.fontSize = size + "px"; guard++;
         }
       });
@@ -31120,7 +31426,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       else if(currentStop==="miyamaedaira") chip.innerHTML = '川崎市バス <small>生01</small>';
       else if(currentStop==="ikuta") chip.innerHTML = '川崎市バス <small>生01・生02・生03</small>';
       else if(currentStop==="washimine") chip.innerHTML = '川崎市バス <small>宮04・溝16・生02・生03・溝18</small>';
-      else if(currentStop==="mizoguchi") chip.innerHTML = '川崎市バス <small>溝11・溝18</small>';
+      else if(currentStop==="mizoguchi") chip.innerHTML = '川崎市バス・東急バス';
       else if(currentStop==="denmae") chip.innerHTML = '小田急・東急・川崎市バス';
       else if(currentStop==="utsukushi") chip.innerHTML = '東急バス <small>た71・あ29</small>';
       else if(currentStop==="yurigaoka") chip.innerHTML = '小田急バス <small>百01・百02</small>';
@@ -31135,6 +31441,16 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     }
     var miyEl=document.getElementById("miyamaeBanner");
     if(miyEl) miyEl.style.display = currentStop==="miyamaedaira" ? "" : "none";
+    /* North-rotary note on the merged 溝口駅前／溝の口駅 board
+       only (user request 2026-12-21). */
+    var mizoNoteEl=document.getElementById("mizoEkiNote");
+    if(mizoNoteEl){
+      mizoNoteEl.style.display = currentStop==="mizoguchi_eki" ? "" : "none";
+      /* Tapping 溝の口駅南口 in the note opens the merged
+         south-exit board (user request 2026-12-21). */
+      var mizoNoteLink=document.getElementById("mizoEkiNoteLink");
+      if(mizoNoteLink) mizoNoteLink.onclick = function(){ aiOpenStop("mizoguchi"); };
+    }
     /* The old Shinyurigaoka 2/7 platform tabs are replaced by the
        platform chips between the operator switch and the
        alighting-stop input (user request 2026-12-15: 運行会社 ->
@@ -31953,7 +32269,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     ["noborito_ikuta", "登戸駅［生田緑地口］"], ["noborito_ikuta", "登戸駅生田緑地口"], ["noborito_ikuta", "登戸駅"], ["noborito_tamagawa", "登戸駅多摩川口"], ["muko_office", "向丘出張所"], ["nishisuge", "西菅団地"], ["tama_kuyakusho", "多摩区役所前"], ["shiroshita", "城下"], ["museum", "藤子・F・不二雄ミュージアム"], ["museum", "藤子不二雄ミュージアム"], ["museum", "ミュージアム"], ["ikuta_ryokuchi", "生田緑地"], ["kuchi", "久地駅"], ["ajisaiji", "あじさい寺"], ["caritas", "カリタス学園"], ["nakanojima", "中野島多摩川住宅"], ["shin_funajimabashi", "新船島橋"],
     ["mukogaoka_sta", "向ヶ丘遊園駅"], ["azamino", "あざみ野駅"], ["azamino", "あざみ野"],
     ["shintsunashima", "新綱島駅"], ["tsunashima", "綱島駅"], ["tsunashima", "綱島"],
-    ["azamino_gardens", "あざみ野ガーデンズ"], ["tama_seminar", "多摩大学目黒セミナーハウス"], ["tama_seminar", "多摩大学"], ["nippa", "新羽営業所"], ["nippa", "新羽"], ["mukogaoka_north", "向丘遊園駅北口"], ["mukogaoka_north", "向ヶ丘遊園駅北口"], ["mizoguchi_eki", "溝口駅前"], ["mizoguchi_eki", "溝の口駅"], ["mizoguchi_eki", "溝口駅"], ["senshu_mae", "専修大学前"], ["senshu_9", "専修大学9号館"], ["meiji_seimon", "明治大学正門"],
+    ["azamino_gardens", "あざみ野ガーデンズ"], ["tama_seminar", "多摩大学目黒セミナーハウス"], ["tama_seminar", "多摩大学"], ["nippa", "新羽営業所"], ["nippa", "新羽"], ["mukogaoka_north", "向丘遊園駅北口"], ["mukogaoka_north", "向ヶ丘遊園駅北口"], ["mizoguchi_eki", "溝口駅前"], ["mizoguchi_eki", "溝の口駅（東急バス）"], ["mizoguchi_eki", "溝の口駅"], ["mizoguchi_eki", "溝口駅"], ["senshu_mae", "専修大学前"], ["senshu_9", "専修大学9号館"], ["meiji_seimon", "明治大学正門"],
     ["noborito_depot", "登戸営業所"],
     ["yamayuri", "高石団地前"],
     ["saginuma", "鷺沼駅"], ["saginuma", "鷺沼"],
@@ -32650,6 +32966,15 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
        cannot tell the Toei board from the Tokyo BRT board. */
     if(fullName === "新橋（都営）") return "toei_shinbashi";
     if(fullName === "新橋（東京BRT）") return "brt_shinbashi";
+    /* 溝口駅南口（市バス）／溝の口駅南口（東急バス） are ONE merged
+       board (user 2026-12-21): whichever name is picked, the same
+       mizoguchi board opens. The Tokyu spelling's core is not the
+       board name's core, so it is mapped here explicitly. */
+    if(normName === "溝の口駅南口") return "mizoguchi";
+    /* 溝口駅前（市バス）／溝の口駅（東急バス） likewise are ONE
+       merged board (user 2026-12-21): whichever name is picked,
+       the same mizoguchi_eki board opens, titled with both. */
+    if(normName === "溝の口駅") return "mizoguchi_eki";
     for(var i = 0; i < AI_STOP_IDS.length; i++){
       /* 菊川駅前 (user report 2026-12-13: バス出て無さすぎ): its own
          list holds only the 業10 新橋行 morning shorts (8 weekday /
@@ -32726,6 +33051,27 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     }
     out = out.map(function(en){ return en.nm; });
     if(exactNm) out.unshift(exactNm);
+    /* 溝口／溝の口 are the same station spelled two ways (user
+       2026-12-21): either spelling must offer both operators' south
+       exits and station-front stops, each with its operator name —
+       溝口駅南口（市バス）／溝の口駅南口（東急バス） (one merged
+       board) and 溝口駅前（市バス）／溝の口駅（東急バス）.
+       武蔵小杉 likewise offers the 小杉駅 stops, whose names do
+       not contain 武蔵. */
+    var aliasFront = null;
+    if(ph.indexOf("溝の口") >= 0)
+      aliasFront = ["溝の口駅南口（東急バス）", "溝口駅南口（市バス）", "溝口駅前（市バス）", "溝の口駅（東急バス）", "溝の口"];
+    else if(ph.indexOf("溝口") >= 0)
+      aliasFront = ["溝口駅南口（市バス）", "溝口駅前（市バス）", "溝の口駅南口（東急バス）", "溝の口駅（東急バス）", "溝の口"];
+    else if(ph.indexOf("武蔵小杉") >= 0)
+      aliasFront = ["小杉駅前", "小杉駅東口", "小杉駅入口グランツリー前", "横須賀線小杉駅", "東横線小杉駅"];
+    if(aliasFront){
+      var aliasCores = {};
+      aliasFront.forEach(function(nm){ aliasCores[aiNameCore(aiNorm(nm))] = true; });
+      out = aliasFront.concat(out.filter(function(nm){
+        return !aliasCores[aiNameCore(aiNorm(nm))];
+      }));
+    }
     if(ph === aiNameCore(aiNorm("新百合ヶ丘")) || ph === aiNameCore(aiNorm("新百合ヶ丘駅"))){
       /* 上麻生二丁目 is the Yamayuri-go stop nearest 新百合ヶ丘駅
          (user request 2026-12-07): offer it as a candidate too.
@@ -32751,6 +33097,21 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     ensureAiKnownStops();
     var ph = aiNameCore(aiNorm(phrase || ""));
     if(ph.length < 2) return [];
+    /* 溝口／溝の口 (user requests 2026-12-21): either spelling
+       offers both operators' south-exit and station-front names
+       in the picker too, not only in the typing suggestions —
+       溝の口 also offers 溝口駅南口（市バス）／溝口駅前
+       （市バス）, and 溝口 also offers the 溝の口 names. A full
+       exact name goes direct to its merged board, no picker. */
+    if((ph.indexOf("溝の口") >= 0 || ph.indexOf("溝口") >= 0) &&
+       ph !== "溝口駅南口" && ph !== "溝の口駅南口" &&
+       ph !== "溝口駅前" && ph !== "溝の口駅"){
+      return ph.indexOf("溝の口") >= 0
+        ? ["溝の口駅南口（東急バス）", "溝口駅南口（市バス）",
+           "溝口駅前（市バス）", "溝の口駅（東急バス）", "溝の口"]
+        : ["溝口駅南口（市バス）", "溝口駅前（市バス）",
+           "溝の口駅南口（東急バス）", "溝の口駅（東急バス）", "溝の口"];
+    }
     /* 柿生駅 is the shared station name for TWO different boards —
        柿生駅前(南口) (city bus 柿04/柿01 + Odakyu 柿21) and 柿生駅北口
        (Odakyu 柿22/23/24/25). The bare station name must always
@@ -33088,6 +33449,20 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
            re-basing both would double them, so the Sekishita
            services stay single-sourced from Higashi-Yurigaoka. */
         if(d.route==="溝11" && d.sekishitaOrg && d.stop==="denmae") return;
+        /* 溝06 at 溝口駅前（市バス）, every direction (user report
+           2026-12-21: 井田営業所便が重複してる): every such bus is
+           already in the stop's own list with its published
+           Mizoguchi time, and the through copies re-based from the
+           Mukogaoka-Yuen / Ida origin lists land minutes away from
+           it (the sequence offset does not match the recorded
+           dwell), so the near-duplicate check cannot merge them and
+           the board showed each bus twice (井田営業所前行き 全36本
+           for 18 buses; 向丘遊園駅南口行き likewise doubled its
+           Ida-origin buses). The own list is single-sourced here,
+           like 溝11 above: through copies never merge in. */
+        if(d.route==="溝06" &&
+           d.stop!=="mizoguchi_eki" &&
+           aiNameCore(p.originPhrase)==="溝口駅前") return;
         var c = aiOriginDestFor(d, p.originPhrase, p.isDestSet ? "" : p.destPhrase);
         if(c){ (Array.isArray(c) ? c : [c]).forEach(function(cc){
           /* Same origin back-projection guard as extraSearchDeps
@@ -33238,17 +33613,14 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     if(d._aiPass && aiNorm(d._aiPass.name) !== aiNorm(d.dest) && !(d.arr && d.arrStop && d.arrStop === d._aiPass.name)){
       passHtml = '<div class="row-arr">'+esc(d._aiPass.name)+(d._aiPass.mins != null ? ' '+fmtMins(d._aiPass.mins)+'着' : ' を通ります')+'（途中停留所）</div>';
     }
-    /* Same delayed-row order as the board (user request
-       2026-12-21): scheduled time → 発車見込み → ○○を通過 →
-       あと○分; on-time / live-only rows keep the countdown
-       directly under the time. */
+    /* Same row order as the board (user request 2026-12-21,
+       delayed or not): scheduled time → 発車見込み →
+       ○○を通過 → あと○分. */
     var aiCountHtml = '<div class="row-count '+cls+'">'+esc(label)+'</div>';
     var aiEstHtml = !isTomorrow && !d._rtDeparted && d._rtDelay ? '<div class="row-rt-est"><span class="rt-delay">発車見込み '+fmtMins(d._rtExp != null ? d._rtExp : d.mins + d._rtDelay)+' 頃</span></div>' : (!isTomorrow && !d._rtDeparted && d._rtLive && d._rtExp != null ? '<div class="row-rt-est"><span class="rt-live">発車見込み '+fmtMins(d._rtExp)+' 頃</span></div>' : '');
     var aiPosHtml = !isTomorrow ? rtPosHtml(d) : '';
     var aiTimeCol = '<div><div class="row-time mono">'+d.time+'</div>' +
-      (!isTomorrow && !d._rtDeparted && d._rtDelay
-        ? aiEstHtml + aiPosHtml + aiCountHtml
-        : aiCountHtml + aiEstHtml + aiPosHtml) + '</div>';
+      aiEstHtml + aiPosHtml + aiCountHtml + '</div>';
     return '<div class="row'+(dTap ? ' tappable' : '')+'"'+(dTap ? ' data-aidepkey="'+esc(depKey(d))+'" role="button" tabindex="0" aria-expanded="'+(dOpen ? 'true' : 'false')+'" title="タップで途中停留所を表示"' : '')+'>' +
       aiTimeCol +
       '<div><div class="ai-row-stop">'+esc(d._aiOriginName || stopNameFor(d.stop))+' 発</div>' +
@@ -33356,6 +33728,16 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
      and the timetable all work exactly like any other stop's. */
   function aiOpenCustomStop(name){
     if(!name) return;
+    /* 溝口駅南口（市バス）／溝の口駅南口（東急バス） are ONE merged
+       board (user 2026-12-21): every entry point that still
+       carries either name — a saved favourite, a stop page, a
+       route-map jump — lands on the same mizoguchi board. */
+    if(name === "溝口駅南口（市バス）" || name === "溝の口駅南口（東急バス）" ||
+       name === "溝の口駅南口"){ aiOpenStop("mizoguchi"); return; }
+    /* 溝口駅前（市バス）／溝の口駅（東急バス） likewise (user
+       2026-12-21): one merged mizoguchi_eki board either way. */
+    if(name === "溝口駅前（市バス）" || name === "溝の口駅（東急バス）" ||
+       name === "溝の口駅"){ aiOpenStop("mizoguchi_eki"); return; }
     /* The city-bus Josuijo-dori pole is always spelled
        蔵敷［浄水場通り］（市バス） (2026-12-13), whichever spelling
        opened it; 鷺32 shows there and on the Odakyu/Tokyu 蔵敷
@@ -33748,12 +34130,15 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       : (gOp.indexOf("東急バス") >= 0 ? "tokyu"
       : (gOp.indexOf("国際興業バス") >= 0 &&
          !/^(飯|医大|南高麗)/.test(routeNum || "") ? "kokusai"
-      : (gOp.indexOf("東京BRT") >= 0 ? "brt" : null)))))))));
+      : (gOp.indexOf("東京BRT") >= 0 ? "brt"
+      : (gOp.indexOf("相鉄バス") >= 0 &&
+         gOp.indexOf("上田バス") < 0 ? "sotetsu" : null))))))))));
     if(patRtKey === "toei"){ if(window.__toeiRtKick) window.__toeiRtKick(); }
     else if(patRtKey === "odakyu") odakyuApproachKick(best.dr.seq, !!(opts && opts.bulk));
     else if(patRtKey === "tokyu") tokyuApproachKick(best.dr.seq, routeNum, !!(opts && opts.bulk));
     else if(patRtKey === "kokusai") kokusaiApproachKick(best.dr.seq, !!(opts && opts.bulk), routeNum);
     else if(patRtKey === "brt") brtApproachKick(best.dr.seq, !!(opts && opts.bulk));
+    else if(patRtKey === "sotetsu") sotetsuApproachKick(best.dr.seq, !!(opts && opts.bulk));
     else if(patRtKey) relayFetch(patRtKey);
     /* Trajectory ahead (user request 2026-12-10): where this bus's
        gpos will be over the next 45 seconds if it keeps to the
@@ -33819,6 +34204,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
                                          !!(opts && opts.bulk));
     var patFallback = patRtKey === "kokusai" ? kokFb
       : patRtKey === "brt" ? brtDiagramFallback(best.dr.seq, !!(opts && opts.bulk))
+      : patRtKey === "sotetsu" ? sotetsuDiagramFallback(best.dr.seq, !!(opts && opts.bulk))
       : !!(patRtKey && rtFallbackActive(patRtKey));
     var raw = rmapEnrouteFor(best.R, best.dr);
     var out = [];
@@ -33829,6 +34215,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       var tkB = rtOnlyTripKey(best.R, b);
       if(tkB && !(tkB === "kokusai" ? kokFb
                    : tkB === "brt" ? brtDiagramFallback(best.dr.seq, !!(opts && opts.bulk))
+                   : tkB === "sotetsu" ? sotetsuDiagramFallback(best.dr.seq, !!(opts && opts.bulk))
                    : rtFallbackActive(tkB))) return;
       var sA = b.seq.names[b.segA], sB = b.seq.names[b.segB];
       var frac = b.segB > b.segA ? (b.pos - b.segA) / (b.segB - b.segA) : 0;
@@ -33865,13 +34252,15 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     } else if(patRtKey === "toei"){
       var rtRes = gmapRtBuses(g, best);
       if(rtRes){ rtFresh = true; rtTs = rtRes.rtTs || 0; rtBuses = rtRes.buses || []; }
-    } else if(patRtKey === "odakyu" || patRtKey === "tokyu" || patRtKey === "kokusai" || patRtKey === "brt"){
+    } else if(patRtKey === "odakyu" || patRtKey === "tokyu" || patRtKey === "kokusai" || patRtKey === "brt" || patRtKey === "sotetsu"){
       var ost = patRtKey === "odakyu"
         ? odakyuApproachStateForSeq(best.dr.seq)
         : patRtKey === "tokyu"
         ? tokyuApproachStateForSeq(best.dr.seq, routeNum)
         : patRtKey === "brt"
         ? brtApproachStateForSeq(best.dr.seq, !!(opts && opts.bulk))
+        : patRtKey === "sotetsu"
+        ? sotetsuApproachStateForSeq(best.dr.seq)
         : kokusaiApproachStateForSeq(best.dr.seq, routeNum);
       rtFresh = ost.fresh;
       rtTs = ost.latestAt ? Math.floor(ost.latestAt / 1000) : 0;
@@ -33882,6 +34271,8 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         ? tokyuApproachBusesFor(best.R, best.dr, ocands, !!(opts && opts.bulk))
         : patRtKey === "brt"
         ? brtApproachBusesFor(best.R, best.dr, ocands, !!(opts && opts.bulk))
+        : patRtKey === "sotetsu"
+        ? sotetsuApproachBusesFor(best.R, best.dr, ocands, !!(opts && opts.bulk))
         : kokusaiApproachBusesFor(best.R, best.dr, ocands, !!(opts && opts.bulk));
       approachBuses.forEach(function(pseudo){
         var gp2 = gIdx(pseudo.seq.names[pseudo.segA]);
@@ -33952,6 +34343,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         return k !== patRtKey &&
           !(k === "kokusai" ? kokFb
             : k === "brt" ? brtDiagramFallback(best.dr.seq, !!(opts && opts.bulk))
+            : k === "sotetsu" ? sotetsuDiagramFallback(best.dr.seq, !!(opts && opts.bulk))
             : rtFallbackActive(k));
       })
       .map(function(k){ return rtOnlyOpName(k); });
@@ -37442,7 +37834,13 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
          search keys （ミュージアム, 生田緑地, キャンパス…), which are
          not stops you can board at. Canonical names — board stop
          names and stop-sequence names — are exactly the real stops. */
-      var cands = aiCandidatesFor(v).filter(function(nm){ return !!AI_CANON_KEYS[aiNameCore(aiNorm(nm))]; });
+      var cands = aiCandidatesFor(v).filter(function(nm){
+        /* The operator-qualified 溝口／溝の口 south exits are real
+           stops even before the name index registers 溝の口駅南口. */
+        return !!AI_CANON_KEYS[aiNameCore(aiNorm(nm))] ||
+          nm === "溝口駅南口（市バス）" || nm === "溝の口駅南口（東急バス）" ||
+          nm === "溝口駅前（市バス）" || nm === "溝の口駅（東急バス）";
+      });
       /* Hiragana (reading) input also finds stops (user request
          2026-12-07), using the collected furigana dictionary
          (STOP_YOMI, the same readings the in-bus monitor shows).
@@ -37477,6 +37875,16 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
          variant of the name (including the Shibuya71 sequences'
          already-suffixed 洗足学園前（目黒区）) is normalised into
          exactly the qualified forms. */
+      /* むさしこすぎ (reading input) must offer the 小杉駅 stops too
+         (user 2026-12-21); their readings start こすぎ, so the
+         reading scan above never finds them. */
+      if(kana.indexOf("むさしこすぎ") >= 0){
+        var kosugiFront = ["小杉駅前", "小杉駅東口", "小杉駅入口グランツリー前",
+          "横須賀線小杉駅", "東横線小杉駅"];
+        var kosugiSeen = {};
+        kosugiFront.forEach(function(nm){ kosugiSeen[nm] = true; });
+        cands = kosugiFront.concat(cands.filter(function(nm){ return !kosugiSeen[nm]; }));
+      }
       var exp = [], expSeen = {};
       cands.forEach(function(nm){
         var core = aiNameCore(aiNorm(nm));
@@ -37492,7 +37900,14 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         /* 新橋 (2026-12-19): 都営 and 東京BRT poles are separate
            stops — never one merged 新橋（都営バス・東京BRT）
            candidate (user screenshot). */
-        if(core === "新橋"){
+        if(core === "溝口駅南口" || core === "溝の口駅南口" ||
+           core === "溝口駅前" || core === "溝の口駅"){
+          /* Operator-qualified 溝口／溝の口 stops (user 2026-12-21). */
+          var mzNm = core === "溝口駅南口" ? "溝口駅南口（市バス）"
+            : core === "溝の口駅南口" ? "溝の口駅南口（東急バス）"
+            : core === "溝口駅前" ? "溝口駅前（市バス）" : "溝の口駅（東急バス）";
+          if(!expSeen[mzNm]){ expSeen[mzNm] = true; exp.push(mzNm); }
+        } else if(core === "新橋"){
           ["新橋（都営）", "新橋（東京BRT）", "新橋（相鉄バス）"].forEach(function(v){
             if(!expSeen[v]){ expSeen[v] = true; exp.push(v); }
           });
@@ -38307,6 +38722,152 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     var hl = null;
     if(stopNm && best.dirs[bestDir].seq.names.indexOf(stopNm) >= 0) hl = stopNm;
     rmapOpen(best, bestDir, hl);
+  }
+  /* ===== Route-diagram favourites (user request 2026-12-21:
+     「バス路線図(位置情報)にもお気に入り機能ほしい」) =====
+     Favourite routes （系統）, registered from the opened
+     diagram's ☆ button and pinned under the route-map
+     search, beside the stop favourites' pattern: same
+     storage style, same 並び替え edit mode with ◀ ▶ moves.
+     A favourite stores the catalogue entry's stable key
+     (never its positional id, which shifts when the
+     catalogue rebuilds) plus display fields, so the chip
+     still reads correctly before the catalogue exists. A
+     key that no longer resolves says so in the bar instead
+     of opening the wrong route. */
+  var RMAP_FAV_KEY = "busBoard.favoriteRoutes.v1";
+  var rmapFavEditMode = false;
+  var rmapFavMsg = "";
+  function rmapFavLoad(){
+    try {
+      var raw = localStorage.getItem(RMAP_FAV_KEY);
+      var list = raw ? JSON.parse(raw) : [];
+      if(!Array.isArray(list)) return [];
+      return list.filter(function(f){
+        return f && typeof f.key === "string" && f.key;
+      });
+    } catch(e){ return []; }
+  }
+  function rmapFavSave(list){
+    try { localStorage.setItem(RMAP_FAV_KEY, JSON.stringify(list)); } catch(e){}
+  }
+  function rmapFavIsOn(R){
+    if(!R || !R.key) return false;
+    return rmapFavLoad().some(function(f){ return f.key === R.key; });
+  }
+  function rmapFavToggle(R){
+    if(!R || !R.key) return;
+    var list = rmapFavLoad();
+    var ix = -1;
+    list.forEach(function(f, i){ if(f.key === R.key) ix = i; });
+    if(ix >= 0) list.splice(ix, 1);
+    else list.push({ key: R.key, route: R.route || "",
+                     label: R.label || R.route || "",
+                     opName: R.opName || "", cls: R.cls || "" });
+    rmapFavSave(list);
+    rmapFavMsg = "";
+    renderRmapFavBar();
+  }
+  function renderRmapFavBar(){
+    /* Mirror into 設定 → お気に入りの並び替え, like the stops. */
+    renderRmapFavOrderSettings();
+    var bar = document.getElementById("rmapFavBar");
+    if(!bar) return;
+    var list = rmapFavLoad();
+    if(list.length < 2) rmapFavEditMode = false;
+    bar.hidden = false;
+    var html = '<div class="fav-head"><span class="fav-title">★ お気に入り系統</span>' +
+      (list.length >= 2
+        ? '<button type="button" class="fav-edit-btn' +
+          (rmapFavEditMode ? ' on' : '') + '" data-rmapfav-edit="1" aria-pressed="' +
+          (rmapFavEditMode ? 'true' : 'false') + '">' +
+          (rmapFavEditMode ? '完了' : '並び替え') + '</button>'
+        : '') +
+      '</div>';
+    if(!list.length){
+      html += '<p class="fav-empty">路線図を開いて☆ お気に入り系統で登録すると、ここからすぐ開けます。</p>';
+    } else {
+      html += '<div class="fav-list">' + list.map(function(f, i){
+        /* No operator name on the chip (user request 2026-12-21:
+           お気に入り系統のとこ、バス社名はいらない) — the route
+           badge alone; opName stays in storage, unshown. */
+        var chip = '<span class="route-badge ' + esc(f.cls || "") + '">' +
+          esc(f.label || f.route || "") + '</span>';
+        if(rmapFavEditMode){
+          return '<span class="fav-item">' +
+            '<button type="button" class="fav-move" data-rmapfav-move="' + i + ':-1"' +
+              (i === 0 ? ' disabled' : '') +
+              ' aria-label="' + esc(f.label || f.route || "") + 'を前に移動">◀</button>' +
+            '<span class="fav-chip rmap-fav-chip">★ ' + chip + '</span>' +
+            '<button type="button" class="fav-move" data-rmapfav-move="' + i + ':1"' +
+              (i === list.length - 1 ? ' disabled' : '') +
+              ' aria-label="' + esc(f.label || f.route || "") + 'を後ろに移動">▶</button>' +
+            '<button type="button" class="fav-del" data-rmapfav-del="' + i +
+              '" aria-label="' + esc(f.label || f.route || "") + 'をお気に入り系統から外す">✕</button></span>';
+        }
+        return '<span class="fav-item">' +
+          '<button type="button" class="fav-chip rmap-fav-chip" data-rmapfav-open="' + i +
+            '" aria-label="' + esc(f.label || f.route || "") + 'の路線図を開く">★ ' + chip + '</button>' +
+          '<button type="button" class="fav-del" data-rmapfav-del="' + i +
+            '" aria-label="' + esc(f.label || f.route || "") + 'をお気に入り系統から外す">✕</button></span>';
+      }).join("") + '</div>';
+    }
+    if(rmapFavMsg)
+      html += '<p class="rmap-fav-msg" role="status">' + esc(rmapFavMsg) + '</p>';
+    bar.innerHTML = html;
+  }
+  function rmapFavMove(idx, dir, fromSettings){
+    var list = rmapFavLoad();
+    var j = idx + dir;
+    if(idx < 0 || idx >= list.length || j < 0 || j >= list.length) return;
+    var tmp = list[idx]; list[idx] = list[j]; list[j] = tmp;
+    rmapFavSave(list);
+    renderRmapFavBar();
+    var sel = fromSettings
+      ? '#favOrderRoutes [data-rmapfav-order-move="'
+      : '#rmapFavBar [data-rmapfav-move="';
+    var btn = document.querySelector(sel + j + ':' + dir + '"]');
+    if(!btn || btn.disabled)
+      btn = document.querySelector(sel + j + ':' + (-dir) + '"]');
+    if(btn && !btn.disabled) btn.focus({ preventScroll: true });
+  }
+  /* 設定 → お気に入りの並び替え (routes half; badge only, no
+     operator name, same as the chips). */
+  function renderRmapFavOrderSettings(){
+    var box = document.getElementById("favOrderRoutes");
+    if(!box) return;
+    var list = rmapFavLoad();
+    var html = '<div class="fav-order-group-title">★ お気に入り系統</div>';
+    if(!list.length){
+      html += '<p class="fav-order-empty">まだ登録されていません。路線図の☆ お気に入り系統で登録できます。</p>';
+    } else {
+      html += '<div class="fav-order-list">' + list.map(function(f, i){
+        var label = f.label || f.route || "";
+        return '<div class="fav-order-row">' +
+          '<span class="fav-order-name">★ <span class="route-badge ' +
+            esc(f.cls || "") + '">' + esc(label) + '</span></span>' +
+          '<button type="button" class="fav-order-btn" data-rmapfav-order-move="' + i + ':-1"' +
+            (i === 0 ? ' disabled' : '') +
+            ' aria-label="' + esc(label) + 'を上へ移動">↑</button>' +
+          '<button type="button" class="fav-order-btn" data-rmapfav-order-move="' + i + ':1"' +
+            (i === list.length - 1 ? ' disabled' : '') +
+            ' aria-label="' + esc(label) + 'を下へ移動">↓</button></div>';
+      }).join("") + '</div>';
+    }
+    box.innerHTML = html;
+  }
+  function rmapFavOpen(f){
+    if(!f) return;
+    var cat = rmapBuildCatalog();
+    var R = cat.byKey ? cat.byKey[f.key] : null;
+    if(!R){
+      rmapFavMsg = "「" + (f.label || f.route || "") +
+        "」は今の路線一覧で見つかりませんでした。";
+      renderRmapFavBar();
+      return;
+    }
+    rmapFavMsg = "";
+    rmapOpen(R, 0, null);
   }
   /* ===== Route-diagram orientation (user request 2026-12-15,
      generalising 百01 2026-12-07 and 新17 earlier the same day:
@@ -39395,8 +39956,17 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
        squared return path looked wrong, e.g. on Asahi23). */
     var isLoop = false;
     var isCirc = !merged && dr.from === dr.to;
+    var favOn = rmapFavIsOn(R);
     var h = '<div class="rmap-view-head"><span class="route-badge ' + esc(R.cls) + '">' + esc(routeDisp(R.label || R.route)) + '</span>' +
-      (R.opName ? '<span class="rmap-view-op">' + esc(rmapOpDisp(R)) + '</span>' : '') + '</div>';
+      (R.opName ? '<span class="rmap-view-op">' + esc(rmapOpDisp(R)) + '</span>' : '') +
+      /* Route-diagram favourites (user request 2026-12-21):
+         register this route from the diagram itself; the
+         pinned chips live under the route-map search. */
+      '<button type="button" class="rmap-fav-toggle' + (favOn ? ' on' : '') +
+        '" data-rmapfav="1" aria-pressed="' + (favOn ? 'true' : 'false') +
+        '" aria-label="' + esc(R.label || R.route || "") +
+        (favOn ? 'をお気に入り系統から外す' : 'をお気に入り系統に登録') + '">' +
+        (favOn ? '★ お気に入り系統登録済み' : '☆ お気に入り系統') + '</button></div>';
     if(rtOnlyCatalogKeys(R).length) h += '<div class="rmap-rtnote" id="rmapRtNote" style="display:none"></div>';
     var gMatch = rmapGmapMatch(R, dr);
     if(gMatch) h += '<button type="button" class="rmap-gmap-btn" data-rmapgmap="' + esc(gMatch[0]) + '">この系統を地図で見る（マップ型路線図）›</button>';
@@ -40058,7 +40628,8 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     return { toei: "都営バス", yokocity: "横浜市営バス", city: "川崎市バス",
              seibu: "西武バス", keio: "京王バス", odakyu: "小田急バス",
              tokyu: "東急バス", kokusai: "国際興業バス",
-             brt: "東京BRT", rinko: "臨港バス" }[key] || null;
+             brt: "東京BRT", rinko: "臨港バス",
+             sotetsu: "相鉄バス" }[key] || null;
   }
   function odakyuCatalogEntry(R){
     if(!R) return false;
@@ -40107,6 +40678,22 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     return R.opKey === "kokusai" ||
       (R.opName || "").indexOf("国際興業バス") >= 0;
   }
+  /* Sotetsu Bus realtime (user request 2026-12-21): every
+     route joins the realtime-only operators, positioned from
+     the official Sotetsu Bus Navi approach information
+     through the relay (see the Sotetsu approach block after
+     the BRT block). A catalogue entry counts as Sotetsu only
+     when its operator is actually known to be Sotetsu Bus —
+     and never the joint 横浜草津線 highway working
+     （相鉄バス・上田バス）, which the approach page does not
+     carry. On a joint entry (116 with Kanachu) only the
+     Sotetsu trips are realtime-only. */
+  function sotetsuCatalogEntry(R){
+    if(!R) return false;
+    var opName = R.opName || "";
+    if(opName.indexOf("上田バス") >= 0) return false;
+    return R.opKey === "sotetsu" || opName.indexOf("相鉄バス") >= 0;
+  }
   /* Realtime-only operator keys a catalogue entry belongs to
      (several on a joint operation between two of them). A
      route NUMBER that a realtime operator also uses does not
@@ -40127,6 +40714,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     if(tokyuCatalogEntry(R)) add("tokyu");
     if(kokusaiCatalogEntry(R)) add("kokusai");
     if(brtCatalogEntry(R)) add("brt");
+    if(sotetsuCatalogEntry(R)) add("sotetsu");
     return keys;
   }
   /* The realtime-only operator key of one en-route trip, or
@@ -40145,6 +40733,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       if(b.op === "kokusai")
         return /^(飯|医大|南高麗)/.test(b.route || "") ? null : "kokusai";
       if(b.op === "brt") return "brt";
+      if(b.op === "sotetsu_b") return "sotetsu";
       return null;
     }
     var keys = rtOnlyCatalogKeys(R);
@@ -40175,13 +40764,15 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
   function rtFallbackActive(key){
     if(!key) return false;
     var nowMs = Date.now();
-    if(key === "odakyu" || key === "tokyu" || key === "kokusai" || key === "brt"){
+    if(key === "odakyu" || key === "tokyu" || key === "kokusai" || key === "brt" || key === "sotetsu"){
       var health = key === "odakyu"
         ? (typeof odakyuHealth === "undefined" ? null : odakyuHealth)
         : key === "tokyu"
         ? (typeof tokyuHealth === "undefined" ? null : tokyuHealth)
         : key === "brt"
         ? (typeof brtHealth === "undefined" ? null : brtHealth)
+        : key === "sotetsu"
+        ? (typeof sotetsuHealth === "undefined" ? null : sotetsuHealth)
         : (typeof kokusaiHealth === "undefined" ? null : kokusaiHealth);
       if(!health) return false;
       var recent = health.outcomes.filter(function(o){
@@ -40229,6 +40820,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
      another chance to match. */
   var brtZeroMatchAt = {};
   var kokusaiZeroMatchAt = {};
+  var sotetsuZeroMatchAt = {};
   function brtDiagramFallback(seq, bulk){
     if(!seq) return false;
     var ost = brtApproachStateForSeq(seq, bulk);
@@ -40287,6 +40879,32 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
        Date.now() < kokusaiDownUntil) return true;
     return !ost.loading;
   }
+  /* Sotetsu route-diagram fallback, per direction like
+     Kokusai / BRT (2026-12-21): fresh approach entries draw
+     realtime buses; while the first fetch is still loading
+     nothing is drawn; once it has settled without fresh
+     entries — failed (including the relay endpoint not being
+     deployed yet), missed, or stale — the direction draws
+     labelled timetable estimates instead of a blank diagram,
+     and switches back by itself on the next successful
+     fetch. Fresh-but-unusable (no entries at all, or entries
+     that matched none of this direction's en-route trips —
+     a community working the approach page names differently,
+     say) falls back the same way. */
+  function sotetsuDiagramFallback(seq, bulk){
+    if(!seq) return false;
+    var ost = sotetsuApproachStateForSeq(seq);
+    if(ost.fresh){
+      if(!ost.entries) return true;
+      var zmAt = (typeof sotetsuZeroMatchAt === "undefined"
+        ? 0 : sotetsuZeroMatchAt[seq.names.join("\u0002")] || 0);
+      if(Date.now() - zmAt < 90000) return true;
+      return false;
+    }
+    if(ost.failed) return true;
+    if(rtFallbackActive("sotetsu")) return true;
+    return !ost.loading;
+  }
   /* Kept for the surfaces that still ask the Kawasaki-only
      question by name. */
   function rmapIsCityTrip(R, b){
@@ -40302,6 +40920,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       else if(k === "tokyu"){ if(dr && dr.seq) tokyuApproachKick(dr.seq, dr.route || R.route); }
       else if(k === "kokusai"){ if(dr && dr.seq) kokusaiApproachKick(dr.seq, false, R.route); }
       else if(k === "brt"){ if(dr && dr.seq) brtApproachKick(dr.seq, false); }
+      else if(k === "sotetsu"){ if(dr && dr.seq) sotetsuApproachKick(dr.seq, false); }
       else relayFetch(k);
     });
   }
@@ -40331,12 +40950,14 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       fb.kokusai = kokusaiDiagramFallback(dr.seq, R.route, false);
     if(keys.indexOf("brt") >= 0)
       fb.brt = brtDiagramFallback(dr.seq, false);
+    if(keys.indexOf("sotetsu") >= 0)
+      fb.sotetsu = sotetsuDiagramFallback(dr.seq, false);
     if(keys.indexOf("toei") >= 0 && !fb.toei){
       var rt = rmapRtPseudoBuses(R, dr);
       if(rt) rt.forEach(take);
     }
     var relayKeys = keys.filter(function(k){
-      return k !== "toei" && k !== "odakyu" && k !== "tokyu" && k !== "kokusai" && k !== "brt";
+      return k !== "toei" && k !== "odakyu" && k !== "tokyu" && k !== "kokusai" && k !== "brt" && k !== "sotetsu";
     });
     var joint = !R.opName || (R.opName && R.opName.indexOf("・") >= 0);
     var cands = null;
@@ -40407,6 +41028,25 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         }
       }
     }
+    if(keys.indexOf("sotetsu") >= 0 && !fb.sotetsu){
+      var sotetsuBuses = sotetsuApproachBusesFor(R, dr, getCands());
+      sotetsuBuses.forEach(take);
+      if(!sotetsuBuses.length){
+        /* Fresh entries, none matched an en-route trip: record
+           it so sotetsuDiagramFallback agrees and labelled
+           estimates draw instead of a blank diagram (the
+           Kokusai / BRT rule above). No en-route trip at all
+           stays realtime-only — 0台 is then the truth. */
+        var sotetsuEnroute = getCands().filter(function(c){
+          return c._enroute !== false && (!c.op || c.op === "sotetsu_b");
+        });
+        if(sotetsuEnroute.length &&
+           sotetsuApproachStateForSeq(dr.seq).fresh){
+          sotetsuZeroMatchAt[dr.seq.names.join("\u0002")] = Date.now();
+          fb.sotetsu = true;
+        }
+      }
+    }
     /* Timetable estimates: trips of operators without
        realtime positions, plus — only while that operator's
        realtime source is effectively down (rtFallbackActive)
@@ -40473,6 +41113,8 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         ? kokusaiDiagramFallback(dr.seq, rmapRoute.route, false)
         : k === "brt" && dr && dr.seq
         ? brtDiagramFallback(dr.seq, false)
+        : k === "sotetsu" && dr && dr.seq
+        ? sotetsuDiagramFallback(dr.seq, false)
         : rtFallbackActive(k);
       if(fbNote){
         anyFbNote = true;
@@ -40487,11 +41129,12 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
             ? name + "リアルタイム取得中（非表示）"
             : name + "リアルタイム取得不可（非表示）");
         }
-      } else if(k === "odakyu" || k === "tokyu" || k === "kokusai" || k === "brt"){
+      } else if(k === "odakyu" || k === "tokyu" || k === "kokusai" || k === "brt" || k === "sotetsu"){
         var ost = dr && dr.seq
           ? (k === "odakyu" ? odakyuApproachStateForSeq(dr.seq)
              : k === "tokyu" ? tokyuApproachStateForSeq(dr.seq, dr.route || rmapRoute.route)
              : k === "brt" ? brtApproachStateForSeq(dr.seq)
+             : k === "sotetsu" ? sotetsuApproachStateForSeq(dr.seq)
                             : kokusaiApproachStateForSeq(dr.seq, rmapRoute.route))
           : null;
         if(ost && ost.fresh){
@@ -44275,6 +44918,382 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     });
     return out;
   }
+  /* ===== Sotetsu Bus REALTIME via the official approach page
+     (user request 2026-12-21: 「相鉄バス全路線対応とリアルタイム
+     対応しよう」) =====
+     ODPT carries no Sotetsu GTFS-RT (static timetable only);
+     the operator's own Sotetsu Bus Navi
+     (sotetsu-bus.bus-navigation.jp, the same NEC system as
+     Odakyu's) publishes per-pole approach information —
+     route, destination, scheduled minute （予定時刻）,
+     predicted departure and how many stops away the bus is
+     (（○停前を通過）) — without CORS, so the bus-relay Worker
+     fetches and parses it (/sotetsu/approach?stop=<name>,
+     25 s cache) and the board matches entries to departures
+     by route + destination + scheduled minute, exactly like
+     Odakyu. Community workings are covered too （国分ルート・
+     上今泉ルート・大谷・杉久保ルート・You Bus 下今泉/門沢橋
+     ルート・大和市のりあい北/南ルート, checked on the
+     official のりば一覧 2026-12-21). An ambiguous match is
+     dropped, never guessed; a failed / stale fetch leaves the
+     board exactly as it was, and the position surfaces fall
+     back to labelled timetable estimates per direction
+     (sotetsuDiagramFallback) instead of a blank diagram —
+     which also covers the relay endpoint not being deployed
+     yet. */
+  var sotetsuRt = null;
+  function sotetsuRtState(stopNameWanted){
+    if(typeof sotetsuRt === "undefined" || !sotetsuRt) sotetsuRt = {};
+    if(!sotetsuRt[stopNameWanted])
+      sotetsuRt[stopNameWanted] = { at: 0, entries: null, fetching: false, errAt: 0 };
+    return sotetsuRt[stopNameWanted];
+  }
+  /* The stop THIS departure boards at -> the name the official
+     approach search knows. Ward qualifiers this app adds are
+     not part of the official name; a trailing qualifier comes
+     off too （旭高校入口（旭営業所） -> 旭高校入口）, except
+     海老名駅（ビナガーデンズ）, which is the official stop
+     name itself. NFKC folds the feed's half-width spellings
+     （かしわ台駅前ﾛｰﾀﾘｰ, 隼人中学･高校） to the official
+     full-width ones. */
+  function sotetsuOfficialStopName(nm){
+    var t = String(nm || "");
+    try { t = t.normalize("NFKC"); } catch(e){}
+    t = t.replace(/[（(][^）)]*区[）)]$/, "");
+    if(t.indexOf("ビナガーデンズ") < 0)
+      t = t.replace(/[（(][^）)]*[）)]$/, "");
+    return t;
+  }
+  function sotetsuRtStopName(d){
+    var nm = (d && d._aiOriginName) || (d && d.stop ? stopNameFor(d.stop) : stopName());
+    return sotetsuOfficialStopName(nm);
+  }
+  function sotetsuRtIsSotetsu(d){
+    if(!d || d._termArr) return false;
+    /* An explicit per-departure operator decides: the joint
+       横浜草津線 (op "sotetsu", 相鉄バス・上田バス) is a
+       highway working the approach page does not carry, and a
+       joint route's other-operator trip must never be stamped
+       from Sotetsu's list. */
+    if(d.op) return d.op === "sotetsu_b";
+    if(d.via && d.via.indexOf("上田バス") >= 0) return false;
+    var oi = null;
+    try { oi = opInfoForDep(d); } catch(e){}
+    if(oi && oi.key === "sotetsu") return true;
+    return !!(d.via && d.via.indexOf("相鉄バス") >= 0);
+  }
+  /* Strict per-departure Sotetsu check for POSITION display,
+     like odakyuDepIsOdakyu. */
+  function sotetsuDepIsSotetsu(d){
+    if(!d) return false;
+    if(d.op) return d.op === "sotetsu_b";
+    if(d.via && d.via.indexOf("上田バス") >= 0) return false;
+    var oi = null;
+    try { oi = opInfoForDep(d); } catch(e){}
+    return !!(oi && oi.key === "sotetsu");
+  }
+  /* Approach fetches are per stop and go through the same
+     throttled queue as Odakyu's (at most 3 in flight; bulk
+     requests from the all-routes map start at most one per
+     500 ms and queue at most 160 stops; a screen the user is
+     looking at jumps the queue), so the all-routes map cannot
+     turn into a fetch storm against the relay / official
+     page. State initialises lazily: the first renderBoard()
+     can run before this block's vars are assigned. */
+  var sotetsuFetchQ = [], sotetsuFetchActive = 0, sotetsuBulkLastAt = 0;
+  var sotetsuHealth = { outcomes: [], lastOkAt: 0 };
+  function sotetsuHealthRecord(ok){
+    if(typeof sotetsuHealth === "undefined" || !sotetsuHealth)
+      sotetsuHealth = { outcomes: [], lastOkAt: 0 };
+    var nowMs = Date.now();
+    sotetsuHealth.outcomes.push({ at: nowMs, ok: !!ok });
+    sotetsuHealth.outcomes = sotetsuHealth.outcomes.filter(function(o){
+      return nowMs - o.at < 300000;
+    }).slice(-40);
+    if(ok) sotetsuHealth.lastOkAt = nowMs;
+  }
+  function sotetsuRtFetch(stopNameWanted, bulk){
+    if(!stopNameWanted) return;
+    if(typeof sotetsuFetchQ === "undefined" || !sotetsuFetchQ) sotetsuFetchQ = [];
+    if(typeof sotetsuFetchActive === "undefined" || sotetsuFetchActive == null)
+      sotetsuFetchActive = 0;
+    var st = sotetsuRtState(stopNameWanted);
+    var nowMs = Date.now();
+    if(nowMs - st.at < 30000) return;
+    if(st.errAt && nowMs - st.errAt < 60000) return;
+    if(st.fetching){
+      if(!bulk && st.queuedBulk){
+        st.queuedBulk = false;
+        sotetsuFetchQ = sotetsuFetchQ.filter(function(q){ return q.stop !== stopNameWanted; });
+        sotetsuFetchQ.unshift({ stop: stopNameWanted, bulk: false });
+        sotetsuFetchPump();
+      }
+      return;
+    }
+    if(bulk && sotetsuFetchQ.length >= 160) return;
+    st.fetching = true;
+    st.queuedBulk = !!bulk;
+    sotetsuFetchQ.push({ stop: stopNameWanted, bulk: !!bulk });
+    sotetsuFetchPump();
+  }
+  function sotetsuFetchPump(){
+    if(typeof sotetsuFetchQ === "undefined" || !sotetsuFetchQ) sotetsuFetchQ = [];
+    if(typeof sotetsuFetchActive === "undefined" || sotetsuFetchActive == null)
+      sotetsuFetchActive = 0;
+    while(sotetsuFetchActive < 3 && sotetsuFetchQ.length){
+      var ix = -1;
+      for(var i = 0; i < sotetsuFetchQ.length; i++){
+        if(!sotetsuFetchQ[i].bulk){ ix = i; break; }
+      }
+      if(ix < 0){
+        var wait = 500 - (Date.now() - sotetsuBulkLastAt);
+        if(wait > 0){
+          setTimeout(sotetsuFetchPump, wait);
+          return;
+        }
+        ix = 0;
+        sotetsuBulkLastAt = Date.now();
+      }
+      var job = sotetsuFetchQ.splice(ix, 1)[0];
+      sotetsuFetchStart(job.stop);
+    }
+  }
+  function sotetsuFetchStart(stopNameWanted){
+    var st = sotetsuRtState(stopNameWanted);
+    st.queuedBulk = false;
+    var nowMs = Date.now();
+    if(nowMs - st.at < 30000 || (st.errAt && nowMs - st.errAt < 60000)){
+      st.fetching = false;
+      sotetsuFetchPump();
+      return;
+    }
+    sotetsuFetchActive++;
+    var base = RELAY_RT_BASE || "https://bus-relay.keigokuma1326.workers.dev";
+    fetch(base + "/sotetsu/approach?stop=" + encodeURIComponent(stopNameWanted))
+      .then(function(r){ if(!r.ok) throw new Error("relay " + r.status); return r.json(); })
+      .then(function(j){
+        st.fetching = false;
+        sotetsuFetchActive--;
+        sotetsuFetchPump();
+        if(!j || !Array.isArray(j.entries)) throw new Error("bad json");
+        st.at = Date.now();
+        st.errAt = 0;
+        st.entries = j.entries;
+        sotetsuHealthRecord(true);
+        if(document.documentElement.getAttribute("data-hatch-view") !== "app" ||
+           sotetsuRtStopName(null) === stopNameWanted) renderBoard();
+        if(rmapRoute && sotetsuCatalogEntry(rmapRoute) &&
+           document.documentElement.classList.contains("rmap-on")){
+          rmapRenderRtNote();
+          rmapPlaceBuses(true);
+        }
+        try { window.dispatchEvent(new CustomEvent("rt-update")); } catch(e){}
+      })
+      .catch(function(){
+        st.fetching = false;
+        st.errAt = Date.now();
+        sotetsuFetchActive--;
+        sotetsuFetchPump();
+        sotetsuHealthRecord(false);
+        /* A failure can flip the per-direction fallback on, so
+           the position surfaces repaint now, not at the next
+           tick. */
+        if(rmapRoute && sotetsuCatalogEntry(rmapRoute) &&
+           document.documentElement.classList.contains("rmap-on")){
+          rmapRenderRtNote();
+          rmapPlaceBuses(true);
+        }
+        try { window.dispatchEvent(new CustomEvent("rt-update")); } catch(e){}
+      });
+  }
+  function sotetsuRtNorm(s){
+    var t = String(s || "");
+    try { t = t.normalize("NFKC"); } catch(e){}
+    return t.replace(/ヶ/g, "ケ").replace(/[\s・／/]/g, "");
+  }
+  function sotetsuRtDestEq(a, b){
+    /* Qualifiers are not part of the destination name the
+       approach page prints: 【直行】三井アウトレット…,
+       ≪急行≫早川中央第3, 旭高校入口（旭営業所）. The feed
+       calls that last one 旭営業所, so the two spellings fold
+       together. */
+    function fold(s){
+      var x = sotetsuRtNorm(String(s || "")
+        .replace(/[（(][^）)]*[）)]/g, "")
+        .replace(/【[^】]*】/g, "")
+        .replace(/≪[^≫]*≫/g, ""));
+      return x === "旭営業所" ? "旭高校入口" : x;
+    }
+    var x = fold(a), y = fold(b);
+    if(!x || !y) return false;
+    if(x === y) return true;
+    /* よこはま動物園 (feed) vs よこはま動物園北門 (official
+       short workings), 相模大塚駅南口 vs 相模大塚駅. */
+    return x.indexOf(y) === 0 || y.indexOf(x) === 0;
+  }
+  function sotetsuRtRouteEq(entryRoute, depRoute){
+    var x = sotetsuRtNorm(entryRoute), y = sotetsuRtNorm(depRoute);
+    if(x === y) return true;
+    /* The outlet shuttle carries no route number on the
+       approach page (a bare 「-」); the destination check
+       beside this one keeps it honest. */
+    if(x === "-" && y.indexOf("アウトレット") >= 0) return true;
+    /* Community route names may carry the operator's prefix
+       on the approach page (You Bus 下今泉ルート,
+       大和市のりあい北ルート) where the board shows the route
+       name alone. Suffix matching is limited to ルート names
+       so 旭1 can never claim an 旭11 entry. */
+    if(y.indexOf("ルート") >= 0 && x.length > y.length &&
+       x.slice(x.length - y.length) === y) return true;
+    return false;
+  }
+  /* Match one board departure to an official approach entry:
+     route and destination must agree; the scheduled minute
+     must be exact, or within 2 minutes when this board's
+     time is an estimated passing time and the closest entry
+     is unambiguous. */
+  function sotetsuRtMatchDep(d){
+    if(!sotetsuRtIsSotetsu(d)) return null;
+    var stopWanted = sotetsuRtStopName(d);
+    sotetsuRtFetch(stopWanted);
+    var st = sotetsuRtState(stopWanted);
+    if(!st.entries) return null;
+    if(Date.now() - st.at > 120000) return null;
+    var best = null, bestDiff = 99, ambiguous = false;
+    for(var i = 0; i < st.entries.length; i++){
+      var e = st.entries[i];
+      if(!sotetsuRtRouteEq(e.route, d.route)) continue;
+      if(!sotetsuRtDestEq(e.dest, d.dest)) continue;
+      var schedMins = toMins(e.sched);
+      var diff = Math.abs(schedMins - d.mins);
+      if(diff > 2) continue;
+      if(diff < bestDiff){ best = e; bestDiff = diff; ambiguous = false; }
+      else if(diff === bestDiff && best && e.pred !== best.pred) ambiguous = true;
+    }
+    if(!best || ambiguous) return null;
+    var expMins = toMins(best.pred);
+    if(expMins - d.mins < -5 || expMins - d.mins > 60) return null;
+    return {
+      delay: Math.max(0, Math.min(59, expMins - d.mins)),
+      expMins: expMins,
+      bi: 0, pos: null, passedIdx: 0,
+      passedName: best.away != null ? (best.away + "個前の停留所") : null,
+      note: best.origin ? "始発停留所で発車待ち"
+        : (best.notStarted ? "運行開始前" : null)
+    };
+  }
+  /* Approach-information positions: querying a few anchor
+     stops spread along the direction places every running
+     bus at stop granularity — passed stop = anchor index −
+     away, the same treatment as Odakyu. A bus whose entry
+     carries no away yet （運行開始前） is not drawn. */
+  function sotetsuApproachAnchorIdxs(seq){
+    var n = seq.names.length, out = [];
+    [0.45, 0.75, 0.97].forEach(function(f){
+      var i = Math.round((n - 1) * f);
+      if(i < 1) i = 1;
+      if(i > n - 2) i = n - 2;
+      if(i >= 1 && out.indexOf(i) < 0) out.push(i);
+    });
+    return out;
+  }
+  function sotetsuApproachKick(seq, bulk){
+    if(!seq || !seq.names) return;
+    sotetsuApproachAnchorIdxs(seq).forEach(function(ai){
+      sotetsuRtFetch(sotetsuOfficialStopName(seq.names[ai]), bulk);
+    });
+  }
+  /* Freshness of the anchor entries for a sequence, for the
+     diagram status line and the per-direction fallback:
+     fresh = at least one anchor answer inside the board's
+     2-minute window; entries = how many approach entries
+     those fresh answers carry; failed = an anchor fetch
+     settled failed with nothing fresh; loading = nothing
+     usable yet but a fetch is in flight / not yet tried. */
+  function sotetsuApproachStateForSeq(seq){
+    var fresh = false, loading = false, failed = false,
+        latestAt = 0, entries = 0;
+    if(seq && seq.names){
+      sotetsuApproachAnchorIdxs(seq).forEach(function(ai){
+        var st = sotetsuRtState(sotetsuOfficialStopName(seq.names[ai]));
+        if(st.entries && Date.now() - st.at <= 120000){
+          fresh = true;
+          entries += st.entries.length;
+          if(st.at > latestAt) latestAt = st.at;
+        }
+        else if(st.fetching || (!st.at && !st.errAt)) loading = true;
+        else if(st.errAt) failed = true;
+      });
+    }
+    return { fresh: fresh, loading: loading && !fresh,
+             failed: failed && !fresh, entries: entries,
+             latestAt: latestAt };
+  }
+  /* Match one Sotetsu trip (route + destination + sequence +
+     scheduled origin minute) to its approach entries at the
+     anchor stops, under the board match's rules. */
+  function sotetsuApproachMatchTrip(route, dest, seq, origin, bulk){
+    if(!route || !seq || !seq.names || origin == null) return null;
+    var best = null;
+    sotetsuApproachAnchorIdxs(seq).forEach(function(ai){
+      if(seq.offs[ai] == null) return;
+      var stopName = sotetsuOfficialStopName(seq.names[ai]);
+      sotetsuRtFetch(stopName, bulk);
+      var st = sotetsuRtState(stopName);
+      if(!st.entries || Date.now() - st.at > 120000) return;
+      var schedAt = origin + seq.offs[ai];
+      var cand = null, candDiff = 99, amb = false;
+      st.entries.forEach(function(e){
+        if(!sotetsuRtRouteEq(e.route, route)) return;
+        if(!sotetsuRtDestEq(e.dest, dest)) return;
+        var diff = Math.abs(relayMinDiff(toMins(e.sched), schedAt));
+        if(diff > 2) return;
+        if(diff < candDiff){ cand = e; candDiff = diff; amb = false; }
+        else if(diff === candDiff && cand &&
+                (e.pred !== cand.pred || e.away !== cand.away)) amb = true;
+      });
+      if(!cand || amb || cand.away == null) return;
+      var passed = ai - cand.away;
+      if(passed < 0 || passed >= seq.names.length) return;
+      var delay = relayMinDiff(toMins(cand.pred), toMins(cand.sched));
+      if(delay < -5 || delay > 60) return;
+      var rec = { passedIdx: passed,
+                  delay: Math.max(0, Math.min(59, delay)),
+                  ts: Math.floor(st.at / 1000), away: cand.away };
+      if(!best || rec.away < best.away ||
+         (rec.away === best.away && rec.passedIdx > best.passedIdx)) best = rec;
+    });
+    return best;
+  }
+  /* Approach-placed Sotetsu buses as pseudo en-route records
+     in rmapEnrouteFor's shape, positioned ON the stop the
+     approach information says the bus last passed. */
+  function sotetsuApproachBusesFor(R, dr, cands, bulk){
+    var out = [];
+    var joint = !!(R && R.opName && R.opName.indexOf("・") >= 0);
+    (cands || []).forEach(function(c){
+      if(c.op && c.op !== "sotetsu_b") return;
+      /* On a joint entry (116 with Kanachu) an
+         operator-unknown trip is not claimed as Sotetsu. */
+      if(joint && c.op !== "sotetsu_b") return;
+      var m = sotetsuApproachMatchTrip(c.route || R.route, c.dest, c.seq, c.origin, bulk);
+      if(!m) return;
+      var passed = m.passedIdx, dpos = passed;
+      if(c.sib){
+        var jA = dr.seq.names.indexOf(c.seq.names[passed]);
+        if(jA < 0) return;
+        dpos = jA;
+      }
+      out.push({
+        pos: passed, dpos: dpos, origin: c.origin, dest: c.dest,
+        seq: c.seq, segA: passed, segB: passed, op: "sotetsu_b",
+        rt: { veh: "", ts: m.ts, delay: m.delay, gps: false,
+              approach: true, opName: "相鉄バス",
+              rid: "sotetsu-" + R.route }
+      });
+    });
+    return out;
+  }
   /* The realtime-only operator key of one departure (ride
      monitor), or null when its position may be estimated. */
   function rtOnlyDepKey(d){
@@ -44286,12 +45305,17 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       if(d.op === "kokusai")
         return /^(飯|医大|南高麗)/.test(d.route || "") ? null : "kokusai";
       if(d.op === "brt") return "brt";
+      /* Sotetsu Bus (2026-12-21): op "sotetsu_b" only — the
+         joint 横浜草津線 highway working (op "sotetsu") is not
+         on the approach page and keeps its estimate. */
+      if(d.op === "sotetsu_b") return "sotetsu";
       return null;
     }
     var oi = null;
     try { oi = opInfoForDep(d); } catch(e){}
     if(oi && ["toei", "yokocity", "city", "seibu", "keio", "rinko"].indexOf(oi.key) >= 0) return oi.key;
     if(oi && oi.key === "odakyu") return "odakyu";
+    if(sotetsuDepIsSotetsu(d)) return "sotetsu";
     if(tokyuDepIsTokyu(d)) return "tokyu";
     if(toeiRtIsToeiRoute(d.route) && (!oi || oi.key === "default")) return "toei";
     return null;
@@ -44886,12 +45910,34 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     }
     /* Collected Rinko entries, for the duplicate guard below. */
     var rinkoCurated = [];
+    /* Collected Sotetsu entries, for the same guard (user request
+       2026-12-21: 「相鉄バス全路線対応とリアルタイム対応しよう」).
+       The Sotetsu feed was exactOnly, so only the collected
+       Asahi-area routes ever became departures — the Hama and
+       Ayase routes, the community buses and every uncollected
+       working had no timetable, search or route diagram, even
+       though the full official data (218 patterns / 79 route
+       labels) was already in the asset. Like Rinko before it,
+       Sotetsu now registers like a full feed below, with the
+       duplicate guard against the collected entries. The
+       collected 旭高校入口（旭営業所） board folds to 旭高校入口,
+       which the feed calls 旭営業所 as an origin/destination, so
+       that one name folds together here or the 旭20 depot
+       workings would register twice. */
+    var sotetsuCurated = [];
+    function sotetsuFoldName(nm){
+      var f = gtfsSigName(nm);
+      return f === "旭営業所" ? "旭高校入口" : f;
+    }
     ROUTES.forEach(function(r){
-      if(r.op !== "rinko" || r._gtfs) return;
+      if(r._gtfs) return;
+      if(r.op !== "rinko" && r.op !== "sotetsu_b") return;
       var board = "";
       try { board = stopNameFor(r.stop || ""); } catch(e){}
-      rinkoCurated.push({ r: r, route: r.route,
-        boardFold: gtfsSigName(board), destFold: gtfsSigName(r.dest || "") });
+      var rec = { r: r, route: r.route,
+        boardFold: gtfsSigName(board), destFold: gtfsSigName(r.dest || "") };
+      if(r.op === "rinko") rinkoCurated.push(rec);
+      else sotetsuCurated.push(rec);
     });
     /* A stop name whose official reading differs between feeds (or
        between places in one feed) cannot go into the name-keyed
@@ -44958,6 +46004,42 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
           dest = rinkoNormName(dest);
           if(route === "川24南町") route = "川24";
         }
+        /* Sotetsu route naming (2026-12-21): the feed labels the
+           community workings with a symbol + endpoint composite
+           (▼かしわ台駅~国分~海老名駅東口, ☆北ルート, ―116) that
+           no badge or catalogue entry can carry. The official
+           approach page names them 国分ルート / 上今泉ルート /
+           大谷・杉久保ルート / You Bus 下今泉・門沢橋ルート /
+           大和市のりあい北・南ルート (のりば一覧, checked
+           2026-12-21), so those are the route names here too —
+           which is also what the approach matching compares
+           against. The outlet shuttle's approach label is a bare
+           「-」 with a 【直行】 destination; its route name is the
+           section itself. aliasVia / aliasCls are set further
+           down, where the other name aliases live. */
+        var sotetsuRouteName = null;
+        if(feed.op === "sotetsu_b"){
+          sotetsuRouteName = {
+            "―116": ["116", null],
+            "▼かしわ台駅~国分~海老名駅東口": ["国分ルート", "相鉄バス ・ 海老名市コミュニティバス ・ 緑苑 経由"],
+            "▼海老名駅東口~国分~かしわ台駅": ["国分ルート", "相鉄バス ・ 海老名市コミュニティバス ・ 緑苑 経由"],
+            "▽かしわ台駅~上今泉~海老名駅(ビナ)": ["上今泉ルート", "相鉄バス ・ 海老名市コミュニティバス ・ 上今泉 経由"],
+            "▽海老名駅(ビナ)~上今泉~かしわ台駅": ["上今泉ルート", "相鉄バス ・ 海老名市コミュニティバス ・ 上今泉 経由"],
+            "◆EXPASA海老名下り~大谷~海駅東口": ["大谷・杉久保ルート", "相鉄バス ・ 海老名市コミュニティバス ・ 大谷 経由"],
+            "◆海駅東口~大谷~EXPASA海老名下り": ["大谷・杉久保ルート", "相鉄バス ・ 海老名市コミュニティバス ・ 大谷 経由"],
+            "◇下今泉自治会~三川公園~海老名駅東口": ["下今泉ルート", "相鉄バス ・ You Bus ・ 三川公園 経由"],
+            "◇海老名駅東口~下今泉~海老名駅東口": ["下今泉ルート", "相鉄バス ・ You Bus ・ 下今泉河原口循環"],
+            "◇海老名駅東口~河原口循環~海老名駅東口": ["下今泉ルート", "相鉄バス ・ You Bus ・ 河原口循環"],
+            "◇本郷コミセン~門沢橋~海老名駅東口": ["門沢橋ルート", "相鉄バス ・ You Bus ・ 門沢橋 経由"],
+            "◇海老名駅東口~門沢橋~本郷コミセン": ["門沢橋ルート", "相鉄バス ・ You Bus ・ 門沢橋 経由"],
+            "☆北ルート": ["北ルート", "相鉄バス ・ 大和市のりあい"],
+            "☆南ルート": ["南ルート", "相鉄バス ・ 大和市のりあい"],
+            "☆市役所~市役所": ["大和市のりあい", "相鉄バス"],
+            "三井アウトレットパーク横浜~横浜駅西口": ["アウトレット〜横浜駅西口", "相鉄バス ・ 直行"],
+            "横浜駅西口~三井アウトレットパーク横浜": ["アウトレット〜横浜駅西口", "相鉄バス ・ 直行"]
+          }[route] || null;
+          if(sotetsuRouteName) route = sotetsuRouteName[0];
+        }
         /* Joint-operation duplicate (user report 2026-12-21: 稲12
            小田急バス便と京王便が同じ時間に重複してる). 稲12
            （若葉台駅〜稲城駅） is jointly operated: the Odakyu feed
@@ -45006,7 +46088,10 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
            市立川崎高校前 is a different line and keeps its name —
            only patterns actually serving the museum fold in. */
         var aliasVia = null, aliasCls = null;
-        if(feed.op === "odakyu" && (route === "新Bコース" || route === "新Cコース")){
+        if(feed.op === "sotetsu_b" && sotetsuRouteName){
+          aliasVia = sotetsuRouteName[1];
+          aliasCls = "rSOTETSU";
+        } else if(feed.op === "odakyu" && (route === "新Bコース" || route === "新Cコース")){
           aliasVia = "稲城市iバス ・ " + route.charAt(1) + "コース" + (route === "新Cコース" ? " ・ 循環" : "");
           aliasCls = "rIBUS";
           route = "iバス";
@@ -45174,18 +46259,20 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
             pushCatalogRow(feed, pi, route, names, idxs, stops, dest);
           return;
         }
-        if(feed.exactOnly && feed.op !== "rinko"){
+        if(feed.exactOnly && feed.op !== "rinko" && feed.op !== "sotetsu_b"){
           /* exactOnly (Toei etc.): a pattern the collected
              catalogue does not carry registers no departure — its
              stop times have no catalogue entry to lend to — but
              it DOES draw on the all-routes map (2026-12-20:
              Sotetsu showed 21 of 79 routes there). Counted as
-             unmatched for the exact-coverage audit. */
+             unmatched for the exact-coverage audit. Rinko
+             (2026-12-20) and Sotetsu (2026-12-21) register like
+             full feeds instead, under the duplicate guard below. */
           pushCatalogRow(feed, pi, route, names, idxs, stops, dest);
           exactStats.exactOnlyUnmatched++;
           return;
         }
-        if(feed.op === "rinko"){
+        if(feed.op === "rinko" || feed.op === "sotetsu_b"){
           /* Rinko all-routes registration (2026-12-20): patterns
              the collected catalogue does not carry become real
              departures, EXCEPT the ones whose buses the collected
@@ -45206,11 +46293,24 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
              feed origin times are the FIRST call, eight minutes
              before the collected second-call times, so they must
              NOT merge in as missing departures (that doubled the
-             日清製粉前 board: 07:10 and 07:18 for one bus). */
-          var originFold = gtfsSigName(names[0]);
-          var cand = rinkoCurated.filter(function(c){
-            return c.route === route && c.boardFold === originFold;
-          });
+             日清製粉前 board: 07:10 and 07:18 for one bus).
+             Sotetsu (2026-12-21) takes the same guard with a
+             one-third threshold: the collected 旭34 三ツ境駅 board
+             carried the weekday and Saturday buses but no holiday
+             diagram at all, so only 32 of the feed's 73 departures
+             were already there — the same physical buses with a
+             missing diagram, which the merge below completes
+             instead of registering a duplicate entry beside it.
+             Every other collected Sotetsu pattern overlaps fully
+             or not at all, so the lower threshold changes nothing
+             else. */
+          var isSotetsuFeed = feed.op === "sotetsu_b";
+          var originFold = isSotetsuFeed
+            ? sotetsuFoldName(names[0]) : gtfsSigName(names[0]);
+          var cand = (isSotetsuFeed ? sotetsuCurated : rinkoCurated)
+            .filter(function(c){
+              return c.route === route && c.boardFold === originFold;
+            });
           if(cand.length){
             var total = 0, shared = 0, union = [{}, {}, {}];
             cand.forEach(function(c){
@@ -45224,16 +46324,19 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
               });
             });
             var loopRepeat = names.slice(1).some(function(nm){
-              return gtfsSigName(nm) === originFold;
+              return (isSotetsuFeed ? sotetsuFoldName(nm)
+                                    : gtfsSigName(nm)) === originFold;
             });
-            if(total && (shared * 2 >= total || loopRepeat)){
-              var destFold = gtfsSigName(dest);
+            var guardFactor = isSotetsuFeed ? 3 : 2;
+            if(total && (shared * guardFactor >= total || loopRepeat)){
+              var destFold = isSotetsuFeed
+                ? sotetsuFoldName(dest) : gtfsSigName(dest);
               var target = null;
               cand.forEach(function(c){
                 if(target) return;
                 /* Loop-repeat with no time overlap: same buses,
                    earlier call — merge nothing (see above). */
-                if(loopRepeat && shared * 2 < total) return;
+                if(loopRepeat && shared * guardFactor < total) return;
                 var destOk = c.destFold === destFold ||
                   (c.destFold && destFold &&
                     (c.destFold.indexOf(destFold) >= 0 ||
@@ -45307,6 +46410,32 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
             "川崎駅西口": "kawasaki_nishi",
             "鶴見駅東口": "tsurumi_higashi" }[originName] || null;
         }
+        /* Sotetsu origins that are collected boards of the same
+           place (2026-12-21 all-routes registration): the newly
+           registered Hama / Asahi workings belong on the
+           横浜駅西口 / 中山駅 / 鶴ヶ峰駅 / 三ツ境駅 boards beside
+           the collected ones, not on separate gtfs-* boards. The
+           collected patterns at these origins still dedupe above
+           (signature / guard), so nothing doubles. 旭営業所 is
+           deliberately not aliased to the 旭高校入口（旭営業所）
+           board: its one pattern is the collected 旭20 depot
+           working, which the guard already skips. */
+        if(!aliasId && feed.op === "sotetsu_b"){
+          aliasId = { "横浜駅西口": "yokohama_nishi",
+            "中山駅": "nakayama",
+            "三ツ境駅": "mitsukyo",
+            "鶴ヶ峰駅": "tsurugamine",
+            "鶴ヶ峰駅南口": "tsurugamine_minami",
+            "よこはま動物園": "zoorasia",
+            "二俣川駅南口": "futamata_minami",
+            "二俣川駅北口": "futamata_kita",
+            "左近山第6": "sakonyama6",
+            "東戸塚駅西口": "higashitotsuka_nishi",
+            "希望ヶ丘駅": "kibogaoka",
+            "保土ケ谷駅東口": "hodogaya_higashi",
+            "美立橋": "mitatebashi",
+            "旭高校入口": "asahi_hs" }[originName] || null;
+        }
         var stopId = aliasId || ("gtfs-" + feed.op + "-" + idxs[0]);
         if(!aliasId && !GTFS_STOP_NAMES[stopId]){
           GTFS_STOP_NAMES[stopId] = originName;
@@ -45343,10 +46472,17 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         else if(route === "稲12" && feed.op === "keio") via += " ・ 後乗り";
         var entry = {
           route: route, dest: dest, via: via, viaKey: viaKey,
-          cls: aliasCls || (feed.op === "rinko" ? "rRINKO" : feed.cls),
+          cls: aliasCls || (feed.op === "rinko" ? "rRINKO"
+            : feed.op === "sotetsu_b" ? "rSOTETSU" : feed.cls),
           /* Unanimous origin platform （のりば番号） from the feed,
-             or null when mixed / unconfirmed. */
-          platform: p.length > 9 && p[9] != null ? p[9] : null,
+             or null when mixed / unconfirmed. Sotetsu's feed
+             value is the ODPT pole number, not the displayed
+             のりば番号 (checked 2026-12-21: 浜1 at 横浜駅西口
+             carries 2 where the official page says 8番のりば, and
+             the community workings carry 71–80), so Sotetsu
+             entries claim no platform rather than a wrong one. */
+          platform: feed.op === "sotetsu_b" ? null
+            : (p.length > 9 && p[9] != null ? p[9] : null),
           stop: stopId, op: feed.op,
           aiOnly: true, _gtfs: true,
           weekday: [], sat: [], hol: []
@@ -47118,6 +48254,58 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     var form = document.getElementById("rmapForm"), inp = document.getElementById("rmapInput"), sug = document.getElementById("rmapSug");
     var rmapCloseBtnEl = document.getElementById("rmapCloseBtn");
     if(rmapCloseBtnEl) rmapCloseBtnEl.addEventListener("click", function(){ rmapClearSearch(); });
+    /* Route-diagram favourites bar (user request 2026-12-21):
+       pinned under the search; chips open the diagram, the
+       並び替え edit mode moves / removes them. */
+    /* 設定 reorder buttons (routes): delegated once, like stops. */
+    var favOrderRoutesEl = document.getElementById("favOrderRoutes");
+    if(favOrderRoutesEl){
+      favOrderRoutesEl.addEventListener("click", function(e){
+        var move = e.target.closest ? e.target.closest("[data-rmapfav-order-move]") : null;
+        if(!move || move.disabled) return;
+        var parts = String(move.getAttribute("data-rmapfav-order-move")).split(":");
+        rmapFavMove(parseInt(parts[0], 10), parseInt(parts[1], 10), true);
+      });
+      renderRmapFavOrderSettings();
+    }
+    var rmapFavBarEl = document.getElementById("rmapFavBar");
+    if(rmapFavBarEl){
+      renderRmapFavBar();
+      rmapFavBarEl.addEventListener("click", function(e){
+        var t = e.target;
+        if(!t || !t.closest) return;
+        var edit = t.closest("[data-rmapfav-edit]");
+        if(edit){
+          rmapFavEditMode = !rmapFavEditMode;
+          renderRmapFavBar();
+          return;
+        }
+        var move = t.closest("[data-rmapfav-move]");
+        if(move){
+          var parts = String(move.getAttribute("data-rmapfav-move")).split(":");
+          rmapFavMove(parseInt(parts[0], 10), parseInt(parts[1], 10));
+          return;
+        }
+        var del = t.closest("[data-rmapfav-del]");
+        if(del){
+          var list = rmapFavLoad();
+          list.splice(parseInt(del.getAttribute("data-rmapfav-del"), 10), 1);
+          rmapFavSave(list);
+          rmapFavMsg = "";
+          renderRmapFavBar();
+          return;
+        }
+        var open = t.closest("[data-rmapfav-open]");
+        if(open){
+          var fav = rmapFavLoad()[parseInt(open.getAttribute("data-rmapfav-open"), 10)];
+          if(window.__waitTop) window.__waitTop.start("rmap");
+          setTimeout(function(){
+            try { rmapFavOpen(fav); }
+            finally { if(window.__waitTop) window.__waitTop.done("rmap"); }
+          }, 30);
+        }
+      });
+    }
     if(form && inp){
       bindSugInput(inp, rmapRenderSug, sug);
       form.addEventListener("submit", function(e){
@@ -47156,6 +48344,46 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       }, 30);
     });
     var view = document.getElementById("routeMapView");
+    /* Route favourite-register button, same one-tap treatment as
+       the stop board's ☆ (user report 2026-12-21): commit on
+       pointerup under pointer capture so a diagram refresh
+       shifting the button cannot swallow the tap, and update
+       ONLY the button in place — the old handler rebuilt the
+       whole diagram (rmapRenderView) for one ★ flip, which was
+       the visible lag. Click stays for keyboard activation,
+       suppressed after a pointerup commit. */
+    var rmapFavPress = null, rmapFavSuppressClickUntil = 0;
+    function rmapFavBtnCommit(favBtn){
+      if(!rmapRoute) return;
+      rmapFavToggle(rmapRoute);
+      var on = rmapFavIsOn(rmapRoute);
+      favBtn.classList.toggle("on", on);
+      favBtn.setAttribute("aria-pressed", on ? "true" : "false");
+      favBtn.textContent = on ? "★ お気に入り系統登録済み" : "☆ お気に入り系統";
+      favBtn.setAttribute("aria-label",
+        (rmapRoute.label || rmapRoute.route || "") +
+        (on ? "をお気に入り系統から外す" : "をお気に入り系統に登録"));
+    }
+    if(view){
+      view.addEventListener("pointerdown", function(e){
+        if(e.isPrimary === false) return;
+        if(e.pointerType === "mouse" && e.button !== 0) return;
+        var b = e.target && e.target.closest ? e.target.closest("[data-rmapfav]") : null;
+        if(!b) return;
+        rmapFavPress = { id: e.pointerId, x: e.clientX, y: e.clientY, btn: b };
+        try{ b.setPointerCapture(e.pointerId); }catch(err){}
+      });
+      view.addEventListener("pointerup", function(e){
+        if(!rmapFavPress || e.pointerId !== rmapFavPress.id) return;
+        var dx = e.clientX - rmapFavPress.x, dy = e.clientY - rmapFavPress.y;
+        var b = rmapFavPress.btn;
+        rmapFavPress = null;
+        if(dx * dx + dy * dy > 24 * 24) return;
+        rmapFavSuppressClickUntil = Date.now() + 700;
+        rmapFavBtnCommit(b);
+      });
+      view.addEventListener("pointercancel", function(){ rmapFavPress = null; });
+    }
     if(view) view.addEventListener("click", function(e){
       var t = e.target;
       if(!t || !t.closest) return;
@@ -47255,6 +48483,11 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
         rmapRoute = null;
         if(v.indexOf("id:") === 0) aiOpenStop(v.slice(3));
         else aiOpenCustomStop(v.slice(5));
+        return;
+      }
+      var favBtn = t.closest("[data-rmapfav]");
+      if(favBtn){
+        if(Date.now() >= rmapFavSuppressClickUntil) rmapFavBtnCommit(favBtn);
         return;
       }
       var chipsBtn = t.closest("[data-rmapchips]");
@@ -47530,8 +48763,13 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
      the all-routes map entirely; corrected to the Yokohama
      City Bus pole coordinates in gtfs-routes.js. 20261220b:
      assets/stop-names.js added — the stop-name index behind
-     the typing candidates.) */
-  var ASSET_V = "20261220b";
+     the typing candidates. 20261221a: Sotetsu Bus all-routes
+     audit (user request 2026-12-21) — assets/stop-names.js now
+     carries every Sotetsu stop name + reading, and the
+     catalogue / map assets changed with the Sotetsu addition
+     without a stamp bump, so a phone could mix the cached
+     pre-Sotetsu assets with the new page.) */
+  var ASSET_V = "20261221a";
   var fileDone = {};   /* src -> true once loaded (or failed) */
   var groupState = {}; /* name -> "loading" | "done" */
   var groupQueue = {}; /* name -> [callbacks] */
@@ -47593,7 +48831,7 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
      its cancel button dismisses the overlay and drops the
      queued opening while the load continues in the background. */
   var FILE_KB = {
-    "assets/stop-names.js": 270,
+    "assets/stop-names.js": 294,
     "assets/busstop-poles.js": 1287, "assets/stop-locations.js": 60, "assets/odakyu-gtfs-routes.js": 317,
     "assets/toei-gtfs-routes.js": 266, "assets/catalog-patterns.js": 1013,
     "assets/gtfs-routes.js": 7027, "assets/route-shapes.js": 618,
