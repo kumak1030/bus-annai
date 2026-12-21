@@ -107,7 +107,7 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
 {"@type":"WebSite","name":"バスクル！","alternateName":"バスクル","url":"https://kumak1030.github.io/bus-annai/","inLanguage":"ja"},
-{"@type":"WebApplication","name":"バスクル！","url":"https://kumak1030.github.io/bus-annai/","applicationCategory":"TravelApplication","operatingSystem":"Any","inLanguage":"ja","softwareVersion":"7.11","description":"バスクル！は、東京・神奈川・埼玉・千葉など首都圏各地のバス時刻表と発車時刻を調べられるページです。小田急バス・東急バス・都営バス・京王バス・西武バス・横浜市営バス・川崎市バス・国際興業バスなどのリアルタイム運行情報や遅れ、乗換案内、路線図に対応しています。主に新百合ヶ丘・百合ヶ丘・原店前・長沢中学校下・東百合丘四丁目・田園調布学園大学前・餅坂・弘法の松などのバス停に対応しています。見やすい表示で、ふりがな付きの子どもモード（こども用表示）にも対応しています。","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"}}
+{"@type":"WebApplication","name":"バスクル！","url":"https://kumak1030.github.io/bus-annai/","applicationCategory":"TravelApplication","operatingSystem":"Any","inLanguage":"ja","softwareVersion":"7.13","description":"バスクル！は、東京・神奈川・埼玉・千葉など首都圏各地のバス時刻表と発車時刻を調べられるページです。小田急バス・東急バス・都営バス・京王バス・西武バス・横浜市営バス・川崎市バス・国際興業バスなどのリアルタイム運行情報や遅れ、乗換案内、路線図に対応しています。主に新百合ヶ丘・百合ヶ丘・原店前・長沢中学校下・東百合丘四丁目・田園調布学園大学前・餅坂・弘法の松などのバス停に対応しています。見やすい表示で、ふりがな付きの子どもモード（こども用表示）にも対応しています。","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"}}
 ]}
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -4686,7 +4686,7 @@
          search result. build_public.py must not append its old
          date version next to the privacy links any more; this
          line is the version, in every edition. -->
-    <p class="ai-areas-note" id="appVersion">バージョン 7.12</p>
+    <p class="ai-areas-note" id="appVersion">バージョン 7.13</p>
   </div>
 
   <div id="shareBar" aria-label="ホーム画面に追加とシェア">
@@ -48249,7 +48249,8 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
    2026-12-18: share-button taps, searched bus stops, and the
    chome-level area location features are used from; 2026-12-20:
    favourite bus stops, name and count only; 2026-12-21: visits
-   to the site as a whole) =====
+   to the site as a whole; 2026-12-21: the owner's own device
+   can opt out entirely, see below) =====
    Counts ONLY, no personal information: each event is one short
    key ("visit:total" once per tab session, "share:x" /
    "share:line" / "share:home", "stop:<stop
@@ -48271,6 +48272,95 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
   "use strict";
   var host = location.hostname;
   if(host !== "buskuru.pages.dev" && host !== "kumak1030.github.io") return;
+  /* Owner opt-out (user request 2026-12-21: 自分のだけカウント
+     されないようにって出来る？ — 専用のリンクを自分の端末で
+     1回開くと、その端末に「カウントしない」印が残る形):
+     opening the public site once with ?nocount=1 leaves a
+     "do not count" mark on that device (localStorage, this
+     origin only) and every count below — visit, share,
+     searched stop, favourite, area — is skipped from then on,
+     including that very page load (the __count* hooks stay
+     undefined, exactly as in the main app, and every caller
+     already checks for them). Other devices are unaffected.
+     The parameter is stripped from the address bar so the link
+     is not passed on by accident, and a notice confirms the
+     mark was saved. ?nocount=0 removes the mark and counting
+     resumes from that load. The two public hosts are separate
+     origins, so the link must be opened once on each host the
+     owner uses. Counts already sent in the past are not
+     withdrawn. NOTE for the per-stop static pages
+     (build_stop_pages.js / stop_pages_worker.js): they must
+     honour this same key, or a direct stop-page visit from an
+     opted-out device still counts page: / visit:. */
+  var OPT_OUT_KEY = "busBoard.counting.optOut.v1";
+  var optOutParam = null;
+  try { optOutParam = new URLSearchParams(location.search).get("nocount"); }
+  catch(e){}
+  function showOptOutNotice(title, sub){
+    function build(){
+      if(!document.body) return;
+      var bar = document.createElement("div");
+      bar.id = "countOptOutNotice";
+      bar.setAttribute("role", "status");
+      bar.style.cssText = "position:fixed;left:12px;right:12px;z-index:99998;" +
+        "bottom:calc(max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) + 12px);" +
+        "max-width:560px;margin:0 auto;background:#0b2e1a;color:#eafff1;" +
+        "border:1.5px solid #3ddc84;border-radius:14px;padding:12px 14px;" +
+        "display:flex;gap:12px;align-items:center;justify-content:space-between;" +
+        "box-shadow:0 6px 22px rgba(0,0,0,.5);font-family:inherit";
+      var text = document.createElement("div");
+      var head = document.createElement("div");
+      head.textContent = title;
+      head.style.cssText = "font-size:15px;font-weight:900;line-height:1.4";
+      var note = document.createElement("div");
+      note.textContent = sub;
+      note.style.cssText = "font-size:12.5px;line-height:1.5;opacity:.88;margin-top:2px";
+      text.appendChild(head);
+      text.appendChild(note);
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = "閉じる";
+      btn.style.cssText = "flex:none;background:#eafff1;color:#0b2e1a;border:0;" +
+        "border-radius:9px;padding:9px 13px;font-weight:900;font-size:13px;min-height:42px";
+      btn.addEventListener("click", function(){ bar.remove(); });
+      bar.appendChild(text);
+      bar.appendChild(btn);
+      document.body.appendChild(bar);
+    }
+    if(document.body) build();
+    else document.addEventListener("DOMContentLoaded", build);
+  }
+  if(optOutParam === "1" || optOutParam === "0"){
+    var optOutSaved = true;
+    try {
+      if(optOutParam === "1") localStorage.setItem(OPT_OUT_KEY, "1");
+      else localStorage.removeItem(OPT_OUT_KEY);
+    } catch(e){ optOutSaved = false; }
+    try {
+      var cleanParams = new URLSearchParams(location.search);
+      cleanParams.delete("nocount");
+      var cleanSearch = cleanParams.toString();
+      history.replaceState(null, "", location.pathname +
+        (cleanSearch ? "?" + cleanSearch : "") + location.hash);
+    } catch(e){}
+    if(optOutParam === "1"){
+      showOptOutNotice(
+        optOutSaved ? "この端末ではカウントしません"
+                    : "この端末に印を保存できませんでした",
+        optOutSaved
+          ? "訪問数・調べたバス停・お気に入り・利用地域は、この端末からは送られません"
+          : "今回の表示は数えませんが、次回からはまた数えられます");
+    } else {
+      showOptOutNotice("この端末のカウントを再開しました",
+        "これ以降の利用が通常どおり数えられます");
+    }
+  }
+  var countingOptedOut = false;
+  try { countingOptedOut = localStorage.getItem(OPT_OUT_KEY) === "1"; }
+  catch(e){}
+  /* Even if the mark could not be saved, the ?nocount=1 load
+     itself is never counted. */
+  if(countingOptedOut || optOutParam === "1") return;
   var ENDPOINT = "https://bus-relay.keigokuma1326.workers.dev/count";
   function send(key){
     try {
