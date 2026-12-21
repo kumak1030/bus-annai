@@ -107,7 +107,7 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
 {"@type":"WebSite","name":"バスクル！","alternateName":"バスクル","url":"https://kumak1030.github.io/bus-annai/","inLanguage":"ja"},
-{"@type":"WebApplication","name":"バスクル！","url":"https://kumak1030.github.io/bus-annai/","applicationCategory":"TravelApplication","operatingSystem":"Any","inLanguage":"ja","softwareVersion":"7.13","description":"バスクル！は、東京・神奈川・埼玉・千葉など首都圏各地のバス時刻表と発車時刻を調べられるページです。小田急バス・東急バス・都営バス・京王バス・西武バス・横浜市営バス・川崎市バス・国際興業バスなどのリアルタイム運行情報や遅れ、乗換案内、路線図に対応しています。主に新百合ヶ丘・百合ヶ丘・原店前・長沢中学校下・東百合丘四丁目・田園調布学園大学前・餅坂・弘法の松などのバス停に対応しています。見やすい表示で、ふりがな付きの子どもモード（こども用表示）にも対応しています。","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"}}
+{"@type":"WebApplication","name":"バスクル！","url":"https://kumak1030.github.io/bus-annai/","applicationCategory":"TravelApplication","operatingSystem":"Any","inLanguage":"ja","softwareVersion":"7.14","description":"バスクル！は、東京・神奈川・埼玉・千葉など首都圏各地のバス時刻表と発車時刻を調べられるページです。小田急バス・東急バス・都営バス・京王バス・西武バス・横浜市営バス・川崎市バス・国際興業バスなどのリアルタイム運行情報や遅れ、乗換案内、路線図に対応しています。主に新百合ヶ丘・百合ヶ丘・原店前・長沢中学校下・東百合丘四丁目・田園調布学園大学前・餅坂・弘法の松などのバス停に対応しています。見やすい表示で、ふりがな付きの子どもモード（こども用表示）にも対応しています。","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"}}
 ]}
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -3201,6 +3201,31 @@
   .home-add-hint ol{margin:0;padding-left:1.35em}
   .home-add-hint li{margin:1px 0}
   .home-add-hint .home-add-note{display:block;margin-top:5px}
+  /* Home-add guide sheet (user report 2026-12-21: tapping
+     ホーム画面に追加 opened a share sheet with no
+     ホーム画面に追加 in it). iOS Safari never offers that
+     activity to a page-opened share sheet (navigator.share) —
+     only Safari's own share button does — so on iPhone the
+     button now opens this guide instead, with an arrow at the
+     bottom of the screen pointing at Safari's toolbar. */
+  .home-guide-backdrop{position:fixed;inset:0;z-index:90000;background:rgba(0,0,10,.62);display:flex;align-items:flex-end;justify-content:center;padding:16px 14px calc(74px + env(safe-area-inset-bottom,0px));box-sizing:border-box}
+  .home-guide{width:100%;max-width:430px;max-height:100%;overflow:auto;border:1px solid var(--line2);background:var(--panel);color:var(--text);border-radius:18px;padding:18px 18px 16px;box-sizing:border-box;box-shadow:0 18px 50px rgba(0,0,0,.55)}
+  .home-guide h2{margin:0 34px 4px 0;font-size:19px;font-weight:900;line-height:1.35}
+  .home-guide .home-guide-sub{margin:0 0 14px;font-size:13px;line-height:1.6;color:var(--muted)}
+  .home-guide ol{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+  .home-guide li{display:flex;gap:11px;align-items:flex-start;font-size:15px;font-weight:700;line-height:1.55}
+  .home-guide li .home-guide-num{flex:none;width:26px;height:26px;border-radius:50%;background:#facc15;color:#111827;font-size:14px;font-weight:900;display:flex;align-items:center;justify-content:center;margin-top:1px}
+  .home-guide li strong{color:#facc15}
+  .home-guide .home-guide-ico{display:inline-flex;vertical-align:-5px;width:22px;height:22px;margin:0 2px;color:#38bdf8}
+  .home-guide .home-guide-ico svg{width:100%;height:100%;display:block}
+  .home-guide-actions{display:flex;gap:8px;margin-top:16px}
+  .home-guide-actions button{flex:1;min-height:48px;border-radius:999px;border:1px solid var(--line2);background:var(--panel2);color:var(--text);font-family:inherit;font-size:15px;font-weight:900;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .home-guide-actions button:active{transform:scale(.97)}
+  .home-guide-actions .home-guide-close{background:#facc15;border-color:#facc15;color:#111827}
+  .home-guide-arrow{position:fixed;left:50%;bottom:calc(6px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:90001;display:flex;flex-direction:column;align-items:center;gap:0;color:#facc15;font-size:12.5px;font-weight:900;text-shadow:0 1px 6px rgba(0,0,0,.9);pointer-events:none;animation:homeGuideBounce 1.1s ease-in-out infinite}
+  .home-guide-arrow svg{width:30px;height:30px;display:block}
+  @keyframes homeGuideBounce{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,7px)}}
+  @media (prefers-reduced-motion:reduce){.home-guide-arrow{animation:none}}
   #settingsBar{display:none;position:relative;z-index:2;pointer-events:auto;margin-top:10px;border:1px solid var(--line2);background:var(--panel);border-radius:12px;padding:10px 12px 11px;scroll-margin-bottom:96px}
   html.stop-unselected #settingsBar{display:block;flex:0 0 auto}
   /* Settings live on the FIRST screen only (user request
@@ -4686,7 +4711,7 @@
          search result. build_public.py must not append its old
          date version next to the privacy links any more; this
          line is the version, in every edition. -->
-    <p class="ai-areas-note" id="appVersion">バージョン 7.13</p>
+    <p class="ai-areas-note" id="appVersion">バージョン 7.15</p>
   </div>
 
   <div id="shareBar" aria-label="ホーム画面に追加とシェア">
@@ -4698,18 +4723,24 @@
     <p class="home-add-hint" id="homeAddHint" hidden></p>
   </div>
   <script id="homeAddWire">
-  /* Home-screen add (user request 2026-12-17, all editions):
-     Android/Chrome get the install prompt when the browser
-     offers one; otherwise the tap opens the OS share sheet
-     (navigator.share) so 「ホーム画面に追加」 can be picked
-     there, with clear steps shown in the frame first so they
-     are still readable after the sheet closes. Browsers with
-     no share sheet just get the steps. One delegated handler
-     for both copies of the button (first screen + above the
-     全時刻表 heading), wired immediately so an early tap
-     still works. The shared URL is the public site URL (same
-     literal as the X/LINE links, rewritten per edition at
-     generation time), never this page's own address. */
+  /* Home-screen add (user request 2026-12-17; reworked
+     2026-12-21 after the user showed the tap opening a share
+     sheet with no ホーム画面に追加 in it and asked for the
+     button to actually add). Android/Chrome get the real
+     install prompt when the browser offers one. iOS Safari
+     never puts ホーム画面に追加 in a page-opened share sheet
+     (navigator.share) — only Safari's own share button does,
+     and no web API can trigger it — so instead of that dead
+     sheet the button opens a short guide that points at
+     Safari's share button at the bottom of the screen and
+     walks through 表示を増やす → ホーム画面に追加 → 追加.
+     Other browsers without an install prompt get their own
+     menu steps. One delegated handler for both copies of the
+     button (first screen + above the 全時刻表 heading),
+     wired immediately so an early tap still works. The copied
+     URL is the public site URL (same literal as the X/LINE
+     links, rewritten per edition at generation time), never
+     this page's own address. */
   (function(){
     var deferred = null;
     function markInstalled(){
@@ -4729,6 +4760,7 @@
     window.addEventListener("appinstalled", function(){
       deferred = null;
       markInstalled();
+      closeGuide();
     });
     var standalone = (window.matchMedia &&
       window.matchMedia("(display-mode: standalone)").matches) ||
@@ -4738,6 +4770,121 @@
         document.addEventListener("DOMContentLoaded", markInstalled);
       else markInstalled();
     }
+
+    var SHARE_ICO = '<span class="home-guide-ico" aria-hidden="true">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+      'stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
+      '<path d="M12 15V4M8.5 7 12 3.5 15.5 7"/>' +
+      '<path d="M6 11H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-1"/>' +
+      '</svg></span>';
+
+    var guideEls = null;
+    function closeGuide(){
+      if(!guideEls) return;
+      guideEls.forEach(function(el){ el.remove(); });
+      guideEls = null;
+      document.removeEventListener("keydown", onGuideKey);
+    }
+    function onGuideKey(e){ if(e.key === "Escape") closeGuide(); }
+
+    function openGuide(kind, shareUrl){
+      closeGuide();
+      var sub, steps, showArrow = false, showCopy = false;
+      if(kind === "iosSafari"){
+        sub = "iPhoneでは、Safariの共有ボタンから追加します。下の矢印の先にあるボタンを押してください。";
+        steps = [
+          '画面いちばん下のSafariの共有ボタン' + SHARE_ICO + 'をタップ',
+          '<strong>「表示を増やす」</strong>をタップして、下へスクロール',
+          '<strong>「ホーム画面に追加」</strong>をタップ',
+          '右上の<strong>「追加」</strong>をタップ'
+        ];
+        showArrow = true;
+      }else if(kind === "iosOther"){
+        sub = "このブラウザからは追加できないので、Safariで開いてから追加してください。";
+        steps = [
+          '下の<strong>「URLをコピー」</strong>をタップして、Safariに貼り付けて開く',
+          '画面いちばん下のSafariの共有ボタン' + SHARE_ICO + 'をタップ',
+          '<strong>「表示を増やす」</strong>をタップして、下へスクロール',
+          '<strong>「ホーム画面に追加」</strong>→右上の<strong>「追加」</strong>をタップ'
+        ];
+        showCopy = true;
+      }else if(kind === "android"){
+        sub = "ブラウザのメニューから追加できます。";
+        steps = [
+          'ブラウザ右上のメニュー<strong>「⋮」</strong>をタップ',
+          '<strong>「アプリをインストール」</strong>または<strong>「ホーム画面に追加」</strong>をタップ',
+          '確認画面で<strong>「インストール」</strong>または<strong>「追加」</strong>をタップ'
+        ];
+      }else{
+        sub = "ブラウザのメニューから追加できます。";
+        steps = [
+          'アドレスバー右側のインストールアイコン、またはブラウザのメニューを開く',
+          '<strong>「アプリをインストール」</strong>または<strong>「ホーム画面に追加」</strong>を選ぶ',
+          '確認画面で<strong>「インストール」</strong>または<strong>「追加」</strong>を選ぶ'
+        ];
+      }
+      var backdrop = document.createElement("div");
+      backdrop.className = "home-guide-backdrop";
+      var sheet = document.createElement("div");
+      sheet.className = "home-guide";
+      sheet.setAttribute("role", "dialog");
+      sheet.setAttribute("aria-modal", "true");
+      sheet.setAttribute("aria-label", "ホーム画面に追加する方法");
+      var html = '<h2>ホーム画面に追加</h2>' +
+        '<p class="home-guide-sub">' + sub + '</p><ol>';
+      steps.forEach(function(step, i){
+        html += '<li><span class="home-guide-num">' + (i + 1) +
+          '</span><span>' + step + '</span></li>';
+      });
+      html += '</ol><div class="home-guide-actions">';
+      if(showCopy)
+        html += '<button type="button" class="home-guide-copy">URLをコピー</button>';
+      html += '<button type="button" class="home-guide-close">閉じる</button></div>';
+      sheet.innerHTML = html;
+      backdrop.appendChild(sheet);
+      document.body.appendChild(backdrop);
+      guideEls = [backdrop];
+      if(showArrow){
+        var arrow = document.createElement("div");
+        arrow.className = "home-guide-arrow";
+        arrow.setAttribute("aria-hidden", "true");
+        arrow.innerHTML = '<span>Safariの共有ボタンは下</span>' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+          'stroke-width="3" stroke-linecap="round" stroke-linejoin="round">' +
+          '<path d="M5 8l7 7 7-7"/></svg>';
+        document.body.appendChild(arrow);
+        guideEls.push(arrow);
+      }
+      backdrop.addEventListener("click", function(e){
+        if(e.target === backdrop) closeGuide();
+      });
+      sheet.querySelector(".home-guide-close")
+        .addEventListener("click", closeGuide);
+      var copyBtn = sheet.querySelector(".home-guide-copy");
+      if(copyBtn){
+        copyBtn.addEventListener("click", function(){
+          function done(){ copyBtn.textContent = "コピーしました"; }
+          if(window.navigator.clipboard &&
+             window.navigator.clipboard.writeText){
+            window.navigator.clipboard.writeText(shareUrl)
+              .then(done, function(){});
+          }else{
+            var ta = document.createElement("textarea");
+            ta.value = shareUrl;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            try{ document.execCommand("copy"); done(); }catch(err){}
+            ta.remove();
+          }
+        });
+      }
+      document.addEventListener("keydown", onGuideKey);
+      var closeBtn = sheet.querySelector(".home-guide-close");
+      if(closeBtn) closeBtn.focus({ preventScroll: true });
+    }
+
     document.addEventListener("click", function(e){
       var btn = e.target && e.target.closest
         ? e.target.closest(".share-btn-home") : null;
@@ -4751,64 +4898,28 @@
         return;
       }
       var block = btn.closest("#shareBar, #ttShareBar");
-      var hint = block ? block.querySelector(".home-add-hint") : null;
       var ua = window.navigator.userAgent || "";
       var ios = /iPhone|iPad|iPod/.test(ua) ||
         (window.navigator.platform === "MacIntel" &&
          window.navigator.maxTouchPoints > 1);
-      var canShare = typeof window.navigator.share === "function";
-      /* Show the steps first (synchronously, so the share call
-         below still counts as part of this tap), and keep them
-         visible after the sheet closes. */
-      if(hint){
-        if(ios){
-          hint.innerHTML =
-            '<span class="home-add-title">共有シートで追加できます</span>' +
-            '<ol>' +
-            '<li>共有シートを下にスクロール</li>' +
-            '<li><strong>「ホーム画面に追加」</strong>をタップ</li>' +
-            '<li>右上の<strong>「追加」</strong>をタップ</li>' +
-            '</ol>' +
-            '<span class="home-add-note">「ホーム画面に追加」が見つからない場合は、Safariの共有ボタン（□に↑）から選んでください。</span>';
-        }else if(canShare){
-          hint.innerHTML =
-            '<span class="home-add-title">共有シートで追加できます</span>' +
-            '<ol>' +
-            '<li>共有シートで<strong>「ホーム画面に追加」</strong>または<strong>「アプリをインストール」</strong>をタップ</li>' +
-            '<li>確認画面で<strong>「追加」</strong>をタップ</li>' +
-            '</ol>' +
-            '<span class="home-add-note">見つからない場合は、ブラウザのメニュー（⋮）から選んでください。</span>';
-        }else{
-          hint.innerHTML =
-            '<span class="home-add-title">ホーム画面に追加する方法</span>' +
-            '<ol>' +
-            '<li>ブラウザのメニュー（⋮）を開く</li>' +
-            '<li><strong>「ホーム画面に追加」</strong>または<strong>「アプリをインストール」</strong>をタップ</li>' +
-            '<li>確認画面で<strong>「追加」</strong>をタップ</li>' +
-            '</ol>';
-        }
-        hint.hidden = false;
+      var shareUrl = "https://kumak1030.github.io/bus-annai/";
+      try{
+        var xLink = block ? block.querySelector(".share-btn-x") : null;
+        var fromLink = xLink
+          ? new URL(xLink.href).searchParams.get("url") : null;
+        if(fromLink) shareUrl = fromLink;
+      }catch(err){}
+      var kind;
+      if(ios){
+        var otherBrowser = /CriOS|FxiOS|EdgiOS|OPiOS|OPT\/|Line\/|FBAN|FBAV|Instagram|Twitter/.test(ua);
+        kind = (!otherBrowser && /Safari\//.test(ua))
+          ? "iosSafari" : "iosOther";
+      }else if(/Android/.test(ua)){
+        kind = "android";
+      }else{
+        kind = "desktop";
       }
-      if(canShare){
-        /* OS share sheet; cancelling it is not an error and
-           the steps above stay on screen. The URL comes from
-           this frame's X share link, so each edition shares
-           its own public address. */
-        var shareUrl = "https://kumak1030.github.io/bus-annai/";
-        try{
-          var xLink = block ? block.querySelector(".share-btn-x") : null;
-          var fromLink = xLink
-            ? new URL(xLink.href).searchParams.get("url") : null;
-          if(fromLink) shareUrl = fromLink;
-        }catch(err){}
-        try{
-          var shared = window.navigator.share({
-            title: "バスクル！",
-            url: shareUrl
-          });
-          if(shared && shared.catch) shared.catch(function(){});
-        }catch(err){}
-      }
+      openGuide(kind, shareUrl);
     });
   })();
   </script>
@@ -30416,8 +30527,21 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
       var dDestLine = opts.hideDest
         ? (dBadges ? '<div class="row-dest row-badges-only">'+dBadges+'</div>' : '')
         : '<div class="row-dest">'+destYomiHtml(dispDest(d))+' ゆき'+dBadges+'</div>';
+      /* Delayed rows read top-to-bottom as scheduled time →
+         発車見込み → ○○を通過 → あと○分 (user request
+         2026-12-21: 「遅れてる時は21:23／発車見込み21:27／
+         〇〇を通過みたいな順番」); the countdown drops below
+         the realtime lines instead of sitting between the time
+         and the estimate. On-time / live-only rows keep time →
+         あと○分 → 発車見込み. */
+      var dCountHtml = '<div class="row-count '+c.cls+'">'+esc(c.text)+'</div>';
+      var dEstHtml = !dLeaving && dRtR ? '<div class="row-rt-est"><span class="rt-delay">発車見込み '+fmtMins(d._rtExp != null ? d._rtExp : d.mins + dRtR)+' 頃</span></div>' : (!dLeaving && d._rtLive && d._rtExp != null ? '<div class="row-rt-est"><span class="rt-live">発車見込み '+fmtMins(d._rtExp)+' 頃</span></div>' : '');
+      var dPosHtml = !dLeaving ? rtPosHtml(d) : '';
+      var dTimeCol = '<div><div class="row-time mono">'+d.time+'</div>' +
+        (!dLeaving && dRtR ? dEstHtml + dPosHtml + dCountHtml
+                           : dCountHtml + dEstHtml + dPosHtml) + '</div>';
       return '<div class="row'+(dNext?' is-next':'')+(d.last?' is-final':'')+(urg?' is-final-urgent':'')+(dTap?' tappable':'')+(dLeaving?' is-leaving':'')+'"'+(dLeaving?' data-leaving="1"':'')+(dTap?' data-depkey="'+esc(depKey(d))+'" role="button" tabindex="0" aria-expanded="'+(dOpen?'true':'false')+'" title="タップで途中停留所を表示"':'')+'>' +
-        '<div><div class="row-time mono">'+d.time+'</div><div class="row-count '+c.cls+'">'+esc(c.text)+'</div>'+(!dLeaving && dRtR ? '<div class="row-rt-est"><span class="rt-delay">発車見込み '+fmtMins(d._rtExp != null ? d._rtExp : d.mins + dRtR)+' 頃</span></div>' : (!dLeaving && d._rtLive && d._rtExp != null ? '<div class="row-rt-est"><span class="rt-live">発車見込み '+fmtMins(d._rtExp)+' 頃</span></div>' : ''))+(!dLeaving ? rtPosHtml(d) : '')+'</div>' +
+        dTimeCol +
         '<div>'+dDestLine +
         (isMiyamaeRow ? '<div class="row-via-strong">'+viaStrongHtml(d,false)+'</div>' : (dVia ? '<div class="row-via">'+esc(dVia)+'</div>' : '')) +
         (d.route==="新13" ? '<div class="s13-alert" role="alert"><span class="nb">このバスは</span><span class="nb">田園調布学園大学方面には</span><span class="nb">行きません</span></div>' : '') +
@@ -33114,8 +33238,19 @@ Object.assign(STOP_YOMI, {"川崎駅": "かわさきえき", "川崎駅西口": 
     if(d._aiPass && aiNorm(d._aiPass.name) !== aiNorm(d.dest) && !(d.arr && d.arrStop && d.arrStop === d._aiPass.name)){
       passHtml = '<div class="row-arr">'+esc(d._aiPass.name)+(d._aiPass.mins != null ? ' '+fmtMins(d._aiPass.mins)+'着' : ' を通ります')+'（途中停留所）</div>';
     }
+    /* Same delayed-row order as the board (user request
+       2026-12-21): scheduled time → 発車見込み → ○○を通過 →
+       あと○分; on-time / live-only rows keep the countdown
+       directly under the time. */
+    var aiCountHtml = '<div class="row-count '+cls+'">'+esc(label)+'</div>';
+    var aiEstHtml = !isTomorrow && !d._rtDeparted && d._rtDelay ? '<div class="row-rt-est"><span class="rt-delay">発車見込み '+fmtMins(d._rtExp != null ? d._rtExp : d.mins + d._rtDelay)+' 頃</span></div>' : (!isTomorrow && !d._rtDeparted && d._rtLive && d._rtExp != null ? '<div class="row-rt-est"><span class="rt-live">発車見込み '+fmtMins(d._rtExp)+' 頃</span></div>' : '');
+    var aiPosHtml = !isTomorrow ? rtPosHtml(d) : '';
+    var aiTimeCol = '<div><div class="row-time mono">'+d.time+'</div>' +
+      (!isTomorrow && !d._rtDeparted && d._rtDelay
+        ? aiEstHtml + aiPosHtml + aiCountHtml
+        : aiCountHtml + aiEstHtml + aiPosHtml) + '</div>';
     return '<div class="row'+(dTap ? ' tappable' : '')+'"'+(dTap ? ' data-aidepkey="'+esc(depKey(d))+'" role="button" tabindex="0" aria-expanded="'+(dOpen ? 'true' : 'false')+'" title="タップで途中停留所を表示"' : '')+'>' +
-      '<div><div class="row-time mono">'+d.time+'</div><div class="row-count '+cls+'">'+esc(label)+'</div>'+(!isTomorrow && !d._rtDeparted && d._rtDelay ? '<div class="row-rt-est"><span class="rt-delay">発車見込み '+fmtMins(d._rtExp != null ? d._rtExp : d.mins + d._rtDelay)+' 頃</span></div>' : (!isTomorrow && !d._rtDeparted && d._rtLive && d._rtExp != null ? '<div class="row-rt-est"><span class="rt-live">発車見込み '+fmtMins(d._rtExp)+' 頃</span></div>' : ''))+(!isTomorrow ? rtPosHtml(d) : '')+'</div>' +
+      aiTimeCol +
       '<div><div class="ai-row-stop">'+esc(d._aiOriginName || stopNameFor(d.stop))+' 発</div>' +
       '<div class="row-dest">'+destYomiHtml(d.dest)+' ゆき'+(!isTomorrow && d._rtDelay ? ' <span class="rt-delay">+'+d._rtDelay+'分遅れ</span>' : (!isTomorrow && d._rtLive ? ' <span class="rt-live">リアルタイム</span>' : ''))+(!isTomorrow ? rtVehHtml(d) : '')+(d.last ? ' <span class="final-badge">最終</span>' : '')+rinjiBadgeHtml(d)+startBadgeHtml(d)+(d.ustart ? ' <span class="univ-badge">大学始発</span>' : '')+(d.mark ? ' <span class="night-badge">深夜</span>' : '')+mizo18OrgBadgeHtml(d)+'</div>' +
       (dVia ? '<div class="row-via">'+esc(dVia)+'</div>' : '') +
