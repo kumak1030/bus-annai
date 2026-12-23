@@ -149,10 +149,10 @@
     var op = opName(r);
     if(op.indexOf("都営") >= 0) return "#5da423";
     if(op.indexOf("川崎市バス") >= 0) return "#3aa7e8";
-    if(op.indexOf("東急") >= 0) return "#ff5c9e";
+    if(op.indexOf("東急") >= 0) return "#ff3b2f";
     if(op.indexOf("国際興業") >= 0) return "#2dd4bf";
     if(op.indexOf("相鉄") >= 0) return "#1b6ac9";
-    if(op.indexOf("横浜市営") >= 0) return "#f9a825"; /* yellow: blue is Kawasaki */
+    if(op.indexOf("横浜市営") >= 0) return "#1256a8"; /* dark blue (Kawasaki City is sky blue) */
     if(op.indexOf("臨港") >= 0) return "#0068b7";
     if(op.indexOf("京急") >= 0) return "#5b9bd5";
     if(op.indexOf("km") >= 0) return "#26a69a";
@@ -853,7 +853,7 @@
         if(!rtTs && !rtCount){
           estNote = " ・ " + rtOpName2 + "はリアルタイムのみ表示";
         } else {
-          estNote = " ・ " + rtOpName2 + (rtOpName2 === "小田急バス" ? "接近情報" : "リアルタイム") + (rtHM ? "（" + rtHM + " 時点）" : "") +
+          estNote = " ・ " + rtOpName2 + ((rtOpName2 === "小田急バス" || rtOpName2 === "東急バス" || rtOpName2 === "国際興業バス" || rtOpName2 === "東京BRT" || rtOpName2 === "相鉄バス") ? "接近情報" : "リアルタイム") + (rtHM ? "（" + rtHM + " 時点）" : "") +
             " ・ 運行中 " + rtCount + "台（リアルタイム" + (pair ? "・両方向" : "") + "）" +
             (estCount ? " ・ 共同運行の他事業者 " + estCount + "台（推定）" : "");
         }
@@ -949,6 +949,14 @@
        view instead of re-fitting the whole route (see
        captureMapView). */
     captureMapView(old);
+        /* Release the previous map first: remounting without
+       destroy() leaks a WebGL context per mount, and after
+       a handful the browser refuses new ones, leaving maps
+       blank (bug fix 2026-12-18, same as allmap.js). */
+    if(state.map && state.map.destroy){
+      try { state.map.destroy(); } catch(e){}
+      state.map = null;
+    }
     var el = document.createElement("div");
     el.id = "gmapMapEl"; el.className = "gmap-map";
     wrap.replaceChild(el, old);
