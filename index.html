@@ -107,14 +107,14 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
 {"@type":"WebSite","name":"バスクル！","alternateName":"バスクル","url":"https://kumak1030.github.io/bus-annai/","inLanguage":"ja"},
-{"@type":"WebApplication","name":"バスクル！","url":"https://kumak1030.github.io/bus-annai/","applicationCategory":"TravelApplication","operatingSystem":"Any","inLanguage":"ja","softwareVersion":"7.38.5","description":"バスクル！は、東京・神奈川・埼玉・千葉など首都圏各地のバス時刻表と発車時刻を調べられるページです。小田急バス・東急バス・都営バス・京王バス・西武バス・横浜市営バス・川崎市バス・国際興業バスなどのリアルタイム運行情報や遅れ、乗換案内、路線図に対応しています。主に新百合ヶ丘・百合ヶ丘・原店前・長沢中学校下・東百合丘四丁目・田園調布学園大学前・餅坂・弘法の松などのバス停に対応しています。見やすい表示で、ふりがな付きの子どもモード（こども用表示）にも対応しています。","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"}}
+{"@type":"WebApplication","name":"バスクル！","url":"https://kumak1030.github.io/bus-annai/","applicationCategory":"TravelApplication","operatingSystem":"Any","inLanguage":"ja","softwareVersion":"7.38.10","description":"バスクル！は、東京・神奈川・埼玉・千葉など首都圏各地のバス時刻表と発車時刻を調べられるページです。小田急バス・東急バス・都営バス・京王バス・西武バス・横浜市営バス・川崎市バス・国際興業バスなどのリアルタイム運行情報や遅れ、乗換案内、路線図に対応しています。主に新百合ヶ丘・百合ヶ丘・原店前・長沢中学校下・東百合丘四丁目・田園調布学園大学前・餅坂・弘法の松などのバス停に対応しています。見やすい表示で、ふりがな付きの子どもモード（こども用表示）にも対応しています。","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"}}
 ]}
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="assets/app.css?v=7.38.5">
-<link rel="preload" as="script" href="assets/app-main.js?v=7.38.5">
+<link rel="stylesheet" href="assets/app.css?v=7.38.10">
+<link rel="preload" as="script" href="assets/app-main.js?v=7.38.10">
 </head>
 <body>
 <div id="bootLoading" role="status" aria-label="読み込み中"><span id="bootLabel">読み込み中…</span><span class="wait-bar det" aria-hidden="true"><i id="bootFill"></i></span></div>
@@ -418,7 +418,7 @@
     }
     appMainRetried = true;
     var sc = document.createElement("script");
-    sc.src = "assets/app-main.js?v=7.38.5&r=1";
+    sc.src = "assets/app-main.js?v=7.38.10&r=1";
     sc.onerror = function(){ window.__appMainFail(); };
     document.body.appendChild(sc);
   };
@@ -471,7 +471,7 @@
 <nav id="hmenuDrawer" aria-label="メニュー" aria-hidden="true">
   <div class="hmenu-head">
     <div class="hmenu-title">メニュー</div>
-    <button class="hmenu-close" id="hmenuCloseBtn" type="button">✕ 閉じる</button>
+    <button class="hmenu-close" id="hmenuCloseBtn" type="button" aria-label="メニューを閉じる">✕ 閉じる</button>
   </div>
   <div class="hmenu-list" id="hmenuList">
     <button class="hmenu-item" type="button" data-hmenu-target="aiBar"><span class="hmenu-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></span><span class="hmenu-label">バス停時刻表検索</span><span class="hmenu-chev" aria-hidden="true">›</span></button>
@@ -607,7 +607,7 @@
   </div>
   <div class="mizo-eki-note" id="mizoEkiNote" style="display:none">このバス停は溝の口駅の北口ロータリーにあります。<br>蔵敷・鷲ヶ峰営業所・蟹ヶ谷方面のバスは<button type="button" id="mizoEkiNoteLink">溝の口駅南口</button>ロータリーから発車します。</div>
 
-  <div class="back-bar" id="backBar" style="display:none"><button class="back-btn" id="backBtn" type="button">&#8592; メニューに戻る</button><button id="navBackBtn" class="nav-back-btn" type="button" style="display:none">&#8249; 1つ前に戻る</button></div>
+  <div class="back-bar" id="backBar" style="display:none"><button class="back-btn" id="backBtn" type="button" aria-label="メニューに戻る">&#8592; メニューに戻る</button><button id="navBackBtn" class="nav-back-btn" type="button" style="display:none" aria-label="1つ前に戻る">&#8249; 1つ前に戻る</button></div>
 
   <div class="plat-bar" id="stopBar" aria-label="バス停の切り替え">
     <div class="stop-ask">どこから乗りますか？</div>
@@ -629,7 +629,7 @@
         <button class="nearby-btn" id="nearbyBtn" type="button" aria-expanded="false" aria-controls="nearbyPanel"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg><span>近くのバス停から探す</span><span class="nearby-chev" aria-hidden="true">▾</span></button>
       </div>
       <div class="nearby-panel" id="nearbyPanel" hidden>
-        <div class="nearby-head"><span class="nearby-status" id="nearbyStatus" aria-live="polite"></span><button class="nearby-refresh" id="nearbyRefreshBtn" type="button" hidden>更新</button></div>
+        <div class="nearby-head"><span class="nearby-status" id="nearbyStatus" aria-live="polite"></span><button class="nearby-refresh" id="nearbyRefreshBtn" type="button" hidden aria-label="近くのバス停を更新">更新</button></div>
         <div class="nearby-list" id="nearbyList"></div>
       </div>
     </div>
@@ -764,7 +764,7 @@
       <div class="tf-date-row">
         <span class="tf-time-label">日付</span>
         <input class="tf-time tf-date" id="tfDate" type="date" aria-label="指定日">
-        <button class="tf-today-btn" id="tfTodayBtn" type="button">今日</button>
+        <button class="tf-today-btn" id="tfTodayBtn" type="button" aria-label="日付を今日にする">今日</button>
         <span class="tf-dia-info" id="tfDiaInfo" aria-live="polite"></span>
       </div>
       <div class="tf-modes" role="tablist" aria-label="時刻の指定方法">
@@ -831,7 +831,7 @@
       <div class="gmap-routes" id="gmapRouteList"></div>
     </div>
     <div id="gmapRouteDetail" style="display:none">
-      <button class="gmap-backlist" id="gmapBackListBtn" type="button">‹ 系統の一覧に戻る</button>
+      <button class="gmap-backlist" id="gmapBackListBtn" type="button" aria-label="系統の一覧に戻る">‹ 系統の一覧に戻る</button>
       <div class="gmap-mapwrap">
         <div id="gmapMapEl" class="gmap-map"></div>
         <div id="gmapFallback" class="gmap-fallback" style="display:none">
@@ -923,7 +923,7 @@
          search result. build_public.py must not append its old
          date version next to the privacy links any more; this
          line is the version, in every edition. -->
-    <p class="ai-areas-note" id="appVersion">バージョン 7.38.5</p>
+    <p class="ai-areas-note" id="appVersion">バージョン 7.38.10</p>
   </div>
 
   <div id="shareBar" aria-label="ホーム画面に追加とシェア">
@@ -1051,7 +1051,7 @@
       html += '</ol><div class="home-guide-actions">';
       if(showCopy)
         html += '<button type="button" class="home-guide-copy">URLをコピー</button>';
-      html += '<button type="button" class="home-guide-close">閉じる</button></div>';
+      html += '<button type="button" class="home-guide-close" aria-label="ホーム画面への追加の案内を閉じる">閉じる</button></div>';
       sheet.innerHTML = html;
       backdrop.appendChild(sheet);
       document.body.appendChild(backdrop);
@@ -1803,7 +1803,7 @@
     <div class="alight-row">
       <label class="alight-label" for="alightInput">降りるバス停<br>から絞り込む</label>
       <input id="alightInput" type="text" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="停留所名・ひらがな" aria-label="降りるバス停名を入力">
-      <button id="alightClear" type="button" style="display:none">クリア</button>
+      <button id="alightClear" type="button" style="display:none" aria-label="降りるバス停の絞り込みをクリア">クリア</button>
     </div>
     <div class="alight-status" id="alightStatus" aria-live="polite" style="display:none"></div>
     <div class="alight-sug" id="alightSug"></div>
@@ -1845,7 +1845,7 @@
   </div>
   <div class="tt-tabs" id="ttRouteTabs" role="tablist" aria-label="時刻表の系統選択" style="display:none"></div>
   <div class="tt-grid" id="ttGrid"></div>
-  <div class="back-bar back-bar-bottom" id="backBarBottom" style="display:none"><button class="back-btn" id="backBtnBottom" type="button">&#8592; メニューに戻る</button><button id="navBackBtn2" class="nav-back-btn" type="button" style="display:none">&#8249; 1つ前に戻る</button></div>
+  <div class="back-bar back-bar-bottom" id="backBarBottom" style="display:none"><button class="back-btn" id="backBtnBottom" type="button" aria-label="メニューに戻る">&#8592; メニューに戻る</button><button id="navBackBtn2" class="nav-back-btn" type="button" style="display:none" aria-label="1つ前に戻る">&#8249; 1つ前に戻る</button></div>
 
   <div id="trainView" style="display:none">
     <div class="plat-bar" aria-label="駅の切り替え">
@@ -1895,7 +1895,7 @@
      boot pill + tap queue above cover the download wait.
      ?v= is the app version; bump it with the バージョン line
      whenever app-main.js / app.css changes. -->
-<script defer src="assets/app-main.js?v=7.38.5" onerror="window.__appMainFail&&window.__appMainFail(this)"></script>
+<script defer src="assets/app-main.js?v=7.38.10" onerror="window.__appMainFail&&window.__appMainFail(this)"></script>
 
 <script>
 /* ===== On-demand loader (user reports 2026-12-10: the app froze
@@ -1951,18 +1951,37 @@
     search: {
       label: "検索データ読み込み中…",
       files: [
+        /* Lazy feature chunk (2026-12-24 page-weight split):
+           transfer-guide engine, route-map diagram, ride
+           monitor, vehicle search. First in the group so its
+           candidate renderers bind before the GTFS data lands. */
+        "assets/app-lazy.js",
         "assets/gtfs-routes.js",
         /* Toei realtime matching resolves route_id / stop patterns
            through TOEI_GTFS_ROUTES; without it in this group a
            Toei board reached by search never showed a realtime
            badge until the user opened a map (audit 2026-12-12).
            266 KB next to gtfs-routes.js's 4.3 MB. */
-        "assets/toei-gtfs-routes.js"
+        "assets/toei-gtfs-routes.js",
+        /* Stop coordinates for the operators the GTFS feeds do
+           not cover (Kokusai Kogyo and the other collected-only
+           networks): the transfer guide judges every join by the
+           actual distance between the two concrete stops and
+           refuses a join it cannot place (user instruction
+           2026-12-24), so these points must be present before a
+           transfer search — without them 六間道路（浦和区） /
+           浄水場入口（北朝霞） had no coordinate at search time
+           and joined their far namesakes on the shared name.
+           144 KB; the pole database and pattern catalogues stay
+           in the data / map groups. */
+        "assets/stop-locations.js"
       ]
     },
     data: {
       label: "検索データ読み込み中…",
       files: [
+        "assets/app-lazy.js",
+        "assets/stop-loc-names.js",
         "assets/busstop-poles.js",
         "assets/stop-locations.js",
         "assets/odakyu-gtfs-routes.js",
@@ -1975,6 +1994,8 @@
       label: "地図データ読み込み中…",
       css: "assets/hatch-maps.css",
       files: [
+        "assets/app-lazy.js",
+        "assets/stop-loc-names.js",
         "assets/busstop-poles.js",
         "assets/stop-locations.js",
         "assets/odakyu-gtfs-routes.js",
@@ -1994,6 +2015,25 @@
     train: {
       label: "電車データ読み込み中…",
       files: [ "assets/train-board.js" ]
+    },
+    /* Lazy feature chunk alone: vehicle search and the ride
+       entry points （乗った / 乗ってるバスを
+       自動で見つける / 路線図を見る) need the chunk but none of
+       the search / map data behind it. */
+    lazy: {
+      label: "読み込み中…",
+      files: [ "assets/app-lazy.js" ]
+    },
+    vehicle: {
+      label: "車両検索を読み込み中…",
+      files: [ "assets/app-lazy.js" ]
+    },
+    /* 「バス停の位置」 name set alone, fetched when the first
+       board opens; background work with no progress pill (like
+       the names group), the button appears when it lands. */
+    stoploc: {
+      label: "読み込み中…",
+      files: [ "assets/stop-loc-names.js" ]
     }
   };
   /* Asset version stamp (user report 2026-12-13: 「また地図
@@ -2024,8 +2064,11 @@
      東武動物公園園内バス and 茨城急行バスシャトル stop
      coordinates (user report 2026-12-22: バス停の位置も
      取って直して), so their boards show the バス停の位置
-     button and the pole map pins the real stops.) */
-  var ASSET_V = "20261223a";
+     button and the pole map pins the real stops. 20261224a:
+     assets/app-lazy.js + assets/stop-loc-names.js split out of
+     app-main.js (page-weight fix); the loader groups changed
+     with them.) */
+  var ASSET_V = "20261224a";
   var fileDone = {};   /* src -> true once loaded (or failed) */
   var groupState = {}; /* name -> "loading" | "done" */
   var groupQueue = {}; /* name -> [callbacks] */
@@ -2094,7 +2137,8 @@
     "assets/catalog-shapes.js": 1209, "assets/gtfs-shapes.js": 550,
     "assets/pole-map.js": 24, "assets/gmap.js": 71,
     "assets/allmap.js": 42, "assets/hatch-maps.js": 1329,
-    "assets/map_helpers.js": 8, "assets/train-board.js": 575
+    "assets/map_helpers.js": 8, "assets/train-board.js": 575,
+    "assets/app-lazy.js": 607, "assets/stop-loc-names.js": 254
   };
   var pillLabel = document.getElementById("bgLoadingLabel");
   var pillFill = document.getElementById("bgLoadingFill");
@@ -2123,7 +2167,7 @@
     /* The names preload runs from page open in the background;
        on its own it shows no pill / top bar. */
     var act0 = activeGroups();
-    if(act0.length && act0.every(function(g){ return g === "names"; }) &&
+    if(act0.length && act0.every(function(g){ return g === "names" || g === "stoploc"; }) &&
        !mapWaitOn){
       if(pill) pill.style.display = "none";
       if(window.__waitTop) window.__waitTop.done("load");
@@ -2282,6 +2326,11 @@
       var sc = document.createElement("script");
       sc.textContent = fetchedFileText[src] + "\n//# sourceURL=" + src;
       document.body.appendChild(sc);
+      /* Inline scripts run synchronously on append; drop the node
+         at once so the file's full text (the GTFS asset alone is
+         ~9 MB) does not stay in the DOM eating the memory the
+         transfer search needs (user report 2026-12-24). */
+      if(sc.parentNode) sc.parentNode.removeChild(sc);
       finishFile();
     }
     function injectViaSrc(){
@@ -2298,8 +2347,14 @@
       fileStarted[src] = true;
       var sc = document.createElement("script");
       sc.src = src + "?v=" + ASSET_V + (attempt ? "&r=" + attempt : "");
-      sc.onerror = failFile;
-      sc.onload = finishFile;
+      sc.onerror = function(){
+        if(sc.parentNode) sc.parentNode.removeChild(sc);
+        failFile();
+      };
+      sc.onload = function(){
+        if(sc.parentNode) sc.parentNode.removeChild(sc);
+        finishFile();
+      };
       document.body.appendChild(sc);
     }
     if(fetchedFileText[src] != null){ injectFetched(); return; }
@@ -2408,6 +2463,8 @@
   window.__ensureSearch = function(cb){ ensure("search", cb, true); };
   window.__ensureMap = function(cb){ ensure("map", cb, true); };
   window.__ensureTrain = function(cb){ ensure("train", cb, true); };
+  window.__ensureLazyGroup = function(cb){ ensure("lazy", cb, true); };
+  window.__ensureStopLoc = function(){ ensure("stoploc"); };
   /* Stubs for entry points other scripts call before the map
      scripts have loaded; the real implementations overwrite them.
      Calling one is user intent to open a map, so it starts the
@@ -2478,6 +2535,7 @@
   gateButton("gmapShinBtn", "map", "マップ型路線図");
   gateButton("amapOpenBtn", "map", "全路線マップ");
   gateButton("modeTrainBtn", "train");
+  gateForm("vehForm", "vehicle");
   /* The map group preloads only once the user has LEFT its text
      field (blur), never while a field is focused — however long
      the pause in typing (user reports 2026-12-14: typing in
@@ -2515,7 +2573,7 @@
     }, delay);
   }
   [["aiInput","search"],["rmapInput","data"],["pmapInput","map"],
-   ["tfFrom","search"],["tfTo","search"]].forEach(function(pair){
+   ["tfFrom","search"],["tfTo","search"],["vehInput","vehicle"]].forEach(function(pair){
     var el = document.getElementById(pair[0]);
     if(!el) return;
     if(pair[1] === "map"){
