@@ -107,14 +107,14 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
 {"@type":"WebSite","name":"バスクル！","alternateName":"バスクル","url":"https://kumak1030.github.io/bus-annai/","inLanguage":"ja"},
-{"@type":"WebApplication","name":"バスクル！","url":"https://kumak1030.github.io/bus-annai/","applicationCategory":"TravelApplication","operatingSystem":"Any","inLanguage":"ja","softwareVersion":"7.38.10","description":"バスクル！は、東京・神奈川・埼玉・千葉など首都圏各地のバス時刻表と発車時刻を調べられるページです。小田急バス・東急バス・都営バス・京王バス・西武バス・横浜市営バス・川崎市バス・国際興業バスなどのリアルタイム運行情報や遅れ、乗換案内、路線図に対応しています。主に新百合ヶ丘・百合ヶ丘・原店前・長沢中学校下・東百合丘四丁目・田園調布学園大学前・餅坂・弘法の松などのバス停に対応しています。見やすい表示で、ふりがな付きの子どもモード（こども用表示）にも対応しています。","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"}}
+{"@type":"WebApplication","name":"バスクル！","url":"https://kumak1030.github.io/bus-annai/","applicationCategory":"TravelApplication","operatingSystem":"Any","inLanguage":"ja","softwareVersion":"7.38.11","description":"バスクル！は、東京・神奈川・埼玉・千葉など首都圏各地のバス時刻表と発車時刻を調べられるページです。小田急バス・東急バス・都営バス・京王バス・西武バス・横浜市営バス・川崎市バス・国際興業バスなどのリアルタイム運行情報や遅れ、乗換案内、路線図に対応しています。主に新百合ヶ丘・百合ヶ丘・原店前・長沢中学校下・東百合丘四丁目・田園調布学園大学前・餅坂・弘法の松などのバス停に対応しています。見やすい表示で、ふりがな付きの子どもモード（こども用表示）にも対応しています。","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"}}
 ]}
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="assets/app.css?v=7.38.10">
-<link rel="preload" as="script" href="assets/app-main.js?v=7.38.10">
+<link rel="stylesheet" href="assets/app.css?v=7.38.11">
+<link rel="preload" as="script" href="assets/app-main.js?v=7.38.11">
 </head>
 <body>
 <div id="bootLoading" role="status" aria-label="読み込み中"><span id="bootLabel">読み込み中…</span><span class="wait-bar det" aria-hidden="true"><i id="bootFill"></i></span></div>
@@ -418,7 +418,7 @@
     }
     appMainRetried = true;
     var sc = document.createElement("script");
-    sc.src = "assets/app-main.js?v=7.38.10&r=1";
+    sc.src = "assets/app-main.js?v=7.38.11&r=1";
     sc.onerror = function(){ window.__appMainFail(); };
     document.body.appendChild(sc);
   };
@@ -923,7 +923,7 @@
          search result. build_public.py must not append its old
          date version next to the privacy links any more; this
          line is the version, in every edition. -->
-    <p class="ai-areas-note" id="appVersion">バージョン 7.38.10</p>
+    <p class="ai-areas-note" id="appVersion">バージョン 7.38.11</p>
   </div>
 
   <div id="shareBar" aria-label="ホーム画面に追加とシェア">
@@ -1895,7 +1895,7 @@
      boot pill + tap queue above cover the download wait.
      ?v= is the app version; bump it with the バージョン line
      whenever app-main.js / app.css changes. -->
-<script defer src="assets/app-main.js?v=7.38.10" onerror="window.__appMainFail&&window.__appMainFail(this)"></script>
+<script defer src="assets/app-main.js?v=7.38.11" onerror="window.__appMainFail&&window.__appMainFail(this)"></script>
 
 <script>
 /* ===== On-demand loader (user reports 2026-12-10: the app froze
